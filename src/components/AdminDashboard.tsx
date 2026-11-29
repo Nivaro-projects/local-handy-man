@@ -147,6 +147,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
   }, [adminUser?.uid]);
   const [techMgmtFilter, setTechMgmtFilter] = useState<'All' | 'Pending Approval' | 'Approved' | 'Blocked'>('All');
+  const [trades, setTrades] = useState<string[]>(['Electrical Repairs', 'Plumbing Repairs']);
+  const [newTrade, setNewTrade] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(5);
@@ -2543,11 +2545,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </section>
           )}
 
-          {adminTab === 'settings' && (
-            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden mt-5">
-              <div className="p-5 border-b border-black/[0.06]">
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
-                  Technician Management
+          {showCommissionModal && (
                 </h2>
                 <p className="text-xs text-[#86868B] mt-0.5">
                   Approve, block, or remove technicians from the platform.
@@ -2769,6 +2767,64 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               </div>
             </div>
           )}
+          {adminTab === 'settings' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden mt-5">
+              <div className="p-5 border-b border-black/[0.06]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                  Manage Trades
+                </h2>
+                <p className="text-xs text-[#86868B] mt-0.5">
+                  Add new trades available across the app.
+                </p>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  {trades.map((t) => (
+                    <span
+                      key={t}
+                      className="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-[#F5F5F7] text-[#1D1D1F] border border-black/[0.08]"
+                    >
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={newTrade}
+                    onChange={(e) => setNewTrade(e.target.value)}
+                    placeholder="Enter trade name, e.g., Carpentry, HVAC..."
+                    className="flex-1 h-10 px-4 rounded-full bg-[#F5F5F7] border border-black/[0.08] text-xs text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const name = newTrade.trim();
+                      if (!name) {
+                        setNotification('Trade name must not be empty.');
+                        setTimeout(() => setNotification(null), 3000);
+                        return;
+                      }
+                      if (trades.some((t) => t.toLowerCase() === name.toLowerCase())) {
+                        setNotification('This trade already exists.');
+                        setTimeout(() => setNotification(null), 3000);
+                        return;
+                      }
+                      setTrades((prev) => [...prev, name]);
+                      setNewTrade('');
+                      setNotification('Trade added successfully.');
+                      setTimeout(() => setNotification(null), 3000);
+                    }}
+                    className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-xs font-medium shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition-all cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                    <span>Add Trade</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+          )}
+
         </main>
       </div>
     </div>
