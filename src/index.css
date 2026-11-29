@@ -4,7 +4,7 @@
 
 :root {
   /* Official Nivaro 60-30-10 Brand Palette Tokens */
-  --color-navy: #192A56;            /* 60% Dominant Background */
+  --color-navy: #0071E3;            /* 60% Dominant Background */
   --color-navy-deep: #101E3E;
   --color-navy-raised: #22376B;
   --color-navy-border: #33486F;
@@ -13,7 +13,7 @@
   --color-rose: #EDA6A3;            /* 30% Secondary Surfaces */
   --color-rose-light: #F6C9C6;
   --color-rose-muted: #2C3E66;
-  --color-gold: #F2B84B;            /* 10% Accent */
+  --color-gold: #0071E3;            /* 10% Accent */
   --color-gold-hover: #E3A62D;
   --color-gold-active: #C98F1D;
 }
@@ -44,9 +44,9 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #192A56;
+    outline: 2px solid #0071E3;
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px #F2B84B;
+    box-shadow: 0 0 0 4px #0071E3;
   }
 }
 
@@ -62,7 +62,7 @@
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #192A56;
+  background: #0071E3;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -80,3 +80,4 @@
     scroll-behavior: auto !important;
   }
 }
+

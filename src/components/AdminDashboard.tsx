@@ -612,11 +612,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   // =========================================================================
   if (isRecoveryMode) {
     return (
-      <div className="min-h-screen bg-[#F5E6CC] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
+      <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
         <div className="w-full max-w-lg bg-white rounded-2xl border border-[#E0CEAF] shadow-sm p-6 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
             {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#4A4A4A]/30 shadow-sm flex items-center justify-center mx-auto w-fit">
+            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-sm flex items-center justify-center mx-auto w-fit">
               <img
                 src="/brand/nivaro-logo.png"
                 alt="Nivaro"
@@ -634,7 +634,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   ? 'Reset Customer Password' 
                   : 'Reset Admin Password'}
               </h2>
-              <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
+              <p className="text-xs font-medium text-[#1D1D1F] mt-0.5">
                 {recoveryRole === 'technician'
                   ? 'Set a new secure password for your technician partner account'
                   : recoveryRole === 'customer'
@@ -714,18 +714,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     placeholder="Enter new password (min. 6 characters)"
                     required
                     autoComplete="new-password"
-                    className="w-full px-4 py-2.5 pr-11 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#E27D60] transition-colors"
+                    className="w-full px-4 py-2.5 pr-11 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] rounded cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1D1D1F] hover:text-[#2E2E2E] rounded cursor-pointer"
                     aria-label={showNewPassword ? 'Hide password' : 'Show password'}
                   >
                     {showNewPassword ? <EyeOff className="w-4 h-4 text-[#2E2E2E]" /> : <Eye className="w-4 h-4 text-[#2E2E2E]" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-[#4A4A4A] mt-1 font-medium">Must be at least 6 characters long.</p>
+                <p className="text-[11px] text-[#1D1D1F] mt-1 font-medium">Must be at least 6 characters long.</p>
               </div>
 
               <div>
@@ -744,12 +744,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     placeholder="Re-enter your new password"
                     required
                     autoComplete="new-password"
-                    className="w-full px-4 py-2.5 pr-11 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#E27D60] transition-colors"
+                    className="w-full px-4 py-2.5 pr-11 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] rounded cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1D1D1F] hover:text-[#2E2E2E] rounded cursor-pointer"
                     aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4 text-[#2E2E2E]" /> : <Eye className="w-4 h-4 text-[#2E2E2E]" />}
@@ -760,7 +760,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               <button
                 type="submit"
                 disabled={isUpdatingPassword}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#E27D60] hover:bg-[#D26B4E] text-white shadow-sm font-bold text-sm shadow-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm font-bold text-sm shadow-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUpdatingPassword ? (
                   <>
@@ -801,12 +801,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   // =========================================================================
   if (!adminUser) {
     return (
-      <div className="min-h-screen bg-[#F5E6CC] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
+      <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
         <div className="w-full max-w-lg bg-white rounded-2xl border border-[#E0CEAF] shadow-sm p-6 sm:p-10 space-y-6">
           
           <div className="text-center space-y-2">
             {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#4A4A4A]/30 shadow-sm flex items-center justify-center mx-auto w-fit">
+            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-sm flex items-center justify-center mx-auto w-fit">
               <img
                 src="/brand/nivaro-logo.png"
                 alt="Nivaro"
@@ -820,7 +820,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               <h2 className="text-2xl font-bold text-[#2E2E2E] mt-1">
                 Admin Sign In
               </h2>
-              <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
+              <p className="text-xs font-medium text-[#1D1D1F] mt-0.5">
                 Authorized Chirala Operations &amp; Dispatch Console
               </p>
             </div>
@@ -866,7 +866,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 placeholder="admin@nivaro.in"
                 required
                 autoComplete="username"
-                className="w-full px-4 py-2.5 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#E27D60] transition-colors"
+                className="w-full px-4 py-2.5 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors"
               />
             </div>
 
@@ -886,12 +886,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   placeholder="Enter administrator password"
                   required
                   autoComplete="current-password"
-                  className="w-full px-4 py-2.5 pr-11 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#E27D60] transition-colors"
+                  className="w-full px-4 py-2.5 pr-11 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] rounded cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1D1D1F] hover:text-[#2E2E2E] rounded cursor-pointer"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="w-4 h-4 text-[#2E2E2E]" aria-hidden="true" /> : <Eye className="w-4 h-4 text-[#2E2E2E]" />}
@@ -918,7 +918,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             <button
               type="submit"
               disabled={isLoadingAuth || !isSupabaseConfigured()}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#E27D60] hover:bg-[#D26B4E] text-white shadow-sm font-bold text-sm shadow-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm font-bold text-sm shadow-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoadingAuth ? (
                 <>
@@ -954,14 +954,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-[#FAF3E7] p-1 border border-[#E0CEAF] flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-lg bg-[#F5F5F7] p-1 border border-[#E0CEAF] flex items-center justify-center">
                     <KeyRound className="w-5 h-5 text-[#2E2E2E]" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="text-base font-bold text-[#2E2E2E]">
                       Reset Admin Password
                     </h3>
-                    <p className="text-xs text-[#4A4A4A] font-medium">
+                    <p className="text-xs text-[#1D1D1F] font-medium">
                       Verified Administrator Password Reset
                     </p>
                   </div>
@@ -970,7 +970,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(false)}
-                  className="p-1.5 rounded-lg text-[#4A4A4A] hover:text-[#2E2E2E] hover:bg-[#FAF3E7] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-[#1D1D1F] hover:text-[#2E2E2E] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
                   aria-label="Close modal"
                 >
                   <X className="w-5 h-5" />
@@ -1000,7 +1000,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 </div>
               ) : (
                 <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
-                  <p className="text-xs text-[#4A4A4A] leading-relaxed font-medium">
+                  <p className="text-xs text-[#1D1D1F] leading-relaxed font-medium">
                     Enter your registered administrator email address. A secure password reset link will be dispatched directly to your inbox.
                   </p>
 
@@ -1015,9 +1015,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                         onChange={(e) => setForgotEmail(e.target.value)}
                         placeholder="admin@nivaro.in"
                         required
-                        className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#E27D60]"
+                        className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3]"
                       />
-                      <Mail className="w-4 h-4 text-[#4A4A4A] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <Mail className="w-4 h-4 text-[#1D1D1F] absolute left-3 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
 
@@ -1025,14 +1025,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     <button
                       type="button"
                       onClick={() => setShowForgotModal(false)}
-                      className="px-4 py-2.5 rounded-lg bg-white border border-[#E0CEAF] hover:bg-[#FAF3E7] text-[#2E2E2E] font-bold text-xs cursor-pointer"
+                      className="px-4 py-2.5 rounded-lg bg-white border border-[#E0CEAF] hover:bg-[#F5F5F7] text-[#2E2E2E] font-bold text-xs cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isLoadingForgot}
-                      className="px-5 py-2.5 rounded-lg bg-[#E27D60] hover:bg-[#D26B4E] text-white shadow-sm font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-5 py-2.5 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {isLoadingForgot ? (
                         <>
@@ -1083,7 +1083,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-bold uppercase tracking-wider bg-[#E27D60] text-white px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-bold uppercase tracking-wider bg-[#0071E3] text-white px-2.5 py-0.5 rounded-full">
                   Admin Operations ({adminUser.email})
                 </span>
               </div>
@@ -1654,7 +1654,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                               <div>
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className="font-extrabold text-walnut-deep text-sm block">{t.fullName}</span>
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#FAF3E7] text-[#2E2E2E] border border-sage-border">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F5F5F7] text-[#2E2E2E] border border-sage-border">
                                     {t.displayId || t.id}
                                   </span>
                                 </div>
@@ -1783,7 +1783,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                               <div>
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   <span className="font-black text-walnut-deep text-sm block">{t.fullName}</span>
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#FAF3E7] text-[#2E2E2E] border border-sage-border">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F5F5F7] text-[#2E2E2E] border border-sage-border">
                                     {t.displayId || t.id}
                                   </span>
                                 </div>
@@ -2044,3 +2044,4 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 };
 
 export default AdminDashboard;
+

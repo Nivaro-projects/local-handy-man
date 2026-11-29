@@ -8,7 +8,7 @@ const DEFAULT_CENTER: L.LatLngExpression = [15.8246, 80.3521];
 // Inline pin so the bundler never has to resolve Leaflet's default marker images
 const pin = L.divIcon({
   className: '',
-  html: '<svg width="32" height="44" viewBox="0 0 24 24" fill="#E27D60" stroke="#192A56" stroke-width="1.5" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5" fill="#fff" stroke="none"/></svg>',
+  html: '<svg width="32" height="44" viewBox="0 0 24 24" fill="#0071E3" stroke="#0071E3" stroke-width="1.5" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5" fill="#fff" stroke="none"/></svg>',
   iconSize: [32, 44],
   iconAnchor: [16, 44],
 });
@@ -91,3 +91,4 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ onPick }) => {
     </div>
   );
 };
+

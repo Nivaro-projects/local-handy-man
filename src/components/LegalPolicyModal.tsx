@@ -67,23 +67,23 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
     >
       <div 
         ref={modalRef}
-        className="relative w-full max-w-4xl bg-[#FAF3E7] rounded-xl border-2 border-[#E0CEAF] overflow-hidden flex flex-col max-h-[90vh]"
+        className="relative w-full max-w-4xl bg-[#F5F5F7] rounded-xl border-2 border-[#E0CEAF] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
         <div 
           style={{ backgroundColor: '#2E2E2E' }} 
-          className="px-6 py-5 flex items-center justify-between border-b border-[#E27D60]/40 text-white"
+          className="px-6 py-5 flex items-center justify-between border-b border-[#0071E3]/40 text-white"
         >
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-[#FAF3E7] border border-[#E27D60] flex items-center justify-center text-[#2E2E2E] font-bold text-xs shrink-0">
+            <div className="w-9 h-9 rounded-lg bg-[#F5F5F7] border border-[#0071E3] flex items-center justify-center text-[#2E2E2E] font-bold text-xs shrink-0">
               LP
             </div>
             <div className="text-left">
               <h2 id="legal-policy-modal-title" className="text-xl font-extrabold tracking-tight text-white">
                 Legal Policies &amp; Compliance
               </h2>
-              <p className="text-xs text-[#FAF3E7] font-medium">
+              <p className="text-xs text-[#F5F5F7] font-medium">
                 Nivaro (Est. 2026)
               </p>
             </div>
@@ -91,7 +91,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-lg text-[#FAF3E7] hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E27D60] cursor-pointer"
+            className="p-2 rounded-lg text-[#F5F5F7] hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
             aria-label="Close legal policy modal"
           >
             <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -101,14 +101,14 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
         </div>
 
         {/* Tab Navigation */}
-        <div className="bg-[#FAF3E7] border-b border-[#E0CEAF] px-6 pt-3 flex flex-wrap gap-2">
+        <div className="bg-[#F5F5F7] border-b border-[#E0CEAF] px-6 pt-3 flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => onTabChange('privacy')}
             className={`px-4 py-2.5 rounded-t-lg text-sm font-bold border-t-2 border-x-2 transition-all cursor-pointer ${
               activeTab === 'privacy'
-                ? 'bg-[#FAF3E7] border-[#E27D60] text-[#2E2E2E] -mb-[1px]'
-                : 'border-transparent text-[#4A4A4A] hover:text-[#2E2E2E] hover:bg-[#FAF3E7]'
+                ? 'bg-[#F5F5F7] border-[#0071E3] text-[#2E2E2E] -mb-[1px]'
+                : 'border-transparent text-[#1D1D1F] hover:text-[#2E2E2E] hover:bg-[#F5F5F7]'
             }`}
           >
             Privacy Policy
@@ -119,8 +119,8 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
             onClick={() => onTabChange('terms')}
             className={`px-4 py-2.5 rounded-t-lg text-sm font-bold border-t-2 border-x-2 transition-all cursor-pointer ${
               activeTab === 'terms'
-                ? 'bg-[#FAF3E7] border-[#E27D60] text-[#2E2E2E] -mb-[1px]'
-                : 'border-transparent text-[#4A4A4A] hover:text-[#2E2E2E] hover:bg-[#FAF3E7]'
+                ? 'bg-[#F5F5F7] border-[#0071E3] text-[#2E2E2E] -mb-[1px]'
+                : 'border-transparent text-[#1D1D1F] hover:text-[#2E2E2E] hover:bg-[#F5F5F7]'
             }`}
           >
             Terms of Service
@@ -131,8 +131,8 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
             onClick={() => onTabChange('cookies')}
             className={`px-4 py-2.5 rounded-t-lg text-sm font-bold border-t-2 border-x-2 transition-all cursor-pointer ${
               activeTab === 'cookies'
-                ? 'bg-[#FAF3E7] border-[#E27D60] text-[#2E2E2E] -mb-[1px]'
-                : 'border-transparent text-[#4A4A4A] hover:text-[#2E2E2E] hover:bg-[#FAF3E7]'
+                ? 'bg-[#F5F5F7] border-[#0071E3] text-[#2E2E2E] -mb-[1px]'
+                : 'border-transparent text-[#1D1D1F] hover:text-[#2E2E2E] hover:bg-[#F5F5F7]'
             }`}
           >
             Cookie Policy
@@ -143,8 +143,8 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
             onClick={() => onTabChange('refund')}
             className={`px-4 py-2.5 rounded-t-lg text-sm font-bold border-t-2 border-x-2 transition-all cursor-pointer ${
               activeTab === 'refund'
-                ? 'bg-[#FAF3E7] border-[#E27D60] text-[#2E2E2E] -mb-[1px]'
-                : 'border-transparent text-[#4A4A4A] hover:text-[#2E2E2E] hover:bg-[#FAF3E7]'
+                ? 'bg-[#F5F5F7] border-[#0071E3] text-[#2E2E2E] -mb-[1px]'
+                : 'border-transparent text-[#1D1D1F] hover:text-[#2E2E2E] hover:bg-[#F5F5F7]'
             }`}
           >
             Refund &amp; Cancellation
@@ -158,12 +158,12 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
           {activeTab === 'privacy' && (
             <div className="space-y-6">
               <div className="border-b border-[#E0CEAF] pb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#E27D60]">Data Minimization &amp; Protection</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0071E3]">Data Minimization &amp; Protection</span>
                 <h3 className="text-2xl font-extrabold text-[#2E2E2E] mt-1">Privacy Policy</h3>
-                <p className="text-xs text-[#4A4A4A] mt-1">Last Updated: 23 October 2026</p>
+                <p className="text-xs text-[#1D1D1F] mt-1">Last Updated: 23 October 2026</p>
               </div>
 
-              <div className="p-4 rounded-lg bg-[#FAF3E7] border border-[#E27D60] text-xs text-[#2E2E2E]">
+              <div className="p-4 rounded-lg bg-[#F5F5F7] border border-[#0071E3] text-xs text-[#2E2E2E]">
                 <p>
                   <strong>Summary of our commitment:</strong> Nivaro operates exclusively in our service areas. We collect only the contact, address and job details needed to dispatch an electrician or plumber to your doorstep, and we store them in our own Supabase PostgreSQL database. We <strong>never sell, lease, or share your data</strong> with advertisers or data brokers.
                 </p>
@@ -172,7 +172,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <div className="space-y-3">
                 <h4 className="text-base font-bold text-[#2E2E2E]">1. What Information We Collect</h4>
                 <p><strong>Customers.</strong> The details you enter when you book or contact support:</p>
-                <ul className="list-disc pl-5 space-y-1 text-xs text-[#4A4A4A]">
+                <ul className="list-disc pl-5 space-y-1 text-xs text-[#1D1D1F]">
                   <li><strong>Full name and mobile number</strong> — customer identification, sign-in OTP, and arrival coordination.</li>
                   <li><strong>Email address (optional)</strong> — only if you provide it for account or support contact.</li>
                   <li><strong>Neighbourhood and service address</strong> — used to dispatch the technician.</li>
@@ -181,7 +181,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   <li><strong>Support tickets</strong> — the issue type, description and any replies you send us.</li>
                 </ul>
                 <p className="pt-2"><strong>Technicians.</strong> Registration details needed to verify and dispatch you:</p>
-                <ul className="list-disc pl-5 space-y-1 text-xs text-[#4A4A4A]">
+                <ul className="list-disc pl-5 space-y-1 text-xs text-[#1D1D1F]">
                   <li><strong>Name, mobile number, optional email and neighbourhood</strong> — identity checks and job allocation.</li>
                   <li><strong>Trade (electrical or plumbing), availability and approval status</strong> — matching you to suitable jobs.</li>
                   <li><strong>Job and commission records</strong> — bookings you accepted, completion status and amounts owed to you.</li>
@@ -208,7 +208,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 <p>These providers process data on our instructions only:</p>
                 <div className="overflow-x-auto border border-[#E0CEAF] rounded-lg">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#FAF3E7] text-[#2E2E2E] font-bold border-b border-[#E0CEAF]">
+                    <thead className="bg-[#F5F5F7] text-[#2E2E2E] font-bold border-b border-[#E0CEAF]">
                       <tr>
                         <th className="p-3">Provider</th>
                         <th className="p-3">Purpose</th>
@@ -219,33 +219,33 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                     <tbody className="divide-y divide-[#E0CEAF]">
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Vercel</td>
-                        <td className="p-3 text-[#4A4A4A]">Website hosting, CDN, and the serverless API (`/api`) that validates sessions and writes to the database.</td>
-                        <td className="p-3 text-[#4A4A4A]">Request metadata, IP address, and authenticated API payloads in transit.</td>
-                        <td className="p-3 text-[#4A4A4A]">Global edge network</td>
+                        <td className="p-3 text-[#1D1D1F]">Website hosting, CDN, and the serverless API (`/api`) that validates sessions and writes to the database.</td>
+                        <td className="p-3 text-[#1D1D1F]">Request metadata, IP address, and authenticated API payloads in transit.</td>
+                        <td className="p-3 text-[#1D1D1F]">Global edge network</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Supabase</td>
-                        <td className="p-3 text-[#4A4A4A]">PostgreSQL database and authentication (phone/email OTP, password sessions).</td>
-                        <td className="p-3 text-[#4A4A4A]">All account, booking, technician, support and audit records; hashed credentials.</td>
-                        <td className="p-3 text-[#4A4A4A]">AWS Asia Pacific (Mumbai), ap-south-1</td>
+                        <td className="p-3 text-[#1D1D1F]">PostgreSQL database and authentication (phone/email OTP, password sessions).</td>
+                        <td className="p-3 text-[#1D1D1F]">All account, booking, technician, support and audit records; hashed credentials.</td>
+                        <td className="p-3 text-[#1D1D1F]">AWS Asia Pacific (Mumbai), ap-south-1</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Twilio</td>
-                        <td className="p-3 text-[#4A4A4A]">SMS delivery of sign-in and verification OTPs through Supabase Auth.</td>
-                        <td className="p-3 text-[#4A4A4A]">Mobile number and the one-time code.</td>
-                        <td className="p-3 text-[#4A4A4A]">Global carrier routing</td>
+                        <td className="p-3 text-[#1D1D1F]">SMS delivery of sign-in and verification OTPs through Supabase Auth.</td>
+                        <td className="p-3 text-[#1D1D1F]">Mobile number and the one-time code.</td>
+                        <td className="p-3 text-[#1D1D1F]">Global carrier routing</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Resend</td>
-                        <td className="p-3 text-[#4A4A4A]">Transactional email (verification, password recovery, support notices), where email is enabled.</td>
-                        <td className="p-3 text-[#4A4A4A]">Email address and the contents of the transactional message.</td>
-                        <td className="p-3 text-[#4A4A4A]">United States</td>
+                        <td className="p-3 text-[#1D1D1F]">Transactional email (verification, password recovery, support notices), where email is enabled.</td>
+                        <td className="p-3 text-[#1D1D1F]">Email address and the contents of the transactional message.</td>
+                        <td className="p-3 text-[#1D1D1F]">United States</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Razorpay / Stripe</td>
-                        <td className="p-3 text-[#4A4A4A]">Online payment processing, only if and when online payment is enabled. Today, labour and parts are settled directly with the attending technician.</td>
-                        <td className="p-3 text-[#4A4A4A]">Payment identifier, amount and status. Card, UPI or bank credentials are entered on the processor's page and are never stored by Nivaro.</td>
-                        <td className="p-3 text-[#4A4A4A]">India (Razorpay) / global (Stripe)</td>
+                        <td className="p-3 text-[#1D1D1F]">Online payment processing, only if and when online payment is enabled. Today, labour and parts are settled directly with the attending technician.</td>
+                        <td className="p-3 text-[#1D1D1F]">Payment identifier, amount and status. Card, UPI or bank credentials are entered on the processor's page and are never stored by Nivaro.</td>
+                        <td className="p-3 text-[#1D1D1F]">India (Razorpay) / global (Stripe)</td>
                       </tr>
                     </tbody>
                   </table>
@@ -263,7 +263,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 <h4 className="text-base font-bold text-[#2E2E2E]">6. Retention &amp; Deletion</h4>
                 <div className="overflow-x-auto border border-[#E0CEAF] rounded-lg">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#FAF3E7] text-[#2E2E2E] font-bold border-b border-[#E0CEAF]">
+                    <thead className="bg-[#F5F5F7] text-[#2E2E2E] font-bold border-b border-[#E0CEAF]">
                       <tr>
                         <th className="p-3">Record</th>
                         <th className="p-3">Retention</th>
@@ -273,28 +273,28 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                     <tbody className="divide-y divide-[#E0CEAF]">
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Customer and technician profiles, bookings, support tickets</td>
-                        <td className="p-3 text-[#4A4A4A]">24 months after the last booking or ticket activity</td>
-                        <td className="p-3 text-[#4A4A4A]">Service history, warranty and dispute handling</td>
+                        <td className="p-3 text-[#1D1D1F]">24 months after the last booking or ticket activity</td>
+                        <td className="p-3 text-[#1D1D1F]">Service history, warranty and dispute handling</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-mono font-bold text-[#2E2E2E]">booking_events</td>
-                        <td className="p-3 text-[#4A4A4A]">24 months after the booking reaches Completed or Cancelled</td>
-                        <td className="p-3 text-[#4A4A4A]">Append-only status audit trail. Entries cannot be edited or deleted individually; they are purged in scheduled maintenance.</td>
+                        <td className="p-3 text-[#1D1D1F]">24 months after the booking reaches Completed or Cancelled</td>
+                        <td className="p-3 text-[#1D1D1F]">Append-only status audit trail. Entries cannot be edited or deleted individually; they are purged in scheduled maintenance.</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-mono font-bold text-[#2E2E2E]">audit_log</td>
-                        <td className="p-3 text-[#4A4A4A]">12 months</td>
-                        <td className="p-3 text-[#4A4A4A]">Security incidents and administrator accountability</td>
+                        <td className="p-3 text-[#1D1D1F]">12 months</td>
+                        <td className="p-3 text-[#1D1D1F]">Security incidents and administrator accountability</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Payment and tax records</td>
-                        <td className="p-3 text-[#4A4A4A]">8 years</td>
-                        <td className="p-3 text-[#4A4A4A]">Statutory book-keeping and tax requirements in India</td>
+                        <td className="p-3 text-[#1D1D1F]">8 years</td>
+                        <td className="p-3 text-[#1D1D1F]">Statutory book-keeping and tax requirements in India</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-bold text-[#2E2E2E]">Supabase Auth identity</td>
-                        <td className="p-3 text-[#4A4A4A]">Until account deletion; removed within 30 days of a verified request</td>
-                        <td className="p-3 text-[#4A4A4A]">Sign-in and account security</td>
+                        <td className="p-3 text-[#1D1D1F]">Until account deletion; removed within 30 days of a verified request</td>
+                        <td className="p-3 text-[#1D1D1F]">Sign-in and account security</td>
                       </tr>
                     </tbody>
                   </table>
@@ -309,7 +309,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 <p>
                   You may ask for a copy of your data, correct inaccurate details, withdraw consent, or request erasure, as permitted by the Digital Personal Data Protection Act, 2023 and applicable Indian law. We respond to verified requests within 30 days.
                 </p>
-                <div className="p-4 rounded-lg bg-[#FAF3E7] border border-dashed border-[#E27D60] text-xs text-[#2E2E2E]">
+                <div className="p-4 rounded-lg bg-[#F5F5F7] border border-dashed border-[#0071E3] text-xs text-[#2E2E2E]">
                   <p className="font-bold mb-1">Grievance Officer (placeholder — confirm before launch)</p>
                   <p>Name: <strong>[Grievance Officer name]</strong></p>
                   <p>Email: <a href="mailto:grievance@nivaro.in" className="font-bold hover:underline">grievance@nivaro.in</a> &bull; Phone: <a href="tel:+919491242781" className="font-bold hover:underline">+91 94912 42781</a></p>
@@ -333,9 +333,9 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
           {activeTab === 'terms' && (
             <div className="space-y-6">
               <div className="border-b border-[#E0CEAF] pb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#E27D60]">Service Agreement</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0071E3]">Service Agreement</span>
                 <h3 className="text-2xl font-extrabold text-[#2E2E2E] mt-1">Terms of Service</h3>
-                <p className="text-xs text-[#4A4A4A] mt-1">Last Updated: January 2026</p>
+                <p className="text-xs text-[#1D1D1F] mt-1">Last Updated: January 2026</p>
               </div>
 
               <div className="space-y-3">
@@ -379,12 +379,12 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
           {activeTab === 'cookies' && (
             <div className="space-y-6">
               <div className="border-b border-[#E0CEAF] pb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#E27D60]">Essential Storage Only</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0071E3]">Essential Storage Only</span>
                 <h3 className="text-2xl font-extrabold text-[#2E2E2E] mt-1">Cookie &amp; Local Storage Policy</h3>
-                <p className="text-xs text-[#4A4A4A] mt-1">Strictly necessary storage &bull; Last Updated: 23 October 2026</p>
+                <p className="text-xs text-[#1D1D1F] mt-1">Strictly necessary storage &bull; Last Updated: 23 October 2026</p>
               </div>
 
-              <div className="p-4 rounded-lg bg-[#FAF3E7] border border-[#E27D60] text-xs text-[#2E2E2E]">
+              <div className="p-4 rounded-lg bg-[#F5F5F7] border border-[#0071E3] text-xs text-[#2E2E2E]">
                 <p className="font-bold mb-1 text-[#2E2E2E]">No advertising, analytics or tracking cookies:</p>
                 <p>
                   Nivaro loads <strong>no third-party analytics, advertising pixels or cross-site trackers</strong> — neither before nor after you press Accept. The only cookies and browser storage we use are strictly necessary to sign you in, keep your session working, and remember this consent choice. Because nothing non-essential is loaded, there is nothing to switch off.
@@ -395,7 +395,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 <h4 className="text-base font-bold text-[#2E2E2E]">Storage Elements Utilised</h4>
                 <div className="overflow-x-auto border border-[#E0CEAF] rounded-lg">
                   <table className="w-full text-xs text-left">
-                    <thead className="bg-[#FAF3E7] text-[#2E2E2E] font-bold border-b border-[#E0CEAF]">
+                    <thead className="bg-[#F5F5F7] text-[#2E2E2E] font-bold border-b border-[#E0CEAF]">
                       <tr>
                         <th className="p-3">Key / Element</th>
                         <th className="p-3">Type</th>
@@ -405,22 +405,22 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                     <tbody className="divide-y divide-[#E0CEAF]">
                       <tr>
                         <td className="p-3 font-mono font-bold text-[#2E2E2E]">sb-&lt;project-ref&gt;-auth-token</td>
-                        <td className="p-3 text-[#4A4A4A]">localStorage (Supabase Auth)</td>
+                        <td className="p-3 text-[#1D1D1F]">localStorage (Supabase Auth)</td>
                         <td className="p-3">Holds your Supabase Auth session and refresh token so you stay signed in and the serverless API can verify your identity. Set only after you authenticate.</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-mono font-bold text-[#2E2E2E]">lh_cookie_consent</td>
-                        <td className="p-3 text-[#4A4A4A]">localStorage</td>
+                        <td className="p-3 text-[#1D1D1F]">localStorage</td>
                         <td className="p-3">Records that you have seen and accepted this notice so the banner is not shown on every visit.</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-mono font-bold text-[#2E2E2E]">lh_password_recovery_active</td>
-                        <td className="p-3 text-[#4A4A4A]">sessionStorage</td>
+                        <td className="p-3 text-[#1D1D1F]">sessionStorage</td>
                         <td className="p-3">Marks that a password-recovery flow is in progress. Cleared when you close the tab.</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-mono font-bold text-[#2E2E2E]">lh_bookings_data, lh_customers_data, lh_current_customer_id, lh_technicians_data, lh_current_technician_id, lh_payments_data, lh_commissions_data</td>
-                        <td className="p-3 text-[#4A4A4A]">localStorage / sessionStorage</td>
+                        <td className="p-3 text-[#1D1D1F]">localStorage / sessionStorage</td>
                         <td className="p-3">Local working copies of the portal data you are viewing, kept so page changes do not lose your place. They are being retired as portal reads and writes move behind the serverless API; the Supabase database is the system of record.</td>
                       </tr>
                     </tbody>
@@ -448,9 +448,9 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
           {activeTab === 'refund' && (
             <div className="space-y-6">
               <div className="border-b border-[#E0CEAF] pb-4">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#E27D60]">Fair &amp; Transparent</span>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#0071E3]">Fair &amp; Transparent</span>
                 <h3 className="text-2xl font-extrabold text-[#2E2E2E] mt-1">Refund &amp; Cancellation Policy</h3>
-                <p className="text-xs text-[#4A4A4A] mt-1">Direct Settlement</p>
+                <p className="text-xs text-[#1D1D1F] mt-1">Direct Settlement</p>
               </div>
 
               <div className="space-y-3">
@@ -484,7 +484,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
           )}
 
           {/* Contact Footer Inside Modal */}
-          <div className="p-4 rounded-lg bg-[#FAF3E7] border border-[#E0CEAF] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#2E2E2E] mt-6">
+          <div className="p-4 rounded-lg bg-[#F5F5F7] border border-[#E0CEAF] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#2E2E2E] mt-6">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-[#2E2E2E]">Nivaro</span>
             </div>
@@ -501,11 +501,11 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
         </div>
 
         {/* Modal Action Bar */}
-        <div className="px-6 py-4 bg-[#FAF3E7] border-t border-[#E0CEAF] flex items-center justify-end">
+        <div className="px-6 py-4 bg-[#F5F5F7] border-t border-[#E0CEAF] flex items-center justify-end">
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-2 rounded-lg bg-[#2E2E2E] text-white font-bold text-sm hover:bg-[#473228] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E27D60] cursor-pointer"
+            className="px-6 py-2 rounded-lg bg-[#2E2E2E] text-white font-bold text-sm hover:bg-[#473228] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
           >
             Close
           </button>
@@ -514,3 +514,4 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
     </div>
   );
 };
+

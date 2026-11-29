@@ -72,3 +72,4 @@ export async function bffFetch<T>(path: string, options: BffRequestOptions = {})
   return await response.json() as T;
 }
 
+

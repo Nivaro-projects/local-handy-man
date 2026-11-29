@@ -136,3 +136,4 @@ export async function getCustomerTickets(): Promise<SupportTicket[]> {
   return tickets;
 }
 
+

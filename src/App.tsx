@@ -223,7 +223,7 @@ export const AppContent: React.FC = () => {
 
   if (isAdmin) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
         <AdminDashboard onBackToHome={handleGoHome} />
       </Suspense>
     );
@@ -231,7 +231,7 @@ export const AppContent: React.FC = () => {
 
   if (isTechnician) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
         <TechnicianPortal 
           onBackToHome={handleGoHome} 
           initialTab={technicianInitialTab} 
@@ -242,7 +242,7 @@ export const AppContent: React.FC = () => {
 
   if (isCustomer || showCustomerDashboard) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
         <CustomerDashboard
           onBackToHome={() => {
             setShowCustomerDashboard(false);
@@ -286,7 +286,7 @@ export const AppContent: React.FC = () => {
   if (isServices) {
     return (
       <>
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
           <ServicesCatalogPage
             onSelectService={handleSelectServiceFromCatalog}
             onOpenCustomerAuth={handleOpenCustomerLogin}
@@ -401,3 +401,4 @@ export const App: React.FC = () => {
 };
 
 export default App;
+

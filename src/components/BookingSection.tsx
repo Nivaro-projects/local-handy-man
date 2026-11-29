@@ -1495,3 +1495,4 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     </section>
   );
 };
+
