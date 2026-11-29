@@ -94,10 +94,10 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#1D1D1F] text-xs font-bold mb-3 border border-[#34C759]/20 shadow-subtle">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#1D1D1F] text-xs font-semibold mb-3 border border-[#34C759]/20 shadow-subtle">
             <span>Everyday Household Breakdowns</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-4">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F] mb-4">
             Common Problems We Fix
           </h2>
           <p className="text-base sm:text-lg text-[#86868B]">
@@ -122,7 +122,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                 <div>
                   <div className="flex items-center justify-between mb-4">
                     <span 
-                      className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border ${
+                      className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${
                         isElectrical 
                           ? 'bg-[#FF9500]/10 text-[#1D1D1F] border-[#FF9500]/40' 
                           : 'bg-[#34C759]/10 text-[#1D1D1F] border-[#34C759]/20'
@@ -146,7 +146,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                       <Icon className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-[#1D1D1F] group-hover:text-amber-hover transition-colors">
+                      <h3 className="text-base font-semibold text-[#1D1D1F] group-hover:text-amber-hover transition-colors">
                         {item.title}
                       </h3>
                     </div>
@@ -157,7 +157,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-[#34C759]/20/60 flex items-center justify-between text-xs font-bold text-[#1D1D1F]">
+                <div className="pt-4 mt-4 border-t border-[#34C759]/20/60 flex items-center justify-between text-xs font-semibold text-[#1D1D1F]">
                   <span className="text-[#34C759]">Quick Select</span>
                   <span className="text-[#1D1D1F] group-hover:text-amber-hover group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
                     Pre-fill Form &rarr;
@@ -172,6 +172,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
     </section>
   );
 };
+
 
 
 

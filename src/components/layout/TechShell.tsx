@@ -11,7 +11,7 @@ export const TechShell: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#FDFBF7] text-[#2D2A26]">
       <aside className="w-full md:w-64 border-r border-[#E7E2DA] bg-white p-6">
-        <div className="font-bold text-lg text-[#2E5A44] mb-6">Technician Workspace</div>
+        <div className="font-semibold text-lg text-[#2E5A44] mb-6">Technician Workspace</div>
         <nav className="space-y-1">
           {navItems.map((item) => (
             <NavLink
@@ -34,6 +34,7 @@ export const TechShell: React.FC = () => {
     </div>
   );
 };
+
 
 
 

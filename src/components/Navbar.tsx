@@ -71,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
               {/* Service indicator in Charcoal Grey */}
               <div className="hidden sm:flex flex-col text-left leading-tight">
-                <span className="text-[11px] font-bold text-[#1D1D1F] tracking-wider uppercase">
+                <span className="text-[11px] font-semibold text-[#1D1D1F] tracking-wider uppercase">
                   
                 </span>
                 <span className="text-[10px] text-[#86868B] font-medium">
@@ -152,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Primary CTA */}
             <a
               href="/#booking"
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs lg:text-sm font-bold text-[#1D1D1F] bg-[#0071E3] hover:bg-[#0071E3]-hover border border-[#D2D2D7] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] shadow-sm min-h-[40px]"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs lg:text-sm font-semibold text-[#1D1D1F] bg-[#0071E3] hover:bg-[#0071E3]-hover border border-[#D2D2D7] rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] shadow-sm min-h-[40px]"
             >
               <span>Book a Service</span>
             </a>
@@ -259,7 +259,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <a
                 href="/#booking"
                 onClick={handleLinkClick}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-bold text-[#1D1D1F] bg-[#0071E3] hover:bg-[#0071E3]-hover border border-[#D2D2D7] transition-colors min-h-[40px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] text-center"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-semibold text-[#1D1D1F] bg-[#0071E3] hover:bg-[#0071E3]-hover border border-[#D2D2D7] transition-colors min-h-[40px] shadow-[0_2px_10px_rgba(0,0,0,0.03)] text-center"
               >
                 <span>Book a Service</span>
               </a>
@@ -270,6 +270,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     </header>
   );
 };
+
 
 
 

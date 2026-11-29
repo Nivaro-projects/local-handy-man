@@ -13,14 +13,14 @@ const renderStatusBadge = (status: BookingStatus) => {
   switch (status) {
     case 'New':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-[#F5F5F7] text-[#1D1D1F] border border-black/[0.08]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-black/[0.08]">
           <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>New Request</span>
         </span>
       );
     case 'Contacted':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
           <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>Contacted</span>
         </span>
@@ -28,35 +28,35 @@ const renderStatusBadge = (status: BookingStatus) => {
     case 'Assigned':
     case 'Accepted':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#1D1D1F] text-[#0071E3] border border-[#D2D2D7]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1D1D1F] text-[#0071E3] border border-[#D2D2D7]">
           <span className="w-2 h-2 rounded-full bg-[#0071E3]" />
           <span>Technician Assigned</span>
         </span>
       );
     case 'In Progress':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-extrabold bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7]">
           <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>In Progress</span>
         </span>
       );
     case 'Completed':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
           <span className="w-2 h-2 rounded-full bg-[#2D6A3A]" />
           <span>Completed</span>
         </span>
       );
     case 'Cancelled':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-white text-[#8F1D2C] border border-[#8F1D2C]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#8F1D2C] border border-[#8F1D2C]">
           <span className="w-2 h-2 rounded-full bg-[#8F1D2C]" />
           <span>Cancelled</span>
         </span>
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-[#F5F5F7] text-[#1D1D1F] border border-black/[0.06]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold bg-[#F5F5F7] text-[#1D1D1F] border border-black/[0.06]">
           <span>{status}</span>
         </span>
       );
@@ -107,10 +107,10 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
         
         {/* Section Header */}
         <div className="max-w-2xl mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
             Customer portal
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F] mb-3">
             My bookings
           </h2>
           <p className="text-sm sm:text-base text-[#86868B] leading-relaxed">
@@ -125,11 +125,11 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
             <div className="border border-black/[0.06] bg-white p-6 sm:p-8 text-left">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-5 border-b border-black/[0.06] gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#1D1D1F] border border-[#D2D2D7] flex items-center justify-center text-[#0071E3] text-xs font-bold">
+                  <div className="w-8 h-8 rounded-full bg-[#1D1D1F] border border-[#D2D2D7] flex items-center justify-center text-[#0071E3] text-xs font-semibold">
                     {customer.fullName.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#1D1D1F]">
+                    <h3 className="text-sm font-semibold text-[#1D1D1F]">
                       Logged in as {customer.fullName}
                     </h3>
                     <p className="text-xs text-[#86868B]">{customer.phoneNumber}</p>
@@ -139,7 +139,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCustomerDashboard}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:text-[#1D1D1F]/80 underline cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:text-[#1D1D1F]/80 underline cursor-pointer transition-colors"
                 >
                   <span>Open Full Dashboard</span>
                   <span>&rarr;</span>
@@ -149,7 +149,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
               {bookings.length > 0 ? (
                 /* Compact Active/Recent Bookings List */
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-[#6E6E73]">
                     Active &amp; recent requests ({bookings.length})
                   </p>
 
@@ -161,7 +161,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-[#1D1D1F]">
+                            <span className="text-xs font-semibold text-[#1D1D1F]">
                               {booking.id}
                             </span>
                             <span className="text-xs font-medium text-[#86868B]">&bull;</span>
@@ -196,7 +196,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenCustomerDashboard}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-bold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] cursor-pointer"
                     >
                       <span>Manage All Bookings</span>
                     </button>
@@ -212,7 +212,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
               ) : (
                 /* No bookings yet state */
                 <div className="text-center py-6">
-                  <h4 className="text-sm font-bold text-[#1D1D1F] mb-1">
+                  <h4 className="text-sm font-semibold text-[#1D1D1F] mb-1">
                     No active bookings found
                   </h4>
                   <p className="text-xs text-[#86868B] max-w-sm mx-auto mb-4">
@@ -220,7 +220,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                   </p>
                   <a
                     href="#booking"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-bold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px]"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px]"
                   >
                     <span>Book a Service</span>
                   </a>
@@ -230,7 +230,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
           ) : (
             /* Logged-out Visitor Prompt */
             <div className="border border-black/[0.06] bg-white p-8 text-center">
-              <h3 className="text-lg font-bold text-[#1D1D1F] mb-2">
+              <h3 className="text-lg font-semibold text-[#1D1D1F] mb-2">
                 Have an existing booking?
               </h3>
               <p className="text-sm text-[#86868B] max-w-md mx-auto mb-6">
@@ -240,7 +240,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCustomerAuth}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-bold text-sm shadow-sm transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer min-h-[44px]"
                 >
                   <span>Sign In</span>
                 </button>
@@ -259,6 +259,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
     </section>
   );
 };
+
 
 
 

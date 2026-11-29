@@ -29,12 +29,12 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
         </div>
 
         {/* 404 Badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#F5F5F7] text-[#2E2E2E] text-xs font-bold mb-4 border border-[#0071E3]/50">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#F5F5F7] text-[#2E2E2E] text-xs font-semibold mb-4 border border-[#0071E3]/50">
           <span>Page Not Found</span>
         </div>
 
         {/* Headline */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#2E2E2E] mb-3 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-semibold text-[#2E2E2E] mb-3 tracking-tight">
           404 &ndash; Page Not Found
         </h1>
 
@@ -48,7 +48,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
           <button
             type="button"
             onClick={handleHomeClick}
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white font-bold text-sm transition-colors cursor-pointer min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-sm transition-colors cursor-pointer min-h-[44px]"
           >
             <span>Back to Homepage</span>
           </button>
@@ -70,6 +70,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
     </div>
   );
 };
+
 
 
 

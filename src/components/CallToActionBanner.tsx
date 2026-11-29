@@ -16,7 +16,7 @@ export const CallToActionBanner: React.FC = () => {
           <div className="max-w-2xl text-left">
             <div 
               style={{ backgroundColor: '#EEF3EF', borderColor: '#5F7D6B', color: '#4A251D' }}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold mb-4"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-semibold mb-4"
             >
               <ShieldCheck className="w-4 h-4 text-[#34C759]" aria-hidden="true" />
               <span>Prompt Local Assistance</span>
@@ -24,7 +24,7 @@ export const CallToActionBanner: React.FC = () => {
 
             <h2 
               style={{ color: '#4A251D' }}
-              className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3"
+              className="text-3xl sm:text-4xl font-semibold tracking-tight mb-3"
             >
               Need Electrical or Plumbing Repairs Today?
             </h2>
@@ -56,7 +56,7 @@ export const CallToActionBanner: React.FC = () => {
             <a
               href="tel:"
               style={{ backgroundColor: '#E59838', color: '#4A251D', borderColor: '#4A251D' }}
-              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border-2 font-extrabold text-base hover:brightness-105 transition-all shadow-subtle min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border-2 font-semibold text-base hover:brightness-105 transition-all shadow-subtle min-h-[44px]"
             >
               <Phone className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
               <span></span>
@@ -65,7 +65,7 @@ export const CallToActionBanner: React.FC = () => {
             <a
               href="#booking"
               style={{ backgroundColor: '#4A251D', color: '#FFFFFF' }}
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-base hover:bg-[#86868B] transition-all shadow-hover min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-base hover:bg-[#86868B] transition-all shadow-hover min-h-[44px]"
             >
               <CalendarCheck className="w-5 h-5 text-[#FF9500]" aria-hidden="true" />
               <span>Book Service</span>
@@ -77,6 +77,7 @@ export const CallToActionBanner: React.FC = () => {
     </section>
   );
 };
+
 
 
 

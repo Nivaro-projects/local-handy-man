@@ -6,7 +6,7 @@ export const PublicLayout: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#2D2A26]">
       <header className="border-b border-[#E7E2DA] bg-white px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <Link to="/" className="text-xl font-bold tracking-tight text-[#C85A32]">
+          <Link to="/" className="text-xl font-semibold tracking-tight text-[#C85A32]">
             Nivaro / CLR
           </Link>
           <nav className="flex items-center gap-6 text-sm font-medium">
@@ -28,6 +28,7 @@ export const PublicLayout: React.FC = () => {
     </div>
   );
 };
+
 
 
 

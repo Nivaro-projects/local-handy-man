@@ -41,10 +41,10 @@ export const TrustSupport: React.FC = () => {
 
           {/* Left: heading and support details */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#86868B] mb-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#86868B] mb-3">
               Help and support
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F] mb-3">
               Questions, answered.
             </h2>
             <p className="text-sm sm:text-base text-[#86868B] leading-relaxed mb-8">
@@ -53,12 +53,12 @@ export const TrustSupport: React.FC = () => {
             </p>
 
             <div className="border-t border-black/[0.08] pt-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
                 Support desk
               </p>
               <a
                 href="tel:"
-                className="block text-xl font-extrabold text-[#1D1D1F] hover:text-[#1D1D1F]/80 transition-colors"
+                className="block text-xl font-semibold text-[#1D1D1F] hover:text-[#1D1D1F]/80 transition-colors"
               >
                 
               </a>
@@ -86,7 +86,7 @@ export const TrustSupport: React.FC = () => {
 
               <a
                 href="tel:"
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-[#1D1D1F] text-white font-bold text-sm hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[44px]"
+                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-[#1D1D1F] text-white font-semibold text-sm hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[44px]"
               >
                 Call the support desk
               </a>
@@ -97,7 +97,7 @@ export const TrustSupport: React.FC = () => {
           <div className="lg:col-span-7 border-t border-black/[0.08]">
             {FAQS.map((faq) => (
               <details key={faq.question} className="group border-b border-black/[0.06]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-bold text-[#1D1D1F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-semibold text-[#1D1D1F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] [&::-webkit-details-marker]:hidden">
                   <span>{faq.question}</span>
                   <svg
                     className="h-4 w-4 shrink-0 text-[#1D1D1F] transition-transform group-open:rotate-45"
@@ -122,6 +122,7 @@ export const TrustSupport: React.FC = () => {
     </section>
   );
 };
+
 
 
 

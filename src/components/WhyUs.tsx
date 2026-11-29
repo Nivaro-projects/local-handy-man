@@ -31,10 +31,10 @@ export const WhyUs: React.FC = () => {
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-walnut-deep text-xs font-bold mb-3 border border-sage-border shadow-subtle">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-walnut-deep text-xs font-semibold mb-3 border border-sage-border shadow-subtle">
             <span>Our Service Principles</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-walnut-deep mb-4">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-walnut-deep mb-4">
             Why Nivaro?
           </h2>
           <p className="text-base sm:text-lg text-walnut-medium">
@@ -55,7 +55,7 @@ export const WhyUs: React.FC = () => {
                   <Icon className="w-6 h-6 text-walnut-deep" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-walnut-deep mb-2">
+                  <h3 className="text-xl font-semibold text-walnut-deep mb-2">
                     {pillar.title}
                   </h3>
                   <p className="text-sm text-walnut-medium leading-relaxed">
@@ -71,6 +71,7 @@ export const WhyUs: React.FC = () => {
     </section>
   );
 };
+
 
 
 

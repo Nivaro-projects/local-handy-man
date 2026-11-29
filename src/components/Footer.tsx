@@ -56,7 +56,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 2: Navigation Links */}
           <div className="text-left">
             <h3 
-              className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F] mb-4"
+              className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F] mb-4"
             >
               Navigation
             </h3>
@@ -106,7 +106,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li>
                 <a 
                   href="/#booking"
-                  className="text-[#1D1D1F] hover:underline transition-colors py-1 inline-flex items-center gap-1.5 font-bold"
+                  className="text-[#1D1D1F] hover:underline transition-colors py-1 inline-flex items-center gap-1.5 font-semibold"
                 >
                   <span>&rarr; Book a Service</span>
                 </a>
@@ -141,7 +141,7 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 3: Support Contact */}
           <div className="text-left">
             <h3 
-              className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F] mb-4"
+              className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F] mb-4"
             >
               Support
             </h3>
@@ -149,19 +149,19 @@ export const Footer: React.FC<FooterProps> = ({
               className="space-y-3.5 text-sm list-none p-0 m-0"
             >
               <li className="flex items-start gap-3">
-                <span className="text-[#1D1D1F] font-bold">&bull;</span>
+                <span className="text-[#1D1D1F] font-semibold">&bull;</span>
                 <span className="text-[#1D1D1F] font-medium">
                   
                 </span>
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="text-[#1D1D1F] font-bold">&bull;</span>
+                <span className="text-[#1D1D1F] font-semibold">&bull;</span>
                 <div>
                   <span className="text-xs text-[#86868B] block">Telephone Helpline</span>
                   <a 
                     href="tel:" 
-                    className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 font-bold transition-colors"
+                    className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 font-semibold transition-colors"
                     title="Call Nivaro directly"
                   >
                     
@@ -170,12 +170,12 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
 
               <li className="flex items-start gap-3">
-                <span className="text-[#1D1D1F] font-bold">&bull;</span>
+                <span className="text-[#1D1D1F] font-semibold">&bull;</span>
                 <div>
                   <span className="text-xs text-[#86868B] block">Direct Email</span>
                   <a 
                     href="mailto:contact@nivaro.in" 
-                    className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 font-bold transition-colors"
+                    className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 font-semibold transition-colors"
                     title="Email Nivaro"
                   >
                     contact@nivaro.in
@@ -188,14 +188,14 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Col 4: Service Hours & Local Coverage */}
           <div className="text-left">
             <h3 
-              className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F] mb-4"
+              className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F] mb-4"
             >
               Operating Hours
             </h3>
             <div 
               className="border-t border-black/[0.06] pt-4 text-xs text-[#86868B] space-y-1.5"
             >
-              <p className="font-bold text-[#1D1D1F] text-sm mb-1">Monday &ndash; Sunday</p>
+              <p className="font-semibold text-[#1D1D1F] text-sm mb-1">Monday &ndash; Sunday</p>
               <p className="text-[#86868B]">8:00 AM &ndash; 7:30 PM</p>
               <div 
                 className="pt-2 border-t border-black/[0.06] mt-2 text-[11px] font-medium text-[#86868B]"
@@ -209,7 +209,7 @@ export const Footer: React.FC<FooterProps> = ({
 
         {/* Legal Policies & Compliance Modal Triggers */}
         <div className="pt-8 pb-4 flex flex-wrap items-center justify-center sm:justify-start gap-y-2 gap-x-5 text-xs border-b border-black/[0.06]">
-          <span className="text-[#1D1D1F] font-bold uppercase tracking-wider text-[11px]">
+          <span className="text-[#1D1D1F] font-semibold uppercase tracking-wider text-[11px]">
             Policies:
           </span>
           <button
@@ -259,6 +259,7 @@ export const Footer: React.FC<FooterProps> = ({
     </footer>
   );
 };
+
 
 
 

@@ -12,7 +12,7 @@ export const CustomerShell: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#FDFBF7] text-[#2D2A26]">
       <aside className="w-full md:w-64 border-r border-[#E7E2DA] bg-white p-6">
-        <div className="font-bold text-lg text-[#C85A32] mb-6">Customer Portal</div>
+        <div className="font-semibold text-lg text-[#C85A32] mb-6">Customer Portal</div>
         <nav className="space-y-1">
           {navItems.map((item) => (
             <NavLink
@@ -35,6 +35,7 @@ export const CustomerShell: React.FC = () => {
     </div>
   );
 };
+
 
 
 

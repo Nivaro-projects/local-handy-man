@@ -246,7 +246,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
               />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-[#2E2E2E] tracking-tight">
+              <h2 className="text-xl font-semibold text-[#2E2E2E] tracking-tight">
                 {step === 'phone' ? 'Customer Sign In' : step === 'otp' ? 'Verify Mobile OTP' : 'Customer Account Recovery'}
               </h2>
               {step === 'otp' && (
@@ -277,14 +277,14 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
         {/* Security Notice Pill */}
         <div className="p-3 rounded-lg bg-[#F5F5F7] border border-[#E0CEAF] flex items-center gap-2.5 text-xs text-[#2E2E2E] font-medium">
-          <span className="font-bold text-[#2E2E2E]">[]</span>
+          <span className="font-semibold text-[#2E2E2E]">[]</span>
           <span>Verified Phone OTP is required to protect your service &amp; payment records.</span>
         </div>
 
         {/* Error Alert */}
         {errorMsg && (
           <div role="alert" className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold flex items-start gap-2.5">
-            <span className="font-bold text-rose-600">[!]</span>
+            <span className="font-semibold text-rose-600">[!]</span>
             <span className="flex-1">{errorMsg}</span>
           </div>
         )}
@@ -292,7 +292,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         {/* Success Alert */}
         {successMsg && (
           <div role="status" className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-            <span className="font-bold text-emerald-600">[]</span>
+            <span className="font-semibold text-emerald-600">[]</span>
             <span>{successMsg}</span>
           </div>
         )}
@@ -301,7 +301,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         {step === 'phone' && (
           <form onSubmit={handleSendOtp} className="space-y-4" noValidate>
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-1">
                 Full Name (Optional)
               </label>
               <div className="relative">
@@ -320,7 +320,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-1">
                 Email (optional)
               </label>
               <div className="relative">
@@ -338,11 +338,11 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-1">
                 10-Digit Mobile Number *
               </label>
               <div className="flex rounded-lg border border-[#E0CEAF] bg-[#F5F5F7] focus-within:bg-[#FFFFFF] focus-within:border-[#0071E3] focus-within:ring-1 focus-within:ring-[#0071E3] transition-colors overflow-hidden">
-                <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#F5F5F7] border-r border-[#E0CEAF] text-xs font-bold text-[#2E2E2E] select-none shrink-0">
+                <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#F5F5F7] border-r border-[#E0CEAF] text-xs font-semibold text-[#2E2E2E] select-none shrink-0">
                   
 <svg className="w-3.5 h-3.5 text-[#2E2E2E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
   <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -369,7 +369,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   required
                   autoFocus
                   disabled={isLoading}
-                  className="w-full px-3.5 py-2.5 bg-transparent text-sm font-bold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none tracking-wide disabled:opacity-60"
+                  className="w-full px-3.5 py-2.5 bg-transparent text-sm font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none tracking-wide disabled:opacity-60"
                 />
               </div>
               <p className="mt-1.5 text-[11px] text-[#1D1D1F]">
@@ -386,7 +386,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             <button
               type="submit"
               disabled={isLoading || cleanPhoneDigits(phone).length !== 10}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm font-bold text-sm  transition-colors cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-sm font-semibold text-sm  transition-colors cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
@@ -410,7 +410,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   setSuccessMsg(null);
                   setResetSentMsg(null);
                 }}
-                className="text-xs text-[#2E2E2E] hover:underline font-bold cursor-pointer"
+                className="text-xs text-[#2E2E2E] hover:underline font-semibold cursor-pointer"
               >
                 Forgot password or email account recovery?
               </button>
@@ -423,8 +423,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
           <form onSubmit={handleVerifyOtp} className="space-y-4" noValidate>
             <div className="p-3 rounded-lg bg-[#F5F5F7] border border-[#E0CEAF] flex items-center justify-between text-xs">
               <div>
-                <span className="text-[#1D1D1F] block text-[10px] uppercase font-bold">Sent to:</span>
-                <span className="font-bold text-[#2E2E2E] text-sm">+91 {cleanPhoneDigits(phone)}</span>
+                <span className="text-[#1D1D1F] block text-[10px] uppercase font-semibold">Sent to:</span>
+                <span className="font-semibold text-[#2E2E2E] text-sm">+91 {cleanPhoneDigits(phone)}</span>
               </div>
               <button
                 type="button"
@@ -433,7 +433,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   setOtpCode('');
                   setErrorMsg(null);
                 }}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#2E2E2E] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#2E2E2E] hover:underline cursor-pointer"
               >
                 <span>&larr;</span>
                 <span>Edit Number</span>
@@ -441,7 +441,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-1">
                 6-Digit Verification Code *
               </label>
               <input
@@ -455,7 +455,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 maxLength={6}
                 required
                 disabled={isLoading}
-                className="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-lg border-2 border-[#E0CEAF] text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#0071E3] disabled:opacity-60"
+                className="w-full text-center tracking-[0.5em] text-2xl font-semibold px-4 py-3 rounded-lg border-2 border-[#E0CEAF] text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#0071E3] disabled:opacity-60"
               />
             </div>
 
@@ -472,7 +472,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 type="button"
                 onClick={handleResendOtp}
                 disabled={cooldownSeconds > 0 || isLoading}
-                className="inline-flex items-center gap-1 font-bold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-[#D2D2D7] disabled:no-underline disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 font-semibold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-[#D2D2D7] disabled:no-underline disabled:cursor-not-allowed"
               >
                 
                 <span>Resend OTP</span>
@@ -482,7 +482,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             <button
               type="submit"
               disabled={isLoading || otpCode.trim().length !== 6}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-[#2E2E2E] font-bold text-sm  transition-colors cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-[#2E2E2E] font-semibold text-sm  transition-colors cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isLoading ? (
                 <>
@@ -511,14 +511,14 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
             {resetSentMsg && (
               <div role="status" className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-                <span className="font-bold text-emerald-600">[]</span>
+                <span className="font-semibold text-emerald-600">[]</span>
                 <span>{resetSentMsg}</span>
               </div>
             )}
 
             {!resetSentMsg && (
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-1">
                   Registered Email Address *
                 </label>
                 <input
@@ -537,7 +537,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
               <button
                 type="submit"
                 disabled={isSendingReset || !forgotEmail.trim()}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-[#2E2E2E] font-bold text-sm transition-colors cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-[#2E2E2E] font-semibold text-sm transition-colors cursor-pointer min-h-[44px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSendingReset ? (
                   <span>Sending Recovery Link...</span>
@@ -556,7 +556,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   setSuccessMsg(null);
                   setResetSentMsg(null);
                 }}
-                className="inline-flex items-center gap-1 text-xs font-bold text-[#2E2E2E] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#2E2E2E] hover:underline cursor-pointer"
               >
                 <span>&larr;</span>
                 <span>Back to Mobile OTP Sign In</span>
@@ -576,6 +576,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     </div>
   );
 };
+
 
 
 

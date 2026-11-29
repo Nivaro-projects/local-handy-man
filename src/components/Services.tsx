@@ -107,10 +107,10 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 pb-8 border-b border-black/[0.06]">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#86868B] mb-3">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#86868B] mb-3">
               Electrical &amp; plumbing
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3">
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F] mb-3">
               Choose a repair category
             </h2>
             <p className="text-sm sm:text-base text-[#86868B] leading-relaxed">
@@ -160,10 +160,10 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
             >
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-2">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73] mb-2">
                     {service.number} &middot; {service.trade}
                   </p>
-                  <h3 className="text-xl sm:text-2xl font-bold text-[#1D1D1F]">{service.title}</h3>
+                  <h3 className="text-xl sm:text-2xl font-semibold text-[#1D1D1F]">{service.title}</h3>
                 </div>
                 <span className="text-xs font-semibold text-[#6E6E73] pt-1">
                   {service.trade === 'Electrical' ? 'EL' : 'PL'}
@@ -174,7 +174,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                 {service.description}
               </p>
 
-              <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-1">
+              <h4 className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73] mb-1">
                 Common repairs
               </h4>
               {renderProblemList(service.items, service.category)}
@@ -184,7 +184,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                 onClick={() =>
                   handleSelect(service.key, service.category, `${service.trade} problem`)
                 }
-                className="mt-7 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-[#0071E3] text-[#1D1D1F] border border-[#D2D2D7] font-bold text-sm hover:bg-[#0071E3]-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer min-h-[48px]"
+                className="mt-7 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-[#0071E3] text-[#1D1D1F] border border-[#D2D2D7] font-semibold text-sm hover:bg-[#0071E3]-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer min-h-[48px]"
               >
                 <span>{service.cta}</span>
                 <svg className="w-4 h-4 text-[#1D1D1F]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
@@ -209,6 +209,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
     </section>
   );
 };
+
 
 
 

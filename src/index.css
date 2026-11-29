@@ -14,9 +14,9 @@
     padding: 0;
     background-color: #F5F5F7;
     color: #1D1D1F;
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    -moz-osx-font-smoothing: grayscale;`n    text-rendering: optimizeLegibility;`n    font-feature-settings: "kern" 1, "liga" 1;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -66,6 +66,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+
 
 
 
