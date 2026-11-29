@@ -39,3 +39,5 @@ user_prompt_*.txt
 .env
 .env.*
 !.env.example
+
+.claude/
