@@ -2546,13 +2546,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </section>
           )}
 
-          {showCommissionModal && (
+          {adminTab === 'settings' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden mt-5">
+              <div className="p-5 border-b border-black/[0.06]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                  Technician Management
                 </h2>
                 <p className="text-xs text-[#86868B] mt-0.5">
                   Approve, block, or remove technicians from the platform.
                 </p>
               </div>
-
               <div className="p-5 space-y-4">
                 <div className="flex items-center gap-2 flex-wrap">
                   {(['All', 'Pending Approval', 'Approved', 'Blocked'] as const).map((f) => {
