@@ -43,7 +43,6 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician })
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-7">
-              <span className="h-2 w-2 rounded-full bg-[#34C759]" aria-hidden="true" />
             </div>
 
             <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-semibold tracking-[-0.035em] text-[#1D1D1F] leading-[1.05] mb-6">
