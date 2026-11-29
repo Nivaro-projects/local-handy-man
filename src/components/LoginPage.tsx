@@ -307,16 +307,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             {/* Error Message Alert */}
             {errorMsg && (
-              <div role="alert" className="mb-5 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <div role="alert" className="mb-5 p-3.5 rounded-2xl bg-[#FF3B30]/5 border border-[#FF3B30]/20 text-[#FF3B30] text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
+                <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0 mt-0.5" />
                 <span className="flex-1">{errorMsg}</span>
               </div>
             )}
 
             {/* Success Message Alert */}
             {successMsg && (
-              <div role="status" className="mb-5 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <div role="status" className="mb-5 p-3.5 rounded-2xl bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
+                <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0" />
                 <span className="flex-1">{successMsg}</span>
               </div>
             )}
@@ -477,8 +477,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 </div>
 
                 {resetSentMsg ? (
-                  <div role="status" className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-start gap-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <div role="status" className="p-4 rounded-2xl bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-[#34C759] shrink-0 mt-0.5" />
                     <span className="leading-relaxed">{resetSentMsg}</span>
                   </div>
                 ) : (

@@ -283,16 +283,16 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
         {/* Error Alert */}
         {errorMsg && (
-          <div role="alert" className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold flex items-start gap-2.5">
-            <span className="font-semibold text-rose-600">[!]</span>
+          <div role="alert" className="p-3.5 rounded-lg bg-[#FF3B30]/5 border border-[#FF3B30]/20 text-[#FF3B30] text-xs font-semibold flex items-start gap-2.5">
+            <span className="font-semibold text-[#FF3B30]">[!]</span>
             <span className="flex-1">{errorMsg}</span>
           </div>
         )}
 
         {/* Success Alert */}
         {successMsg && (
-          <div role="status" className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-            <span className="font-semibold text-emerald-600">[]</span>
+          <div role="status" className="p-3 rounded-lg bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs font-semibold flex items-center gap-2">
+            <span className="font-semibold text-[#34C759]">[]</span>
             <span>{successMsg}</span>
           </div>
         )}
@@ -510,8 +510,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
             </div>
 
             {resetSentMsg && (
-              <div role="status" className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-                <span className="font-semibold text-emerald-600">[]</span>
+              <div role="status" className="p-3.5 rounded-lg bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs font-semibold flex items-center gap-2">
+                <span className="font-semibold text-[#34C759]">[]</span>
                 <span>{resetSentMsg}</span>
               </div>
             )}

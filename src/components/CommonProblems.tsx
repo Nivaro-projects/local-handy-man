@@ -136,17 +136,17 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                       <span>{item.categoryType}</span>
                     </span>
 
-                    <div className="w-8 h-8 rounded-full bg-[#34C759]/10 flex items-center justify-center text-[#1D1D1F] group-hover:bg-amber-glow group-hover:text-[#1D1D1F] transition-colors">
+                    <div className="w-8 h-8 rounded-full bg-[#34C759]/10 flex items-center justify-center text-[#1D1D1F] group-hover:bg-[#FF9500] group-hover:text-[#1D1D1F] transition-colors">
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3.5 mb-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-cream border border-[#34C759]/20 text-[#1D1D1F] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#F5F5F7] border border-[#34C759]/20 text-[#1D1D1F] flex items-center justify-center shrink-0">
                       <Icon className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="text-base font-semibold text-[#1D1D1F] group-hover:text-amber-hover transition-colors">
+                      <h3 className="text-base font-semibold text-[#1D1D1F] group-hover:text-[#FF9500] transition-colors">
                         {item.title}
                       </h3>
                     </div>
@@ -159,7 +159,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
 
                 <div className="pt-4 mt-4 border-t border-[#34C759]/20/60 flex items-center justify-between text-xs font-semibold text-[#1D1D1F]">
                   <span className="text-[#34C759]">Quick Select</span>
-                  <span className="text-[#1D1D1F] group-hover:text-amber-hover group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                  <span className="text-[#1D1D1F] group-hover:text-[#FF9500] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
                     Pre-fill Form &rarr;
                   </span>
                 </div>

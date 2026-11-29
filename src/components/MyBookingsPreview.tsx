@@ -246,7 +246,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 </button>
                 <a
                   href="#booking"
-                  className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-white text-[#1D1D1F] border border-slate-500 font-semibold text-sm hover:bg-[#F5F5F7] hover:border-[#D2D2D7]/40 transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-white text-[#1D1D1F] border border-black/[0.12] font-semibold text-sm hover:bg-[#F5F5F7] hover:border-[#D2D2D7]/40 transition-colors min-h-[44px]"
                 >
                   Book New Service
                 </a>

@@ -391,8 +391,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
           </div>
 
           {recoveryError && (
-            <div role="alert" className="p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div role="alert" className="p-3.5 rounded-lg bg-[#FF3B30]/5 border border-[#FF3B30]/20 text-[#FF3B30] text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
+              <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0 mt-0.5" />
               <div className="space-y-2 flex-1">
                 <span>{recoveryError}</span>
                 {recoveryError.toLowerCase().includes('expired') && (
@@ -417,8 +417,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
           {recoverySuccess && (
             <div className="space-y-4">
-              <div role="status" className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div role="status" className="p-3.5 rounded-lg bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
+                <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{recoverySuccess}</span>
               </div>
               <button
@@ -440,7 +440,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             <form onSubmit={handleResetPasswordSubmit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-[#2E2E2E] mb-1">
-                  New Password <span className="text-rose-500">*</span>
+                  New Password <span className="text-[#FF3B30]">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -465,7 +465,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
               <div>
                 <label className="block text-xs font-semibold text-[#2E2E2E] mb-1">
-                  Confirm New Password <span className="text-rose-500">*</span>
+                  Confirm New Password <span className="text-[#FF3B30]">*</span>
                 </label>
                 <div className="relative">
                   <input
@@ -626,7 +626,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#1D1D1F]/20 hover:bg-rose-50 text-rose-800 font-semibold text-xs transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#1D1D1F]/20 hover:bg-[#FF3B30]/5 text-[#FF3B30] font-semibold text-xs transition-colors cursor-pointer"
               title="Log Out of Customer Account"
             >
               <LogOut className="w-4 h-4" />
@@ -642,8 +642,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
         
         {/* Notification Toast */}
         {notification && (
-          <div role="status" className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div role="status" className="p-3.5 rounded-lg bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
+            <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0" />
             <span>{notification}</span>
           </div>
         )}
@@ -787,13 +787,13 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                               : b.status === 'Assigned'
                               ? 'bg-[#1D1D1F]/10 text-[#2E2E2E] border-[#1D1D1F]/30'
                               : b.status === 'Cancelled'
-                              ? 'bg-rose-50 text-rose-900 border-rose-300'
+                              ? 'bg-[#FF3B30]/5 text-[#FF3B30] border-[#FF3B30]/30'
                               : 'bg-[#F5F5F7] text-[#1D1D1F] border-[#1D1D1F]/20'
                           }`}>
                             {b.status === 'Completed' && <CheckCircle2 className="w-3.5 h-3.5 text-[#34C759] shrink-0" />}
                             {(b.status === 'In Progress' || b.status === 'Accepted') && <Clock className="w-3.5 h-3.5 text-[#0071E3] shrink-0" />}
                             {b.status === 'Assigned' && <Calendar className="w-3.5 h-3.5 text-[#2E2E2E] shrink-0" />}
-                            {b.status === 'Cancelled' && <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
+                            {b.status === 'Cancelled' && <XCircle className="w-3.5 h-3.5 text-[#FF3B30] shrink-0" />}
                             {b.status === 'New' && <AlertCircle className="w-3.5 h-3.5 text-[#1D1D1F] shrink-0" />}
                             <span>{b.status}</span>
                           </span>
@@ -899,7 +899,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                                   <Star 
                                     className={`w-6 h-6 ${
                                       star <= activeStars 
-                                        ? 'text-amber-500 fill-amber-500' 
+                                        ? 'text-[#FF9500] fill-[#FF9500]' 
                                         : 'text-[#D2D2D7]'
                                     }`} 
                                   />
@@ -942,9 +942,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                               type="button"
                               onClick={() => handleCancelBooking(b.id)}
                               disabled={cancellingBookingId === b.id}
-                              className="inline-flex items-center gap-1 text-rose-700 hover:text-rose-900 hover:underline font-semibold transition-colors cursor-pointer disabled:opacity-50"
+                              className="inline-flex items-center gap-1 text-[#FF3B30] hover:text-[#FF3B30] hover:underline font-semibold transition-colors cursor-pointer disabled:opacity-50"
                             >
-                              <XCircle className="w-3.5 h-3.5 text-rose-600" />
+                              <XCircle className="w-3.5 h-3.5 text-[#FF3B30]" />
                               <span>{cancellingBookingId === b.id ? 'Cancelling...' : 'Cancel Request'}</span>
                             </button>
                           )}
@@ -989,8 +989,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               </div>
 
               {ticketError && (
-                <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <div role="alert" className="p-3 rounded-lg bg-[#FF3B30]/5 border border-[#FF3B30]/20 text-[#FF3B30] text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0" />
                   <span>{ticketError}</span>
                 </div>
               )}
@@ -1088,8 +1088,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               </div>
 
               {ticketLoadError && (
-                <div role="alert" className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-900 text-xs font-semibold flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                <div role="alert" className="p-3 rounded-lg bg-[#FF3B30]/5 border border-[#FF3B30]/20 text-[#FF3B30] text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0" />
                   <span>{ticketLoadError}</span>
                 </div>
               )}
@@ -1105,7 +1105,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
               {!isLoadingTickets && !ticketLoadError && customerTickets.length === 0 && (
                 <div className="bg-white rounded-2xl border-2 border-dashed border-[#E0CEAF] p-8 text-center space-y-2">
-                  <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto" />
+                  <CheckCircle2 className="w-10 h-10 text-[#34C759] mx-auto" />
                   <h4 className="text-sm font-semibold text-[#2E2E2E]">
                     No active support tickets
                   </h4>
@@ -1135,14 +1135,14 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                         {/* Accessible Status Indicator (icon + text + border) */}
                         <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase border ${
                           t.status === 'Resolved'
-                            ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                            ? 'bg-[#34C759]/5 text-[#34C759] border-[#34C759]/30'
                             : t.status === 'In Review'
-                            ? 'bg-amber-50 text-amber-900 border-amber-300'
-                            : 'bg-rose-50 text-rose-900 border-rose-300'
+                            ? 'bg-[#FF9500]/5 text-[#FF9500] border-[#FF9500]/30'
+                            : 'bg-[#FF3B30]/5 text-[#FF3B30] border-[#FF3B30]/30'
                         }`}>
-                          {t.status === 'Resolved' && <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />}
-                          {t.status === 'In Review' && <Clock className="w-3 h-3 text-amber-600 shrink-0" />}
-                          {t.status !== 'Resolved' && t.status !== 'In Review' && <AlertCircle className="w-3 h-3 text-rose-600 shrink-0" />}
+                          {t.status === 'Resolved' && <CheckCircle2 className="w-3 h-3 text-[#34C759] shrink-0" />}
+                          {t.status === 'In Review' && <Clock className="w-3 h-3 text-[#FF9500] shrink-0" />}
+                          {t.status !== 'Resolved' && t.status !== 'In Review' && <AlertCircle className="w-3 h-3 text-[#FF3B30] shrink-0" />}
                           <span>{t.status}</span>
                         </span>
                       </div>
@@ -1157,11 +1157,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       </div>
 
                       {t.resolutionNote && (
-                        <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs">
-                          <span className="font-semibold text-emerald-900 block mb-0.5">
+                        <div className="p-3 rounded-lg bg-[#34C759]/5 border border-[#34C759]/20 text-xs">
+                          <span className="font-semibold text-[#34C759] block mb-0.5">
                             Admin Resolution:
                           </span>
-                          <p className="text-emerald-800">
+                          <p className="text-[#34C759]">
                             {t.resolutionNote}
                           </p>
                         </div>
@@ -1201,7 +1201,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 <span className="px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#0071E3] text-[#2E2E2E] text-xs font-semibold flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-[#34C759]" />
                   <span>Verified Identity: {customer.displayId || customer.id}</span>
                 </span>
               </div>
@@ -1218,9 +1218,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
             {/* Error State */}
             {paymentError && (
-              <div role="alert" className="p-4 rounded-xl bg-rose-50 border border-rose-300 text-rose-900 text-xs sm:text-sm font-semibold flex items-center justify-between">
+              <div role="alert" className="p-4 rounded-xl bg-[#FF3B30]/5 border border-[#FF3B30]/30 text-[#FF3B30] text-xs sm:text-sm font-semibold flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                  <AlertCircle className="w-5 h-5 text-[#FF3B30] shrink-0" />
                   <span>{paymentError}</span>
                 </div>
                 <button
@@ -1239,7 +1239,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       }
                     }
                   }}
-                  className="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold hover:bg-rose-700 cursor-pointer"
+                  className="px-3 py-1.5 rounded-lg bg-[#FF3B30] text-white text-xs font-semibold hover:bg-[#D63027] cursor-pointer"
                 >
                   Retry
                 </button>
@@ -1285,19 +1285,19 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                         {/* Accessible Status Indicator (icon + text + border) */}
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${
                           p.status === 'Paid'
-                            ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
+                            ? 'bg-[#34C759]/5 text-[#34C759] border-[#34C759]/30'
                             : p.status === 'Refunded'
-                            ? 'bg-rose-50 text-rose-900 border-rose-300'
-                            : 'bg-amber-50 text-amber-900 border-amber-300'
+                            ? 'bg-[#FF3B30]/5 text-[#FF3B30] border-[#FF3B30]/30'
+                            : 'bg-[#FF9500]/5 text-[#FF9500] border-[#FF9500]/30'
                         }`}>
-                          {p.status === 'Paid' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />}
-                          {p.status === 'Refunded' && <AlertCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />}
-                          {p.status !== 'Paid' && p.status !== 'Refunded' && <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
+                          {p.status === 'Paid' && <CheckCircle2 className="w-3.5 h-3.5 text-[#34C759] shrink-0" />}
+                          {p.status === 'Refunded' && <AlertCircle className="w-3.5 h-3.5 text-[#FF3B30] shrink-0" />}
+                          {p.status !== 'Paid' && p.status !== 'Refunded' && <Clock className="w-3.5 h-3.5 text-[#FF9500] shrink-0" />}
                           <span>{p.status}</span>
                         </span>
 
                         {p.refundStatus && p.refundStatus !== 'None' && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border bg-purple-50 text-purple-900 border-purple-200">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border bg-[#0071E3]/5 text-[#0071E3] border-[#0071E3]/20">
                             Refund: {p.refundStatus} {p.refundAmount ? `(₹${p.refundAmount})` : ''}
                           </span>
                         )}
@@ -1341,7 +1341,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       <span className="text-[#1D1D1F]">
                         {p.notes || 'Verified Nivaro  Transaction'}
                       </span>
-                      <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                      <span className="text-[#34C759] font-semibold flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Server-Authorized Transaction Record</span>
                       </span>
@@ -1406,13 +1406,13 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       {/* Accessible Status Indicator (icon + text + border) */}
                       <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider border ${
                         inv.status === 'Paid'
-                          ? 'bg-emerald-50 text-emerald-900 border-emerald-300'
-                          : 'bg-amber-50 text-amber-900 border-amber-300'
+                          ? 'bg-[#34C759]/5 text-[#34C759] border-[#34C759]/30'
+                          : 'bg-[#FF9500]/5 text-[#FF9500] border-[#FF9500]/30'
                       }`}>
                         {inv.status === 'Paid' ? (
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                          <CheckCircle2 className="w-3.5 h-3.5 text-[#34C759] shrink-0" />
                         ) : (
-                          <Clock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                          <Clock className="w-3.5 h-3.5 text-[#FF9500] shrink-0" />
                         )}
                         <span>{inv.status}</span>
                       </span>
@@ -1453,7 +1453,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       <span className="text-[#1D1D1F]">
                         Customer ID: {customer.displayId || inv.customerId}
                       </span>
-                      <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                      <span className="text-[#34C759] font-semibold flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Authorized Official Receipt &bull; Nivaro </span>
                       </span>

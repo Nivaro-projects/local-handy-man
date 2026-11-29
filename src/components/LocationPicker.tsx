@@ -67,7 +67,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ onPick }) => {
       <div
         ref={containerRef}
         aria-label="Map: drag the pin or tap the map to set your service location"
-        className="h-64 w-full rounded-lg border border-slate-500 z-0"
+        className="h-64 w-full rounded-lg border border-black/[0.12] z-0"
       />
 
       <div className="mt-2 flex flex-wrap items-center gap-2">

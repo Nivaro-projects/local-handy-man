@@ -26,18 +26,18 @@ export const WhyUs: React.FC = () => {
   ];
 
   return (
-    <section id="about" className="py-16 md:py-24 bg-cream border-b border-sage-border scroll-mt-20">
+    <section id="about" className="py-16 md:py-24 bg-[#F5F5F7] border-b border-[#34C759]/20 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-walnut-deep text-xs font-semibold mb-3 border border-sage-border shadow-subtle">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#1D1D1F] text-xs font-semibold mb-3 border border-[#34C759]/20 shadow-subtle">
             <span>Our Service Principles</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-walnut-deep mb-4">
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F] mb-4">
             Why Nivaro?
           </h2>
-          <p className="text-base sm:text-lg text-walnut-medium">
+          <p className="text-base sm:text-lg text-[#6E6E73]">
             Nivaro is built on craftsmanship, fair community pricing, and reliable service right at your doorstep.
           </p>
         </div>
@@ -49,16 +49,16 @@ export const WhyUs: React.FC = () => {
             return (
               <div
                 key={pillar.title}
-                className="p-8 rounded-card border border-sage-border bg-white hover:border-amber-glow hover:shadow-hover transition-all duration-200 flex gap-5 items-start"
+                className="p-8 rounded-card border border-[#34C759]/20 bg-white hover:border-amber-glow hover:shadow-hover transition-all duration-200 flex gap-5 items-start"
               >
-                <div className="w-13 h-13 rounded-2xl bg-amber-cream border border-amber-glow/40 flex items-center justify-center text-walnut-deep shrink-0 shadow-subtle p-3">
-                  <Icon className="w-6 h-6 text-walnut-deep" aria-hidden="true" />
+                <div className="w-13 h-13 rounded-2xl bg-amber-cream border border-amber-glow/40 flex items-center justify-center text-[#1D1D1F] shrink-0 shadow-subtle p-3">
+                  <Icon className="w-6 h-6 text-[#1D1D1F]" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-semibold text-walnut-deep mb-2">
+                  <h3 className="text-xl font-semibold text-[#1D1D1F] mb-2">
                     {pillar.title}
                   </h3>
-                  <p className="text-sm text-walnut-medium leading-relaxed">
+                  <p className="text-sm text-[#6E6E73] leading-relaxed">
                     {pillar.description}
                   </p>
                 </div>

@@ -138,7 +138,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                   </a>
                   <a
                     href={`tel:${SITE.phone}`}
-                    className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3.5 text-sm sm:text-base font-semibold text-[#1D1D1F] border border-slate-500 hover:border-[#D2D2D7] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
+                    className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3.5 text-sm sm:text-base font-semibold text-[#1D1D1F] border border-black/[0.12] hover:border-[#D2D2D7] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
                   >
                     Call {SITE.phoneDisplay}
                   </a>
@@ -372,7 +372,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                 </a>
                 <a
                   href={`tel:${SITE.phone}`}
-                  className="inline-flex items-center justify-center rounded-lg border border-slate-400 px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:border-white hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
+                  className="inline-flex items-center justify-center rounded-lg border border-black/[0.12] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:border-white hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
                 >
                   {SITE.phoneDisplay}
                 </a>
