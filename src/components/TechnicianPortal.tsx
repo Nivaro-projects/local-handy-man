@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { 
   Wrench, 
   Phone, 
@@ -111,6 +111,10 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   const [isSendingReset, setIsSendingReset] = useState(false);
   const [resetSentMessage, setResetSentMessage] = useState<string | null>(null);
   const [forgotError, setForgotError] = useState<string | null>(null);
+
+  // Modal focus management
+  const forgotModalRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedElement = useRef<HTMLElement | null>(null);
 
   // Recovery Flow State (Supabase Auth)
   const [isRecoveryMode, setIsRecoveryMode] = useState(() => {
@@ -312,6 +316,49 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       return () => clearTimeout(timer);
     }
   }, [regOtpCooldown]);
+
+  // Modal focus management for password reset modal
+  useEffect(() => {
+    if (showForgotModal && forgotModalRef.current) {
+      // Store the previously focused element
+      previouslyFocusedElement.current = document.activeElement as HTMLElement;
+      
+      // Focus the first focusable element in the modal
+      const focusableElements = forgotModalRef.current.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      const firstElement = focusableElements[0];
+      firstElement?.focus();
+
+      // Trap focus within modal
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Tab') {
+          const focusableElements = forgotModalRef.current?.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          );
+          const firstElement = focusableElements?.[0];
+          const lastElement = focusableElements?.[focusableElements.length - 1];
+
+          if (e.shiftKey && document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement?.focus();
+          } else if (!e.shiftKey && document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement?.focus();
+          }
+        } else if (e.key === 'Escape') {
+          setShowForgotModal(false);
+        }
+      };
+
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        window.removeEventListener('keydown', handleKeyDown);
+        // Restore focus to the element that opened the modal
+        previouslyFocusedElement.current?.focus();
+      };
+    }
+  }, [showForgotModal]);
 
   // Handle Login via Password (Supabase Auth)
   const handleLoginSubmit = async (e: React.FormEvent) => {
@@ -1548,7 +1595,13 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
         {/* Password Reset Modal */}
         {showForgotModal && (
-          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div 
+            ref={forgotModalRef}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="forgot-modal-title"
+          >
             <div className="bg-white rounded-2xl border border-[#4A4A4A]/20 max-w-md w-full p-6 sm:p-8 space-y-5 shadow-lg animate-in fade-in zoom-in-95">
               
               <div className="flex items-start justify-between">
@@ -1557,7 +1610,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <KeyRound className="w-5 h-5 text-[#2E2E2E]" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="text-base font-bold text-[#2E2E2E]">
+                    <h3 id="forgot-modal-title" className="text-base font-bold text-[#2E2E2E]">
                       Reset Technician Password
                     </h3>
                     <p className="text-xs text-[#4A4A4A] font-medium">

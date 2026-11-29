@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
@@ -10,18 +10,21 @@ import { TrustSupport } from './components/TrustSupport';
 import { TechnicianJoinSection } from './components/TechnicianJoinSection';
 import { Footer } from './components/Footer';
 import { NotFound } from './components/NotFound';
-import { AdminDashboard } from './components/AdminDashboard';
-import { TechnicianPortal } from './components/TechnicianPortal';
-import { CustomerDashboard } from './components/CustomerDashboard';
 import { CustomerAuthModal } from './components/CustomerAuthModal';
 import { LoginPage } from './components/LoginPage';
 import { LegalPolicyModal, LegalPolicyTab } from './components/LegalPolicyModal';
 import { CookieBanner } from './components/CookieBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
 import { BookingFormData, ServiceCategory } from './types';
 import { authService } from './services/authService';
-import { ServicesCatalogPage } from './pages/ServicesCatalogPage';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
+
+// Lazy-load heavy components for better initial load performance
+const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
+const TechnicianPortal = lazy(() => import('./components/TechnicianPortal').then(m => ({ default: m.TechnicianPortal })));
+const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
+const ServicesCatalogPage = lazy(() => import('./pages/ServicesCatalogPage').then(m => ({ default: m.ServicesCatalogPage })));
 
 const HOME_SEO: SeoInput = {
   title: 'Electrician & Plumber at Your Doorstep | Nivaro Home Services',
@@ -219,34 +222,42 @@ export const AppContent: React.FC = () => {
   };
 
   if (isAdmin) {
-    return <AdminDashboard onBackToHome={handleGoHome} />;
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+        <AdminDashboard onBackToHome={handleGoHome} />
+      </Suspense>
+    );
   }
 
   if (isTechnician) {
     return (
-      <TechnicianPortal 
-        onBackToHome={handleGoHome} 
-        initialTab={technicianInitialTab} 
-      />
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+        <TechnicianPortal 
+          onBackToHome={handleGoHome} 
+          initialTab={technicianInitialTab} 
+        />
+      </Suspense>
     );
   }
 
   if (isCustomer || showCustomerDashboard) {
     return (
-      <CustomerDashboard
-        onBackToHome={() => {
-          setShowCustomerDashboard(false);
-          handleGoHome();
-        }}
-        onOpenBooking={() => {
-          setShowCustomerDashboard(false);
-          handleGoHome();
-          setTimeout(() => {
-            const el = document.getElementById('booking');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
-        }}
-      />
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+        <CustomerDashboard
+          onBackToHome={() => {
+            setShowCustomerDashboard(false);
+            handleGoHome();
+          }}
+          onOpenBooking={() => {
+            setShowCustomerDashboard(false);
+            handleGoHome();
+            setTimeout(() => {
+              const el = document.getElementById('booking');
+              if (el) el.scrollIntoView({ behavior: 'smooth' });
+            }, 100);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -275,12 +286,14 @@ export const AppContent: React.FC = () => {
   if (isServices) {
     return (
       <>
-        <ServicesCatalogPage
-          onSelectService={handleSelectServiceFromCatalog}
-          onOpenCustomerAuth={handleOpenCustomerLogin}
-          onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
-          onOpenPolicy={setActivePolicyTab}
-        />
+        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#E27D60] border-t-transparent" /></div>}>
+          <ServicesCatalogPage
+            onSelectService={handleSelectServiceFromCatalog}
+            onOpenCustomerAuth={handleOpenCustomerLogin}
+            onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+            onOpenPolicy={setActivePolicyTab}
+          />
+        </Suspense>
         <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
         <LegalPolicyModal
           isOpen={activePolicyTab !== null}
@@ -311,6 +324,9 @@ export const AppContent: React.FC = () => {
         onOpenCustomerAuth={handleOpenCustomerLogin}
         onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
       />
+
+      {/* Supabase Status Banner */}
+      <SupabaseStatusBanner />
 
       <main id="main-content" className="flex-grow">
         {/* Section 1: Hero */}

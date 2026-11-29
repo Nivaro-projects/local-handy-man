@@ -360,6 +360,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         const day = parseInt(parts[0], 10);
         const month = parseInt(parts[1], 10);
         const year = parseInt(parts[2], 10);
+        const currentYear = new Date().getFullYear();
         if (
           isNaN(day) || 
           isNaN(month) || 
@@ -368,16 +369,25 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           month > 12 || 
           day < 1 || 
           day > 31 || 
-          year < 2026
+          year < currentYear
         ) {
           newErrors.preferredDate = 'Please enter a valid calendar date in dd/mm/yyyy format.';
         } else {
-          const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const parsedDate = new Date(iso);
-          if (isNaN(parsedDate.getTime())) {
-            newErrors.preferredDate = 'Please enter a valid calendar date.';
-          } else if (iso < todayStr) {
-            newErrors.preferredDate = 'Date cannot be in the past. Please choose today or a future date.';
+          // Validate actual calendar date (e.g., 30/02, 31/04 are invalid)
+          const parsedDate = new Date(year, month - 1, day);
+          // Check if date components match (catches 30/02, 31/04, etc.)
+          if (
+            parsedDate.getFullYear() !== year ||
+            parsedDate.getMonth() !== month - 1 ||
+            parsedDate.getDate() !== day
+          ) {
+            newErrors.preferredDate = 'Please enter a valid calendar date (e.g., 30/02 is invalid).';
+          } else {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (parsedDate < today) {
+              newErrors.preferredDate = 'Date cannot be in the past. Please choose today or a future date.';
+            }
           }
         }
       }

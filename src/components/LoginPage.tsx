@@ -274,7 +274,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </div>
               <div className="leading-tight">
                 <span className="font-extrabold text-xs tracking-wider text-[#4A4A4A] uppercase block">
-                  Chirala, AP
+                  
                 </span>
                 <span className="text-[10px] font-bold text-[#4A4A4A]/80 uppercase tracking-wider block">
                   Home Services, Made Simple
