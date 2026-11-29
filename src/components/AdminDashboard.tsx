@@ -1058,17 +1058,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   // VIEW 2: AUTHENTICATED ADMIN DISPATCH DASHBOARD
   // =========================================================================
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex flex-col font-sans">
+    <div className="min-h-screen bg-gradient-to-br from-[#DCDCE0] via-[#EAEAEF] to-[#D6D6DC] text-[#1D1D1F] flex flex-col font-sans p-4 sm:p-6">
       {adminUser?.isDemo && (
-        <div className="bg-[#FF9500] text-[#1D1D1F] text-xs font-semibold px-4 py-2 text-center flex items-center justify-center gap-2 shadow-sm">
-          <Sparkles className="w-4 h-4 text-[#1D1D1F] shrink-0" />
+        <div className="bg-[#FF9500] text-[#1D1D1F] text-xs font-semibold px-4 py-2 text-center flex items-center justify-center gap-2 shadow-sm rounded-2xl mb-4">
           <span>LOCAL DEV DEMO SANDBOX: Logged in with isolated test admin identity. Real Supabase production data is isolated.</span>
         </div>
       )}
       
-      {/* Top Admin Header */}
-      <header className="bg-[#F5F5F7] text-[#1D1D1F] border-b border-black/[0.06] py-4 px-4 sm:px-8 sticky top-0 z-30 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="rounded-[34px] bg-white/45 backdrop-blur-2xl saturate-150 border border-white/80 shadow-[0_32px_80px_rgba(0,0,0,0.08)] p-5 sm:p-7 flex-1">
+        {/* Top Admin Header */}
+        <header className="flex items-center justify-between mb-6">
           
           <div className="flex items-center gap-3">
             {/* Official Nivaro Wordmark on Dark Backing */}
@@ -2039,6 +2038,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         </div>
       )}
 
+      </div>
     </div>
   );
 };
