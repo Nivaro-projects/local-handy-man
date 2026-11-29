@@ -14,10 +14,11 @@ Current dispatch neighbourhoods: Paparajuthota, Perala, Kothapeta, Srinivas Colo
 ## Booking
 
 - [Book a service](https://nivaro.in/#booking): choose electrical or plumbing, pick a date and neighbourhood, then confirm contact details.
-- Phone: +91 94912 42781
+- Phone: 
 - Email: contact@nivaro.in
 - Standard hours: Monday to Sunday, 8:00 AM to 7:30 PM
 
 ## Notes
 
 Technicians register on the platform and are reviewed and approved by the Nivaro team before taking bookings. Labour and replacement parts are quoted on site; customers settle directly with the technician after the job.
+

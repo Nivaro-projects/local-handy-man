@@ -321,7 +321,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     if (!formData.phoneNumber.trim()) {
       newErrors.phoneNumber = 'Please enter a 10-digit Indian mobile number.';
     } else if (!isValidIndianMobile(formData.phoneNumber)) {
-      newErrors.phoneNumber = 'Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9 (e.g. 9491242781 or +91 94912 42781).';
+      newErrors.phoneNumber = 'Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9 (e.g. 9491242781 or ).';
     }
 
     // 3. Service Category
@@ -449,7 +449,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       const technicalFailure = /row-level security|permission denied|jwt|fetch|network/i.test(msg);
       setSubmissionError(
         technicalFailure
-          ? 'We could not save this request just now. Please try again, or call +91 94912 42781 and the desk will take the details by phone.'
+          ? 'We could not save this request just now. Please try again, or call  and the desk will take the details by phone.'
           : msg
       );
     } finally {
@@ -617,10 +617,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <div className="text-xs text-slate-600 shrink-0">
             <p className="font-bold text-navy">Prefer to book by phone?</p>
             <a
-              href="tel:+919491242781"
+              href="tel:"
               className="mt-0.5 inline-block text-sm font-bold text-navy underline decoration-gold decoration-2 underline-offset-2 hover:decoration-navy transition-colors"
             >
-              +91 94912 42781
+              
             </a>
             <p className="mt-1">Daily, 8:00 AM &ndash; 7:30 PM</p>
           </div>
@@ -827,11 +827,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {/* Direct Call & Action Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <a
-                  href="tel:+919491242781"
+                  href="tel:"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-navy text-white border border-slate-200 hover:border-gold text-sm font-bold transition-colors min-h-[44px]"
                 >
                   <IconPhone />
-                  <span>Call Support: +91 94912 42781</span>
+                  <span>Call Support: </span>
                 </a>
 
                 <button
@@ -998,7 +998,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     id="phoneNumber"
                     name="phoneNumber"
                     autoComplete="tel"
-                    placeholder="e.g. 9491242781 or +91 94912 42781"
+                    placeholder="e.g. 9491242781 or "
                     value={formData.phoneNumber}
                     onChange={(e) => {
                       setFormData({ ...formData, phoneNumber: e.target.value });
@@ -1495,4 +1495,5 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     </section>
   );
 };
+
 

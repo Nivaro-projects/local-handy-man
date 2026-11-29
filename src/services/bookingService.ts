@@ -191,7 +191,7 @@ class BookingService {
 
     if (this.simulateFailure) {
       throw new Error(
-        'Simulated network error: Unable to reach dispatch service. Please check your connection or call us directly at +91 94912 42781.'
+        'Simulated network error: Unable to reach dispatch service. Please check your connection or call us directly at .'
       );
     }
 
@@ -1114,4 +1114,5 @@ class BookingService {
 }
 
 export const bookingService = new BookingService();
+
 

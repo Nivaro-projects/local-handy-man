@@ -95,10 +95,10 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
             <p className="text-xs text-[#86868B] mt-6 leading-relaxed">
               Need assistance joining? Call the coordinator desk at{' '}
               <a
-                href="tel:+919491242781"
+                href="tel:"
                 className="font-bold text-[#1D1D1F] hover:text-[#1D1D1F]/80 underline decoration-gold decoration-2 underline-offset-2"
               >
-                +91 94912 42781
+                
               </a>
             </p>
           </div>
@@ -108,5 +108,6 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
     </section>
   );
 };
+
 
 

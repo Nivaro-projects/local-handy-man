@@ -5,8 +5,8 @@ export const SITE = {
   name: 'Nivaro',
   legalName: 'Nivaro / CLR Services',
   url: 'https://nivaro.in',
-  phone: '+919491242781',
-  phoneDisplay: '+91 94912 42781',
+  phone: '',
+  phoneDisplay: '',
   email: 'contact@nivaro.in',
   country: 'IN',
   logoPath: '/brand/nivaro-logo.png',
@@ -190,4 +190,6 @@ export function useSeo(seo: SeoInput | null): void {
     if (next) applySeo(next);
   }, [serialized]);
 }
+
+
 

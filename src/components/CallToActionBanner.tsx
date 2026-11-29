@@ -54,12 +54,12 @@ export const CallToActionBanner: React.FC = () => {
 
           <div className="shrink-0 w-full md:w-auto flex flex-col sm:flex-row gap-3.5">
             <a
-              href="tel:+919491242781"
+              href="tel:"
               style={{ backgroundColor: '#E59838', color: '#4A251D', borderColor: '#4A251D' }}
               className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border-2 font-extrabold text-base hover:brightness-105 transition-all shadow-subtle min-h-[44px]"
             >
               <Phone className="w-5 h-5 text-walnut-deep" aria-hidden="true" />
-              <span>+91 94912 42781</span>
+              <span></span>
             </a>
 
             <a
@@ -77,5 +77,6 @@ export const CallToActionBanner: React.FC = () => {
     </section>
   );
 };
+
 
 

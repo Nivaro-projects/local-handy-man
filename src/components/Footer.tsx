@@ -160,11 +160,11 @@ export const Footer: React.FC<FooterProps> = ({
                 <div>
                   <span className="text-xs text-[#86868B] block">Telephone Helpline</span>
                   <a 
-                    href="tel:+919491242781" 
+                    href="tel:" 
                     className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 font-bold transition-colors"
                     title="Call Nivaro directly"
                   >
-                    +91 94912 42781
+                    
                   </a>
                 </div>
               </li>
@@ -259,5 +259,6 @@ export const Footer: React.FC<FooterProps> = ({
     </footer>
   );
 };
+
 
 

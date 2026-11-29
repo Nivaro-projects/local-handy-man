@@ -57,10 +57,10 @@ export const TrustSupport: React.FC = () => {
                 Support desk
               </p>
               <a
-                href="tel:+919491242781"
+                href="tel:"
                 className="block text-xl font-extrabold text-[#1D1D1F] hover:text-[#1D1D1F]/80 transition-colors"
               >
-                +91 94912 42781
+                
               </a>
               <a
                 href="mailto:contact@nivaro.in"
@@ -85,7 +85,7 @@ export const TrustSupport: React.FC = () => {
               </dl>
 
               <a
-                href="tel:+919491242781"
+                href="tel:"
                 className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-[#1D1D1F] text-white font-bold text-sm hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy min-h-[44px]"
               >
                 Call the support desk
@@ -122,5 +122,6 @@ export const TrustSupport: React.FC = () => {
     </section>
   );
 };
+
 
 

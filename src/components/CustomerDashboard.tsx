@@ -1072,8 +1072,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 <p className="font-bold">Need Immediate Help?</p>
                 <p className="text-[#1D1D1F]">
                   Call Nivaro  Helpline directly at{' '}
-                  <a href="tel:+919491242781" className="font-bold underline text-[#2E2E2E]">
-                    +91 94912 42781
+                  <a href="tel:" className="font-bold underline text-[#2E2E2E]">
+                    
                   </a>.
                 </p>
               </div>
@@ -1469,5 +1469,6 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     </div>
   );
 };
+
 
 

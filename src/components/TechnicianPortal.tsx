@@ -1764,8 +1764,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Nivaro Operations Contact */}
           <div className="p-3.5 rounded-xl bg-[#F5F5F7] border border-[#1D1D1F]/20 text-xs text-[#2E2E2E]">
             <span>Need prompt assistance? Contact Nivaro Operations directly at </span>
-            <a href="tel:+919491242781" className="font-bold text-[#2E2E2E] hover:underline">
-              +91 94912 42781
+            <a href="tel:" className="font-bold text-[#2E2E2E] hover:underline">
+              
             </a>
           </div>
 
@@ -2585,3 +2585,4 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 };
 
 export default TechnicianPortal;
+
