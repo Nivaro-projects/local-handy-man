@@ -2449,8 +2449,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 <button
                   type="button"
                   disabled={isSavingProfile}
-                  onClick={() => {
-                    if (!profileName.trim()) {
+                  onClick={async () => {
                       setNotification('Username must not be empty.');
                       setTimeout(() => setNotification(null), 3000);
                       return;
