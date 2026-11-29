@@ -1146,7 +1146,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </button>
           </div>
 
-        </div>
       </header>
 
       {/* Main Content Area */}
