@@ -324,7 +324,7 @@ class AuthService {
           errMsg.includes('provider is disabled')
         ) {
           throw new Error(
-            'SMS provider is not configured in Supabase. Please enable Phone provider & Twilio/SMS gateway in Supabase Dashboard (Auth > Providers > Phone). (Local developers can click Quick Demo Login on localhost).'
+            'SMS provider is not configured in Supabase. Please enable Phone provider & Twilio/SMS gateway in Supabase Dashboard (Auth > Providers > Phone).'
           );
         }
         throw new Error(error.message);
@@ -972,7 +972,7 @@ class AuthService {
 
     if (!isSupabaseConfigured()) {
       throw new Error(
-        'Supabase credentials not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local to log in. (Local developers can click "Quick Demo Login" on localhost).'
+        'Supabase credentials not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.local to log in.'
       );
     }
 

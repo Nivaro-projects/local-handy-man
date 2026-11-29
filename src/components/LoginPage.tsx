@@ -4,9 +4,8 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Loader2, 
-  ShieldCheck, 
-  Phone, 
-  Sparkles
+  ShieldCheck,
+  Phone
 } from 'lucide-react';
 import { authService, ConfirmationResult } from '../services/authService';
 import { customerService } from '../services/customerService';
@@ -32,7 +31,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   // Async & Feedback States
   const [isLoading, setIsLoading] = useState(false);
-  const [isDemoLoading, setIsDemoLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
@@ -223,31 +221,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setErrorMsg(msg);
     } finally {
       setIsSendingReset(false);
-    }
-  };
-
-  /**
-   * Quick Demo Login for instant testing
-   */
-  const handleQuickDemoLogin = () => {
-    setErrorMsg(null);
-    setIsDemoLoading(true);
-    try {
-      customerService.loginDemoCustomer();
-      setSuccessMsg('Logged into Demo Sandbox! Redirecting to dashboard...');
-      setTimeout(() => {
-        setIsDemoLoading(false);
-        if (onLoginSuccess) {
-          onLoginSuccess();
-        } else {
-          window.history.pushState({}, '', '/customer');
-          window.dispatchEvent(new PopStateEvent('popstate'));
-        }
-      }, 500);
-    } catch (err: unknown) {
-      setIsDemoLoading(false);
-      const msg = err instanceof Error ? err.message : 'Demo login failed.';
-      setErrorMsg(msg);
     }
   };
 
@@ -563,37 +536,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </form>
             )}
 
-            {/* Divider: Thin line with "or continue with" text in center */}
-            <div className="relative my-6">
-              <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                <div className="w-full border-t border-[#4A4A4A]/20" />
-              </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-4 text-[#4A4A4A] font-bold tracking-wider select-none">
-                  or continue with
-                </span>
-              </div>
-            </div>
-
-            {/* Alternate Action: Quick Demo Login Button */}
-            <button
-              type="button"
-              onClick={handleQuickDemoLogin}
-              disabled={isDemoLoading || isLoading}
-              className="w-full py-3.5 px-6 rounded-full border border-[#4A4A4A]/25 bg-white hover:bg-[#FAF3E7] active:bg-[#F5E6CC] text-[#2E2E2E] font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-60"
-            >
-              {isDemoLoading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin text-[#2E2E2E]" />
-                  <span>Loading Demo Account...</span>
-                </>
-              ) : (
-                <>
-                  <Sparkles className="w-4 h-4 text-[#E27D60]" />
-                  <span>Quick Demo Login</span>
-                </>
-              )}
-            </button>
           </div>
 
           {/* Bottom Link: Need a repair? Book a service */}

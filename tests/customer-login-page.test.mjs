@@ -13,8 +13,7 @@
  *    - Heading "Welcome back!" and descriptive subtext.
  *    - 10-digit mobile number input with +91 country code prefix and numeric filtering.
  *    - Primary CTA: "Send Login Code (OTP)".
- *    - Thin line divider with "or continue with" in the center.
- *    - "Quick Demo Login" button connecting to customerService.loginDemoCustomer().
+ *    - Demo login button removed; no "or continue with" divider.
  *    - Bottom link: "Need a repair? Book a service" linking to #booking.
  * 4. Right column visual showcase:
  *    - Rounded aesthetic container with soft Sage Green tint (#EEF3EF).
@@ -149,12 +148,12 @@ async function runLoginTests() {
     'LoginPage features "Send Login Code (OTP)" primary button text'
   );
   assert(
-    loginContent.includes('or continue with'),
-    'LoginPage replicates divider with "or continue with" text'
+    !loginContent.includes('or continue with'),
+    'LoginPage no longer shows the orphaned "or continue with" divider'
   );
   assert(
-    loginContent.includes('Quick Demo Login'),
-    'LoginPage features "Quick Demo Login" alternate action button'
+    !loginContent.includes('Quick Demo Login'),
+    'LoginPage no longer exposes the "Quick Demo Login" button'
   );
   assert(
     loginContent.includes('Need a repair?') && loginContent.includes('Book a service'),
@@ -203,8 +202,8 @@ async function runLoginTests() {
     'authService.ts exposes loginDemoCustomer()'
   );
   assert(
-    loginContent.includes('customerService.loginDemoCustomer()'),
-    'LoginPage invokes customerService.loginDemoCustomer() upon Quick Demo Login click'
+    !loginContent.includes('customerService.loginDemoCustomer()'),
+    'LoginPage no longer invokes the demo login service'
   );
 
   console.log(`\n${BOLD}${GREEN}========================================================================${RESET}`);
