@@ -105,8 +105,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician })
             <dl className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               {[
                 { label: 'Pricing', value: 'On-site quote before work' },
-                { label: 'Payment', value: 'Cash or UPI after completion' },
-                { label: 'Support', value: 'Daily, 8:00 AM - 7:30 PM' },
+                { label: 'Support', value: 'Daily, 8:00 AM – 7:30 PM' },
               ].map((item) => (
                 <div
                   key={item.label}

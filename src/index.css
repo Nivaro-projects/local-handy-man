@@ -24,7 +24,7 @@
     font-weight: 700;
   }
 
-  /* Dual-tone focus ring: navy reads on white, gold halo reads on dark surfaces */
+  /* Dual-tone focus ring: Apple system blue on white surfaces */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
@@ -66,6 +66,7 @@
     scroll-behavior: auto !important;
   }
 }
+
 
 
 
