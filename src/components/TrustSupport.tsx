@@ -35,58 +35,58 @@ const FAQS = [
 
 export const TrustSupport: React.FC = () => {
   return (
-    <section id="help" className="py-16 md:py-20 bg-white border-b border-slate-200">
+    <section id="help" className="py-16 md:py-20 bg-white border-b border-black/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
 
           {/* Left: heading and support details */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-600 mb-3">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#86868B] mb-3">
               Help and support
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3">
               Questions, answered.
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-8">
+            <p className="text-sm sm:text-base text-[#86868B] leading-relaxed mb-8">
               The details below match how bookings actually work. If something is still unclear, the
               local desk is a phone call away.
             </p>
 
-            <div className="border-t border-slate-300 pt-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
+            <div className="border-t border-black/[0.08] pt-6">
+              <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
                 Support desk
               </p>
               <a
                 href="tel:+919491242781"
-                className="block text-xl font-extrabold text-navy hover:text-navy/80 transition-colors"
+                className="block text-xl font-extrabold text-[#1D1D1F] hover:text-[#1D1D1F]/80 transition-colors"
               >
                 +91 94912 42781
               </a>
               <a
                 href="mailto:contact@nivaro.in"
-                className="mt-1 inline-block text-sm font-semibold text-slate-600 underline decoration-gold decoration-2 underline-offset-4 hover:text-navy transition-colors"
+                className="mt-1 inline-block text-sm font-semibold text-[#86868B] underline decoration-gold decoration-2 underline-offset-4 hover:text-[#1D1D1F] transition-colors"
               >
                 contact@nivaro.in
               </a>
 
               <dl className="mt-6 space-y-3 text-sm">
-                <div className="flex justify-between gap-4 border-t border-slate-200 pt-3">
-                  <dt className="text-slate-600">Hours</dt>
-                  <dd className="font-semibold text-navy text-right">Daily, 8:00 AM &ndash; 7:30 PM</dd>
+                <div className="flex justify-between gap-4 border-t border-black/[0.06] pt-3">
+                  <dt className="text-[#86868B]">Hours</dt>
+                  <dd className="font-semibold text-[#1D1D1F] text-right">Daily, 8:00 AM &ndash; 7:30 PM</dd>
                 </div>
-                <div className="flex justify-between gap-4 border-t border-slate-200 pt-3">
-                  <dt className="text-slate-600">Dispatch area</dt>
-                  <dd className="font-semibold text-navy text-right"></dd>
+                <div className="flex justify-between gap-4 border-t border-black/[0.06] pt-3">
+                  <dt className="text-[#86868B]">Dispatch area</dt>
+                  <dd className="font-semibold text-[#1D1D1F] text-right"></dd>
                 </div>
-                <div className="flex justify-between gap-4 border-t border-slate-200 pt-3">
-                  <dt className="text-slate-600">Booking changes</dt>
-                  <dd className="font-semibold text-navy text-right">Free before dispatch</dd>
+                <div className="flex justify-between gap-4 border-t border-black/[0.06] pt-3">
+                  <dt className="text-[#86868B]">Booking changes</dt>
+                  <dd className="font-semibold text-[#1D1D1F] text-right">Free before dispatch</dd>
                 </div>
               </dl>
 
               <a
                 href="tel:+919491242781"
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-navy text-white font-bold text-sm hover:bg-navy-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy min-h-[44px]"
+                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-[#1D1D1F] text-white font-bold text-sm hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy min-h-[44px]"
               >
                 Call the support desk
               </a>
@@ -94,13 +94,13 @@ export const TrustSupport: React.FC = () => {
           </div>
 
           {/* Right: native FAQ accordion */}
-          <div className="lg:col-span-7 border-t border-slate-300">
+          <div className="lg:col-span-7 border-t border-black/[0.08]">
             {FAQS.map((faq) => (
-              <details key={faq.question} className="group border-b border-slate-200">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-bold text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-navy [&::-webkit-details-marker]:hidden">
+              <details key={faq.question} className="group border-b border-black/[0.06]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-bold text-[#1D1D1F] focus:outline-none focus-visible:ring-2 focus-visible:ring-navy [&::-webkit-details-marker]:hidden">
                   <span>{faq.question}</span>
                   <svg
-                    className="h-4 w-4 shrink-0 text-navy transition-transform group-open:rotate-45"
+                    className="h-4 w-4 shrink-0 text-[#1D1D1F] transition-transform group-open:rotate-45"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -110,7 +110,7 @@ export const TrustSupport: React.FC = () => {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
                   </svg>
                 </summary>
-                <p className="pb-5 pr-8 text-sm text-slate-600 leading-relaxed">
+                <p className="pb-5 pr-8 text-sm text-[#86868B] leading-relaxed">
                   {faq.answer}
                 </p>
               </details>
@@ -122,4 +122,5 @@ export const TrustSupport: React.FC = () => {
     </section>
   );
 };
+
 

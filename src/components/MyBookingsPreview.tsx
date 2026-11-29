@@ -13,36 +13,36 @@ const renderStatusBadge = (status: BookingStatus) => {
   switch (status) {
     case 'New':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-slate-100 text-navy border border-slate-300">
-          <span className="w-2 h-2 rounded-full bg-navy" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-slate-100 text-[#1D1D1F] border border-black/[0.08]">
+          <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>New Request</span>
         </span>
       );
     case 'Contacted':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-white text-navy border border-navy/30">
-          <span className="w-2 h-2 rounded-full bg-navy" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
+          <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>Contacted</span>
         </span>
       );
     case 'Assigned':
     case 'Accepted':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-navy text-gold border border-navy">
-          <span className="w-2 h-2 rounded-full bg-gold" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-[#1D1D1F] text-gold border border-[#D2D2D7]">
+          <span className="w-2 h-2 rounded-full bg-[#0071E3]" />
           <span>Technician Assigned</span>
         </span>
       );
     case 'In Progress':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-extrabold bg-gold text-navy border-2 border-navy">
-          <span className="w-2 h-2 rounded-full bg-navy" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-extrabold bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7]">
+          <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>In Progress</span>
         </span>
       );
     case 'Completed':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-white text-navy border border-navy/30">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
           <span className="w-2 h-2 rounded-full bg-[#2D6A3A]" />
           <span>Completed</span>
         </span>
@@ -56,7 +56,7 @@ const renderStatusBadge = (status: BookingStatus) => {
       );
     default:
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-bold bg-slate-100 text-[#1D1D1F] border border-black/[0.06]">
           <span>{status}</span>
         </span>
       );
@@ -102,18 +102,18 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
   }, [customer]);
 
   return (
-    <section id="my-bookings" className="py-16 md:py-20 bg-slate-50 border-b border-slate-200">
+    <section id="my-bookings" className="py-16 md:py-20 bg-slate-50 border-b border-black/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
         <div className="max-w-2xl mb-10">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
+          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
             Customer portal
           </p>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3">
             My bookings
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#86868B] leading-relaxed">
             Track active repair requests and review service history for your home.
           </p>
         </div>
@@ -122,24 +122,24 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
         <div className="max-w-3xl">
           {customer ? (
             /* Logged-in Customer View */
-            <div className="border border-slate-200 bg-white p-6 sm:p-8 text-left">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-5 border-b border-slate-200 gap-2">
+            <div className="border border-black/[0.06] bg-white p-6 sm:p-8 text-left">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-5 border-b border-black/[0.06] gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-full bg-navy border border-navy flex items-center justify-center text-gold text-xs font-bold">
+                  <div className="w-8 h-8 rounded-full bg-[#1D1D1F] border border-[#D2D2D7] flex items-center justify-center text-gold text-xs font-bold">
                     {customer.fullName.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-navy">
+                    <h3 className="text-sm font-bold text-[#1D1D1F]">
                       Logged in as {customer.fullName}
                     </h3>
-                    <p className="text-xs text-slate-600">{customer.phoneNumber}</p>
+                    <p className="text-xs text-[#86868B]">{customer.phoneNumber}</p>
                   </div>
                 </div>
 
                 <button
                   type="button"
                   onClick={onOpenCustomerDashboard}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-navy underline decoration-gold decoration-2 underline-offset-2 hover:text-navy/80 underline cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:text-[#1D1D1F]/80 underline cursor-pointer transition-colors"
                 >
                   <span>Open Full Dashboard</span>
                   <span>&rarr;</span>
@@ -149,11 +149,11 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
               {bookings.length > 0 ? (
                 /* Compact Active/Recent Bookings List */
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#6E6E73]">
                     Active &amp; recent requests ({bookings.length})
                   </p>
 
-                  <div className="mt-2 border-t border-slate-200 divide-y divide-slate-200">
+                  <div className="mt-2 border-t border-black/[0.06] divide-y divide-slate-200">
                     {bookings.slice(0, 3).map((booking) => (
                       <div
                         key={booking.id}
@@ -161,16 +161,16 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-bold text-navy">
+                            <span className="text-xs font-bold text-[#1D1D1F]">
                               {booking.id}
                             </span>
-                            <span className="text-xs font-medium text-slate-600">&bull;</span>
-                            <span className="text-xs font-semibold text-navy">
+                            <span className="text-xs font-medium text-[#86868B]">&bull;</span>
+                            <span className="text-xs font-semibold text-[#1D1D1F]">
                               {booking.serviceCategory}
                             </span>
                           </div>
 
-                          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-[#86868B]">
                             <span>Date: {booking.preferredDate}</span>
                             <span>&bull;</span>
                             <span>Slot: {booking.timeSlot.split(' ')[0]}</span>
@@ -179,7 +179,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                           </div>
 
                           {booking.assignedTechnicianName && (
-                            <p className="text-[11px] text-navy font-medium pt-1">
+                            <p className="text-[11px] text-[#1D1D1F] font-medium pt-1">
                               Assigned: {booking.assignedTechnicianName} {booking.assignedTechnicianPhone ? `(${booking.assignedTechnicianPhone})` : ''}
                             </p>
                           )}
@@ -196,14 +196,14 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenCustomerDashboard}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-navy hover:bg-navy-raised text-white font-bold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-bold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] cursor-pointer"
                     >
                       <span>Manage All Bookings</span>
                     </button>
 
                     <a
                       href="#booking"
-                      className="text-xs font-semibold text-navy underline decoration-gold decoration-2 underline-offset-2 hover:text-navy/80"
+                      className="text-xs font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:text-[#1D1D1F]/80"
                     >
                       + Book another repair
                     </a>
@@ -212,15 +212,15 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
               ) : (
                 /* No bookings yet state */
                 <div className="text-center py-6">
-                  <h4 className="text-sm font-bold text-navy mb-1">
+                  <h4 className="text-sm font-bold text-[#1D1D1F] mb-1">
                     No active bookings found
                   </h4>
-                  <p className="text-xs text-slate-600 max-w-sm mx-auto mb-4">
+                  <p className="text-xs text-[#86868B] max-w-sm mx-auto mb-4">
                     You haven&apos;t submitted any service requests yet. Book electrical or plumbing repair for your home below.
                   </p>
                   <a
                     href="#booking"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-navy hover:bg-navy-raised text-white font-bold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px]"
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-bold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px]"
                   >
                     <span>Book a Service</span>
                   </a>
@@ -229,24 +229,24 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
             </div>
           ) : (
             /* Logged-out Visitor Prompt */
-            <div className="border border-slate-200 bg-white p-8 text-center">
-              <h3 className="text-lg font-bold text-navy mb-2">
+            <div className="border border-black/[0.06] bg-white p-8 text-center">
+              <h3 className="text-lg font-bold text-[#1D1D1F] mb-2">
                 Have an existing booking?
               </h3>
-              <p className="text-sm text-slate-600 max-w-md mx-auto mb-6">
+              <p className="text-sm text-[#86868B] max-w-md mx-auto mb-6">
                 Sign in with your mobile number to view active bookings and service history.
               </p>
               <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <button
                   type="button"
                   onClick={onOpenCustomerAuth}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-navy hover:bg-navy-raised text-white font-bold text-sm shadow-sm transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-bold text-sm shadow-sm transition-colors cursor-pointer min-h-[44px]"
                 >
                   <span>Sign In</span>
                 </button>
                 <a
                   href="#booking"
-                  className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-white text-navy border border-slate-500 font-semibold text-sm hover:bg-slate-100 hover:border-navy/40 transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-white text-[#1D1D1F] border border-slate-500 font-semibold text-sm hover:bg-slate-100 hover:border-[#D2D2D7]/40 transition-colors min-h-[44px]"
                 >
                   Book New Service
                 </a>
@@ -259,4 +259,5 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
     </section>
   );
 };
+
 
