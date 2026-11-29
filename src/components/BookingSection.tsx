@@ -46,11 +46,6 @@ const IconRotate = () => (
     <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
   </svg>
 );
-const IconStar = ({ className }: { className?: string }) => (
-  <svg className={className || "w-4 h-4 text-gold"} fill="currentColor" stroke="#192A56" strokeWidth="1" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
-  </svg>
-);
 import { 
   BookingFormData, 
   BookingFormErrors, 
@@ -60,6 +55,7 @@ import {
   ServiceCategory, 
   TimeSlot 
 } from '../types';
+import { LocationPicker } from './LocationPicker';
 import { bookingService } from '../services/bookingService';
 import { customerService } from '../services/customerService';
 
@@ -84,14 +80,6 @@ const TIME_SLOTS: TimeSlot[] = [
 
 const STATUS_ORDER: BookingStatus[] = ['New', 'Contacted', 'Assigned', 'Completed'];
 
-const RATING_DESCRIPTIONS: Record<number, string> = {
-  1: 'Basic / Standard expectation',
-  2: 'Fair attention needed',
-  3: 'Standard domestic service',
-  4: 'High priority inspection',
-  5: 'Top priority & prompt craftsman resolution',
-};
-
 const ERROR_FIELD_IDS: Partial<Record<keyof BookingFormErrors, string>> = {
   fullName: 'fullName',
   phoneNumber: 'phoneNumber',
@@ -101,7 +89,6 @@ const ERROR_FIELD_IDS: Partial<Record<keyof BookingFormErrors, string>> = {
   description: 'description',
   preferredDate: 'preferredDate',
   timeSlot: 'timeSlot',
-  serviceRating: 'serviceRating-1',
   consent: 'consentAgreed',
 };
 
@@ -198,7 +185,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [activeBooking, setActiveBooking] = useState<BookingRecord | null>(null);
   const [showToast, setShowToast] = useState(false);
-  const [hoverRating, setHoverRating] = useState<number | null>(null);
   const [simulateFailureToggle] = useState(false);
 
   const [selectedProblemKey, setSelectedProblemKey] = useState<string>(() => {
@@ -402,12 +388,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       newErrors.timeSlot = 'Please select a preferred time slot.';
     }
 
-    // 9. Service Rating
-    if (!formData.serviceRating || formData.serviceRating < 1 || formData.serviceRating > 5) {
-      newErrors.serviceRating = 'Please select a service priority from 1 to 5 stars.';
-    }
-
-    // 10. Required Privacy Consent
+    // 9. Required Privacy Consent
     if (!consentAgreed) {
       newErrors.consent = 'Please agree to share your contact details for technician coordination to proceed.';
     }
@@ -562,7 +543,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     },
     {
       label: 'Visit preference',
-      complete: Boolean(formData.preferredDate.trim() && formData.timeSlot && formData.serviceRating > 0),
+      complete: Boolean(formData.preferredDate.trim() && formData.timeSlot),
     },
   ];
 
@@ -573,10 +554,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       label: 'Preferred visit',
       value:
         [formData.preferredDate.trim(), formData.timeSlot].filter(Boolean).join(' · ') || 'Not selected',
-    },
-    {
-      label: 'Priority',
-      value: formData.serviceRating > 0 ? `${formData.serviceRating} of 5 stars` : 'Not selected',
     },
   ];
 
@@ -817,24 +794,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <IconClock />
                     {activeBooking.timeSlot}
                   </span>
-                </div>
-
-                <div className="sm:col-span-2">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                    Service Priority
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <div className="flex text-gold">
-                      {[...Array(5)].map((_, i) => (
-                        <IconStar key={i} 
-                          className={`w-4 h-4 ${i < activeBooking.serviceRating ? 'fill-gold text-gold' : 'text-slate-500/40'}`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-xs font-bold text-navy">
-                      {activeBooking.serviceRating} / 5 stars &bull; {RATING_DESCRIPTIONS[activeBooking.serviceRating]}
-                    </span>
-                  </div>
                 </div>
 
                 <div className="sm:col-span-2 pt-2 border-t border-slate-200">
@@ -1218,6 +1177,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 >
                   House / Street Address / Landmark <span className="text-red-900" aria-hidden="true">*</span>
                 </label>
+
+                <LocationPicker
+                  onPick={(address) => {
+                    setFormData({ ...formData, address });
+                    if (errors.address) setErrors({ ...errors, address: undefined });
+                  }}
+                />
+
                 <input
                   type="text"
                   id="address"
@@ -1230,7 +1197,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   }}
                   aria-invalid={errors.address ? 'true' : 'false'}
                   aria-describedby={errors.address ? 'address-error' : undefined}
-                  className={`w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
+                  className={`mt-3 w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                     errors.address 
                       ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
                       : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
@@ -1297,7 +1264,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
               </div>
 
-              {/* Step 3: Preferred Date, Time & Priority */}
+              {/* Step 3: Preferred Date & Time */}
               <div className="border-t border-slate-200 pt-6">
                 <div className="flex items-start gap-3 mb-5">
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold" aria-hidden="true">
@@ -1419,8 +1386,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {(formData.serviceCategory ||
                 formData.neighborhood ||
                 formData.preferredDate ||
-                formData.timeSlot ||
-                formData.serviceRating > 0) && (
+                formData.timeSlot) && (
               <div className="border border-slate-200 bg-slate-50 p-4 sm:p-5">
                 <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
                   Your request at a glance
@@ -1445,72 +1411,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
               )}
 
-              {/* 9. Interactive 1-to-5 Star Service Rating / Priority */}
-              <div className="border-t border-slate-200 pt-5">
-                <p id="serviceRating-label" className="block text-sm font-bold text-navy mb-1">
-                  Service priority <span className="text-red-900" aria-hidden="true">*</span>
-                </p>
-                <p id="serviceRating-hint" className="text-xs text-slate-500 mb-3">
-                  How urgent is this repair? 1 is standard, 5 is top priority.
-                </p>
-
-                <div
-                  role="group"
-                  aria-labelledby="serviceRating-label"
-                  aria-describedby={errors.serviceRating ? 'serviceRating-error' : 'serviceRating-hint'}
-                  className="flex flex-wrap items-center gap-2"
-                >
-                  <div 
-                    className="flex items-center gap-1.5 cursor-pointer"
-                    onMouseLeave={() => setHoverRating(null)}
-                  >
-                    {[1, 2, 3, 4, 5].map((starVal) => {
-                      const isFilled = (hoverRating !== null ? hoverRating : formData.serviceRating) >= starVal;
-                      return (
-                        <button
-                          key={starVal}
-                          id={`serviceRating-${starVal}`}
-                          type="button"
-                          onClick={() => {
-                            setFormData({ ...formData, serviceRating: starVal });
-                            if (errors.serviceRating) setErrors({ ...errors, serviceRating: undefined });
-                          }}
-                          onMouseEnter={() => setHoverRating(starVal)}
-                          className="p-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-lg transition-colors hover:bg-slate-100 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
-                          aria-label={`Select ${starVal} out of 5 stars`}
-                          aria-pressed={formData.serviceRating === starVal}
-                        >
-                          <IconStar className={`w-6 h-6 transition-colors ${
-                              isFilled ? 'fill-gold text-gold' : 'text-navy/25'
-                            }`} 
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {formData.serviceRating > 0 ? (
-                    <span className="text-xs font-bold text-navy ml-2">
-                      {formData.serviceRating} / 5 stars &bull;{' '}
-                      <span className="text-navy font-semibold">
-                        {RATING_DESCRIPTIONS[formData.serviceRating] || 'Standard'}
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="text-xs font-medium text-slate-500 ml-2">
-                      Select a priority from 1 to 5
-                    </span>
-                  )}
-                </div>
-
-                {errors.serviceRating && (
-                  <p id="serviceRating-error" className="mt-1.5 text-xs text-red-900 font-semibold">
-                    {errors.serviceRating}
-                  </p>
-                )}
-              </div>
-
-              {/* 10. Required Privacy & Technician Coordination Consent */}
+              {/* 9. Required Privacy & Technician Coordination Consent */}
               <div className="border-t border-slate-200 pt-5">
                 <div className="flex items-start gap-3">
                   <input

@@ -254,6 +254,36 @@ runTest('Customer completely custom description is never overwritten by problem 
 });
 
 // --------------------------------------------------------------------------
+// SUITE 4: SERVICE LOCATION MAP & PRIORITY REMOVAL
+// --------------------------------------------------------------------------
+console.log('\nSuite 4: Service Location Map & Priority Removal');
+
+runTest('LocationPicker.tsx renders a draggable pin and reverse geocodes it', () => {
+  const picker = fs.readFileSync(path.resolve('src/components/LocationPicker.tsx'), 'utf-8');
+  assert.ok(picker.includes('draggable: true'), 'map marker must be draggable');
+  assert.ok(picker.includes('nominatim.openstreetmap.org/reverse'), 'pin must reverse geocode');
+  assert.ok(picker.includes("marker.on('dragend'"), 'dragging the pin must trigger a lookup');
+  assert.ok(picker.includes('onPick(detected)'), 'detected address must be handed back to the form');
+});
+
+runTest('BookingSection renders LocationPicker for the address field', () => {
+  const bookingContent = fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
+  assert.ok(bookingContent.includes("from './LocationPicker'"), 'BookingSection must import LocationPicker');
+  assert.ok(bookingContent.includes('<LocationPicker'), 'BookingSection must render LocationPicker');
+  assert.ok(
+    bookingContent.includes('setFormData({ ...formData, address })'),
+    'picked address must fill the address field'
+  );
+});
+
+runTest('Booking form no longer asks for a service priority rating', () => {
+  const bookingContent = fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
+  assert.ok(!bookingContent.includes('Service Priority'), 'priority summary must be removed');
+  assert.ok(!bookingContent.includes('serviceRating: starVal'), 'priority star selector must be removed');
+  assert.ok(!bookingContent.includes('RATING_DESCRIPTIONS'), 'priority descriptions must be removed');
+});
+
+// --------------------------------------------------------------------------
 // SUMMARY
 // --------------------------------------------------------------------------
 console.log('\n========================================================================');
