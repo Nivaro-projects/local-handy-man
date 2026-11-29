@@ -139,7 +139,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [profileName, setProfileName] = useState<string>(adminUser?.displayName || '');
   const [profilePhone, setProfilePhone] = useState<string>('');
   const [profileEmail, setProfileEmail] = useState<string>(adminUser?.email || '');
-  const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false); // search toggle
+  const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false);
   useEffect(() => {
     if (adminUser) {
       setProfileName(adminUser.displayName || '');
