@@ -41,16 +41,13 @@ export const HowItWorks: React.FC = () => {
 
             <div className="space-y-3 border-t border-black/[0.06] pt-5 text-[13px] text-[#86868B]">
               <p className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#34C759]" aria-hidden="true" />
-                No advance booking or platform deposit.
+                                No advance booking or platform deposit.
               </p>
               <p className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#34C759]" aria-hidden="true" />
-                Pay the technician directly by cash or UPI after the work.
+                                Pay the technician directly by cash or UPI after the work.
               </p>
               <p className="flex items-start gap-2.5">
-                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#34C759]" aria-hidden="true" />
-                Cancel free of charge before a technician is dispatched.
+                                Cancel free of charge before a technician is dispatched.
               </p>
             </div>
 
@@ -91,6 +88,7 @@ export const HowItWorks: React.FC = () => {
     </section>
   );
 };
+
 
 
 

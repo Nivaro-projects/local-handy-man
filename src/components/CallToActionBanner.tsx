@@ -41,13 +41,13 @@ export const CallToActionBanner: React.FC = () => {
               className="flex flex-wrap gap-4 text-xs sm:text-sm font-semibold"
             >
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#34C759]" /> Quick turnaround
+                Quick turnaround
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#34C759]" /> On-site estimates before work begins
+                On-site estimates before work begins
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-[#34C759]" /> Experienced local professionals
+                Experienced local professionals
               </span>
             </div>
           </div>
@@ -77,6 +77,7 @@ export const CallToActionBanner: React.FC = () => {
     </section>
   );
 };
+
 
 
 
