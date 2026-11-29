@@ -135,8 +135,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [inviteLink, setInviteLink] = useState<string>('');
   const [inviteCopied, setInviteCopied] = useState<boolean>(false);
   const [inviteLoading, setInviteLoading] = useState<boolean>(false);
-  const [showSearch, setShowSearch] = useState<boolean>(false); // search toggle
-  const [techMgmtSearch, setTechMgmtSearch] = useState<string>('');
+  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const [profileName, setProfileName] = useState<string>(adminUser?.displayName || '');
+  const [profilePhone, setProfilePhone] = useState<string>('');
+  const [profileEmail, setProfileEmail] = useState<string>(adminUser?.email || '');
+  const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false); // search toggle
+  useEffect(() => {
+    if (adminUser) {
+      setProfileName(adminUser.displayName || '');
+      setProfileEmail(adminUser.email || '');
+    }
+  }, [adminUser?.uid]);
   const [techMgmtFilter, setTechMgmtFilter] = useState<'All' | 'Pending Approval' | 'Approved' | 'Blocked'>('All');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -2390,6 +2399,94 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
           {adminTab === 'settings' && (
             <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
+              <div className="p-5 border-b border-black/[0.06]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                  Profile Information
+                </h2>
+                <p className="text-xs text-[#86868B] mt-0.5">
+                  Update your admin account details.
+                </p>
+              </div>
+              <div className="p-5 space-y-4">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5">
+                    Username
+                  </label>
+                  <input
+                    type="text"
+                    value={profileName}
+                    onChange={(e) => setProfileName(e.target.value)}
+                    className="w-full px-4 py-3 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5">
+                    Phone Number
+                  </label>
+                  <input
+                    type="tel"
+                    value={profilePhone}
+                    onChange={(e) => setProfilePhone(e.target.value)}
+                    className="w-full px-4 py-3 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5">
+                    Email ID
+                  </label>
+                  <input
+                    type="email"
+                    value={profileEmail}
+                    onChange={(e) => setProfileEmail(e.target.value)}
+                    className="w-full px-4 py-3 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                  />
+                </div>
+                <button
+                  type="button"
+                  disabled={isSavingProfile}
+                  onClick={() => {
+                    if (!profileName.trim()) {
+                      setNotification('Username must not be empty.');
+                      setTimeout(() => setNotification(null), 3000);
+                      return;
+                    }
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!emailRegex.test(profileEmail.trim())) {
+                      setNotification('Please enter a valid email address.');
+                      setTimeout(() => setNotification(null), 3000);
+                      return;
+                    }
+                    const phoneRegex = /^[0-9+\-\s()]{7,15}$/;
+                    if (profilePhone.trim() && !phoneRegex.test(profilePhone.trim())) {
+                      setNotification('Please enter a valid phone number.');
+                      setTimeout(() => setNotification(null), 3000);
+                      return;
+                    }
+                    setIsSavingProfile(true);
+                    setAdminUser((prev) =>
+                      prev ? { ...prev, displayName: profileName.trim(), email: profileEmail.trim() } : prev
+                    );
+                    setNotification('Profile updated successfully.');
+                    setTimeout(() => setNotification(null), 3000);
+                    setIsSavingProfile(false);
+                  }}
+                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-xs font-medium shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {isSavingProfile ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Saving...</span>
+                    </>
+                  ) : (
+                    <span>Save Changes</span>
+                  )}
+                </button>
+              </div>
+            </section>
+          )}
+
+          {adminTab === 'settings' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden mt-5">
               <div className="p-5 border-b border-black/[0.06]">
                 <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
                   Invite New Admin
