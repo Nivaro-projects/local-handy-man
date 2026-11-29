@@ -25,6 +25,7 @@ const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m =
 const TechnicianPortal = lazy(() => import('./components/TechnicianPortal').then(m => ({ default: m.TechnicianPortal })));
 const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
 const ServicesCatalogPage = lazy(() => import('./pages/ServicesCatalogPage').then(m => ({ default: m.ServicesCatalogPage })));
+const AcceptInvitePage = lazy(() => import('./pages/AcceptInvitePage').then(m => ({ default: m.AcceptInvitePage })));
 
 const HOME_SEO: SeoInput = {
   title: 'Electrician & Plumber at Your Doorstep | Nivaro Home Services',
@@ -136,6 +137,9 @@ export const AppContent: React.FC = () => {
 
   // Determine if on the public services catalog route
   const isServices = currentPath === '/services' || currentPath === '/services/';
+
+  // Determine if on accept-invite route
+  const isAcceptInvite = currentPath === '/accept-invite' || currentPath === '/accept-invite/';
 
   // Determine if on admin route
   const isAdmin = 
@@ -280,6 +284,14 @@ export const AppContent: React.FC = () => {
           }, 100);
         }}
       />
+    );
+  }
+
+  if (isAcceptInvite) {
+    return (
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
+        <AcceptInvitePage onBackToHome={handleGoHome} />
+      </Suspense>
     );
   }
 

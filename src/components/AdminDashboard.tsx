@@ -48,6 +48,7 @@ import { bookingService } from '../services/bookingService';
 import { technicianService } from '../services/technicianService';
 import { supportService } from '../services/supportService';
 import { authService, isSupabaseConfigured } from '../services/authService';
+import { bffFetch } from '../lib/bffClient';
 
 export interface AdminDashboardProps {
   onBackToHome?: () => void;
@@ -107,7 +108,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [tempCommRate, setTempCommRate] = useState<number>(commissionConfig.rate);
 
   const [adminTab, setAdminTab] = useState<
-    'overview' | 'bookings' | 'technicians' | 'support' | 'financials'
+    'overview' | 'bookings' | 'technicians' | 'support' | 'financials' | 'settings'
   >('overview');
 
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
@@ -131,7 +132,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   const [assignSelections, setAssignSelections] = useState<Record<string, string>>({});
 
-  const [showSearch, setShowSearch] = useState<boolean>(false);
+  const [inviteLink, setInviteLink] = useState<string>('');
+  const [inviteCopied, setInviteCopied] = useState<boolean>(false);
+  const [inviteLoading, setInviteLoading] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(5);
@@ -506,6 +509,32 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     supportService.resetToZero();
     setNotification('All session records reset to 0.');
     setTimeout(() => setNotification(null), 3000);
+  };
+
+  const handleGenerateInvite = async () => {
+    setInviteLoading(true);
+    try {
+      const res = await bffFetch<{ url: string }>('/admin/invite-generate', { method: 'POST' });
+      setInviteLink(res.url);
+      setInviteCopied(false);
+    } catch (err) {
+      setNotification(err instanceof Error ? err.message : 'Failed to generate invite link.');
+      setTimeout(() => setNotification(null), 4000);
+    } finally {
+      setInviteLoading(false);
+    }
+  };
+
+  const handleCopyInvite = async () => {
+    if (!inviteLink) return;
+    try {
+      await navigator.clipboard.writeText(inviteLink);
+      setInviteCopied(true);
+      setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      setNotification('Could not copy link.');
+      setTimeout(() => setNotification(null), 3000);
+    }
   };
 
   const handleNavigateToHome = () => {
@@ -1104,6 +1133,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   label: 'Financials',
                   icon: <DollarSign className="w-4 h-4" strokeWidth={1.75} />,
                 },
+                {
+                  id: 'settings',
+                  label: 'Settings',
+                  icon: <Settings className="w-4 h-4" strokeWidth={1.75} />,
+                },
               ].map((item) => {
                 const isActive = adminTab === item.id;
                 return (
@@ -1112,7 +1146,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     type="button"
                     onClick={() =>
                       setAdminTab(
-                        item.id as 'overview' | 'bookings' | 'technicians' | 'support' | 'financials'
+                        item.id as 'overview' | 'bookings' | 'technicians' | 'support' | 'financials' | 'settings'
                       )
                     }
                     className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer ${
@@ -2314,6 +2348,64 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   </table>
                 </div>
               )}
+            </section>
+          )}
+
+          {adminTab === 'settings' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
+              <div className="p-5 border-b border-black/[0.06]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                  Invite New Admin
+                </h2>
+                <p className="text-xs text-[#86868B] mt-0.5">
+                  Generate a single-use link to invite a new administrator. The link expires in 48 hours.
+                </p>
+              </div>
+              <div className="p-5 space-y-4">
+                <button
+                  type="button"
+                  onClick={handleGenerateInvite}
+                  disabled={inviteLoading}
+                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-xs font-medium shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {inviteLoading ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Generating...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                      <span>Generate Invite Link</span>
+                    </>
+                  )}
+                </button>
+
+                {inviteLink && (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      readOnly
+                      value={inviteLink}
+                      className="flex-1 h-10 px-4 rounded-full bg-[#F5F5F7] border border-black/[0.08] text-xs text-[#1D1D1F] focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleCopyInvite}
+                      className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-white border border-black/[0.08] hover:bg-[#F5F5F7] text-[#1D1D1F] text-xs font-medium transition-colors cursor-pointer"
+                    >
+                      {inviteCopied ? (
+                        <>
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <span>Copy Link</span>
+                      )}
+                    </button>
+                  </div>
+                )}
+              </div>
             </section>
           )}
 
