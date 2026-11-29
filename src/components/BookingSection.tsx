@@ -568,28 +568,28 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   ];
 
   return (
-    <section id="booking" className="py-16 md:py-20 bg-white border-b border-slate-200 relative">
+    <section id="booking" className="py-16 md:py-20 bg-white border-b border-black/[0.06] relative">
       
       {/* Toast Notification */}
       {showToast && activeBooking && (
         <div 
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-white text-navy p-4 rounded-xl border border-slate-200 flex items-start gap-3 animate-in slide-in-from-bottom-5 duration-300 shadow-xl"
+          className="fixed bottom-6 right-6 z-50 max-w-sm w-full bg-white text-[#1D1D1F] p-4 rounded-xl border border-black/[0.06] flex items-start gap-3 animate-in slide-in-from-bottom-5 duration-300 shadow-xl"
         >
-          <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center shrink-0 text-navy mt-0.5">
+          <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center shrink-0 text-[#1D1D1F] mt-0.5">
             <IconCheck />
           </div>
           <div className="flex-1 text-left">
-            <h4 className="text-sm font-bold text-navy">Service Request Received</h4>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <h4 className="text-sm font-bold text-[#1D1D1F]">Service Request Received</h4>
+            <p className="text-xs text-[#6E6E73] mt-0.5">
               Ref #{activeBooking.id}: Our local coordinator will contact {activeBooking.fullName} shortly.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setShowToast(false)}
-            className="text-slate-500 hover:text-navy p-1 rounded-md text-xs cursor-pointer"
+            className="text-[#6E6E73] hover:text-[#1D1D1F] p-1 rounded-md text-xs cursor-pointer"
             aria-label="Dismiss notification"
           >
             ✕
@@ -600,25 +600,25 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8 pb-6 border-b border-slate-200">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8 pb-6 border-b border-black/[0.06]">
           <div className="max-w-2xl">
-            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-600 mb-2">
+            <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#86868B] mb-2">
               <IconMapPin />
               Local dispatch
             </p>
-            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-2">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-2">
               Book a service
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-[#86868B] leading-relaxed">
               Tell us what needs fixing. Our local desk calls to coordinate the visit with an
               approved technician on your preferred date.
             </p>
           </div>
-          <div className="text-xs text-slate-600 shrink-0">
-            <p className="font-bold text-navy">Prefer to book by phone?</p>
+          <div className="text-xs text-[#86868B] shrink-0">
+            <p className="font-bold text-[#1D1D1F]">Prefer to book by phone?</p>
             <a
               href="tel:"
-              className="mt-0.5 inline-block text-sm font-bold text-navy underline decoration-gold decoration-2 underline-offset-2 hover:decoration-navy transition-colors"
+              className="mt-0.5 inline-block text-sm font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-navy transition-colors"
             >
               
             </a>
@@ -627,7 +627,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         </div>
 
         {/* Form or Confirmation Card */}
-        <div className="bg-white border border-slate-200 p-5 sm:p-8">
+        <div className="bg-white border border-black/[0.06] p-5 sm:p-8">
           
           {activeBooking ? (
             /* Confirmation State with Visual Status Tracker */
@@ -635,38 +635,38 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               
               {/* Banner */}
               <div 
-                className="p-5 border-l-4 border-gold bg-slate-50 text-navy flex items-start gap-4"
+                className="p-5 border-l-4 border-[#0071E3] bg-[#F5F5F7] text-[#1D1D1F] flex items-start gap-4"
               >
-                <div className="w-12 h-12 rounded-xl bg-navy text-gold border border-navy flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-12 h-12 rounded-xl bg-[#1D1D1F] text-gold border border-[#D2D2D7] flex items-center justify-center shrink-0 shadow-xs">
                   <IconCheck />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span 
-                      className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-gold text-navy"
+                      className="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-[#0071E3] text-[#1D1D1F]"
                     >
                       Status: {activeBooking.status}
                     </span>
-                    <span className="text-xs font-semibold text-slate-500">
-                      Booking Reference: <strong className="text-navy font-bold">{activeBooking.id}</strong>
+                    <span className="text-xs font-semibold text-[#6E6E73]">
+                      Booking Reference: <strong className="text-[#1D1D1F] font-bold">{activeBooking.id}</strong>
                     </span>
                   </div>
-                  <h3 className="text-xl font-bold text-navy">
+                  <h3 className="text-xl font-bold text-[#1D1D1F]">
                     Request Confirmed for {activeBooking.fullName}!
                   </h3>
-                  <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                    We will call you on <strong className="text-navy">{activeBooking.phoneNumber}</strong> to confirm technician dispatch for {activeBooking.neighborhood}.
+                  <p className="text-xs sm:text-sm text-[#86868B] mt-1">
+                    We will call you on <strong className="text-[#1D1D1F]">{activeBooking.phoneNumber}</strong> to confirm technician dispatch for {activeBooking.neighborhood}.
                   </p>
                 </div>
               </div>
 
               {/* Visual Status Tracker */}
-              <div className="border border-slate-200 p-5">
+              <div className="border border-black/[0.06] p-5">
                 <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-navy">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-[#1D1D1F]">
                     Booking Progress Tracker
                   </h4>
-                  <span className="text-xs text-slate-500 font-semibold">
+                  <span className="text-xs text-[#6E6E73] font-semibold">
                     Current Step: {activeBooking.status}
                   </span>
                 </div>
@@ -683,15 +683,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <div 
                           className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 transition-colors ${
                             isCurrent
-                              ? 'bg-gold text-navy ring-2 ring-gold-active font-black'
+                              ? 'bg-[#0071E3] text-[#1D1D1F] ring-2 ring-gold-active font-black'
                               : isCompleted
-                              ? 'bg-navy text-white'
-                              : 'bg-white border-2 border-slate-500 text-slate-500'
+                              ? 'bg-[#1D1D1F] text-white'
+                              : 'bg-white border-2 border-slate-500 text-[#6E6E73]'
                           }`}
                         >
                           {isCompleted ? '✓' : idx + 1}
                         </div>
-                        <span className={`text-[11px] ${isCurrent ? 'text-navy font-black underline decoration-gold decoration-2 underline-offset-2' : 'text-slate-500'}`}>
+                        <span className={`text-[11px] ${isCurrent ? 'text-[#1D1D1F] font-black underline decoration-gold decoration-2 underline-offset-2' : 'text-[#6E6E73]'}`}>
                           {step}
                         </span>
                       </div>
@@ -700,8 +700,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </div>
 
                 {/* Simulated status transitions, kept out of the primary flow */}
-                <details className="mt-4 pt-3 border-t border-slate-200">
-                  <summary className="cursor-pointer list-none text-[11px] font-semibold text-slate-500 hover:text-navy">
+                <details className="mt-4 pt-3 border-t border-black/[0.06]">
+                  <summary className="cursor-pointer list-none text-[11px] font-semibold text-[#6E6E73] hover:text-[#1D1D1F]">
                     Demo: simulate booking status changes
                   </summary>
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -712,8 +712,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         onClick={() => handleTransitionStatus(s)}
                         className={`text-[10px] font-bold px-2 py-1 rounded-md border transition-colors cursor-pointer ${
                           activeBooking.status === s
-                            ? 'bg-gold text-navy border-gold'
-                            : 'bg-white text-navy border-slate-500 hover:bg-slate-100'
+                            ? 'bg-[#0071E3] text-[#1D1D1F] border-[#0071E3]'
+                            : 'bg-white text-[#1D1D1F] border-slate-500 hover:bg-[#F5F5F7]'
                         }`}
                       >
                         Set {s}
@@ -735,92 +735,92 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
 
               {/* Data Summary Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-t border-slate-200 pt-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm border-t border-black/[0.06] pt-6">
                 <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Customer Name
                   </span>
-                  <span className="font-bold text-navy flex items-center gap-2">
+                  <span className="font-bold text-[#1D1D1F] flex items-center gap-2">
                     <IconUser />
                     {activeBooking.fullName}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Contact Mobile
                   </span>
-                  <span className="font-bold text-navy flex items-center gap-2">
+                  <span className="font-bold text-[#1D1D1F] flex items-center gap-2">
                     <IconPhone />
                     {activeBooking.phoneNumber}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Service Category
                   </span>
-                  <span className="font-bold text-navy flex items-center gap-2">
+                  <span className="font-bold text-[#1D1D1F] flex items-center gap-2">
                     <IconWrench />
                     {activeBooking.serviceCategory}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Locality
                   </span>
-                  <span className="font-bold text-navy flex items-center gap-2">
+                  <span className="font-bold text-[#1D1D1F] flex items-center gap-2">
                     <IconMapPin />
                     {activeBooking.neighborhood}
                   </span>
                 </div>
 
                 <div className="sm:col-span-2">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Specific House / Street Address / Landmark
                   </span>
-                  <span className="font-medium text-slate-700 flex items-start gap-2 bg-white p-3 rounded-lg border border-slate-200">
+                  <span className="font-medium text-[#1D1D1F] flex items-start gap-2 bg-white p-3 rounded-lg border border-black/[0.06]">
                     <IconHome />
                     {activeBooking.address}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Preferred Date (DD/MM/YYYY)
                   </span>
-                  <span className="font-bold text-navy flex items-center gap-2">
+                  <span className="font-bold text-[#1D1D1F] flex items-center gap-2">
                     <IconCalendar />
                     {activeBooking.preferredDate}
                   </span>
                 </div>
 
                 <div>
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Preferred Time Slot
                   </span>
-                  <span className="font-bold text-navy flex items-center gap-2">
+                  <span className="font-bold text-[#1D1D1F] flex items-center gap-2">
                     <IconClock />
                     {activeBooking.timeSlot}
                   </span>
                 </div>
 
-                <div className="sm:col-span-2 pt-2 border-t border-slate-200">
-                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
+                <div className="sm:col-span-2 pt-2 border-t border-black/[0.06]">
+                  <span className="text-xs font-bold text-[#6E6E73] uppercase tracking-wider block mb-1">
                     Problem Summary
                   </span>
-                  <p className="font-medium text-slate-700 bg-white p-3.5 rounded-xl border border-slate-200 text-xs sm:text-sm leading-relaxed">
+                  <p className="font-medium text-[#1D1D1F] bg-white p-3.5 rounded-xl border border-black/[0.06] text-xs sm:text-sm leading-relaxed">
                     {activeBooking.description}
                   </p>
                 </div>
               </div>
 
               {/* Session Notice */}
-              <div className="p-4 border-l-2 border-navy bg-slate-50 text-slate-700 text-xs leading-relaxed flex items-start gap-3">
-                <span className="text-xs font-bold text-navy">[i]</span>
+              <div className="p-4 border-l-2 border-[#D2D2D7] bg-[#F5F5F7] text-[#1D1D1F] text-xs leading-relaxed flex items-start gap-3">
+                <span className="text-xs font-bold text-[#1D1D1F]">[i]</span>
                 <div>
-                  <strong className="font-bold text-navy">Booking Confirmed:</strong> Your service request has been logged in the active system (Ref: #{activeBooking.id}). Our dispatcher coordinates directly with local technicians to confirm your arrival window.
+                  <strong className="font-bold text-[#1D1D1F]">Booking Confirmed:</strong> Your service request has been logged in the active system (Ref: #{activeBooking.id}). Our dispatcher coordinates directly with local technicians to confirm your arrival window.
                 </div>
               </div>
 
@@ -828,7 +828,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <a
                   href="tel:"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-navy text-white border border-slate-200 hover:border-gold text-sm font-bold transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#1D1D1F] text-white border border-black/[0.06] hover:border-[#0071E3] text-sm font-bold transition-colors min-h-[44px]"
                 >
                   <IconPhone />
                   <span>Call Support: </span>
@@ -837,7 +837,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-gold text-navy text-sm font-bold hover:bg-gold-hover border border-navy shadow-sm transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0071E3] text-[#1D1D1F] text-sm font-bold hover:bg-[#0071E3]-hover border border-[#D2D2D7] shadow-sm transition-colors cursor-pointer min-h-[44px]"
                 >
                   <IconRotate />
                   <span>Submit Another Request</span>
@@ -850,14 +850,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             <form onSubmit={handleSubmit} noValidate className="space-y-6 text-left">
 
               {/* Step overview */}
-              <ol className="grid grid-cols-3 gap-2 border-b border-slate-200 pb-5">
+              <ol className="grid grid-cols-3 gap-2 border-b border-black/[0.06] pb-5">
                 {stepCompletion.map((step, index) => (
                   <li key={step.label} className="flex items-center gap-2">
                     <span
                       className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                         step.complete
-                          ? 'bg-navy text-white'
-                          : 'border border-slate-400 bg-white text-slate-500'
+                          ? 'bg-[#1D1D1F] text-white'
+                          : 'border border-slate-400 bg-white text-[#6E6E73]'
                       }`}
                       aria-hidden="true"
                     >
@@ -865,7 +865,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     </span>
                     <span
                       className={`text-[11px] sm:text-xs font-semibold leading-tight ${
-                        step.complete ? 'text-navy' : 'text-slate-500'
+                        step.complete ? 'text-[#1D1D1F]' : 'text-[#6E6E73]'
                       }`}
                     >
                       {step.label}
@@ -935,14 +935,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               )}
 
               {/* Step 1: Customer Personal Details */}
-              <div className="border-t border-slate-200 pt-6">
+              <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-gold" aria-hidden="true">
                     1
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-navy">Your contact details</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <h3 className="text-base font-bold text-[#1D1D1F]">Your contact details</h3>
+                    <p className="text-xs text-[#6E6E73] mt-0.5">
                       Used to confirm the visit and coordinate with the technician.
                     </p>
                   </div>
@@ -954,7 +954,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div>
                   <label 
                     htmlFor="fullName" 
-                    className="block text-sm font-bold text-navy mb-2"
+                    className="block text-sm font-bold text-[#1D1D1F] mb-2"
                   >
                     Customer Full Name <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
@@ -971,10 +971,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.fullName ? 'true' : 'false'}
                     aria-describedby={errors.fullName ? 'fullName-error' : undefined}
-                    className={`w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
+                    className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.fullName 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                        : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                     }`}
                     required
                   />
@@ -989,7 +989,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div>
                   <label 
                     htmlFor="phoneNumber" 
-                    className="block text-sm font-bold text-navy mb-2"
+                    className="block text-sm font-bold text-[#1D1D1F] mb-2"
                   >
                     Customer Mobile Number <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
@@ -1006,14 +1006,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.phoneNumber ? 'true' : 'false'}
                     aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : 'phoneNumber-hint'}
-                    className={`w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
+                    className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.phoneNumber 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                        : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                     }`}
                     required
                   />
-                  <p id="phoneNumber-hint" className="mt-1 text-[11px] text-slate-500">
+                  <p id="phoneNumber-hint" className="mt-1 text-[11px] text-[#6E6E73]">
                     10-digit Indian mobile number for technician dispatch and coordination.
                   </p>
                   {errors.phoneNumber && (
@@ -1027,14 +1027,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
 
               {/* Step 2: Service, Locality & Problem */}
-              <div className="border-t border-slate-200 pt-6">
+              <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-gold" aria-hidden="true">
                     2
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-navy">The repair</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <h3 className="text-base font-bold text-[#1D1D1F]">The repair</h3>
+                    <p className="text-xs text-[#6E6E73] mt-0.5">
                       Pick the trade and locality, then describe what you have noticed.
                     </p>
                   </div>
@@ -1046,7 +1046,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div>
                   <label 
                     htmlFor="serviceCategory" 
-                    className="block text-sm font-bold text-navy mb-2"
+                    className="block text-sm font-bold text-[#1D1D1F] mb-2"
                   >
                     Service Category <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
@@ -1059,10 +1059,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.serviceCategory ? 'true' : 'false'}
                     aria-describedby={errors.serviceCategory ? 'serviceCategory-error' : undefined}
-                    className={`w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
+                    className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.serviceCategory 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                        : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                     }`}
                     required
                   >
@@ -1081,7 +1081,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div>
                   <label 
                     htmlFor="neighborhood" 
-                    className="block text-sm font-bold text-navy mb-2"
+                    className="block text-sm font-bold text-[#1D1D1F] mb-2"
                   >
                     Neighborhood <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
@@ -1095,10 +1095,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.neighborhood ? 'true' : 'false'}
                     aria-describedby={errors.neighborhood ? 'neighborhood-error' : undefined}
-                    className={`w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
+                    className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.neighborhood 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                        : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                     }`}
                     required
                   >
@@ -1119,15 +1119,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
 
               {/* Problem Type Selector & Quick Selection Chips */}
-              <div className="border-t border-slate-200 pt-5 space-y-3">
+              <div className="border-t border-black/[0.06] pt-5 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                   <label 
                     htmlFor="problemType" 
-                    className="block text-xs font-bold uppercase tracking-wider text-navy"
+                    className="block text-xs font-bold uppercase tracking-wider text-[#1D1D1F]"
                   >
                     Problem Type / Common Issue
                   </label>
-                  <span className="text-[11px] text-slate-500">
+                  <span className="text-[11px] text-[#6E6E73]">
                     Selecting an issue automatically pre-fills the description
                   </span>
                 </div>
@@ -1138,7 +1138,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     name="problemType"
                     value={selectedProblemKey}
                     onChange={(e) => handleProblemSelect(e.target.value)}
-                    className="w-full px-4 py-2.5 rounded-lg border border-slate-500 bg-white text-navy text-sm transition-colors focus:outline-none focus:border-navy min-h-[42px]"
+                    className="w-full px-4 py-2.5 rounded-lg border border-slate-500 bg-white text-[#1D1D1F] text-sm transition-colors focus:outline-none focus:border-[#D2D2D7] min-h-[42px]"
                   >
                     <option value="">Choose problem type</option>
                     {(!formData.serviceCategory || formData.serviceCategory === 'Electrical Repairs') && (
@@ -1168,8 +1168,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                           onClick={() => handleProblemSelect(prob.key)}
                           className={`px-3 py-1.5 rounded-md text-xs font-bold border transition-all cursor-pointer ${
                             selectedProblemKey === prob.key
-                              ? 'bg-gold text-navy border-2 border-navy shadow-xs'
-                              : 'bg-white text-navy border-slate-500 hover:border-navy hover:bg-slate-50'
+                              ? 'bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7] shadow-xs'
+                              : 'bg-white text-[#1D1D1F] border-slate-500 hover:border-[#D2D2D7] hover:bg-[#F5F5F7]'
                           }`}
                         >
                           {prob.label}
@@ -1183,7 +1183,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <div>
                 <label 
                   htmlFor="address" 
-                  className="block text-sm font-bold text-navy mb-2"
+                  className="block text-sm font-bold text-[#1D1D1F] mb-2"
                 >
                   House / Street Address / Landmark <span className="text-red-900" aria-hidden="true">*</span>
                 </label>
@@ -1207,10 +1207,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   }}
                   aria-invalid={errors.address ? 'true' : 'false'}
                   aria-describedby={errors.address ? 'address-error' : undefined}
-                  className={`mt-3 w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
+                  className={`mt-3 w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                     errors.address 
                       ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                      : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                      : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                   }`}
                   required
                 />
@@ -1226,12 +1226,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div className="flex items-center justify-between mb-2">
                   <label 
                     htmlFor="description" 
-                    className="block text-sm font-bold text-navy"
+                    className="block text-sm font-bold text-[#1D1D1F]"
                   >
                     Description of the Problem <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
                   {selectedProblemKey && (
-                    <span className="text-[11px] font-semibold text-navy">
+                    <span className="text-[11px] font-semibold text-[#1D1D1F]">
                       Auto-populated: &quot;{COMMON_PROBLEMS.find(p => p.key === selectedProblemKey)?.defaultText}&quot; (editable)
                     </span>
                   )}
@@ -1250,18 +1250,18 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   aria-invalid={errors.description ? 'true' : 'false'}
                   aria-describedby={errors.description ? 'description-error' : 'description-hint'}
                   placeholder="Describe the problem (e.g. leaking kitchen tap or a humming ceiling fan)..."
-                  className={`w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none ${
+                  className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none ${
                     errors.description 
                       ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                      : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                      : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                   }`}
                   required
                 />
                 <div className="flex justify-between items-center mt-1.5">
-                  <span id="description-hint" className="text-xs text-slate-500">
+                  <span id="description-hint" className="text-xs text-[#6E6E73]">
                     Minimum 10 characters required. You can edit and add details anytime.
                   </span>
-                  <span className={`text-xs font-semibold ${formData.description.length >= 10 ? 'text-navy' : 'text-slate-500'}`}>
+                  <span className={`text-xs font-semibold ${formData.description.length >= 10 ? 'text-[#1D1D1F]' : 'text-[#6E6E73]'}`}>
                     {formData.description.length} characters
                   </span>
                 </div>
@@ -1275,14 +1275,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
 
               {/* Step 3: Preferred Date & Time */}
-              <div className="border-t border-slate-200 pt-6">
+              <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-gold" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-gold" aria-hidden="true">
                     3
                   </span>
                   <div>
-                    <h3 className="text-base font-bold text-navy">Visit preference</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <h3 className="text-base font-bold text-[#1D1D1F]">Visit preference</h3>
+                    <p className="text-xs text-[#6E6E73] mt-0.5">
                       Choose when you would like the technician to visit, then confirm your consent.
                     </p>
                   </div>
@@ -1294,7 +1294,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div>
                   <label 
                     htmlFor="preferredDate" 
-                    className="block text-sm font-bold text-navy mb-2"
+                    className="block text-sm font-bold text-[#1D1D1F] mb-2"
                   >
                     Preferred Date (dd/mm/yyyy) <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
@@ -1310,10 +1310,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       onChange={handleDateTextChange}
                       aria-invalid={errors.preferredDate ? 'true' : 'false'}
                       aria-describedby={errors.preferredDate ? 'preferredDate-error' : 'preferredDate-hint'}
-                      className={`w-full pl-4 pr-12 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] tracking-wide font-medium ${
+                      className={`w-full pl-4 pr-12 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] tracking-wide font-medium ${
                         errors.preferredDate 
                           ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                          : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                          : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                       }`}
                       required
                     />
@@ -1321,7 +1321,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenCalendar}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-slate-500 hover:text-navy hover:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
                       title="Open calendar picker"
                       aria-label="Open calendar date picker"
                     >
@@ -1340,7 +1340,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     />
                   </div>
 
-                  <p id="preferredDate-hint" className="mt-1 text-[11px] text-slate-500">
+                  <p id="preferredDate-hint" className="mt-1 text-[11px] text-[#6E6E73]">
                     Format: dd/mm/yyyy. Click calendar icon or type directly.
                   </p>
 
@@ -1355,7 +1355,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div>
                   <label 
                     htmlFor="timeSlot" 
-                    className="block text-sm font-bold text-navy mb-2"
+                    className="block text-sm font-bold text-[#1D1D1F] mb-2"
                   >
                     Preferred Time Slot <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
@@ -1369,10 +1369,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.timeSlot ? 'true' : 'false'}
                     aria-describedby={errors.timeSlot ? 'timeSlot-error' : undefined}
-                    className={`w-full px-4 py-3 rounded-lg border bg-white text-navy placeholder:text-navy/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
+                    className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.timeSlot 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-slate-500 focus:border-navy focus:ring-1 focus:ring-navy'
+                        : 'border-slate-500 focus:border-[#D2D2D7] focus:ring-1 focus:ring-navy'
                     }`}
                     required
                   >
@@ -1397,24 +1397,24 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 formData.neighborhood ||
                 formData.preferredDate ||
                 formData.timeSlot) && (
-              <div className="border border-slate-200 bg-slate-50 p-4 sm:p-5">
-                <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500">
+              <div className="border border-black/[0.06] bg-[#F5F5F7] p-4 sm:p-5">
+                <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#6E6E73]">
                   Your request at a glance
                 </h4>
                 <dl className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 text-sm">
                   {summaryRows.map((row) => (
-                    <div key={row.label} className="flex justify-between gap-4 border-b border-slate-200 py-1.5">
-                      <dt className="text-slate-600">{row.label}</dt>
-                      <dd className="font-semibold text-navy text-right">{row.value}</dd>
+                    <div key={row.label} className="flex justify-between gap-4 border-b border-black/[0.06] py-1.5">
+                      <dt className="text-[#86868B]">{row.label}</dt>
+                      <dd className="font-semibold text-[#1D1D1F] text-right">{row.value}</dd>
                     </div>
                   ))}
                 </dl>
                 {formData.description.trim() && (
-                  <p className="mt-3 text-xs text-slate-600 leading-relaxed">
-                    <span className="font-semibold text-navy">Problem:</span> {formData.description}
+                  <p className="mt-3 text-xs text-[#86868B] leading-relaxed">
+                    <span className="font-semibold text-[#1D1D1F]">Problem:</span> {formData.description}
                   </p>
                 )}
-                <p className="mt-3 text-[11px] text-slate-500 leading-relaxed">
+                <p className="mt-3 text-[11px] text-[#6E6E73] leading-relaxed">
                   Next: the desk calls to confirm the technician and arrival window. The
                   technician quotes the repair on site before starting any work.
                 </p>
@@ -1422,7 +1422,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               )}
 
               {/* 9. Required Privacy & Technician Coordination Consent */}
-              <div className="border-t border-slate-200 pt-5">
+              <div className="border-t border-black/[0.06] pt-5">
                 <div className="flex items-start gap-3">
                   <input
                     type="checkbox"
@@ -1435,16 +1435,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.consent ? 'true' : 'false'}
                     aria-describedby={errors.consent ? 'consent-error' : undefined}
-                    className="mt-0.5 w-4 h-4 rounded accent-gold text-navy focus:ring-navy border-slate-500 cursor-pointer shrink-0"
+                    className="mt-0.5 w-4 h-4 rounded accent-gold text-[#1D1D1F] focus:ring-navy border-slate-500 cursor-pointer shrink-0"
                     required
                   />
-                  <label htmlFor="consentAgreed" className="text-xs text-navy leading-relaxed cursor-pointer select-none">
-                    <span className="font-bold text-navy">Required Consent: </span>
+                  <label htmlFor="consentAgreed" className="text-xs text-[#1D1D1F] leading-relaxed cursor-pointer select-none">
+                    <span className="font-bold text-[#1D1D1F]">Required Consent: </span>
                     I agree to let Nivaro share my contact details and domestic address with an approved local technician solely for service coordination and repair dispatch, in accordance with the{' '}
                     <button
                       type="button"
                       onClick={onOpenPrivacyPolicy}
-                      className="text-navy font-bold underline decoration-gold decoration-2 hover:text-navy/80 inline cursor-pointer p-0 bg-transparent border-none"
+                      className="text-[#1D1D1F] font-bold underline decoration-gold decoration-2 hover:text-[#1D1D1F]/80 inline cursor-pointer p-0 bg-transparent border-none"
                     >
                       Privacy Policy
                     </button>.
@@ -1460,14 +1460,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
 
               {/* Form Footer with Submit */}
-              <div className="pt-5 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-                <p className="text-xs text-slate-500">
+              <div className="pt-5 border-t border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
+                <p className="text-xs text-[#6E6E73]">
                   Direct dispatch in Paparajuthota, Perala, Kothapeta &amp; Srinivas Colony.
                 </p>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-gold text-navy font-bold text-sm sm:text-base hover:bg-gold-hover border border-navy transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer min-h-[48px] disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[#0071E3] text-[#1D1D1F] font-bold text-sm sm:text-base hover:bg-[#0071E3]-hover border border-[#D2D2D7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer min-h-[48px] disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
                 >
                   {isSubmitting ? (
                     <>
@@ -1495,5 +1495,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     </section>
   );
 };
+
 
 
