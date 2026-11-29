@@ -216,5 +216,3 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician })
     </section>
   );
 };
-path">
-C:\Users\SATYANARAYANA\Documents\local-handy-man\src\components\Hero.tsx
