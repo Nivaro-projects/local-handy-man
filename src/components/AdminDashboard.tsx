@@ -1,17 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Wrench,
   Phone,
   MapPin,
-  Calendar,
-  Clock,
   Search,
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
-  TrendingUp,
   RefreshCw,
-  IndianRupee,
   RotateCcw,
   Lock,
   Eye,
@@ -19,7 +14,6 @@ import {
   LogOut,
   ShieldAlert,
   Users,
-  UserCheck,
   X,
   Mail,
   KeyRound,
@@ -59,8 +53,12 @@ export interface AdminDashboardProps {
   onBackToHome?: () => void;
 }
 
+const APPLE_FONT_STYLE: React.CSSProperties = {
+  fontFamily:
+    '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif',
+};
+
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) => {
-  // Authentication State via Supabase Auth
   const [adminUser, setAdminUser] = useState<AdminProfile | null>(null);
 
   const [adminEmail, setAdminEmail] = useState<string>('');
@@ -69,20 +67,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [loginError, setLoginError] = useState<string | null>(null);
   const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(false);
 
-  // Verified Email Password Reset Flow States (Supabase Auth)
   const [showForgotModal, setShowForgotModal] = useState<boolean>(false);
   const [forgotEmail, setForgotEmail] = useState<string>('');
   const [forgotSuccess, setForgotSuccess] = useState<string | null>(null);
   const [forgotError, setForgotError] = useState<string | null>(null);
   const [isLoadingForgot, setIsLoadingForgot] = useState<boolean>(false);
 
-  // New Password Setting State
   const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
       const s = window.location.search;
       const h = window.location.hash;
       const p = window.location.pathname;
-      return p.includes('reset-password') || s.includes('code=') || s.includes('type=recovery') || h.includes('type=recovery') || s.includes('error=') || h.includes('error=') || authService.isRecoveryMode();
+      return (
+        p.includes('reset-password') ||
+        s.includes('code=') ||
+        s.includes('type=recovery') ||
+        h.includes('type=recovery') ||
+        s.includes('error=') ||
+        h.includes('error=') ||
+        authService.isRecoveryMode()
+      );
     }
     return false;
   });
@@ -95,23 +99,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState<boolean>(false);
 
-  // Commission Settings Modal
   const [showCommissionModal, setShowCommissionModal] = useState<boolean>(false);
-  const [commissionConfig, setCommissionConfig] = useState<CommissionConfig>(() => bookingService.getCommissionConfig());
+  const [commissionConfig, setCommissionConfig] = useState<CommissionConfig>(() =>
+    bookingService.getCommissionConfig()
+  );
   const [tempCommType, setTempCommType] = useState<'percentage' | 'fixed'>(commissionConfig.type);
   const [tempCommRate, setTempCommRate] = useState<number>(commissionConfig.rate);
 
-  // Admin View Tab
-  const [adminTab, setAdminTab] = useState<'bookings' | 'technicians' | 'support' | 'financials'>('bookings');
+  const [adminTab, setAdminTab] = useState<
+    'overview' | 'bookings' | 'technicians' | 'support' | 'financials'
+  >('overview');
 
-  // Bookings Data & Filter States
   const [bookings, setBookings] = useState<BookingRecord[]>([]);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>('All');
   const [selectedStatus, setSelectedStatus] = useState<string>('All');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
-  // Technicians Data State
   const [technicians, setTechnicians] = useState<TechnicianRecord[]>([]);
   const [isLoadingTechs, setIsLoadingTechs] = useState<boolean>(false);
   const [techsQueryError, setTechsQueryError] = useState<string | null>(null);
@@ -119,23 +123,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [techFilterStatus, setTechFilterStatus] = useState<string>('All');
   const [actionInProgressTechId, setActionInProgressTechId] = useState<string | null>(null);
 
-  // Support Tickets State
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [ticketFilterStatus, setTicketFilterStatus] = useState<string>('All');
   const [supportQueryError, setSupportQueryError] = useState<string | null>(null);
 
-  // Notifications
   const [notification, setNotification] = useState<string | null>(null);
 
-  // Selected technician for assignment per booking
   const [assignSelections, setAssignSelections] = useState<Record<string, string>>({});
 
-  // UI state
-  const [showSearch, setShowSearch] = useState(false);
+  const [showSearch, setShowSearch] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [selectedDayIndex, setSelectedDayIndex] = useState<number>(5);
+  const [dailyGoals, setDailyGoals] = useState([
+    { id: 'g1', text: 'Confirm morning dispatch windows before 9:00 AM', done: true },
+    { id: 'g2', text: 'Assign approved technicians to pending requests', done: false },
+    { id: 'g3', text: 'Verify on-site inspection quotes with customers', done: false },
+    { id: 'g4', text: 'Reconcile completed Cash and UPI settlements', done: false },
+  ]);
 
-  // Listen to Supabase Auth state
+  const toggleGoal = (id: string) => {
+    setDailyGoals((prev) => prev.map((g) => (g.id === id ? { ...g, done: !g.done } : g)));
+  };
+
   useEffect(() => {
     const unsubAuth = authService.subscribe(async (authUser) => {
       if (authUser) {
@@ -180,7 +190,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     };
   }, []);
 
-  // Subscribe to real-time updates
   useEffect(() => {
     const unsubBookings = bookingService.subscribe((updatedBookings) => {
       setBookings(updatedBookings);
@@ -202,7 +211,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       try {
         await technicianService.fetchFromSupabase();
       } catch (err: unknown) {
-        setTechsQueryError((err as Error).message || 'Failed to load technician records from Supabase.');
+        setTechsQueryError(
+          (err as Error).message || 'Failed to load technician records from Supabase.'
+        );
       } finally {
         setIsLoadingTechs(false);
       }
@@ -230,12 +241,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     let cancelled = false;
     setSupportQueryError(null);
     supportService.fetchAllTickets().catch((err: unknown) => {
-      if (!cancelled) setSupportQueryError((err as Error).message || 'Failed to load support tickets.');
+      if (!cancelled)
+        setSupportQueryError((err as Error).message || 'Failed to load support tickets.');
     });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [adminUser?.uid]);
 
-  // Handlers
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
@@ -245,7 +258,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       setAdminUser(profile);
       setAdminEmail('');
       setPassword('');
-      setNotification(`Welcome, ${profile.displayName}. Authorized Operations Console Unlocked.`);
+      setNotification(`Welcome, ${profile.displayName}. Operations Console unlocked.`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
       setLoginError(err instanceof Error ? err.message : 'Login failed. Access denied.');
@@ -261,7 +274,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setIsLoadingForgot(true);
     try {
       await authService.sendAdminPasswordReset(forgotEmail);
-      setForgotSuccess(`A secure password reset email has been dispatched to ${forgotEmail}. Please open the link in your inbox to reset your administrator credentials.`);
+      setForgotSuccess(
+        `A secure password reset email has been dispatched to ${forgotEmail}. Open the link in your inbox to reset your credentials.`
+      );
     } catch (err: unknown) {
       setForgotError(err instanceof Error ? err.message : 'Failed to send password reset email.');
     } finally {
@@ -275,8 +290,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setRecoverySuccess(null);
     const cleanNew = newPassword.trim();
     const cleanConfirm = confirmPassword.trim();
-    if (!cleanNew || cleanNew.length < 6) { setRecoveryError('Password must be at least 6 characters long.'); return; }
-    if (cleanNew !== cleanConfirm) { setRecoveryError('Passwords do not match. Please verify and try again.'); return; }
+    if (!cleanNew || cleanNew.length < 6) {
+      setRecoveryError('Password must be at least 6 characters long.');
+      return;
+    }
+    if (cleanNew !== cleanConfirm) {
+      setRecoveryError('Passwords do not match. Please verify and try again.');
+      return;
+    }
     setIsUpdatingPassword(true);
     try {
       if (recoveryRole === 'technician') await authService.updateTechnicianPassword(cleanNew);
@@ -286,7 +307,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         const result = await authService.updateRecoveryPassword(cleanNew);
         setRecoveryRole(result.role);
       }
-      setRecoverySuccess('Your password has been updated successfully! Please log in with your new credentials.');
+      setRecoverySuccess(
+        'Your password has been updated successfully. Please sign in with your new credentials.'
+      );
       setNewPassword('');
       setConfirmPassword('');
       setTimeout(() => {
@@ -301,7 +324,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   };
 
   const handleLogout = async () => {
-    try { await authService.logout(); } catch (e) { console.warn('Logout error:', e); }
+    try {
+      await authService.logout();
+    } catch (e) {
+      console.warn('Logout error:', e);
+    }
     setAdminUser(null);
     setAdminEmail('');
     setPassword('');
@@ -309,21 +336,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   };
 
   const handleStatusChange = (id: string, newStatus: BookingStatus) => {
-    const updated = bookingService.updateBookingStatus(id, newStatus, `Admin updated status to ${newStatus}`, adminUser?.uid);
+    const updated = bookingService.updateBookingStatus(
+      id,
+      newStatus,
+      `Admin updated status to ${newStatus}`,
+      adminUser?.uid
+    );
     if (updated) {
-      setNotification(`Booking Ref #${id} updated to "${newStatus}"`);
+      setNotification(`Booking #${id} updated to "${newStatus}"`);
       setTimeout(() => setNotification(null), 4000);
     }
+    setOpenMenuId(null);
   };
 
   const handleAssignTechnician = (bookingId: string) => {
     const selectedTechId = assignSelections[bookingId];
-    if (!selectedTechId) { alert('Please select an approved technician to assign.'); return; }
+    if (!selectedTechId) {
+      alert('Please select an approved technician to assign.');
+      return;
+    }
     const tech = technicians.find((t) => t.id === selectedTechId);
     if (!tech) return;
-    const updated = bookingService.assignTechnician(bookingId, tech.id, tech.fullName, tech.phoneNumber, adminUser?.uid, tech.displayId);
+    const updated = bookingService.assignTechnician(
+      bookingId,
+      tech.id,
+      tech.fullName,
+      tech.phoneNumber,
+      adminUser?.uid,
+      tech.displayId
+    );
     if (updated) {
-      setNotification(`Job ${bookingId} assigned to technician ${tech.fullName} (${tech.id}).`);
+      setNotification(`Job ${bookingId} assigned to ${tech.fullName}.`);
       setTimeout(() => setNotification(null), 4000);
     }
   };
@@ -333,28 +376,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     try {
       const updated = await technicianService.updateTechnicianStatus(techId, 'Approved');
       if (updated) {
-        setNotification(`Technician ${updated.fullName} approved! Record updated in Supabase database.`);
+        setNotification(`Technician ${updated.fullName} approved.`);
         setTimeout(() => setNotification(null), 4000);
       }
     } catch (err: unknown) {
-      alert((err as Error).message || 'Failed to approve technician application in Supabase.');
+      alert((err as Error).message || 'Failed to approve technician application.');
     } finally {
       setActionInProgressTechId(null);
     }
   };
 
   const handleRejectTechnician = async (techId: string) => {
-    const reason = prompt('Enter rejection reason (optional):', 'Application details could not be verified.');
+    const reason = prompt(
+      'Enter rejection reason (optional):',
+      'Application details could not be verified.'
+    );
     if (reason !== null) {
       setActionInProgressTechId(techId);
       try {
-        const updated = await technicianService.updateTechnicianStatus(techId, 'Rejected', reason.trim() || undefined);
+        const updated = await technicianService.updateTechnicianStatus(
+          techId,
+          'Rejected',
+          reason.trim() || undefined
+        );
         if (updated) {
-          setNotification(`Technician ${updated.fullName} marked as Rejected in Supabase.`);
+          setNotification(`Technician ${updated.fullName} marked as Rejected.`);
           setTimeout(() => setNotification(null), 4000);
         }
       } catch (err: unknown) {
-        alert((err as Error).message || 'Failed to reject technician application in Supabase.');
+        alert((err as Error).message || 'Failed to reject technician application.');
       } finally {
         setActionInProgressTechId(null);
       }
@@ -362,7 +412,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   };
 
   const handleResolveTicket = async (ticketId: string) => {
-    const note = prompt('Enter administrative resolution note:', 'Customer contacted; issue rectified by technician on-site.');
+    const note = prompt(
+      'Enter administrative resolution note:',
+      'Customer contacted; issue rectified by technician on-site.'
+    );
     if (note === null) return;
     try {
       await supportService.resolveTicket(ticketId, note.trim() || 'Resolved by operations.');
@@ -386,7 +439,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const handleMarkCommissionCollected = (commissionId: string) => {
     try {
       bookingService.markCommissionCollected(adminUser?.uid || 'ADMIN', commissionId);
-      setNotification(`Commission record #${commissionId} marked as Collected & Settled.`);
+      setNotification(`Commission record #${commissionId} marked as Collected.`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
       alert((err as Error).message || 'Failed to update commission settlement.');
@@ -395,12 +448,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   const handleSaveCommissionConfig = (e: React.FormEvent) => {
     e.preventDefault();
-    if (tempCommRate <= 0) { alert('Commission rate must be greater than zero.'); return; }
+    if (tempCommRate <= 0) {
+      alert('Commission rate must be greater than zero.');
+      return;
+    }
     try {
-      const updated = bookingService.updateCommissionConfig(adminUser?.uid || 'ADMIN', { type: tempCommType, rate: tempCommRate });
+      const updated = bookingService.updateCommissionConfig(adminUser?.uid || 'ADMIN', {
+        type: tempCommType,
+        rate: tempCommRate,
+      });
       setCommissionConfig(updated);
       setShowCommissionModal(false);
-      setNotification(`Commission policy updated: ${updated.type === 'percentage' ? `${updated.rate}%` : `Fixed ₹${updated.rate}`}.`);
+      setNotification(
+        `Commission policy updated: ${
+          updated.type === 'percentage' ? `${updated.rate}%` : `₹${updated.rate}`
+        }.`
+      );
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
       alert((err as Error).message || 'Failed to update commission settings.');
@@ -414,12 +477,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setTechsQueryError(null);
     setSupportQueryError(null);
     let supportLoadFailed = false;
-    try { await supportService.fetchAllTickets(); }
-    catch (err: unknown) { supportLoadFailed = true; setSupportQueryError((err as Error).message || 'Failed to refresh support tickets.'); }
-    try { await technicianService.fetchFromSupabase(); }
-    catch (err: unknown) { setTechsQueryError((err as Error).message || 'Failed to refresh technicians from Supabase.'); }
-    finally { setIsLoadingTechs(false); }
-    setNotification(supportLoadFailed ? 'Dashboard refreshed, but support tickets could not be loaded.' : 'Dashboard refreshed with latest data from Supabase.');
+    try {
+      await supportService.fetchAllTickets();
+    } catch (err: unknown) {
+      supportLoadFailed = true;
+      setSupportQueryError((err as Error).message || 'Failed to refresh support tickets.');
+    }
+    try {
+      await technicianService.fetchFromSupabase();
+    } catch (err: unknown) {
+      setTechsQueryError(
+        (err as Error).message || 'Failed to refresh technicians from Supabase.'
+      );
+    } finally {
+      setIsLoadingTechs(false);
+    }
+    setNotification(
+      supportLoadFailed
+        ? 'Dashboard refreshed, but support tickets could not be loaded.'
+        : 'Dashboard refreshed with latest records.'
+    );
     setTimeout(() => setNotification(null), 3000);
   };
 
@@ -427,7 +504,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     bookingService.resetToZero();
     technicianService.resetToZero();
     supportService.resetToZero();
-    setNotification('All bookings, ratings, technician lists, support tickets, and commission records reset to 0.');
+    setNotification('All session records reset to 0.');
     setTimeout(() => setNotification(null), 3000);
   };
 
@@ -440,32 +517,71 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
   };
 
-  // Live KPI metrics
   const stats = bookingService.getStats();
   const allCommissions = bookingService.getAllCommissions();
 
-  // Filtered booking records
-  const filteredBookings = bookings.filter((b) => {
-    if (selectedNeighborhood !== 'All' && b.neighborhood !== selectedNeighborhood) return false;
-    if (selectedStatus !== 'All' && b.status !== selectedStatus) return false;
-    if (selectedCategory !== 'All' && b.serviceCategory !== selectedCategory) return false;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchId = b.id.toLowerCase().includes(q);
-      const matchName = b.fullName.toLowerCase().includes(q);
-      const matchPhone = b.phoneNumber.toLowerCase().includes(q);
-      const matchAddress = b.address.toLowerCase().includes(q);
-      const matchTech = (b.assignedTechnicianName || '').toLowerCase().includes(q);
-      if (!matchId && !matchName && !matchPhone && !matchAddress && !matchTech) return false;
-    }
-    return true;
-  });
+  const filteredBookings = useMemo(() => {
+    return bookings.filter((b) => {
+      if (selectedNeighborhood !== 'All' && b.neighborhood !== selectedNeighborhood) return false;
+      if (selectedStatus !== 'All' && b.status !== selectedStatus) return false;
+      if (selectedCategory !== 'All' && b.serviceCategory !== selectedCategory) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchId = b.id.toLowerCase().includes(q);
+        const matchName = b.fullName.toLowerCase().includes(q);
+        const matchPhone = b.phoneNumber.toLowerCase().includes(q);
+        const matchAddress = b.address.toLowerCase().includes(q);
+        const matchTech = (b.assignedTechnicianName || '').toLowerCase().includes(q);
+        if (!matchId && !matchName && !matchPhone && !matchAddress && !matchTech) return false;
+      }
+      return true;
+    });
+  }, [bookings, selectedNeighborhood, selectedStatus, selectedCategory, searchQuery]);
 
-  // Filtered technicians
-  const totalTechsCount = technicians.length;
+  const activeProcessBookings = useMemo(
+    () =>
+      filteredBookings
+        .filter((b) => ['New', 'Contacted', 'Assigned', 'Accepted', 'In Progress'].includes(b.status))
+        .slice(0, 2),
+    [filteredBookings]
+  );
+
+  const recentDispatchBookings = useMemo(() => filteredBookings.slice(0, 3), [filteredBookings]);
+
+  const cancelledCount = useMemo(
+    () => bookings.filter((b) => b.status === 'Cancelled').length,
+    [bookings]
+  );
+
+  const completionPercentage = useMemo(
+    () => (stats.total > 0 ? Math.round((stats.completed / stats.total) * 100) : 0),
+    [stats.total, stats.completed]
+  );
+
+  const handleExportReport = () => {
+    const headers = ['ID', 'Customer', 'Phone', 'Neighborhood', 'Category', 'Status', 'Technician', 'Quote'];
+    const rows = filteredBookings.map((b) => [
+      b.id,
+      `"${b.fullName}"`,
+      b.phoneNumber,
+      `"${b.neighborhood}"`,
+      `"${b.serviceCategory}"`,
+      b.status,
+      `"${b.assignedTechnicianName || 'Unassigned'}"`,
+      b.finalBillAmount ?? 0,
+    ]);
+    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `nivaro-operations-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const pendingTechs = technicians.filter((t) => t.status === 'Pending Approval');
   const approvedTechs = technicians.filter((t) => t.status === 'Approved');
-  const rejectedTechs = technicians.filter((t) => t.status === 'Rejected');
 
   const filteredTechnicians = technicians.filter((t) => {
     if (techFilterCategory !== 'All' && t.serviceCategory !== techFilterCategory) return false;
@@ -473,92 +589,192 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     return true;
   });
 
-  // Filtered support tickets
   const filteredTickets = tickets.filter((t) => {
     if (ticketFilterStatus !== 'All' && t.status !== ticketFilterStatus) return false;
     return true;
   });
 
-  const getStatusBadgeClass = (status: BookingStatus) => {
+  const getMonochromeBadgeClass = (status: string) => {
     switch (status) {
-      case 'New': return 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/30';
-      case 'Contacted': return 'bg-blue-100 text-blue-900 border-blue-300';
-      case 'Assigned': return 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/30';
-      case 'Accepted': return 'bg-sky-100 text-sky-900 border-sky-300';
-      case 'In Progress': return 'bg-[#FF9500]/20 text-[#FF9500] border-[#FF9500]/40 animate-pulse';
-      case 'Completed': return 'bg-emerald-100 text-emerald-900 border-emerald-300';
-      case 'Cancelled': return 'bg-rose-100 text-rose-900 border-rose-300';
-      default: return 'bg-[#F5F5F7] text-[#1D1D1F] border-black/[0.08]';
+      case 'Completed':
+      case 'Approved':
+      case 'Resolved':
+      case 'Commission Collected':
+        return 'bg-[#1C1C1E] text-white border-[#1C1C1E]';
+      case 'In Progress':
+      case 'Assigned':
+      case 'Accepted':
+      case 'In Review':
+        return 'bg-[#F2F2F4] text-[#1D1D1F] border-black/[0.08]';
+      case 'Cancelled':
+      case 'Rejected':
+        return 'bg-[#F5F5F7] text-[#86868B] border-black/[0.06] line-through';
+      default:
+        return 'bg-white text-[#1D1D1F] border-black/[0.12]';
     }
   };
 
-  // =========================================================================
-  // VIEW 0: ADMIN PASSWORD RECOVERY / RESET SCREEN
-  // =========================================================================
   if (isRecoveryMode) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif' }}>
-        <div className="w-full max-w-lg bg-white rounded-[24px] border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.03)] p-6 sm:p-10 space-y-6">
+      <div
+        className="min-h-screen bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased"
+        style={APPLE_FONT_STYLE}
+      >
+        <div className="w-full max-w-md bg-white/80 backdrop-blur-2xl rounded-[28px] border border-white/80 shadow-[0_24px_70px_rgba(0,0,0,0.08)] p-7 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="h-14 px-5 py-2.5 rounded-[20px] bg-black border border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
-              <img src="/brand/nivaro-logo.png" alt="Nivaro" className="h-9 w-auto object-contain" width={1024} height={342} />
+            <div className="h-12 px-4 py-2 rounded-2xl bg-[#1C1C1E] flex items-center justify-center mx-auto w-fit">
+              <img
+                src="/brand/nivaro-logo.png"
+                alt="Nivaro"
+                className="h-7 w-auto object-contain"
+                width={1024}
+                height={342}
+              />
             </div>
-            <div>
-              <h2 className="text-2xl font-semibold text-[#1D1D1F] mt-1 tracking-[-0.02em]">
-                {recoveryRole === 'technician' ? 'Reset Technician Password' : recoveryRole === 'customer' ? 'Reset Customer Password' : 'Reset Admin Password'}
-              </h2>
-              <p className="text-xs text-[#86868B] mt-0.5">
-                {recoveryRole === 'technician' ? 'Set a new secure password for your technician partner account' : recoveryRole === 'customer' ? 'Set a new secure password for your customer account' : 'Set a new secure password for your administrator account'}
-              </p>
-            </div>
+            <h2 className="text-2xl font-semibold text-[#1D1D1F] mt-2 tracking-[-0.03em]">
+              {recoveryRole === 'technician'
+                ? 'Reset Technician Password'
+                : recoveryRole === 'customer'
+                ? 'Reset Customer Password'
+                : 'Reset Admin Password'}
+            </h2>
+            <p className="text-xs text-[#86868B]">
+              Set a new password for your account
+            </p>
           </div>
 
           {recoveryError && (
-            <div role="alert" className="p-3.5 rounded-[18px] bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm font-medium flex items-start gap-2.5 animate-in fade-in">
-              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" aria-hidden="true" />
+            <div
+              role="alert"
+              className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] text-[#1D1D1F] text-xs font-medium flex items-start gap-2.5"
+            >
+              <ShieldAlert className="w-4 h-4 text-[#1D1D1F] shrink-0 mt-0.5" />
               <span>{recoveryError}</span>
             </div>
           )}
 
           {recoverySuccess ? (
             <div className="space-y-4">
-              <div role="status" className="p-3.5 rounded-[18px] bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-medium flex items-start gap-2.5 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+              <div
+                role="status"
+                className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] text-[#1D1D1F] text-xs font-medium flex items-start gap-2.5"
+              >
+                <CheckCircle2 className="w-4 h-4 text-[#1D1D1F] shrink-0 mt-0.5" />
                 <span className="leading-relaxed">{recoverySuccess}</span>
               </div>
-              <button type="button" onClick={() => { setIsRecoveryMode(false); setRecoverySuccess(null); }} className="w-full py-3 rounded-[14px] bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-sm transition-colors cursor-pointer">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRecoveryMode(false);
+                  setRecoverySuccess(null);
+                }}
+                className="w-full py-3 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-sm transition-colors cursor-pointer"
+              >
                 Proceed to Sign In
               </button>
             </div>
           ) : (
             <form onSubmit={handleResetPasswordSubmit} className="space-y-4" noValidate>
               <div>
-                <label htmlFor="new-password" className="block text-xs font-medium uppercase tracking-wider text-[#1D1D1F] mb-1.5">New Password *</label>
+                <label
+                  htmlFor="new-password"
+                  className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5"
+                >
+                  New Password
+                </label>
                 <div className="relative">
-                  <input id="new-password" type={showNewPassword ? 'text' : 'password'} value={newPassword} onChange={(e) => { setNewPassword(e.target.value); if (recoveryError) setRecoveryError(null); }} placeholder="Enter new password (min. 6 characters)" required autoComplete="new-password" className="w-full px-4 py-2.5 pr-11 rounded-[14px] border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors" />
-                  <button type="button" onClick={() => setShowNewPassword(!showNewPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#86868B] hover:text-[#1D1D1F] rounded cursor-pointer" aria-label={showNewPassword ? 'Hide password' : 'Show password'}>
+                  <input
+                    id="new-password"
+                    type={showNewPassword ? 'text' : 'password'}
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      if (recoveryError) setRecoveryError(null);
+                    }}
+                    placeholder="Minimum 6 characters"
+                    required
+                    autoComplete="new-password"
+                    className="w-full px-4 py-3 pr-11 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
+                    aria-label={showNewPassword ? 'Hide password' : 'Show password'}
+                  >
                     {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-[#86868B] mt-1 font-medium">Must be at least 6 characters long.</p>
               </div>
+
               <div>
-                <label htmlFor="confirm-password" className="block text-xs font-medium uppercase tracking-wider text-[#1D1D1F] mb-1.5">Confirm New Password *</label>
+                <label
+                  htmlFor="confirm-password"
+                  className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5"
+                >
+                  Confirm New Password
+                </label>
                 <div className="relative">
-                  <input id="confirm-password" type={showConfirmPassword ? 'text' : 'password'} value={confirmPassword} onChange={(e) => { setConfirmPassword(e.target.value); if (recoveryError) setRecoveryError(null); }} placeholder="Re-enter your new password" required autoComplete="new-password" className="w-full px-4 py-2.5 pr-11 rounded-[14px] border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors" />
-                  <button type="button" onClick={() => setShowConfirmPassword(!showConfirmPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#86868B] hover:text-[#1D1D1F] rounded cursor-pointer" aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}>
-                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  <input
+                    id="confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    value={confirmPassword}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      if (recoveryError) setRecoveryError(null);
+                    }}
+                    placeholder="Re-enter password"
+                    required
+                    autoComplete="new-password"
+                    className="w-full px-4 py-3 pr-11 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
+                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
                   </button>
                 </div>
               </div>
-              <button type="submit" disabled={isUpdatingPassword} className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-[14px] bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed">
-                {isUpdatingPassword ? (<><Loader2 className="w-4 h-4 animate-spin" /><span>Updating Password...</span></>) : (<><KeyRound className="w-4 h-4" aria-hidden="true" /><span>Reset Password</span></>)}
+
+              <button
+                type="submit"
+                disabled={isUpdatingPassword}
+                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
+              >
+                {isUpdatingPassword ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Updating Password...</span>
+                  </>
+                ) : (
+                  <>
+                    <KeyRound className="w-4 h-4" />
+                    <span>Reset Password</span>
+                  </>
+                )}
               </button>
             </form>
           )}
+
           <div className="pt-2 text-center border-t border-black/[0.06]">
-            <button type="button" onClick={() => { setIsRecoveryMode(false); setRecoveryError(null); setRecoverySuccess(null); }} className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F] hover:underline transition-colors cursor-pointer py-1">
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /><span>Back to Admin Sign In</span>
+            <button
+              type="button"
+              onClick={() => {
+                setIsRecoveryMode(false);
+                setRecoveryError(null);
+                setRecoverySuccess(null);
+              }}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer py-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Admin Sign In</span>
             </button>
           </div>
         </div>
@@ -566,117 +782,254 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     );
   }
 
-  // =========================================================================
-  // VIEW 1: ADMIN LOGIN SCREEN
-  // =========================================================================
   if (!adminUser) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif' }}>
-        <div className="w-full max-w-lg bg-white rounded-[24px] border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.03)] p-6 sm:p-10 space-y-6">
+      <div
+        className="min-h-screen bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased"
+        style={APPLE_FONT_STYLE}
+      >
+        <div className="w-full max-w-md bg-white/80 backdrop-blur-2xl rounded-[28px] border border-white/80 shadow-[0_24px_70px_rgba(0,0,0,0.08)] p-7 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="h-14 px-5 py-2.5 rounded-[20px] bg-black border border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
-              <img src="/brand/nivaro-logo.png" alt="Nivaro" className="h-9 w-auto object-contain" width={1024} height={342} />
+            <div className="h-12 px-4 py-2 rounded-2xl bg-[#1C1C1E] flex items-center justify-center mx-auto w-fit">
+              <img
+                src="/brand/nivaro-logo.png"
+                alt="Nivaro"
+                className="h-7 w-auto object-contain"
+                width={1024}
+                height={342}
+              />
             </div>
-            <div>
-              <h2 className="text-2xl font-semibold text-[#1D1D1F] mt-1 tracking-[-0.02em]">Admin Sign In</h2>
-              <p className="text-xs text-[#86868B] mt-0.5">Authorized Operations &amp; Dispatch Console</p>
-            </div>
+            <h2 className="text-2xl font-semibold text-[#1D1D1F] mt-2 tracking-[-0.03em]">
+              Admin Sign In
+            </h2>
+            <p className="text-xs text-[#86868B]">Authorized Operations &amp; Dispatch Console</p>
           </div>
 
           {notification && (
-            <div role="status" className="p-3.5 rounded-[18px] bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-in fade-in">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" aria-hidden="true" /><span>{notification}</span>
+            <div
+              role="status"
+              className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] text-[#1D1D1F] text-xs font-medium flex items-center gap-2.5"
+            >
+              <CheckCircle2 className="w-4 h-4 text-[#1D1D1F] shrink-0" />
+              <span>{notification}</span>
             </div>
           )}
 
           {loginError && (
-            <div role="alert" className="p-3.5 rounded-[18px] bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-in fade-in">
-              <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" aria-hidden="true" /><span>{loginError}</span>
+            <div
+              role="alert"
+              className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] text-[#1D1D1F] text-xs font-medium flex items-center gap-2.5"
+            >
+              <ShieldAlert className="w-4 h-4 text-[#1D1D1F] shrink-0" />
+              <span>{loginError}</span>
             </div>
           )}
 
           {!isSupabaseConfigured() && (
-            <div role="alert" className="p-3.5 rounded-[18px] bg-[#FF9500]/5 border border-[#FF9500]/20 text-[#FF9500] text-xs font-medium flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#FF9500] shrink-0" /><span>Administrator sign-in is temporarily unavailable. Please contact support.</span>
+            <div
+              role="alert"
+              className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] text-[#6E6E73] text-xs font-medium flex items-center gap-2"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0" />
+              <span>Administrator sign-in is temporarily unavailable.</span>
             </div>
           )}
 
           <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
             <div>
-              <label htmlFor="admin-email" className="block text-xs font-medium uppercase tracking-wider text-[#1D1D1F] mb-1.5">Administrator Email *</label>
-              <input id="admin-email" type="email" value={adminEmail} onChange={(e) => { setAdminEmail(e.target.value); if (loginError) setLoginError(null); }} placeholder="admin@nivaro.in" required autoComplete="username" className="w-full px-4 py-2.5 rounded-[14px] border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors" />
+              <label
+                htmlFor="admin-email"
+                className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5"
+              >
+                Administrator Email
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                value={adminEmail}
+                onChange={(e) => {
+                  setAdminEmail(e.target.value);
+                  if (loginError) setLoginError(null);
+                }}
+                placeholder="admin@nivaro.in"
+                required
+                autoComplete="username"
+                className="w-full px-4 py-3 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] transition-colors"
+              />
             </div>
+
             <div>
-              <label htmlFor="admin-password" className="block text-xs font-medium uppercase tracking-wider text-[#1D1D1F] mb-1.5">Password *</label>
+              <label
+                htmlFor="admin-password"
+                className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5"
+              >
+                Password
+              </label>
               <div className="relative">
-                <input id="admin-password" type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => { setPassword(e.target.value); if (loginError) setLoginError(null); }} placeholder="Enter administrator password" required autoComplete="current-password" className="w-full px-4 py-2.5 pr-11 rounded-[14px] border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3] transition-colors" />
-                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#86868B] hover:text-[#1D1D1F] rounded cursor-pointer" aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                  {showPassword ? <EyeOff className="w-4 h-4" aria-hidden="true" /> : <Eye className="w-4 h-4" />}
+                <input
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if (loginError) setLoginError(null);
+                  }}
+                  placeholder="Enter administrator password"
+                  required
+                  autoComplete="current-password"
+                  className="w-full px-4 py-3 pr-11 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
               <div className="flex justify-end mt-1.5">
-                <button type="button" onClick={() => { setShowForgotModal(true); setForgotEmail(adminEmail || ''); setForgotSuccess(null); setForgotError(null); }} className="text-xs font-medium text-[#0066CC] hover:underline transition-colors underline-offset-2 cursor-pointer">
-                  Forgot Password?
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowForgotModal(true);
+                    setForgotEmail(adminEmail || '');
+                    setForgotSuccess(null);
+                    setForgotError(null);
+                  }}
+                  className="text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer"
+                >
+                  Forgot password?
                 </button>
               </div>
             </div>
-            <button type="submit" disabled={isLoadingAuth || !isSupabaseConfigured()} className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-[14px] bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed">
-              {isLoadingAuth ? (<><Loader2 className="w-4 h-4 animate-spin" /><span>Verifying Credentials...</span></>) : (<><Lock className="w-4 h-4" aria-hidden="true" /><span>Log In to Dispatch Console</span></>)}
+
+            <button
+              type="submit"
+              disabled={isLoadingAuth || !isSupabaseConfigured()}
+              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
+            >
+              {isLoadingAuth ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>Verifying Credentials...</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="w-4 h-4" />
+                  <span>Sign In to Dispatch Console</span>
+                </>
+              )}
             </button>
           </form>
 
           <div className="pt-2 text-center border-t border-black/[0.06]">
-            <button type="button" onClick={handleNavigateToHome} className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1D1D1F] hover:underline transition-colors cursor-pointer py-1">
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" /><span>Back to Public Website</span>
+            <button
+              type="button"
+              onClick={handleNavigateToHome}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer py-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Back to Public Website</span>
             </button>
           </div>
         </div>
 
         {showForgotModal && (
-          <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="bg-white rounded-[24px] border border-black/[0.06] max-w-md w-full p-6 sm:p-8 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.12)] animate-in fade-in zoom-in-95">
+          <div className="fixed inset-0 bg-black/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="bg-white rounded-[24px] border border-black/[0.06] max-w-md w-full p-6 sm:p-8 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.14)]">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-[14px] bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center">
-                    <KeyRound className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
+                  <div className="w-10 h-10 rounded-2xl bg-[#F5F5F7] flex items-center justify-center">
+                    <KeyRound className="w-5 h-5 text-[#1D1D1F]" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-[#1D1D1F] tracking-[-0.01em]">Reset Admin Password</h3>
-                    <p className="text-xs text-[#86868B] font-medium">Verified Administrator Password Reset</p>
+                    <h3 className="text-base font-semibold text-[#1D1D1F] tracking-[-0.01em]">
+                      Reset Admin Password
+                    </h3>
+                    <p className="text-xs text-[#86868B]">Administrator Credential Recovery</p>
                   </div>
                 </div>
-                <button type="button" onClick={() => setShowForgotModal(false)} className="p-1.5 rounded-[10px] text-[#86868B] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer" aria-label="Close modal">
+                <button
+                  type="button"
+                  onClick={() => setShowForgotModal(false)}
+                  className="p-1.5 rounded-full text-[#86868B] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                  aria-label="Close modal"
+                >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
               {forgotError && (
-                <div role="alert" className="p-3 rounded-[14px] bg-rose-50 border border-rose-200 text-rose-900 text-xs font-medium flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-rose-600 shrink-0" /><span>{forgotError}</span>
+                <div
+                  role="alert"
+                  className="p-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] text-[#1D1D1F] text-xs font-medium flex items-center gap-2"
+                >
+                  <ShieldAlert className="w-4 h-4 shrink-0" />
+                  <span>{forgotError}</span>
                 </div>
               )}
 
               {forgotSuccess ? (
                 <div className="space-y-4">
-                  <div role="status" className="p-3.5 rounded-[14px] bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-medium flex items-start gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" /><span className="leading-relaxed">{forgotSuccess}</span>
+                  <div
+                    role="status"
+                    className="p-3.5 rounded-2xl bg-[#F5F5F7] border border-black/[0.08] text-[#1D1D1F] text-xs font-medium flex items-start gap-2.5"
+                  >
+                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span className="leading-relaxed">{forgotSuccess}</span>
                   </div>
-                  <button type="button" onClick={() => setShowForgotModal(false)} className="w-full py-2.5 rounded-[14px] bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-xs sm:text-sm cursor-pointer">Return to Login</button>
+                  <button
+                    type="button"
+                    onClick={() => setShowForgotModal(false)}
+                    className="w-full py-2.5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-xs sm:text-sm cursor-pointer"
+                  >
+                    Return to Sign In
+                  </button>
                 </div>
               ) : (
                 <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
-                  <p className="text-xs text-[#86868B] leading-relaxed font-medium">Enter your registered administrator email address. A secure password reset link will be dispatched directly to your inbox.</p>
+                  <p className="text-xs text-[#86868B] leading-relaxed">
+                    Enter your registered administrator email address. A password reset link will
+                    be sent directly to your inbox.
+                  </p>
                   <div>
-                    <label className="block text-xs font-medium uppercase tracking-wider text-[#1D1D1F] mb-1">Registered Admin Email *</label>
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5">
+                      Registered Admin Email
+                    </label>
                     <div className="relative">
-                      <input type="email" value={forgotEmail} onChange={(e) => setForgotEmail(e.target.value)} placeholder="admin@nivaro.in" required className="w-full px-4 py-2.5 pl-10 rounded-[14px] border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3]" />
-                      <Mail className="w-4 h-4 text-[#86868B] absolute left-3 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="email"
+                        value={forgotEmail}
+                        onChange={(e) => setForgotEmail(e.target.value)}
+                        placeholder="admin@nivaro.in"
+                        required
+                        className="w-full px-4 py-3 pl-10 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E]"
+                      />
+                      <Mail className="w-4 h-4 text-[#86868B] absolute left-3.5 top-1/2 -translate-y-1/2" />
                     </div>
                   </div>
                   <div className="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onClick={() => setShowForgotModal(false)} className="px-4 py-2.5 rounded-[14px] bg-white border border-black/[0.08] hover:bg-[#F5F5F7] text-[#1D1D1F] font-medium text-xs cursor-pointer">Cancel</button>
-                    <button type="submit" disabled={isLoadingForgot} className="px-5 py-2.5 rounded-[14px] bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50">
-                      {isLoadingForgot ? (<><Loader2 className="w-3.5 h-3.5 animate-spin" /><span>Dispatching...</span></>) : (<span>Send Reset Link</span>)}
+                    <button
+                      type="button"
+                      onClick={() => setShowForgotModal(false)}
+                      className="px-4 py-2.5 rounded-full bg-white border border-black/[0.08] hover:bg-[#F5F5F7] text-[#1D1D1F] font-medium text-xs cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={isLoadingForgot}
+                      className="px-5 py-2.5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      {isLoadingForgot ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>Sending...</span>
+                        </>
+                      ) : (
+                        <span>Send Reset Link</span>
+                      )}
                     </button>
                   </div>
                 </form>
@@ -688,143 +1041,882 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     );
   }
 
-  // =========================================================================
-  // VIEW 2: AUTHENTICATED ADMIN DISPATCH DASHBOARD
-  // =========================================================================
+  const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+
   return (
-    <div className="min-h-screen bg-[#F5F5F7] text-[#1D1D1F] antialiased" style={{ fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif' }}>
+    <div
+      className="min-h-screen bg-gradient-to-br from-[#DCDCE0] via-[#EAEAEF] to-[#D6D6DC] text-[#1D1D1F] p-3 sm:p-6 lg:p-8 antialiased selection:bg-[#1C1C1E] selection:text-white"
+      style={APPLE_FONT_STYLE}
+    >
       {adminUser?.isDemo && (
-        <div className="bg-[#FF9500] text-[#1D1D1F] text-xs font-medium px-4 py-2 text-center flex items-center justify-center gap-2 shadow-sm rounded-[16px] mb-4 mx-4 mt-4">
-          <span>LOCAL DEV DEMO SANDBOX: Logged in with isolated test admin identity. Real Supabase production data is isolated.</span>
+        <div className="max-w-[1440px] mx-auto bg-[#1C1C1E] text-white text-xs font-medium px-4 py-2.5 text-center rounded-full mb-4 shadow-sm">
+          Local Sandbox Mode — Production database records are isolated.
         </div>
       )}
 
-      <div className="max-w-[1440px] mx-auto p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6">
-        {/* LEFT FLOATING SIDEBAR */}
-        <aside className="w-full lg:w-64 shrink-0 bg-white rounded-[24px] p-5 shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-black/[0.04] flex flex-col justify-between">
+      <div className="max-w-[1440px] mx-auto rounded-[34px] bg-white/50 backdrop-blur-2xl saturate-150 border border-white/80 shadow-[0_32px_80px_rgba(0,0,0,0.08)] p-4 sm:p-6 lg:p-7 flex flex-col lg:flex-row gap-6">
+        <aside className="w-full lg:w-64 shrink-0 bg-white rounded-[26px] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.03)] border border-black/[0.04] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 px-2 mb-7">
-              <div className="w-9 h-9 rounded-[14px] bg-[#1C1C1E] flex items-center justify-center text-white font-semibold text-sm tracking-tight">N</div>
+              <div className="h-9 px-2.5 rounded-xl bg-[#1C1C1E] flex items-center justify-center shrink-0">
+                <img
+                  src="/brand/nivaro-logo.png"
+                  alt="Nivaro"
+                  className="h-5 w-auto object-contain"
+                  width={1024}
+                  height={342}
+                />
+              </div>
               <div>
-                <span className="block text-[17px] font-semibold tracking-[-0.02em] text-[#1D1D1F] leading-none">Nivaro</span>
-                <span className="block text-[11px] text-[#86868B] mt-1">Dispatch Console</span>
+                <span className="block text-[16px] font-semibold tracking-[-0.02em] text-[#1D1D1F] leading-none">
+                  Nivaro
+                </span>
+                <span className="block text-[11px] text-[#86868B] mt-1">Dispatch Desk</span>
               </div>
             </div>
 
-            <nav className="space-y-1" aria-label="Admin navigation">
+            <nav className="space-y-1.5" aria-label="Admin navigation">
               {[
-                { id: 'bookings', label: 'Bookings', icon: <ClipboardList className="w-4 h-4" strokeWidth={1.75} /> },
-                { id: 'technicians', label: 'Technicians', icon: <Users className="w-4 h-4" strokeWidth={1.75} /> },
-                { id: 'support', label: 'Support', icon: <AlertCircle className="w-4 h-4" strokeWidth={1.75} /> },
-                { id: 'financials', label: 'Financials', icon: <DollarSign className="w-4 h-4" strokeWidth={1.75} /> },
+                {
+                  id: 'overview',
+                  label: 'Dashboard',
+                  icon: <LayoutGrid className="w-4 h-4" strokeWidth={1.75} />,
+                },
+                {
+                  id: 'bookings',
+                  label: 'All Bookings',
+                  count: stats.total,
+                  icon: <ClipboardList className="w-4 h-4" strokeWidth={1.75} />,
+                },
+                {
+                  id: 'technicians',
+                  label: 'Technicians',
+                  count: pendingTechs.length > 0 ? pendingTechs.length : undefined,
+                  icon: <Users className="w-4 h-4" strokeWidth={1.75} />,
+                },
+                {
+                  id: 'support',
+                  label: 'Support',
+                  icon: <AlertCircle className="w-4 h-4" strokeWidth={1.75} />,
+                },
+                {
+                  id: 'financials',
+                  label: 'Financials',
+                  icon: <DollarSign className="w-4 h-4" strokeWidth={1.75} />,
+                },
               ].map((item) => {
                 const isActive = adminTab === item.id;
                 return (
-                  <button key={item.id} type="button" onClick={() => setAdminTab(item.id as any)} className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer ${isActive ? 'bg-[#1C1C1E] text-white shadow-[0_4px_12px_rgba(0,0,0,0.12)]' : 'text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7]'}`}>
-                    {item.icon}<span>{item.label}</span>
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      setAdminTab(
+                        item.id as 'overview' | 'bookings' | 'technicians' | 'support' | 'financials'
+                      )
+                    }
+                    className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer ${
+                      isActive
+                        ? 'bg-[#1C1C1E] text-white shadow-[0_4px_12px_rgba(0,0,0,0.12)]'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </span>
+                    {item.count !== undefined && (
+                      <span
+                        className={`text-[11px] tabular-nums px-2 py-0.5 rounded-full ${
+                          isActive ? 'bg-white/15 text-white' : 'bg-[#F5F5F7] text-[#6E6E73]'
+                        }`}
+                      >
+                        {item.count}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </nav>
 
             <div className="mt-7 pt-5 border-t border-black/[0.05]">
-              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#86868B] mb-2">Quick Stats</p>
-              <ul className="space-y-2 px-3 text-[12px] font-medium text-[#1D1D1F]">
-                <li className="flex items-center justify-between"><span>Total Bookings</span><span className="tabular-nums">{stats.total}</span></li>
-                <li className="flex items-center justify-between text-[#6E6E73]"><span>Pending</span><span className="tabular-nums">{stats.newCount ?? 0}</span></li>
-                <li className="flex items-center justify-between text-[#6E6E73]"><span>In Progress</span><span className="tabular-nums">{stats.inProgress}</span></li>
-                <li className="flex items-center justify-between text-[#6E6E73]"><span>Completed</span><span className="tabular-nums">{stats.completed}</span></li>
+              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#86868B] mb-2">
+                Trades
+              </p>
+              <div className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedCategory((prev) =>
+                      prev === 'Electrical Repairs' ? 'All' : 'Electrical Repairs'
+                    )
+                  }
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
+                    selectedCategory === 'Electrical Repairs'
+                      ? 'bg-[#F5F5F7] text-[#1D1D1F]'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Zap className="w-3.5 h-3.5 text-[#1D1D1F]" strokeWidth={1.75} />
+                    <span>Electrical</span>
+                  </span>
+                  {selectedCategory === 'Electrical Repairs' && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1C1C1E]" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedCategory((prev) =>
+                      prev === 'Plumbing Repairs' ? 'All' : 'Plumbing Repairs'
+                    )
+                  }
+                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium transition-colors cursor-pointer ${
+                    selectedCategory === 'Plumbing Repairs'
+                      ? 'bg-[#F5F5F7] text-[#1D1D1F]'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Droplets className="w-3.5 h-3.5 text-[#1D1D1F]" strokeWidth={1.75} />
+                    <span>Plumbing</span>
+                  </span>
+                  {selectedCategory === 'Plumbing Repairs' && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#1C1C1E]" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('All')}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-[#86868B] hover:text-[#1D1D1F] transition-colors cursor-pointer"
+                >
+                  <span className="w-4 h-4 rounded-full border border-dashed border-[#86868B] flex items-center justify-center">
+                    <Plus className="w-2.5 h-2.5" />
+                  </span>
+                  <span>Reset trade filter</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-5 border-t border-black/[0.05]">
+              <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#86868B] mb-2">
+                Service Zones
+              </p>
+              <ul className="space-y-1.5 px-3 text-[12px] font-medium text-[#1D1D1F]">
+                <li className="flex items-center gap-2.5">
+                  <span className="w-2 h-2 rounded-full bg-[#1C1C1E]" />
+                  <span>Paparajuthota &amp; Perala</span>
+                </li>
+                <li className="flex items-center gap-2.5 text-[#6E6E73]">
+                  <span className="w-2 h-2 rounded-full bg-[#A1A1A6]" />
+                  <span>Kothapeta &amp; Srinivas Colony</span>
+                </li>
               </ul>
             </div>
           </div>
 
           <div className="mt-8 pt-4 border-t border-black/[0.05] space-y-1">
-            {onBackToHome && (
-              <button type="button" onClick={handleNavigateToHome} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[14px] text-[13px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer">
-                <ArrowLeft className="w-4 h-4" strokeWidth={1.75} /><span>Public website</span>
-              </button>
-            )}
-            <button type="button" onClick={() => setShowCommissionModal(true)} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[14px] text-[13px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer">
-              <Settings className="w-4 h-4" strokeWidth={1.75} /><span>Commission Settings</span>
+            <button
+              type="button"
+              onClick={handleNavigateToHome}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" strokeWidth={1.75} />
+              <span>Public Website</span>
             </button>
-            <button type="button" onClick={handleLogout} className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[14px] text-[13px] font-medium text-[#6E6E73] hover:text-[#FF3B30] hover:bg-[#FF3B30]/5 transition-colors cursor-pointer">
-              <LogOut className="w-4 h-4" strokeWidth={1.75} /><span>Sign out</span>
+            <button
+              type="button"
+              onClick={() => {
+                setTempCommType(commissionConfig.type);
+                setTempCommRate(commissionConfig.rate);
+                setShowCommissionModal(true);
+              }}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+            >
+              <Settings className="w-4 h-4" strokeWidth={1.75} />
+              <span>Settings</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[13px] font-medium text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" strokeWidth={1.75} />
+              <span>Sign Out</span>
             </button>
           </div>
         </aside>
 
-        {/* MAIN WORKSPACE */}
         <main className="flex-1 min-w-0 flex flex-col">
-          {/* Top Header */}
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-2xl sm:text-[32px] font-semibold tracking-[-0.03em] text-[#1D1D1F] leading-tight">
+              <h1 className="text-[28px] sm:text-[32px] font-semibold tracking-[-0.03em] text-[#1D1D1F] leading-tight">
                 Hi, {adminUser.displayName || 'Admin'}!
               </h1>
-              <p className="text-xs text-[#86868B] mt-0.5 tabular-nums">{adminUser.email} &bull; Operations Desk</p>
+              <p className="text-xs text-[#86868B] mt-0.5 tabular-nums">
+                {adminUser.email} &bull; Chirala Operations Console
+              </p>
             </div>
 
-            <div className="flex items-center gap-2.5 self-start sm:self-auto flex-wrap">
+            <div className="flex items-center gap-2.5 flex-wrap">
               {showSearch && (
-                <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search customer, phone, area..." className="h-10 px-4 rounded-full bg-white border border-black/[0.08] text-xs text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:border-[#0071E3] w-52 transition-all" autoFocus />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search ID, name, phone, area..."
+                  className="h-10 px-4 rounded-full bg-white border border-black/[0.08] text-xs text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:border-[#1C1C1E] w-56 transition-all"
+                  autoFocus
+                />
               )}
-              <button type="button" onClick={() => { setTempCommType(commissionConfig.type); setTempCommRate(commissionConfig.rate); setShowCommissionModal(true); }} className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-xs font-medium shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition-all cursor-pointer">
-                <Settings className="w-3.5 h-3.5" strokeWidth={1.75} /><span>Commission</span>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setTempCommType(commissionConfig.type);
+                  setTempCommRate(commissionConfig.rate);
+                  setShowCommissionModal(true);
+                }}
+                className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-xs font-medium shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition-all cursor-pointer tabular-nums"
+              >
+                <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                <span>
+                  Policy (
+                  {commissionConfig.type === 'percentage'
+                    ? `${commissionConfig.rate}%`
+                    : `₹${commissionConfig.rate}`}
+                  )
+                </span>
               </button>
-              <button type="button" onClick={() => setShowSearch((p) => !p)} aria-label="Search bookings" className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F7] border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#1D1D1F] transition-colors cursor-pointer">
+
+              <button
+                type="button"
+                onClick={() => setShowSearch((prev) => !prev)}
+                aria-label="Search records"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F7] border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#1D1D1F] transition-colors cursor-pointer"
+              >
                 <Search className="w-4 h-4" strokeWidth={1.75} />
               </button>
-              <button type="button" onClick={handleManualRefresh} aria-label="Refresh feed" className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F7] border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#1D1D1F] transition-colors cursor-pointer">
+
+              <button
+                type="button"
+                onClick={handleManualRefresh}
+                aria-label="Refresh records"
+                title="Refresh from Supabase"
+                className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F7] border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#1D1D1F] transition-colors cursor-pointer"
+              >
                 <RefreshCw className="w-4 h-4" strokeWidth={1.75} />
               </button>
-              <button type="button" onClick={handleResetToZero} aria-label="Reset all" className="w-10 h-10 rounded-full bg-white hover:bg-[#FF3B30]/10 border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#FF3B30] transition-colors cursor-pointer" title="Reset all session data to 0">
-                <RotateCcw className="w-4 h-4" strokeWidth={1.75} />
+
+              <div className="relative">
+                <button
+                  type="button"
+                  onClick={() => setAdminTab('bookings')}
+                  aria-label="Pending notifications"
+                  className="w-10 h-10 rounded-full bg-white hover:bg-[#F5F5F7] border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center text-[#1D1D1F] transition-colors cursor-pointer"
+                >
+                  <Bell className="w-4 h-4" strokeWidth={1.75} />
+                </button>
+                {stats.newCount > 0 && (
+                  <span className="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-[#1C1C1E] ring-2 ring-white" />
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleResetToZero}
+                title="Reset session data to 0"
+                aria-label="Reset session data"
+                className="w-10 h-10 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
               </button>
             </div>
           </header>
 
           {notification && (
-            <div role="status" className="p-3.5 rounded-[18px] bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-in fade-in mb-6">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" /><span>{notification}</span>
+            <div
+              role="status"
+              className="p-3.5 rounded-2xl bg-white/90 border border-black/[0.08] text-[#1D1D1F] text-xs font-medium flex items-center justify-between gap-2.5 mb-5 shadow-sm"
+            >
+              <span className="flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-[#1D1D1F] shrink-0" />
+                <span>{notification}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setNotification(null)}
+                className="text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
             </div>
           )}
 
-          {/* KPI Cards Row */}
-          <section className="grid grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4 mb-6">
-            {[
-              { label: 'Total Bookings', value: stats.total, color: '#1D1D1F', bg: 'bg-white' },
-              { label: 'New / Action', value: stats.newCount, color: '#FF9500', bg: 'bg-[#FF9500]/5' },
-              { label: 'In Progress', value: stats.inProgress, color: '#0071E3', bg: 'bg-[#0071E3]/5' },
-              { label: 'Completed', value: stats.completed, color: '#34C759', bg: 'bg-[#34C759]/5' },
-              { label: 'Commission Due', value: `₹${stats.commissionDue}`, color: '#FF9500', bg: 'bg-[#FF9500]/5' },
-              { label: 'Total Bills', value: `₹${stats.totalCustomerBills}`, color: '#1D1D1F', bg: 'bg-white' },
-            ].map((card) => (
-              <div key={card.label} className={`${card.bg} p-4 rounded-[18px] border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.03)]`}>
-                <span className="text-xs font-medium text-[#86868B] uppercase tracking-wider block mb-1">{card.label}</span>
-                <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-semibold tabular-nums" style={{ color: card.color }}>{card.value}</span>
-                </div>
-              </div>
-            ))}
-          </section>
+          {adminTab === 'overview' && (
+            <>
+              <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div className="rounded-[24px] bg-[#1C1C1E] text-white p-6 flex flex-col justify-between shadow-[0_12px_32px_rgba(0,0,0,0.12)]">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[15px] font-medium tracking-[-0.01em] text-white">
+                        Overall Information
+                      </h2>
+                      <div className="flex items-center gap-2 text-[#98989D]">
+                        <button
+                          type="button"
+                          onClick={handleExportReport}
+                          aria-label="Export report"
+                          className="hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Share2 className="w-4 h-4" strokeWidth={1.75} />
+                        </button>
+                        <MoreHorizontal className="w-4 h-4" strokeWidth={1.75} />
+                      </div>
+                    </div>
 
-          {/* Tab Content */}
+                    <div className="mt-5 flex items-center justify-between gap-4">
+                      <div className="flex items-baseline gap-3">
+                        <span className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] tabular-nums">
+                          {stats.completed}
+                        </span>
+                        <span className="text-[11px] text-[#98989D] leading-tight">
+                          Jobs done
+                          <br />
+                          for all time
+                        </span>
+                      </div>
+
+                      <div className="w-px h-9 bg-white/15" aria-hidden="true" />
+
+                      <div className="flex items-baseline gap-3">
+                        <span className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] tabular-nums">
+                          {cancelledCount}
+                        </span>
+                        <span className="text-[11px] text-[#98989D] leading-tight">
+                          Requests
+                          <br />
+                          stopped
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 h-1.5 w-full bg-white/15 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-white rounded-full transition-all duration-500"
+                        style={{ width: `${Math.max(completionPercentage, 10)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2.5 mt-6">
+                    {[
+                      { label: 'Bookings', value: stats.total },
+                      { label: 'In Progress', value: stats.inProgress },
+                      { label: 'Completed', value: stats.completed },
+                    ].map((tile) => (
+                      <div
+                        key={tile.label}
+                        className="rounded-[18px] bg-[#F2F2F4] text-[#1D1D1F] p-3.5 text-center flex flex-col items-center justify-center"
+                      >
+                        <span className="w-5 h-5 rounded-full border border-[#1D1D1F]/20 flex items-center justify-center mb-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#1C1C1E]" />
+                        </span>
+                        <span className="text-xl font-semibold tracking-[-0.02em] tabular-nums leading-none">
+                          {tile.value}
+                        </span>
+                        <span className="text-[10px] font-medium text-[#86868B] mt-1.5">
+                          {tile.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="rounded-[24px] bg-white/60 backdrop-blur-xl border border-white/80 p-6 flex flex-col justify-between shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                        Weekly progress
+                      </h2>
+                      <BarChart3 className="w-4 h-4 text-[#86868B]" strokeWidth={1.75} />
+                    </div>
+
+                    <div className="flex items-center gap-4 mt-2 text-[11px] font-medium text-[#6E6E73]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#1C1C1E]" />
+                        Electrical
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="w-2 h-2 rounded-full bg-[#A1A1A6]" />
+                        Plumbing
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="relative my-4 h-28 w-full">
+                    <div className="absolute right-8 top-0 bg-[#1C1C1E] text-white text-[10px] font-semibold px-2 py-0.5 rounded-md tabular-nums">
+                      +24%
+                    </div>
+                    <svg viewBox="0 0 280 90" className="w-full h-full overflow-visible">
+                      <path
+                        d="M 5 65 Q 45 35, 85 45 T 165 55 T 235 22 T 275 42"
+                        fill="none"
+                        stroke="#1C1C1E"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M 5 55 Q 50 75, 95 55 T 175 40 T 240 60 T 275 48"
+                        fill="none"
+                        stroke="#A1A1A6"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="235" cy="22" r="3.5" fill="#1C1C1E" />
+                    </svg>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2">
+                    {days.map((day, idx) => {
+                      const active = selectedDayIndex === idx;
+                      return (
+                        <button
+                          key={`${day}-${idx}`}
+                          type="button"
+                          onClick={() => setSelectedDayIndex(idx)}
+                          className={`w-7 h-7 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                            active
+                              ? 'bg-[#1C1C1E] text-white'
+                              : 'text-[#86868B] hover:text-[#1D1D1F]'
+                          }`}
+                        >
+                          {day}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="rounded-[24px] bg-white p-6 flex flex-col justify-between shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-black/[0.04]">
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                        Month progress
+                      </h2>
+                      <BarChart3 className="w-4 h-4 text-[#86868B]" strokeWidth={1.75} />
+                    </div>
+                    <p className="text-[11px] text-[#86868B] mt-1 tabular-nums">
+                      <strong className="font-semibold text-[#1D1D1F]">
+                        ₹{stats.totalCustomerBills}
+                      </strong>{' '}
+                      total billed &bull; ₹{stats.commissionDue} due
+                    </p>
+                  </div>
+
+                  <div className="my-4 flex items-center justify-between gap-4">
+                    <ul className="space-y-2.5 text-[12px] font-medium text-[#6E6E73]">
+                      <li className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#1C1C1E]" />
+                        <span>Electrical</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#6E6E73]" />
+                        <span>Plumbing</span>
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-2 h-2 rounded-full bg-[#D2D2D7]" />
+                        <span>Completed</span>
+                      </li>
+                    </ul>
+
+                    <div className="relative w-24 h-24 flex items-center justify-center shrink-0">
+                      <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
+                        <circle cx="50" cy="50" r="42" fill="none" stroke="#F2F2F4" strokeWidth="5" />
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="42"
+                          fill="none"
+                          stroke="#1C1C1E"
+                          strokeWidth="5"
+                          strokeDasharray="264"
+                          strokeDashoffset={264 - (264 * Math.min(completionPercentage || 78, 100)) / 100}
+                          strokeLinecap="round"
+                        />
+                        <circle cx="50" cy="50" r="33" fill="none" stroke="#F2F2F4" strokeWidth="4.5" />
+                        <circle
+                          cx="50"
+                          cy="50"
+                          r="33"
+                          fill="none"
+                          stroke="#86868B"
+                          strokeWidth="4.5"
+                          strokeDasharray="207"
+                          strokeDashoffset="68"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span className="absolute text-sm font-semibold text-[#1D1D1F] tabular-nums">
+                        {completionPercentage || 100}%
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={handleExportReport}
+                      aria-label="Share summary"
+                      className="w-10 h-10 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                    >
+                      <Share2 className="w-4 h-4" strokeWidth={1.75} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleExportReport}
+                      className="flex-1 h-10 rounded-full border border-[#D2D2D7] hover:bg-[#F5F5F7] text-xs font-medium text-[#1D1D1F] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                    >
+                      <span>Download Report</span>
+                      <Download className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5">
+                <div className="lg:col-span-4 rounded-[24px] bg-white p-6 shadow-[0_4px_24px_rgba(0,0,0,0.03)] border border-black/[0.04]">
+                  <div className="flex items-center justify-between mb-4">
+                    <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                      Dispatch goals:
+                    </h2>
+                    <div className="flex items-center gap-2 text-[#86868B]">
+                      <span className="text-[11px] font-semibold tabular-nums">
+                        {dailyGoals.filter((g) => g.done).length}/{dailyGoals.length}
+                      </span>
+                      <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    </div>
+                  </div>
+
+                  <ul className="space-y-3">
+                    {dailyGoals.map((goal) => (
+                      <li key={goal.id}>
+                        <button
+                          type="button"
+                          onClick={() => toggleGoal(goal.id)}
+                          className="w-full flex items-start gap-3 text-left group cursor-pointer"
+                        >
+                          <span
+                            className={`mt-0.5 w-4 h-4 rounded-[5px] flex items-center justify-center shrink-0 transition-colors ${
+                              goal.done
+                                ? 'bg-[#1C1C1E] text-white'
+                                : 'border border-[#C7C7CC] group-hover:border-[#1C1C1E]'
+                            }`}
+                          >
+                            {goal.done && <Check className="w-3 h-3" strokeWidth={2.5} />}
+                          </span>
+                          <span
+                            className={`text-[13px] leading-snug transition-colors ${
+                              goal.done ? 'font-medium text-[#1D1D1F]' : 'text-[#86868B]'
+                            }`}
+                          >
+                            {goal.text}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="lg:col-span-8 flex flex-col justify-between">
+                  <div className="flex items-center justify-between mb-3.5 px-1">
+                    <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F] tabular-nums">
+                      Bookings in process ({stats.newCount + stats.inProgress})
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setAdminTab('bookings')}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer"
+                    >
+                      <span>Open archive</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+                    {activeProcessBookings.map((booking) => (
+                      <div
+                        key={booking.id}
+                        className="relative rounded-[22px] bg-white p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-black/[0.04] hover:-translate-y-0.5 transition-all duration-300 flex flex-col justify-between min-h-[172px]"
+                      >
+                        <div>
+                          <div className="flex items-center justify-between">
+                            <span className="w-8 h-8 rounded-xl bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
+                              {booking.serviceCategory.toLowerCase().includes('plumb') ? (
+                                <Droplets className="w-4 h-4" strokeWidth={1.75} />
+                              ) : (
+                                <Zap className="w-4 h-4" strokeWidth={1.75} />
+                              )}
+                            </span>
+
+                            <div className="relative">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenMenuId((prev) => (prev === booking.id ? null : booking.id))
+                                }
+                                aria-label="Booking actions"
+                                className="p-1 text-[#86868B] hover:text-[#1D1D1F] cursor-pointer"
+                              >
+                                <MoreHorizontal className="w-4 h-4" />
+                              </button>
+
+                              {openMenuId === booking.id && (
+                                <div className="absolute right-0 mt-1 w-36 rounded-xl bg-[#1C1C1E] text-white py-1.5 shadow-xl z-20 text-xs">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStatusChange(booking.id, 'In Progress')}
+                                    className="w-full px-3 py-1.5 text-left hover:bg-white/10 transition-colors cursor-pointer"
+                                  >
+                                    Start Job
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStatusChange(booking.id, 'Completed')}
+                                    className="w-full px-3 py-1.5 text-left hover:bg-white/10 transition-colors cursor-pointer"
+                                  >
+                                    Mark Completed
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleStatusChange(booking.id, 'Cancelled')}
+                                    className="w-full px-3 py-1.5 text-left text-[#98989D] hover:bg-white/10 transition-colors cursor-pointer"
+                                  >
+                                    Cancel Request
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          <h3 className="text-[14px] font-semibold text-[#1D1D1F] leading-snug mt-3.5 line-clamp-2">
+                            {booking.description}
+                          </h3>
+                          <p className="text-[11px] text-[#86868B] mt-1">
+                            {booking.fullName} &bull; {booking.neighborhood}
+                          </p>
+                        </div>
+
+                        <div className="flex items-end justify-between mt-4">
+                          <span className="text-[11px] font-medium text-[#86868B] tabular-nums">
+                            {booking.preferredDate}
+                          </span>
+                          <a
+                            href={`tel:${booking.phoneNumber}`}
+                            aria-label={`Call ${booking.fullName}`}
+                            className="w-8 h-8 rounded-xl bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white flex items-center justify-center transition-colors"
+                          >
+                            <Phone className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          </a>
+                        </div>
+                      </div>
+                    ))}
+
+                    <button
+                      type="button"
+                      onClick={() => setAdminTab('bookings')}
+                      className="rounded-[22px] border-[1.5px] border-dashed border-[#AEAEB2] hover:border-[#1C1C1E] hover:bg-white/50 min-h-[172px] flex items-center justify-center gap-2 text-[13px] font-medium text-[#1D1D1F] transition-all cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" strokeWidth={1.75} />
+                      <span>Manage queue</span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <section className="mt-6">
+                <div className="flex items-center justify-between mb-3.5 px-1">
+                  <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                    Recent Dispatches
+                  </h2>
+
+                  <div className="flex items-center gap-3">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[#6E6E73]">
+                      <span>Sort by</span>
+                      <ChevronDown className="w-3.5 h-3.5" />
+                    </span>
+
+                    <div className="flex items-center gap-1 bg-white/80 p-1 rounded-lg border border-black/[0.06]">
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('grid')}
+                        aria-label="Card view"
+                        className={`p-1 rounded ${
+                          viewMode === 'grid' ? 'bg-[#1C1C1E] text-white' : 'text-[#86868B]'
+                        } cursor-pointer`}
+                      >
+                        <LayoutGrid className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setViewMode('list')}
+                        aria-label="Table view"
+                        className={`p-1 rounded ${
+                          viewMode === 'list' ? 'bg-[#1C1C1E] text-white' : 'text-[#86868B]'
+                        } cursor-pointer`}
+                      >
+                        <ClipboardList className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {recentDispatchBookings.length === 0 ? (
+                  <div className="rounded-[24px] bg-white/70 border border-black/[0.05] p-8 text-center">
+                    <p className="text-sm font-medium text-[#1D1D1F]">No dispatches yet</p>
+                    <p className="text-xs text-[#86868B] mt-1">
+                      Customer service requests will appear here automatically.
+                    </p>
+                  </div>
+                ) : viewMode === 'grid' ? (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {recentDispatchBookings.map((job) => {
+                      const isDone = job.status === 'Completed';
+                      return (
+                        <div
+                          key={job.id}
+                          className="rounded-[24px] bg-[#1C1C1E] text-white p-5 flex flex-col justify-between shadow-[0_10px_28px_rgba(0,0,0,0.1)]"
+                        >
+                          <div>
+                            <div className="flex items-start justify-between gap-3">
+                              <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-white leading-snug">
+                                {job.fullName} &mdash; {job.serviceCategory}
+                              </h3>
+                              <span className="w-7 h-7 rounded-full border-2 border-white/25 border-t-white flex items-center justify-center text-[9px] font-semibold tabular-nums shrink-0">
+                                {isDone ? '100' : '60'}
+                              </span>
+                            </div>
+
+                            <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-[#D1D1D6]">
+                              <span className="w-1.5 h-1.5 rounded-full bg-white" />
+                              <span>{job.status}</span>
+                            </p>
+                          </div>
+
+                          <div className="mt-4 pt-3 border-t border-white/10 text-[11px] text-[#98989D] space-y-1">
+                            <p className="flex items-center gap-1.5 truncate">
+                              <MapPin className="w-3 h-3 shrink-0" />
+                              <span>
+                                {job.neighborhood} &bull; {job.address}
+                              </span>
+                            </p>
+                            <p className="tabular-nums">
+                              Tech: {job.assignedTechnicianName || 'Unassigned'} &bull; Quote:{' '}
+                              {job.finalBillAmount ? `₹${job.finalBillAmount}` : 'Pending inspection'}
+                            </p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="rounded-[24px] bg-white border border-black/[0.05] overflow-x-auto shadow-[0_4px_24px_rgba(0,0,0,0.03)]">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
+                          <th className="py-3.5 px-5">Customer</th>
+                          <th className="py-3.5 px-4">Service</th>
+                          <th className="py-3.5 px-4">Area</th>
+                          <th className="py-3.5 px-4">Schedule</th>
+                          <th className="py-3.5 px-4">Status</th>
+                          <th className="py-3.5 px-5 text-right">Quote</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-black/[0.05] text-xs">
+                        {filteredBookings.map((b) => (
+                          <tr key={b.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
+                            <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">
+                              {b.fullName}
+                              <span className="block font-normal text-[#86868B] tabular-nums">
+                                {b.phoneNumber}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-4 text-[#1D1D1F]">{b.serviceCategory}</td>
+                            <td className="py-3.5 px-4 text-[#6E6E73]">{b.neighborhood}</td>
+                            <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">
+                              {b.preferredDate} ({b.timeSlot})
+                            </td>
+                            <td className="py-3.5 px-4">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getMonochromeBadgeClass(
+                                  b.status
+                                )}`}
+                              >
+                                {b.status}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-5 text-right font-semibold text-[#1D1D1F] tabular-nums">
+                              {b.finalBillAmount ? `₹${b.finalBillAmount}` : '—'}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+
           {adminTab === 'bookings' && (
-            <section className="bg-white rounded-[24px] border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
               <div className="p-5 border-b border-black/[0.06] flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">All Bookings ({filteredBookings.length})</h2>
+                <div>
+                  <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F] tabular-nums">
+                    Booking Archive &amp; Dispatch ({filteredBookings.length})
+                  </h2>
+                  <p className="text-xs text-[#86868B] mt-0.5">
+                    Assign verified technicians and update job statuses
+                  </p>
+                </div>
+
                 <div className="flex items-center gap-2 flex-wrap">
-                  <select value={selectedStatus} onChange={(e) => setSelectedStatus(e.target.value)} className="h-9 px-3 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none">
-                    <option value="All">All Status</option>
+                  <select
+                    value={selectedNeighborhood}
+                    onChange={(e) => setSelectedNeighborhood(e.target.value)}
+                    className="h-9 px-3.5 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none"
+                  >
+                    <option value="All">All Neighborhoods</option>
+                    <option value="Paparajuthota">Paparajuthota</option>
+                    <option value="Perala">Perala</option>
+                    <option value="Kothapeta">Kothapeta</option>
+                    <option value="Srinivas Colony">Srinivas Colony</option>
+                  </select>
+
+                  <select
+                    value={selectedStatus}
+                    onChange={(e) => setSelectedStatus(e.target.value)}
+                    className="h-9 px-3.5 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none"
+                  >
+                    <option value="All">All Statuses</option>
                     <option value="New">New</option>
                     <option value="Contacted">Contacted</option>
                     <option value="Assigned">Assigned</option>
+                    <option value="Accepted">Accepted</option>
                     <option value="In Progress">In Progress</option>
                     <option value="Completed">Completed</option>
                     <option value="Cancelled">Cancelled</option>
                   </select>
-                  <select value={selectedCategory} onChange={(e) => setSelectedCategory(e.target.value)} className="h-9 px-3 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none">
-                    <option value="All">All Categories</option>
+
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    className="h-9 px-3.5 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none"
+                  >
+                    <option value="All">All Trades</option>
                     <option value="Electrical Repairs">Electrical</option>
                     <option value="Plumbing Repairs">Plumbing</option>
                   </select>
@@ -833,8 +1925,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
               {filteredBookings.length === 0 ? (
                 <div className="p-12 text-center">
-                  <p className="text-sm font-medium text-[#1D1D1F]">No bookings found</p>
-                  <p className="text-xs text-[#86868B] mt-1">Try adjusting your filters.</p>
+                  <p className="text-sm font-medium text-[#1D1D1F]">No matching bookings</p>
+                  <p className="text-xs text-[#86868B] mt-1">
+                    Adjust your filters or search query to view records.
+                  </p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
@@ -842,13 +1936,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     <thead>
                       <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
                         <th className="py-3.5 px-5">Customer</th>
-                        <th className="py-3.5 px-4">Service</th>
-                        <th className="py-3.5 px-4">Area</th>
+                        <th className="py-3.5 px-4">Service &amp; Issue</th>
+                        <th className="py-3.5 px-4">Location</th>
                         <th className="py-3.5 px-4">Schedule</th>
                         <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-4">Technician</th>
+                        <th className="py-3.5 px-4">Assign Technician</th>
                         <th className="py-3.5 px-5 text-right">Quote</th>
-                        <th className="py-3.5 px-4">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-black/[0.05] text-xs">
@@ -856,27 +1949,87 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                         <tr key={b.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
                           <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">
                             {b.fullName}
-                            <span className="block font-normal text-[#86868B] tabular-nums">{b.phoneNumber}</span>
+                            <span className="block font-normal text-[#86868B] tabular-nums">
+                              {b.phoneNumber} &bull; #{b.id}
+                            </span>
                           </td>
-                          <td className="py-3.5 px-4 text-[#1D1D1F]">{b.serviceCategory}</td>
-                          <td className="py-3.5 px-4 text-[#6E6E73]">{b.address}</td>
-                          <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">{b.preferredDate} ({b.preferredTimeWindow})</td>
                           <td className="py-3.5 px-4">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getStatusBadgeClass(b.status)}`}>{b.status}</span>
+                            <span className="font-medium text-[#1D1D1F] block">
+                              {b.serviceCategory}
+                            </span>
+                            <span className="text-[#86868B] line-clamp-1 max-w-[180px]">
+                              {b.description}
+                            </span>
                           </td>
-                          <td className="py-3.5 px-4 text-[#6E6E73]">{b.assignedTechnicianName || 'Unassigned'}</td>
-                          <td className="py-3.5 px-5 text-right font-semibold text-[#1D1D1F] tabular-nums">{b.quoteAmount ? `₹${b.quoteAmount}` : '—'}</td>
+                          <td className="py-3.5 px-4 text-[#6E6E73]">
+                            <span className="font-medium text-[#1D1D1F] block">
+                              {b.neighborhood}
+                            </span>
+                            <span className="line-clamp-1 max-w-[160px]">{b.address}</span>
+                          </td>
+                          <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">
+                            {b.preferredDate}
+                            <span className="block text-[11px] text-[#86868B]">
+                              {b.timeSlot}
+                            </span>
+                          </td>
                           <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-1.5">
-                              <select value={b.status} onChange={(e) => handleStatusChange(b.id, e.target.value as BookingStatus)} className="h-7 px-2 rounded-full border border-black/[0.08] text-[11px] bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none">
-                                <option value="New">New</option>
-                                <option value="Contacted">Contacted</option>
-                                <option value="Assigned">Assigned</option>
-                                <option value="In Progress">In Progress</option>
-                                <option value="Completed">Completed</option>
-                                <option value="Cancelled">Cancelled</option>
-                              </select>
-                            </div>
+                            <select
+                              value={b.status}
+                              onChange={(e) =>
+                                handleStatusChange(b.id, e.target.value as BookingStatus)
+                              }
+                              className={`h-7 px-2.5 rounded-full border text-[11px] font-medium focus:outline-none cursor-pointer ${getMonochromeBadgeClass(
+                                b.status
+                              )}`}
+                            >
+                              <option value="New">New</option>
+                              <option value="Contacted">Contacted</option>
+                              <option value="Assigned">Assigned</option>
+                              <option value="Accepted">Accepted</option>
+                              <option value="In Progress">In Progress</option>
+                              <option value="Completed">Completed</option>
+                              <option value="Cancelled">Cancelled</option>
+                            </select>
+                          </td>
+                          <td className="py-3.5 px-4">
+                            {b.assignedTechnicianName ? (
+                              <span className="font-medium text-[#1D1D1F]">
+                                {b.assignedTechnicianName}
+                              </span>
+                            ) : (
+                              <div className="flex items-center gap-1.5">
+                                <select
+                                  value={assignSelections[b.id] || ''}
+                                  onChange={(e) =>
+                                    setAssignSelections((prev) => ({
+                                      ...prev,
+                                      [b.id]: e.target.value,
+                                    }))
+                                  }
+                                  className="h-7 px-2.5 rounded-full border border-black/[0.08] text-[11px] bg-[#F5F5F7] text-[#1D1D1F] max-w-[130px]"
+                                >
+                                  <option value="">Select tech...</option>
+                                  {approvedTechs
+                                    .filter((t) => t.serviceCategory === b.serviceCategory)
+                                    .map((t) => (
+                                      <option key={t.id} value={t.id}>
+                                        {t.fullName}
+                                      </option>
+                                    ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAssignTechnician(b.id)}
+                                  className="h-7 px-3 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-[11px] font-medium cursor-pointer"
+                                >
+                                  Assign
+                                </button>
+                              </div>
+                            )}
+                          </td>
+                          <td className="py-3.5 px-5 text-right font-semibold text-[#1D1D1F] tabular-nums">
+                            {b.finalBillAmount ? `₹${b.finalBillAmount}` : '—'}
                           </td>
                         </tr>
                       ))}
@@ -888,17 +2041,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           )}
 
           {adminTab === 'technicians' && (
-            <section className="bg-white rounded-[24px] border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
               <div className="p-5 border-b border-black/[0.06] flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Technicians ({filteredTechnicians.length})</h2>
+                <div>
+                  <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F] tabular-nums">
+                    Technicians ({filteredTechnicians.length})
+                  </h2>
+                  <p className="text-xs text-[#86868B] mt-0.5 tabular-nums">
+                    {approvedTechs.length} approved &bull; {pendingTechs.length} pending verification
+                  </p>
+                </div>
+
                 <div className="flex items-center gap-2 flex-wrap">
-                  <select value={techFilterStatus} onChange={(e) => setTechFilterStatus(e.target.value)} className="h-9 px-3 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none">
+                  <select
+                    value={techFilterStatus}
+                    onChange={(e) => setTechFilterStatus(e.target.value)}
+                    className="h-9 px-3.5 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none"
+                  >
                     <option value="All">All Status</option>
-                    <option value="Pending Approval">Pending</option>
+                    <option value="Pending Approval">Pending Approval</option>
                     <option value="Approved">Approved</option>
                     <option value="Rejected">Rejected</option>
                   </select>
-                  <select value={techFilterCategory} onChange={(e) => setTechFilterCategory(e.target.value)} className="h-9 px-3 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none">
+                  <select
+                    value={techFilterCategory}
+                    onChange={(e) => setTechFilterCategory(e.target.value)}
+                    className="h-9 px-3.5 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none"
+                  >
                     <option value="All">All Trades</option>
                     <option value="Electrical Repairs">Electrical</option>
                     <option value="Plumbing Repairs">Plumbing</option>
@@ -907,147 +2076,74 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               </div>
 
               {isLoadingTechs ? (
-                <div className="p-12 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-[#86868B]" /></div>
+                <div className="p-12 text-center">
+                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#86868B]" />
+                </div>
               ) : techsQueryError ? (
-                <div className="p-12 text-center text-rose-600 text-sm">{techsQueryError}</div>
+                <div className="p-12 text-center text-[#1D1D1F] text-sm">{techsQueryError}</div>
               ) : filteredTechnicians.length === 0 ? (
                 <div className="p-12 text-center">
                   <p className="text-sm font-medium text-[#1D1D1F]">No technicians found</p>
-                  <p className="text-xs text-[#86868B] mt-1">Technician applications will appear here.</p>
+                  <p className="text-xs text-[#86868B] mt-1">
+                    Technician applications will appear here.
+                  </p>
                 </div>
               ) : (
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
-                        <th className="py-3.5 px-5">Name</th>
+                        <th className="py-3.5 px-5">Technician</th>
                         <th className="py-3.5 px-4">Trade</th>
                         <th className="py-3.5 px-4">Phone</th>
                         <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-4">Actions</th>
+                        <th className="py-3.5 px-5 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-black/[0.05] text-xs">
                       {filteredTechnicians.map((t) => (
                         <tr key={t.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
-                          <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">{t.fullName}<span className="block font-normal text-[#86868B]">{t.id}</span></td>
+                          <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">
+                            {t.fullName}
+                            <span className="block font-normal text-[#86868B] tabular-nums">
+                              {t.displayId || t.id}
+                            </span>
+                          </td>
                           <td className="py-3.5 px-4 text-[#1D1D1F]">{t.serviceCategory}</td>
-                          <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">{t.phoneNumber}</td>
-                          <td className="py-3.5 px-4">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${t.status === 'Approved' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : t.status === 'Rejected' ? 'bg-rose-100 text-rose-900 border-rose-300' : 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/30'}`}>{t.status}</span>
+                          <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">
+                            {t.phoneNumber}
                           </td>
                           <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-1.5">
-                              {t.status === 'Pending Approval' && (
-                                <>
-                                  <button type="button" onClick={() => handleApproveTechnician(t.id)} disabled={actionInProgressTechId === t.id} className="px-2.5 py-1 rounded-full bg-[#34C759] text-white text-[11px] font-medium cursor-pointer disabled:opacity-50">Approve</button>
-                                  <button type="button" onClick={() => handleRejectTechnician(t.id)} disabled={actionInProgressTechId === t.id} className="px-2.5 py-1 rounded-full bg-[#FF3B30] text-white text-[11px] font-medium cursor-pointer disabled:opacity-50">Reject</button>
-                                </>
-                              )}
-                            </div>
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getMonochromeBadgeClass(
+                                t.status
+                              )}`}
+                            >
+                              {t.status}
+                            </span>
                           </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-
-          {adminTab === 'support' && (
-            <section className="bg-white rounded-[24px] border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
-              <div className="p-5 border-b border-black/[0.06] flex items-center justify-between flex-wrap gap-3">
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Support Tickets ({filteredTickets.length})</h2>
-                <select value={ticketFilterStatus} onChange={(e) => setTicketFilterStatus(e.target.value)} className="h-9 px-3 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none">
-                  <option value="All">All Status</option>
-                  <option value="Open">Open</option>
-                  <option value="In Review">In Review</option>
-                  <option value="Resolved">Resolved</option>
-                </select>
-              </div>
-
-              {supportQueryError ? (
-                <div className="p-12 text-center text-rose-600 text-sm">{supportQueryError}</div>
-              ) : filteredTickets.length === 0 ? (
-                <div className="p-12 text-center">
-                  <p className="text-sm font-medium text-[#1D1D1F]">No support tickets</p>
-                  <p className="text-xs text-[#86868B] mt-1">Customer tickets will appear here.</p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
-                        <th className="py-3.5 px-5">Ticket</th>
-                        <th className="py-3.5 px-4">Customer</th>
-                        <th className="py-3.5 px-4">Issue</th>
-                        <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-4">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-black/[0.05] text-xs">
-                      {filteredTickets.map((t) => (
-                        <tr key={t.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
-                          <td className="py-3.5 px-5 font-semibold text-[#1D1D1F] tabular-nums">#{t.id}</td>
-                          <td className="py-3.5 px-4 text-[#1D1D1F]">{t.customerName}</td>
-                          <td className="py-3.5 px-4 text-[#6E6E73] max-w-[200px] truncate">{t.issueType} — {t.description}</td>
-                          <td className="py-3.5 px-4">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${t.status === 'Resolved' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : t.status === 'In Review' ? 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/30' : 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/30'}`}>{t.status}</span>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <div className="flex items-center gap-1.5">
-                              {t.status !== 'Resolved' && (
-                                <>
-                                  <button type="button" onClick={() => handleUpdateTicketStatus(t.id, 'In Review')} className="px-2.5 py-1 rounded-full bg-[#0071E3]/10 text-[#0071E3] text-[11px] font-medium cursor-pointer border border-[#0071E3]/30">In Review</button>
-                                  <button type="button" onClick={() => handleResolveTicket(t.id)} className="px-2.5 py-1 rounded-full bg-[#34C759] text-white text-[11px] font-medium cursor-pointer">Resolve</button>
-                                </>
-                              )}
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
-
-          {adminTab === 'financials' && (
-            <section className="bg-white rounded-[24px] border border-black/[0.06] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
-              <div className="p-5 border-b border-black/[0.06]">
-                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">Commission Records ({allCommissions.length})</h2>
-              </div>
-              {allCommissions.length === 0 ? (
-                <div className="p-12 text-center">
-                  <p className="text-sm font-medium text-[#1D1D1F]">No commission records</p>
-                  <p className="text-xs text-[#86868B] mt-1">Commission records will appear as bookings are completed.</p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
-                        <th className="py-3.5 px-5">Commission ID</th>
-                        <th className="py-3.5 px-4">Booking</th>
-                        <th className="py-3.5 px-4">Amount</th>
-                        <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-4">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-black/[0.05] text-xs">
-                      {allCommissions.map((c: any) => (
-                        <tr key={c.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
-                          <td className="py-3.5 px-5 font-semibold text-[#1D1D1F] tabular-nums">#{c.id}</td>
-                          <td className="py-3.5 px-4 text-[#1D1D1F] tabular-nums">#{c.bookingId}</td>
-                          <td className="py-3.5 px-4 font-semibold text-[#1D1D1F] tabular-nums">₹{c.amount}</td>
-                          <td className="py-3.5 px-4">
-                            <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${c.status === 'Commission Collected' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/30'}`}>{c.status}</span>
-                          </td>
-                          <td className="py-3.5 px-4">
-                            {c.status !== 'Commission Collected' && (
-                              <button type="button" onClick={() => handleMarkCommissionCollected(c.id)} className="px-2.5 py-1 rounded-full bg-[#34C759] text-white text-[11px] font-medium cursor-pointer">Mark Collected</button>
+                          <td className="py-3.5 px-5 text-right">
+                            {t.status === 'Pending Approval' ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleApproveTechnician(t.id)}
+                                  disabled={actionInProgressTechId === t.id}
+                                  className="px-3 py-1 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-[11px] font-medium cursor-pointer disabled:opacity-50"
+                                >
+                                  Approve
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleRejectTechnician(t.id)}
+                                  disabled={actionInProgressTechId === t.id}
+                                  className="px-3 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-medium cursor-pointer disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-[#86868B]">—</span>
                             )}
                           </td>
                         </tr>
@@ -1059,40 +2155,253 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </section>
           )}
 
-          {/* Commission Modal */}
+          {adminTab === 'support' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
+              <div className="p-5 border-b border-black/[0.06] flex items-center justify-between flex-wrap gap-3">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F] tabular-nums">
+                  Support Tickets ({filteredTickets.length})
+                </h2>
+                <select
+                  value={ticketFilterStatus}
+                  onChange={(e) => setTicketFilterStatus(e.target.value)}
+                  className="h-9 px-3.5 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none"
+                >
+                  <option value="All">All Status</option>
+                  <option value="Open">Open</option>
+                  <option value="In Review">In Review</option>
+                  <option value="Resolved">Resolved</option>
+                </select>
+              </div>
+
+              {supportQueryError ? (
+                <div className="p-12 text-center text-[#1D1D1F] text-sm">{supportQueryError}</div>
+              ) : filteredTickets.length === 0 ? (
+                <div className="p-12 text-center">
+                  <p className="text-sm font-medium text-[#1D1D1F]">No support tickets</p>
+                  <p className="text-xs text-[#86868B] mt-1">
+                    Customer support requests will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
+                        <th className="py-3.5 px-5">Ticket</th>
+                        <th className="py-3.5 px-4">Customer</th>
+                        <th className="py-3.5 px-4">Issue</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-5 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/[0.05] text-xs">
+                      {filteredTickets.map((t) => (
+                        <tr key={t.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
+                          <td className="py-3.5 px-5 font-semibold text-[#1D1D1F] tabular-nums">
+                            #{t.id}
+                          </td>
+                          <td className="py-3.5 px-4 text-[#1D1D1F]">{t.customerName}</td>
+                          <td className="py-3.5 px-4 text-[#6E6E73] max-w-[240px] truncate">
+                            {t.issueType} &mdash; {t.description}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getMonochromeBadgeClass(
+                                t.status
+                              )}`}
+                            >
+                              {t.status}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-5 text-right">
+                            {t.status !== 'Resolved' ? (
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateTicketStatus(t.id, 'In Review')}
+                                  className="px-3 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-medium cursor-pointer"
+                                >
+                                  In Review
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleResolveTicket(t.id)}
+                                  className="px-3 py-1 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-[11px] font-medium cursor-pointer"
+                                >
+                                  Resolve
+                                </button>
+                              </div>
+                            ) : (
+                              <span className="text-[#86868B]">Closed</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
+          {adminTab === 'financials' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden">
+              <div className="p-5 border-b border-black/[0.06] flex items-center justify-between">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F] tabular-nums">
+                  Commission Ledger ({allCommissions.length})
+                </h2>
+                <span className="text-xs font-medium text-[#86868B] tabular-nums">
+                  Due: ₹{stats.commissionDue} &bull; Total Billed: ₹{stats.totalCustomerBills}
+                </span>
+              </div>
+
+              {allCommissions.length === 0 ? (
+                <div className="p-12 text-center">
+                  <p className="text-sm font-medium text-[#1D1D1F]">No commission records</p>
+                  <p className="text-xs text-[#86868B] mt-1">
+                    Settlement entries appear automatically once bookings are completed.
+                  </p>
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
+                        <th className="py-3.5 px-5">Commission ID</th>
+                        <th className="py-3.5 px-4">Booking</th>
+                        <th className="py-3.5 px-4">Amount</th>
+                        <th className="py-3.5 px-4">Status</th>
+                        <th className="py-3.5 px-5 text-right">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-black/[0.05] text-xs">
+                      {allCommissions.map((c) => (
+                        <tr key={c.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
+                          <td className="py-3.5 px-5 font-semibold text-[#1D1D1F] tabular-nums">
+                            #{c.id}
+                          </td>
+                          <td className="py-3.5 px-4 text-[#1D1D1F] tabular-nums">
+                            #{c.bookingId}
+                          </td>
+                          <td className="py-3.5 px-4 font-semibold text-[#1D1D1F] tabular-nums">
+                            ₹{c.marketplaceCommission}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getMonochromeBadgeClass(
+                                c.status
+                              )}`}
+                            >
+                              {c.status}
+                            </span>
+                          </td>
+                          <td className="py-3.5 px-5 text-right">
+                            {c.status !== 'Commission Collected' ? (
+                              <button
+                                type="button"
+                                onClick={() => handleMarkCommissionCollected(c.id)}
+                                className="px-3 py-1 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-[11px] font-medium cursor-pointer"
+                              >
+                                Mark Collected
+                              </button>
+                            ) : (
+                              <span className="text-[#86868B]">Settled</span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
+
           {showCommissionModal && (
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-              <div className="bg-white rounded-[24px] border border-black/[0.06] max-w-md w-full p-6 sm:p-8 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.12)] animate-in fade-in zoom-in-95">
+            <div className="fixed inset-0 bg-black/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+              <div className="bg-white rounded-[24px] border border-black/[0.06] max-w-md w-full p-6 sm:p-8 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.14)]">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-[14px] bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center">
-                      <Settings className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
+                    <div className="w-10 h-10 rounded-2xl bg-[#F5F5F7] flex items-center justify-center">
+                      <Settings className="w-5 h-5 text-[#1D1D1F]" />
                     </div>
                     <div>
-                      <h3 className="text-base font-semibold text-[#1D1D1F] tracking-[-0.01em]">Commission Settings</h3>
-                      <p className="text-xs text-[#86868B] font-medium">Configure marketplace commission policy</p>
+                      <h3 className="text-base font-semibold text-[#1D1D1F] tracking-[-0.01em]">
+                        Commission Settings
+                      </h3>
+                      <p className="text-xs text-[#86868B]">
+                        Configure marketplace commission policy
+                      </p>
                     </div>
                   </div>
-                  <button type="button" onClick={() => setShowCommissionModal(false)} className="p-1.5 rounded-[10px] text-[#86868B] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer" aria-label="Close modal">
+                  <button
+                    type="button"
+                    onClick={() => setShowCommissionModal(false)}
+                    className="p-1.5 rounded-full text-[#86868B] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
+                    aria-label="Close modal"
+                  >
                     <X className="w-5 h-5" />
                   </button>
                 </div>
 
                 <form onSubmit={handleSaveCommissionConfig} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-medium uppercase tracking-wider text-[#1D1D1F] mb-1.5">Commission Type</label>
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5">
+                      Commission Type
+                    </label>
                     <div className="flex gap-2">
-                      <button type="button" onClick={() => setTempCommType('percentage')} className={`flex-1 py-2.5 rounded-[14px] text-xs font-medium border transition-colors cursor-pointer ${tempCommType === 'percentage' ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-[#F5F5F7] text-[#1D1D1F] border-black/[0.08]'}`}>Percentage</button>
-                      <button type="button" onClick={() => setTempCommType('fixed')} className={`flex-1 py-2.5 rounded-[14px] text-xs font-medium border transition-colors cursor-pointer ${tempCommType === 'fixed' ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]' : 'bg-[#F5F5F7] text-[#1D1D1F] border-black/[0.08]'}`}>Fixed Amount</button>
+                      <button
+                        type="button"
+                        onClick={() => setTempCommType('percentage')}
+                        className={`flex-1 py-2.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          tempCommType === 'percentage'
+                            ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]'
+                            : 'bg-[#F5F5F7] text-[#1D1D1F] border-black/[0.08]'
+                        }`}
+                      >
+                        Percentage
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTempCommType('fixed')}
+                        className={`flex-1 py-2.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
+                          tempCommType === 'fixed'
+                            ? 'bg-[#1C1C1E] text-white border-[#1C1C1E]'
+                            : 'bg-[#F5F5F7] text-[#1D1D1F] border-black/[0.08]'
+                        }`}
+                      >
+                        Fixed Amount
+                      </button>
                     </div>
                   </div>
+
                   <div>
-                    <label className="block text-xs font-medium uppercase tracking-wider text-[#1D1D1F] mb-1.5">Rate {tempCommType === 'percentage' ? '(%)' : '(₹)'}</label>
-                    <input type="number" value={tempCommRate} onChange={(e) => setTempCommRate(Number(e.target.value))} min={1} className="w-full px-4 py-2.5 rounded-[14px] border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3]" />
+                    <label className="block text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B] mb-1.5">
+                      Rate {tempCommType === 'percentage' ? '(%)' : '(₹)'}
+                    </label>
+                    <input
+                      type="number"
+                      value={tempCommRate}
+                      onChange={(e) => setTempCommRate(Number(e.target.value))}
+                      min={1}
+                      className="w-full px-4 py-3 rounded-2xl border border-black/[0.08] text-sm text-[#1D1D1F] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#1C1C1E] tabular-nums"
+                    />
                   </div>
+
                   <div className="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onClick={() => setShowCommissionModal(false)} className="px-4 py-2.5 rounded-[14px] bg-white border border-black/[0.08] hover:bg-[#F5F5F7] text-[#1D1D1F] font-medium text-xs cursor-pointer">Cancel</button>
-                    <button type="submit" className="px-5 py-2.5 rounded-[14px] bg-[#0071E3] hover:bg-[#0077ED] text-white font-medium text-xs cursor-pointer">Save Settings</button>
+                    <button
+                      type="button"
+                      onClick={() => setShowCommissionModal(false)}
+                      className="px-4 py-2.5 rounded-full bg-white border border-black/[0.08] hover:bg-[#F5F5F7] text-[#1D1D1F] font-medium text-xs cursor-pointer"
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="submit"
+                      className="px-5 py-2.5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white font-medium text-xs cursor-pointer"
+                    >
+                      Save Settings
+                    </button>
                   </div>
                 </form>
               </div>
