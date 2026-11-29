@@ -158,7 +158,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                     },
                     {
                       term: 'Payment',
-                      detail: 'Cash or UPI directly to the technician after completion.',
+                      detail: 'Direct payment to the technician after completion.',
                     },
                     {
                       term: 'Coverage',

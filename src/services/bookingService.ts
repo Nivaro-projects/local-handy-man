@@ -1003,7 +1003,7 @@ class BookingService {
       item.statusHistory.push({
         status: item.status,
         timestamp: new Date().toISOString(),
-        note: `Customer rated ${rating} ★: "${feedback}"`,
+        note: `Customer rated ${rating} : "${feedback}"`,
       });
     }
 

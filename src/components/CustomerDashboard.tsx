@@ -1367,7 +1367,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               </div>
               <div className="flex items-center gap-2">
                 <span className="px-3 py-1 rounded-full bg-[#F5F5F7] border border-[#E0CEAF] text-[#2E2E2E] text-xs font-semibold">
-                  Payment: Cash or UPI on Completion
+                  Payment: Direct Settlement on Completion
                 </span>
               </div>
             </div>

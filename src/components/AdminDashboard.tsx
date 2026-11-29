@@ -1432,7 +1432,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                           </span>
                           {b.serviceRating && b.serviceRating > 0 && (
                             <div className="flex items-center gap-1 mt-1 text-[#FF9500] font-bold">
-                              <span>Rating: {b.serviceRating} ★</span>
+                              <span>Rating: {b.serviceRating} </span>
                             </div>
                           )}
                         </div>
@@ -1444,7 +1444,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                         <p className="text-[#86868B] font-medium">{b.description}</p>
                         {b.unableToAttendReason && (
                           <div className="mt-2 p-2 rounded-lg bg-rose-50 border border-rose-300 text-rose-800 font-semibold">
-                            ⚠️ Technician reported unable to attend: "{b.unableToAttendReason}"
+                             Technician reported unable to attend: "{b.unableToAttendReason}"
                           </div>
                         )}
                       </div>
@@ -1523,7 +1523,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                               onClick={() => handleMarkCommissionCollected(comm.id)}
                               className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-all cursor-pointer whitespace-nowrap"
                             >
-                              ✓ Confirm Settlement &amp; Collect
+                               Confirm Settlement &amp; Collect
                             </button>
                           )}
                         </div>

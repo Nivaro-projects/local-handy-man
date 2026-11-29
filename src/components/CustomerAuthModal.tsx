@@ -277,7 +277,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
         {/* Security Notice Pill */}
         <div className="p-3 rounded-lg bg-[#F5F5F7] border border-[#E0CEAF] flex items-center gap-2.5 text-xs text-[#2E2E2E] font-medium">
-          <span className="font-bold text-[#2E2E2E]">[✓]</span>
+          <span className="font-bold text-[#2E2E2E]">[]</span>
           <span>Verified Phone OTP is required to protect your service &amp; payment records.</span>
         </div>
 
@@ -292,7 +292,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         {/* Success Alert */}
         {successMsg && (
           <div role="status" className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-            <span className="font-bold text-emerald-600">[✓]</span>
+            <span className="font-bold text-emerald-600">[]</span>
             <span>{successMsg}</span>
           </div>
         )}
@@ -511,7 +511,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
             {resetSentMsg && (
               <div role="status" className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs font-semibold flex items-center gap-2">
-                <span className="font-bold text-emerald-600">[✓]</span>
+                <span className="font-bold text-emerald-600">[]</span>
                 <span>{resetSentMsg}</span>
               </div>
             )}

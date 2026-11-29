@@ -592,7 +592,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             className="text-[#6E6E73] hover:text-[#1D1D1F] p-1 rounded-md text-xs cursor-pointer"
             aria-label="Dismiss notification"
           >
-            ✕
+            
           </button>
         </div>
       )}
@@ -689,7 +689,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                               : 'bg-white border-2 border-black/[0.08] text-[#6E6E73]'
                           }`}
                         >
-                          {isCompleted ? '✓' : idx + 1}
+                          {isCompleted ? '' : idx + 1}
                         </div>
                         <span className={`text-[11px] ${isCurrent ? 'text-[#1D1D1F] font-black underline decoration-[#0071E3] decoration-2 underline-offset-2' : 'text-[#6E6E73]'}`}>
                           {step}
@@ -861,7 +861,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       }`}
                       aria-hidden="true"
                     >
-                      {step.complete ? '✓' : index + 1}
+                      {step.complete ? '' : index + 1}
                     </span>
                     <span
                       className={`text-[11px] sm:text-xs font-semibold leading-tight ${
