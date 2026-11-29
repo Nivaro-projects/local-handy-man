@@ -2,7 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {\n  /* Apple HIG Color Tokens */\n  --color-canvas: #F5F5F7;\n  --color-surface: #FFFFFF;\n  --color-ink: #1D1D1F;\n  --color-ink-secondary: #86868B;\n  --color-ink-tertiary: #6E6E73;\n  --color-cta: #0071E3;\n  --color-cta-hover: #0077ED;\n  --color-cta-active: #0068D1;\n  --color-link: #0066CC;\n  --color-hairline: #D2D2D7;\n  --color-green: #34C759;\n  --color-red: #FF3B30;\n  --color-orange: #FF9500;\n}
+:root {
+  /* Apple HIG Color Tokens */
+  --color-canvas: #F5F5F7;
+  --color-surface: #FFFFFF;
+  --color-ink: #1D1D1F;
+  --color-ink-secondary: #86868B;
+  --color-ink-tertiary: #6E6E73;
+  --color-cta: #0071E3;
+  --color-cta-hover: #0077ED;
+  --color-cta-active: #0068D1;
+  --color-link: #0066CC;
+  --color-hairline: #D2D2D7;
+  --color-green: #34C759;
+  --color-red: #FF3B30;
+  --color-orange: #FF9500;
+}
 
 @layer base {
   html, body {
@@ -16,12 +31,18 @@
     color: #1D1D1F;
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;`n    text-rendering: optimizeLegibility;`n    font-feature-settings: "kern" 1, "liga" 1;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
     letter-spacing: -0.03em;
-    font-weight: 700;
+    font-weight: 600;
   }
 
   /* Dual-tone focus ring: Apple system blue on white surfaces */
@@ -66,10 +87,3 @@
     scroll-behavior: auto !important;
   }
 }
-
-
-
-
-
-
-
