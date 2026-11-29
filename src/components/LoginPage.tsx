@@ -331,7 +331,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   
                   {/* Pill-shaped, fully rounded input field */}
                   <div className="relative rounded-full border border-[#4A4A4A]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-xs">
-                    <div className="flex items-center gap-1.5 pr-3 border-r border-[#4A4A4A]/20 text-[#2E2E2E] font-extrabold text-sm select-none shrink-0">
+                    <div className="flex items-center gap-1.5 pr-3 text-[#2E2E2E] font-extrabold text-sm select-none shrink-0">
                       <Phone className="w-3.5 h-3.5 text-[#E27D60]" />
                       <span>+91</span>
                     </div>

@@ -36,8 +36,17 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-4">
+      <div
+        className="max-w-7xl mx-auto rounded-2xl px-4 sm:px-6 lg:px-8 transition-all duration-300"
+        style={{
+          background: 'rgba(255, 255, 255, 0.65)',
+          backdropFilter: 'blur(20px) saturate(180%)',
+          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+          border: '1px solid rgba(255, 255, 255, 0.18)',
+          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.12)',
+        }}
+      >
         <div className="flex items-center justify-between h-20">
           
           {/* Brand Wordmark & Location */}
