@@ -2412,3 +2412,5 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     </div>
   );
 };
+
+export default AdminDashboard;
