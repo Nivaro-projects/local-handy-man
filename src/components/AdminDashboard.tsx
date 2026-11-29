@@ -193,7 +193,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       try {
         await technicianService.fetchFromSupabase();
       } catch (err: unknown) {
-        setTechsQueryError((err as Error).mes[#34C759] || 'Failed to load technician records from Supabase.');
+        setTechsQueryError((err as Error).message || 'Failed to load technician records from Supabase.');
       } finally {
         setIsLoadingTechs(false);
       }
@@ -225,7 +225,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setSupportQueryError(null);
     supportService.fetchAllTickets().catch((err: unknown) => {
       if (!cancelled) {
-        setSupportQueryError((err as Error).mes[#34C759] || 'Failed to load support tickets.');
+        setSupportQueryError((err as Error).message || 'Failed to load support tickets.');
       }
     });
     return () => {
@@ -250,7 +250,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       setNotification(`Welcome, ${profile.displayName}. Authorized Operations Console Unlocked.`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.mes[#34C759] : 'Login failed. Access denied.';
+      const msg = err instanceof Error ? err.message : 'Login failed. Access denied.';
       setLoginError(msg);
     } finally {
       setIsLoadingAuth(false);
@@ -273,7 +273,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         `A secure password reset email has been dispatched to ${forgotEmail}. Please open the link in your inbox to reset your administrator credentials.`
       );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.mes[#34C759] : 'Failed to send password reset email.';
+      const msg = err instanceof Error ? err.message : 'Failed to send password reset email.';
       setForgotError(msg);
     } finally {
       setIsLoadingForgot(false);
@@ -348,7 +348,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         }
       }, 3500);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.mes[#34C759] : 'Failed to update administrator password.';
+      const msg = err instanceof Error ? err.message : 'Failed to update administrator password.';
       setRecoveryError(msg);
     } finally {
       setIsUpdatingPassword(false);
@@ -416,7 +416,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         setTimeout(() => setNotification(null), 4000);
       }
     } catch (err: unknown) {
-      alert((err as Error).mes[#34C759] || 'Failed to approve technician application in Supabase.');
+      alert((err as Error).message || 'Failed to approve technician application in Supabase.');
     } finally {
       setActionInProgressTechId(null);
     }
@@ -433,7 +433,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           setTimeout(() => setNotification(null), 4000);
         }
       } catch (err: unknown) {
-        alert((err as Error).mes[#34C759] || 'Failed to reject technician application in Supabase.');
+        alert((err as Error).message || 'Failed to reject technician application in Supabase.');
       } finally {
         setActionInProgressTechId(null);
       }
@@ -449,7 +449,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       setNotification(`Support ticket #${ticketId} marked as Resolved.`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
-      alert((err as Error).mes[#34C759] || 'Failed to resolve the support ticket.');
+      alert((err as Error).message || 'Failed to resolve the support ticket.');
     }
   };
 
@@ -459,7 +459,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       setNotification(`Support ticket #${ticketId} status changed to "${status}".`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
-      alert((err as Error).mes[#34C759] || 'Failed to update the support ticket status.');
+      alert((err as Error).message || 'Failed to update the support ticket status.');
     }
   };
 
@@ -472,7 +472,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       setNotification(`Commission record #${commissionId} marked as Collected & Settled.`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
-      alert((err as Error).mes[#34C759] || 'Failed to update commission settlement.');
+      alert((err as Error).message || 'Failed to update commission settlement.');
     }
   };
 
@@ -496,7 +496,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       setNotification(`Commission policy updated: ${updated.type === 'percentage' ? `${updated.rate}%` : `Fixed ₹${updated.rate}`}.`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
-      alert((err as Error).mes[#34C759] || 'Failed to update commission settings.');
+      alert((err as Error).message || 'Failed to update commission settings.');
     }
   };
 
@@ -511,12 +511,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       await supportService.fetchAllTickets();
     } catch (err: unknown) {
       supportLoadFailed = true;
-      setSupportQueryError((err as Error).mes[#34C759] || 'Failed to refresh support tickets.');
+      setSupportQueryError((err as Error).message || 'Failed to refresh support tickets.');
     }
     try {
       await technicianService.fetchFromSupabase();
     } catch (err: unknown) {
-      setTechsQueryError((err as Error).mes[#34C759] || 'Failed to refresh technicians from Supabase.');
+      setTechsQueryError((err as Error).message || 'Failed to refresh technicians from Supabase.');
     } finally {
       setIsLoadingTechs(false);
     }
@@ -1560,7 +1560,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     setIsLoadingTechs(true);
                     technicianService.fetchFromSupabase()
                       .then(() => setTechsQueryError(null))
-                      .catch((err) => setTechsQueryError((err as Error).mes[#34C759]))
+                      .catch((err) => setTechsQueryError((err as Error).message || 'Failed to load technician records from Supabase.'))
                       .finally(() => setIsLoadingTechs(false));
                   }}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shrink-0 cursor-pointer shadow-sm transition-colors"
@@ -2044,6 +2044,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 };
 
 export default AdminDashboard;
+
 
 
 

@@ -1239,3 +1239,4 @@ export { isSupabaseConfigured, isDemoModeAllowed, getSupabaseConfigStatus };
 
 
 
+
