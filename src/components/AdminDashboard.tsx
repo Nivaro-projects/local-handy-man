@@ -147,6 +147,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
   }, [adminUser?.uid]);
   const [techMgmtFilter, setTechMgmtFilter] = useState<'All' | 'Pending Approval' | 'Approved' | 'Blocked'>('All');
+  const [techMgmtSearch, setTechMgmtSearch] = useState<string>('');
   const [trades, setTrades] = useState<string[]>(['Electrical Repairs', 'Plumbing Repairs']);
   const [newTrade, setNewTrade] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
