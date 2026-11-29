@@ -1,4 +1,4 @@
-export type ServiceCategory = 'Electrical Repairs' | 'Plumbing Repairs';
+export type ServiceCategory = string;
 
 export type Neighborhood =
   | 'Paparajuthota'
