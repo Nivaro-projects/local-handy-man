@@ -135,6 +135,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [inviteLink, setInviteLink] = useState<string>('');
   const [inviteCopied, setInviteCopied] = useState<boolean>(false);
   const [inviteLoading, setInviteLoading] = useState<boolean>(false);
+  const [techMgmtSearch, setTechMgmtSearch] = useState<string>('');
+  const [techMgmtFilter, setTechMgmtFilter] = useState<'All' | 'Pending Approval' | 'Approved' | 'Blocked'>('All');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [selectedDayIndex, setSelectedDayIndex] = useState<number>(5);
@@ -2453,72 +2455,128 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   Approve, block, or remove technicians from the platform.
                 </p>
               </div>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
-                      <th className="py-3.5 px-5">Technician</th>
-                      <th className="py-3.5 px-4">Trade</th>
-                      <th className="py-3.5 px-4">Phone</th>
-                      <th className="py-3.5 px-4">Status</th>
-                      <th className="py-3.5 px-5 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-black/[0.05] text-xs">
-                    {technicians.map((t) => (
-                      <tr key={t.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
-                        <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">
-                          {t.fullName}
-                          <span className="block font-normal text-[#86868B] tabular-nums">
-                            {t.displayId || t.id}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-4 text-[#1D1D1F]">{t.serviceCategory}</td>
-                        <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">
-                          {t.phoneNumber}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span
-                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getMonochromeBadgeClass(
-                              t.status
-                            )}`}
-                          >
-                            {t.status}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-5 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            {(t.status === 'Pending Approval' || t.status === 'Blocked') && (
-                              <button
-                                type="button"
-                                onClick={() => handleTechApprove(t.id)}
-                                className="px-3 py-1 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-[11px] font-medium cursor-pointer"
-                              >
-                                Approve
-                              </button>
-                            )}
-                            {(t.status === 'Approved' || t.status === 'Pending Approval') && (
-                              <button
-                                type="button"
-                                onClick={() => handleTechBlock(t.id)}
-                                className="px-3 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-medium cursor-pointer"
-                              >
-                                Block
-                              </button>
-                            )}
-                            <button
-                              type="button"
-                              onClick={() => handleTechRemove(t.id)}
-                              className="px-3 py-1 rounded-full bg-[#FF3B30] hover:bg-[#D63027] text-white text-[11px] font-medium cursor-pointer"
-                            >
-                              Remove
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+
+              <div className="p-5 space-y-4">
+                <div className="flex items-center gap-2 flex-wrap">
+                  {(['All', 'Pending Approval', 'Approved', 'Blocked'] as const).map((f) => {
+                    const count =
+                      f === 'All'
+                        ? technicians.length
+                        : technicians.filter((t) => t.status === f).length;
+                    const active = techMgmtFilter === f;
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setTechMgmtFilter(f)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#1C1C1E] text-white'
+                            : 'bg-[#F5F5F7] text-[#6E6E73] hover:text-[#1D1D1F]'
+                        }`}
+                      >
+                        {f} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <input
+                  type="text"
+                  value={techMgmtSearch}
+                  onChange={(e) => setTechMgmtSearch(e.target.value)}
+                  placeholder="Search by name, email, or phone..."
+                  className="w-full h-10 px-4 rounded-full bg-[#F5F5F7] border border-black/[0.08] text-xs text-[#1D1D1F] placeholder-[#86868B] focus:outline-none focus:border-[#1C1C1E] transition-colors"
+                />
+
+                {(() => {
+                  const q = techMgmtSearch.trim().toLowerCase();
+                  const filtered = technicians.filter((t) => {
+                    if (techMgmtFilter !== 'All' && t.status !== techMgmtFilter) return false;
+                    if (!q) return true;
+                    return (
+                      t.fullName.toLowerCase().includes(q) ||
+                      (t.email || '').toLowerCase().includes(q) ||
+                      t.phoneNumber.toLowerCase().includes(q)
+                    );
+                  });
+                  if (filtered.length === 0) {
+                    return (
+                      <p className="text-sm text-[#86868B] text-center py-6">
+                        No technicians match your filter
+                      </p>
+                    );
+                  }
+                  return (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left border-collapse">
+                        <thead>
+                          <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
+                            <th className="py-3.5 px-5">Technician</th>
+                            <th className="py-3.5 px-4">Trade</th>
+                            <th className="py-3.5 px-4">Phone</th>
+                            <th className="py-3.5 px-4">Status</th>
+                            <th className="py-3.5 px-5 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-black/[0.05] text-xs">
+                          {filtered.map((t) => (
+                            <tr key={t.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
+                              <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">
+                                {t.fullName}
+                                <span className="block font-normal text-[#86868B] tabular-nums">
+                                  {t.displayId || t.id}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-4 text-[#1D1D1F]">{t.serviceCategory}</td>
+                              <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">
+                                {t.phoneNumber}
+                              </td>
+                              <td className="py-3.5 px-4">
+                                <span
+                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getMonochromeBadgeClass(
+                                    t.status
+                                  )}`}
+                                >
+                                  {t.status}
+                                </span>
+                              </td>
+                              <td className="py-3.5 px-5 text-right">
+                                <div className="inline-flex items-center gap-1.5">
+                                  {(t.status === 'Pending Approval' || t.status === 'Blocked') && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleTechApprove(t.id)}
+                                      className="px-3 py-1 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-[11px] font-medium cursor-pointer"
+                                    >
+                                      Approve
+                                    </button>
+                                  )}
+                                  {(t.status === 'Approved' || t.status === 'Pending Approval') && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleTechBlock(t.id)}
+                                      className="px-3 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-medium cursor-pointer"
+                                    >
+                                      Block
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleTechRemove(t.id)}
+                                    className="px-3 py-1 rounded-full bg-[#FF3B30] hover:bg-[#D63027] text-white text-[11px] font-medium cursor-pointer"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  );
+                })()}
               </div>
             </section>
           )}
