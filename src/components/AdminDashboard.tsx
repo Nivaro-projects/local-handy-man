@@ -2468,12 +2468,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                       return;
                     }
                     setIsSavingProfile(true);
-                    setAdminUser((prev) =>
-                      prev ? { ...prev, displayName: profileName.trim(), email: profileEmail.trim() } : prev
-                    );
-                    setNotification('Profile updated successfully.');
-                    setTimeout(() => setNotification(null), 3000);
-                    setIsSavingProfile(false);
+                    try {
+                      await authService.updateAdminProfile(profileName.trim(), profileEmail.trim());
+                      setAdminUser((prev) =>
+                        prev ? { ...prev, displayName: profileName.trim(), email: profileEmail.trim() } : prev
+                      );
+                      setNotification('Profile updated successfully.');
+                      setTimeout(() => setNotification(null), 3000);
+                    } catch (err) {
+                      setNotification(err instanceof Error ? err.message : 'Failed to update profile.');
+                      setTimeout(() => setNotification(null), 4000);
+                    } finally {
+                      setIsSavingProfile(false);
+                    }
                   }}
                   className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-xs font-medium shadow-[0_4px_14px_rgba(0,0,0,0.12)] transition-all cursor-pointer disabled:opacity-50"
                 >

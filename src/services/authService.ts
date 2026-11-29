@@ -783,6 +783,26 @@ class AuthService {
   }
 
   /**
+   * Securely updates administrator profile (display name, email) via Supabase Auth.
+   * Updates only metadata; does not touch password or role.
+   */
+  public async updateAdminProfile(displayName: string, email: string): Promise<void> {
+    if (!isSupabaseConfigured()) {
+      return; // local demo: state only
+    }
+    const payload: { data?: Record<string, any>; email?: string } = {
+      data: { fullName: displayName.trim(), displayName: displayName.trim() },
+    };
+    if (email && email.trim()) {
+      payload.email = email.trim().toLowerCase();
+    }
+    const { error } = await supabase.auth.updateUser(payload);
+    if (error) {
+      throw new Error(error.message || 'Failed to update admin profile.');
+    }
+  }
+
+  /**
    * Securely updates administrator password via Supabase Auth updateUser.
    * Requires a valid, active password recovery or authenticated session.
    */
