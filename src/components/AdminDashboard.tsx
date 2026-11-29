@@ -603,7 +603,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       case 'Cancelled':
         return 'bg-rose-100 text-rose-900 border-rose-300';
       default:
-        return 'bg-slate-100 text-slate-800 border-slate-300';
+        return 'bg-[#F5F5F7] text-slate-800 border-black/[0.08]';
     }
   };
 
@@ -1922,7 +1922,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                           <button
                             type="button"
                             onClick={() => handleUpdateTicketStatus(t.id, 'In Review')}
-                            className="px-3 py-1.5 rounded-xl border border-sage-border text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                            className="px-3 py-1.5 rounded-xl border border-sage-border text-xs font-bold hover:bg-[#F5F5F7] cursor-pointer"
                           >
                             Set In Review
                           </button>
@@ -1966,7 +1966,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               <button
                 type="button"
                 onClick={() => setShowCommissionModal(false)}
-                className="p-1.5 rounded-lg text-walnut-medium hover:text-walnut-deep hover:bg-slate-100"
+                className="p-1.5 rounded-lg text-walnut-medium hover:text-walnut-deep hover:bg-[#F5F5F7]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -2023,7 +2023,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 <button
                   type="button"
                   onClick={() => setShowCommissionModal(false)}
-                  className="px-4 py-2.5 rounded-xl border border-sage-border text-xs font-bold hover:bg-slate-50 cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl border border-sage-border text-xs font-bold hover:bg-[#F5F5F7] cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -2044,5 +2044,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 };
 
 export default AdminDashboard;
+
 
 
