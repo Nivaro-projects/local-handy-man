@@ -198,7 +198,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [submissionError, setSubmissionError] = useState<string | null>(null);
   const [activeBooking, setActiveBooking] = useState<BookingRecord | null>(null);
   const [showToast, setShowToast] = useState(false);
-  const [hoverRating, setHoverRating] = useState<number | null>(null);
+
   const [simulateFailureToggle] = useState(false);
 
   const [selectedProblemKey, setSelectedProblemKey] = useState<string>(() => {
