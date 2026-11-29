@@ -25,8 +25,7 @@ import {
   KeyRound,
   Settings,
   DollarSign,
-  Loader2,
-  Sparkles
+  Loader2
 } from 'lucide-react';
 import { 
   BookingRecord, 
