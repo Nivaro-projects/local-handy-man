@@ -79,7 +79,7 @@ export interface BookingRecord {
   }>;
 }
 
-export type TechnicianStatus = 'Pending Approval' | 'Approved' | 'Rejected';
+export type TechnicianStatus = 'Pending Approval' | 'Approved' | 'Rejected' | 'Blocked';
 export type TechnicianAvailability = 'Available' | 'Offline';
 
 export interface TechnicianRecord {

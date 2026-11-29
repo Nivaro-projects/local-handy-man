@@ -537,6 +537,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
   };
 
+  const handleTechApprove = async (id: string) => {
+    try {
+      await bffFetch('/admin/technician-approve', { method: 'POST', body: { id } });
+      setNotification('Technician approved.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      setNotification(err instanceof Error ? err.message : 'Failed to approve technician.');
+      setTimeout(() => setNotification(null), 4000);
+    }
+  };
+
+  const handleTechBlock = async (id: string) => {
+    try {
+      await bffFetch('/admin/technician-block', { method: 'POST', body: { id } });
+      setNotification('Technician blocked.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      setNotification(err instanceof Error ? err.message : 'Failed to block technician.');
+      setTimeout(() => setNotification(null), 4000);
+    }
+  };
+
+  const handleTechRemove = async (id: string) => {
+    if (!window.confirm('Are you sure you want to permanently remove this technician?')) return;
+    try {
+      await bffFetch('/admin/technician-remove', { method: 'DELETE', body: { id } });
+      setNotification('Technician removed.');
+      setTimeout(() => setNotification(null), 3000);
+    } catch (err) {
+      setNotification(err instanceof Error ? err.message : 'Failed to remove technician.');
+      setTimeout(() => setNotification(null), 4000);
+    }
+  };
+
   const handleNavigateToHome = () => {
     if (onBackToHome) onBackToHome();
     else {
@@ -2405,6 +2439,86 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     </button>
                   </div>
                 )}
+              </div>
+            </section>
+          )}
+
+          {adminTab === 'settings' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden mt-5">
+              <div className="p-5 border-b border-black/[0.06]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                  Technician Management
+                </h2>
+                <p className="text-xs text-[#86868B] mt-0.5">
+                  Approve, block, or remove technicians from the platform.
+                </p>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-black/[0.06] text-[11px] font-semibold uppercase tracking-[0.06em] text-[#86868B]">
+                      <th className="py-3.5 px-5">Technician</th>
+                      <th className="py-3.5 px-4">Trade</th>
+                      <th className="py-3.5 px-4">Phone</th>
+                      <th className="py-3.5 px-4">Status</th>
+                      <th className="py-3.5 px-5 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/[0.05] text-xs">
+                    {technicians.map((t) => (
+                      <tr key={t.id} className="hover:bg-[#F5F5F7]/70 transition-colors">
+                        <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">
+                          {t.fullName}
+                          <span className="block font-normal text-[#86868B] tabular-nums">
+                            {t.displayId || t.id}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-4 text-[#1D1D1F]">{t.serviceCategory}</td>
+                        <td className="py-3.5 px-4 text-[#6E6E73] tabular-nums">
+                          {t.phoneNumber}
+                        </td>
+                        <td className="py-3.5 px-4">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getMonochromeBadgeClass(
+                              t.status
+                            )}`}
+                          >
+                            {t.status}
+                          </span>
+                        </td>
+                        <td className="py-3.5 px-5 text-right">
+                          <div className="inline-flex items-center gap-1.5">
+                            {(t.status === 'Pending Approval' || t.status === 'Blocked') && (
+                              <button
+                                type="button"
+                                onClick={() => handleTechApprove(t.id)}
+                                className="px-3 py-1 rounded-full bg-[#1C1C1E] hover:bg-[#2C2C2E] text-white text-[11px] font-medium cursor-pointer"
+                              >
+                                Approve
+                              </button>
+                            )}
+                            {(t.status === 'Approved' || t.status === 'Pending Approval') && (
+                              <button
+                                type="button"
+                                onClick={() => handleTechBlock(t.id)}
+                                className="px-3 py-1 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] text-[11px] font-medium cursor-pointer"
+                              >
+                                Block
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleTechRemove(t.id)}
+                              className="px-3 py-1 rounded-full bg-[#FF3B30] hover:bg-[#D63027] text-white text-[11px] font-medium cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
             </section>
           )}
