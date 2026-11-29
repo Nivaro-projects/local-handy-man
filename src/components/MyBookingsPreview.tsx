@@ -20,7 +20,7 @@ const renderStatusBadge = (status: BookingStatus) => {
       );
     case 'Contacted':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
           <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>Contacted</span>
         </span>
@@ -28,28 +28,28 @@ const renderStatusBadge = (status: BookingStatus) => {
     case 'Assigned':
     case 'Accepted':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#1D1D1F] text-[#0071E3] border border-[#D2D2D7]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#1D1D1F] text-[#0071E3] border border-[#D2D2D7]">
           <span className="w-2 h-2 rounded-full bg-[#0071E3]" />
           <span>Technician Assigned</span>
         </span>
       );
     case 'In Progress':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7]">
           <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
           <span>In Progress</span>
         </span>
       );
     case 'Completed':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-white text-[#1D1D1F] border border-[#D2D2D7]/30">
           <span className="w-2 h-2 rounded-full bg-[#2D6A3A]" />
           <span>Completed</span>
         </span>
       );
     case 'Cancelled':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-[#8F1D2C] border border-[#8F1D2C]">
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-white text-[#8F1D2C] border border-[#8F1D2C]">
           <span className="w-2 h-2 rounded-full bg-[#8F1D2C]" />
           <span>Cancelled</span>
         </span>

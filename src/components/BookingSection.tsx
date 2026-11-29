@@ -589,7 +589,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <button
             type="button"
             onClick={() => setShowToast(false)}
-            className="text-[#6E6E73] hover:text-[#1D1D1F] p-1 rounded-md text-xs cursor-pointer"
+            className="text-[#6E6E73] hover:text-[#1D1D1F] p-1 rounded-xl text-xs cursor-pointer"
             aria-label="Dismiss notification"
           >
             
@@ -710,7 +710,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         key={s}
                         type="button"
                         onClick={() => handleTransitionStatus(s)}
-                        className={`text-[10px] font-semibold px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                        className={`text-[10px] font-semibold px-2 py-1 rounded-xl border transition-colors cursor-pointer ${
                           activeBooking.status === s
                             ? 'bg-[#0071E3] text-[#1D1D1F] border-[#0071E3]'
                             : 'bg-white text-[#1D1D1F] border-black/[0.08] hover:bg-[#F5F5F7]'
@@ -722,7 +722,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <button
                       type="button"
                       onClick={() => handleTransitionStatus('Cancelled')}
-                      className={`text-[10px] font-semibold px-2 py-1 rounded-md border transition-colors cursor-pointer ${
+                      className={`text-[10px] font-semibold px-2 py-1 rounded-xl border transition-colors cursor-pointer ${
                         activeBooking.status === 'Cancelled'
                           ? 'bg-red-900 text-white border-2 border-red-400'
                           : 'bg-white text-red-800 border-red-300 hover:bg-red-50'
@@ -1166,7 +1166,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                           key={prob.key}
                           type="button"
                           onClick={() => handleProblemSelect(prob.key)}
-                          className={`px-3 py-1.5 rounded-md text-xs font-semibold border transition-all cursor-pointer ${
+                          className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                             selectedProblemKey === prob.key
                               ? 'bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                               : 'bg-white text-[#1D1D1F] border-black/[0.08] hover:border-[#D2D2D7] hover:bg-[#F5F5F7]'

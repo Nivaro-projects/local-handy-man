@@ -1119,7 +1119,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     role="tab"
                     aria-selected={loginMethod === 'password'}
                     onClick={() => { setLoginMethod('password'); setLoginError(null); }}
-                    className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                    className={`flex-1 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                       loginMethod === 'password'
                         ? 'bg-white text-[#2E2E2E] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                         : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
@@ -1132,7 +1132,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     role="tab"
                     aria-selected={loginMethod === 'otp'}
                     onClick={() => { setLoginMethod('otp'); setLoginError(null); setTechOtpStep('phone'); }}
-                    className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+                    className={`flex-1 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                       loginMethod === 'otp'
                         ? 'bg-white text-[#2E2E2E] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                         : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
