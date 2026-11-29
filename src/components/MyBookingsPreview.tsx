@@ -114,7 +114,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
             My bookings
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Track active repair requests and review service history for your Chirala home.
+            Track active repair requests and review service history for your  home.
           </p>
         </div>
 
@@ -216,7 +216,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                     No active bookings found
                   </h4>
                   <p className="text-xs text-slate-600 max-w-sm mx-auto mb-4">
-                    You haven&apos;t submitted any service requests yet. Book electrical or plumbing repair for your Chirala home below.
+                    You haven&apos;t submitted any service requests yet. Book electrical or plumbing repair for your  home below.
                   </p>
                   <a
                     href="#booking"
@@ -259,3 +259,4 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
     </section>
   );
 };
+

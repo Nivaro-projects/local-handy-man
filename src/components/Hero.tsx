@@ -24,11 +24,11 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician })
           <div className="lg:col-span-7">
             <p className="flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.18em] text-slate-600 mb-5">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-              Chirala, Andhra Pradesh
+              
             </p>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-navy leading-[1.08] mb-5">
-              Electricians &amp; plumbers in Chirala.
+              Electricians &amp; plumbers in .
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8">
@@ -152,7 +152,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician })
                   <span className="text-xs font-bold text-slate-500 tabular-nums shrink-0 pt-0.5">01</span>
                   <p className="text-xs text-slate-600 leading-relaxed">
                     <strong className="text-navy font-semibold">Send the request</strong> &mdash; choose the
-                    trade, date and time window, then add your Chirala address.
+                    trade, date and time window, then add your  address.
                   </p>
                 </li>
                 <li className="flex gap-3 py-3.5">
@@ -188,3 +188,4 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician })
     </section>
   );
 };
+

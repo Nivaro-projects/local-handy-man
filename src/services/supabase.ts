@@ -74,8 +74,8 @@ export const supabase: SupabaseClient = isSupabaseConfigured()
       },
     })
   : createClient(
-      supabaseUrl && supabaseUrl.startsWith('http') ? supabaseUrl : 'https://placeholder-chirala.supabase.co',
-      supabaseAnonKey || 'placeholder-anon-key-localhandyman-chirala',
+      supabaseUrl && supabaseUrl.startsWith('http') ? supabaseUrl : 'https://placeholder-.supabase.co',
+      supabaseAnonKey || 'placeholder-anon-key-localhandyman-',
       {
         auth: {
           persistSession: false,
@@ -83,3 +83,4 @@ export const supabase: SupabaseClient = isSupabaseConfigured()
         },
       }
     );
+

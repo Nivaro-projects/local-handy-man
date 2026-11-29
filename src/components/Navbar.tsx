@@ -60,10 +60,10 @@ export const Navbar: React.FC<NavbarProps> = ({
                 />
               </div>
 
-              {/* Chirala indicator in Charcoal Grey */}
+              {/*  indicator in Charcoal Grey */}
               <div className="hidden sm:flex flex-col text-left leading-tight">
                 <span className="text-[11px] font-bold text-navy tracking-wider uppercase">
-                  Chirala, AP
+                  , AP
                 </span>
                 <span className="text-[10px] text-slate-600 font-medium">
                   Home Services
@@ -261,3 +261,4 @@ export const Navbar: React.FC<NavbarProps> = ({
     </header>
   );
 };
+

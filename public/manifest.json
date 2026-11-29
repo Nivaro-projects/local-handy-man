@@ -1,7 +1,7 @@
 {
   "name": "Nivaro",
   "short_name": "Nivaro",
-  "description": "Nivaro connects households in Chirala with reliable electricians and plumbers for everyday home repairs. Home Services, Made Simple.",
+  "description": "Nivaro connects households in  with reliable electricians and plumbers for everyday home repairs. Home Services, Made Simple.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#F5E6CC",
@@ -25,3 +25,4 @@
     }
   ]
 }
+

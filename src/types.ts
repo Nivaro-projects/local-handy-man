@@ -1,6 +1,6 @@
 export type ServiceCategory = 'Electrical Repairs' | 'Plumbing Repairs';
 
-export type ChiralaNeighborhood =
+export type Neighborhood =
   | 'Paparajuthota'
   | 'Perala'
   | 'Kothapeta'
@@ -24,7 +24,7 @@ export interface BookingFormData {
   fullName: string;
   phoneNumber: string;
   serviceCategory: ServiceCategory | '';
-  neighborhood: ChiralaNeighborhood | '';
+  neighborhood: Neighborhood | '';
   address: string;
   description: string;
   preferredDate: string; // dd/mm/yyyy
@@ -54,7 +54,7 @@ export interface BookingRecord {
   fullName: string;
   phoneNumber: string;
   serviceCategory: ServiceCategory;
-  neighborhood: ChiralaNeighborhood;
+  neighborhood: Neighborhood;
   address: string;
   description: string;
   preferredDate: string; // DD/MM/YYYY
@@ -91,7 +91,7 @@ export interface TechnicianRecord {
   phoneNumber: string;
   email?: string;
   serviceCategory: ServiceCategory;
-  neighborhood: ChiralaNeighborhood;
+  neighborhood: Neighborhood;
   status: TechnicianStatus;
   availability: TechnicianAvailability;
   registeredAt: string;
@@ -106,7 +106,7 @@ export interface TechnicianRegistrationData {
   phoneNumber: string;
   email?: string;
   serviceCategory: ServiceCategory | '';
-  neighborhood: ChiralaNeighborhood | '';
+  neighborhood: Neighborhood | '';
 }
 
 export interface CustomerProfile {
@@ -125,7 +125,7 @@ export interface CustomerInvoice {
   bookingId: string;
   customerId: string; // Verified customer UID
   serviceCategory: ServiceCategory;
-  neighborhood: ChiralaNeighborhood;
+  neighborhood: Neighborhood;
   amount: number;
   platformFee: number;
   paidAt: string;
@@ -229,3 +229,4 @@ export interface SupportTicket {
   status: SupportTicketStatus;
   resolutionNote?: string;
 }
+

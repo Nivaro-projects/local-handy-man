@@ -301,7 +301,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </div>
               <div className="leading-tight">
                 <span className="font-extrabold text-xs tracking-wider text-[#4A4A4A] uppercase block">
-                  Chirala, AP
+                  , AP
                 </span>
                 <span className="text-[10px] font-bold text-[#4A4A4A]/80 uppercase tracking-wider block">
                   Home Services, Made Simple
@@ -328,7 +328,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 Welcome back!
               </h1>
               <p className="text-sm text-[#4A4A4A] font-medium mt-2 leading-relaxed">
-                Log in with your mobile number to track your electrical and plumbing repairs in Chirala.
+                Log in with your mobile number to track your electrical and plumbing repairs in .
               </p>
             </div>
 
@@ -620,11 +620,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           {/* Aesthetic Container with Warm Cream tint */}
           <div className="w-full h-full rounded-3xl bg-[#FAF3E7] border border-[#4A4A4A]/20 p-8 xl:p-10 flex flex-col justify-between items-center relative overflow-hidden shadow-inner">
             
-            {/* Top Badge: Approved Chirala Services */}
+            {/* Top Badge: Approved  Services */}
             <div className="w-full flex justify-between items-center z-10">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#2E2E2E] text-xs font-bold border border-[#4A4A4A]/20 shadow-xs">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#2D4F1E]" />
-                <span>Approved Chirala Technicians</span>
+                <span>Approved  Technicians</span>
               </span>
 
               <span className="text-[11px] font-bold text-[#2D4F1E] uppercase tracking-wider bg-[#2D4F1E]/10 px-2.5 py-1 rounded-full border border-[#2D4F1E]/20">
@@ -639,7 +639,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <div className="w-full max-h-[380px] rounded-2xl overflow-hidden shadow-md border-2 border-white relative group">
                 <img
                   src="/handyman-showcase.png"
-                  alt="Friendly Nivaro technician ready for repairs in a tidy Chirala home"
+                  alt="Friendly Nivaro technician ready for repairs in a tidy  home"
                   className="w-full h-full object-cover object-center transform transition-transform duration-500 group-hover:scale-102"
                   width={560}
                   height={420}
@@ -681,3 +681,4 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     </div>
   );
 };
+

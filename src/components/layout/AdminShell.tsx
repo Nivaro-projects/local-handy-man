@@ -37,3 +37,4 @@ export const AdminShell: React.FC = () => {
     </div>
   );
 };
+

@@ -17,7 +17,7 @@ import {
 
 const FAQS = [
   {
-    question: 'Which areas of Chirala does Nivaro cover?',
+    question: 'Which areas of  does Nivaro cover?',
     answer:
       'We currently dispatch electricians and plumbers across Paparajuthota, Perala, Kothapeta, Srinivas Colony and Vadarevu. If your street sits just outside these neighbourhoods, call the helpline to confirm coverage before booking.',
   },
@@ -32,16 +32,16 @@ const FAQS = [
       'Technicians are local electricians and plumbers who register on Nivaro and are reviewed and approved by our team before they can take bookings. Each job is handled by an approved technician for your neighbourhood.',
   },
   {
-    question: 'How do I book an electrician or plumber in Chirala?',
+    question: 'How do I book an electrician or plumber in ?',
     answer:
       'Choose the electrical or plumbing category, pick your preferred date and neighbourhood, and confirm your contact details. We assign an approved local technician who inspects the problem and shares a quote before starting the repair.',
   },
 ];
 
 const CATALOG_SEO: SeoInput = {
-  title: 'Electrician & Plumber Services in Chirala | Nivaro',
+  title: 'Electrician & Plumber Services in  | Nivaro',
   description:
-    'Book an electrician or plumber in Chirala for switchboards, fans, wiring, leaking taps, pipe joints and blocked drains. Approved local technicians, on-site quotes.',
+    'Book an electrician or plumber in  for switchboards, fans, wiring, leaking taps, pipe joints and blocked drains. Approved local technicians, on-site quotes.',
   path: '/services',
   jsonLd: [
     businessLd(),
@@ -63,7 +63,7 @@ const VISIT_STEPS = [
   {
     number: '02',
     title: 'We call to coordinate',
-    body: 'The Chirala desk confirms the visit window and assigns an approved local technician to the job.',
+    body: 'The  desk confirms the visit window and assigns an approved local technician to the job.',
   },
   {
     number: '03',
@@ -120,7 +120,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                   Two trades, one local team
                 </p>
                 <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-navy leading-[1.08] mb-5">
-                  Electrical &amp; plumbing repairs in Chirala.
+                  Electrical &amp; plumbing repairs in .
                 </h1>
                 <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8">
                   Switchboards, ceiling fans and wiring faults, or leaking taps, pipe joints and
@@ -162,7 +162,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                     },
                     {
                       term: 'Coverage',
-                      detail: 'Five Chirala neighbourhoods, listed below.',
+                      detail: 'Five  neighbourhoods, listed below.',
                     },
                     {
                       term: 'Hours',
@@ -252,10 +252,10 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                   id="service-areas-heading"
                   className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3"
                 >
-                  Where we work in Chirala
+                  Where we work in 
                 </h2>
                 <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                  Service requests are coordinated from Chirala. Current coverage:
+                  Service requests are coordinated from . Current coverage:
                 </p>
               </div>
 
@@ -355,7 +355,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                   id="catalog-cta-heading"
                   className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mb-3"
                 >
-                  Ready to book a repair in Chirala?
+                  Ready to book a repair in ?
                 </h2>
                 <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
                   Send the request online, or call the local desk if you would rather explain the
@@ -390,3 +390,4 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
     </div>
   );
 };
+

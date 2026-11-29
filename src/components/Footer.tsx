@@ -49,7 +49,7 @@ export const Footer: React.FC<FooterProps> = ({
             <p 
               className="text-sm leading-relaxed text-left font-normal text-slate-600"
             >
-              Connecting households across Chirala, Andhra Pradesh, with approved local electricians and plumbers for home repairs.
+              Connecting households across , with approved local electricians and plumbers for home repairs.
             </p>
           </div>
 
@@ -143,7 +143,7 @@ export const Footer: React.FC<FooterProps> = ({
             <h3 
               className="text-xs font-bold uppercase tracking-wider text-navy mb-4"
             >
-              Chirala Support
+               Support
             </h3>
             <ul 
               className="space-y-3.5 text-sm list-none p-0 m-0"
@@ -151,7 +151,7 @@ export const Footer: React.FC<FooterProps> = ({
               <li className="flex items-start gap-3">
                 <span className="text-navy font-bold">&bull;</span>
                 <span className="text-slate-700 font-medium">
-                  Chirala, Andhra Pradesh, India
+                  , India
                 </span>
               </li>
 
@@ -251,7 +251,7 @@ export const Footer: React.FC<FooterProps> = ({
             &copy; 2026 Nivaro. All rights reserved.
           </p>
           <p className="font-medium text-slate-500">
-            Home Services, Made Simple &bull; Chirala, AP.
+            Home Services, Made Simple &bull; , AP.
           </p>
         </div>
 
@@ -259,3 +259,4 @@ export const Footer: React.FC<FooterProps> = ({
     </footer>
   );
 };
+

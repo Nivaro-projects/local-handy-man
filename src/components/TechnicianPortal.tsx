@@ -29,7 +29,7 @@ import {
 import { 
   BookingRecord, 
   BookingStatus,
-  ChiralaNeighborhood, 
+  Neighborhood, 
   ServiceCategory, 
   TechnicianAvailability, 
   TechnicianRecord, 
@@ -45,7 +45,7 @@ interface TechnicianPortalProps {
   initialTab?: 'login' | 'register';
 }
 
-const NEIGHBORHOODS: ChiralaNeighborhood[] = [
+const NEIGHBORHOODS: Neighborhood[] = [
   'Paparajuthota',
   'Perala',
   'Kothapeta',
@@ -553,7 +553,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     }
 
     if (!regData.neighborhood) {
-      errors.neighborhood = 'Please select your primary Chirala locality.';
+      errors.neighborhood = 'Please select your primary  locality.';
     }
 
     if (!regPassword || regPassword.length < 6) {
@@ -841,7 +841,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <h1 className="text-xl font-bold text-[#2E2E2E] tracking-tight">Nivaro</h1>
               <h2 className="text-2xl font-bold text-[#2E2E2E] mt-1">Reset Technician Password</h2>
               <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
-                Set a new secure password for your Chirala technician account.
+                Set a new secure password for your  technician account.
               </p>
             </div>
           </div>
@@ -1019,7 +1019,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   Technician Sign In
                 </h2>
                 <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
-                  Chirala Electricians &amp; Plumbers Workspace
+                   Electricians &amp; Plumbers Workspace
                 </p>
               </div>
             </div>
@@ -1363,11 +1363,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
                       <div>
                         <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
-                          Chirala Locality *
+                           Locality *
                         </label>
                         <select
                           value={regData.neighborhood}
-                          onChange={(e) => setRegData({ ...regData, neighborhood: e.target.value as ChiralaNeighborhood })}
+                          onChange={(e) => setRegData({ ...regData, neighborhood: e.target.value as Neighborhood })}
                           className="w-full px-3 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-xs sm:text-sm font-bold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
                         >
                           {NEIGHBORHOODS.map((nh) => (
@@ -1494,7 +1494,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           </div>
 
           <p className="text-center text-[11px] text-[#4A4A4A] font-medium mt-4">
-            Nivaro &bull; Home Services, Made Simple &bull; Chirala, AP
+            Nivaro &bull; Home Services, Made Simple &bull; , AP
           </p>
 
         </div>
@@ -1652,7 +1652,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <strong className="text-[#2E2E2E]">{currentTech.serviceCategory}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#4A4A4A]">Chirala Locality:</span>
+              <span className="text-[#4A4A4A]"> Locality:</span>
               <strong className="text-[#2E2E2E]">{currentTech.neighborhood}</strong>
             </div>
             <div className="flex justify-between">
@@ -1732,7 +1732,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-[#E5E0D6] mt-0.5 font-medium">
-                {currentTech.neighborhood}, Chirala &bull; ID: {currentTech.displayId || currentTech.id}
+                {currentTech.neighborhood},  &bull; ID: {currentTech.displayId || currentTech.id}
               </p>
             </div>
           </div>
@@ -2008,7 +2008,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <h3 className="text-base font-bold text-[#2E2E2E]">No jobs in this category</h3>
               <p className="text-xs text-[#4A4A4A] max-w-sm mx-auto">
                 {activeJobFilter === 'all'
-                  ? `When Nivaro dispatch operations assign an ${currentTech.serviceCategory.toLowerCase()} request in Chirala to you, it will appear here.`
+                  ? `When Nivaro dispatch operations assign an ${currentTech.serviceCategory.toLowerCase()} request in  to you, it will appear here.`
                   : `There are currently 0 jobs filtered under "${activeJobFilter}". Select "All Jobs" to view your full history.`}
               </p>
             </div>
@@ -2217,7 +2217,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
                     <div>
                       <span className="text-[#4A4A4A] font-bold block mb-1 uppercase tracking-wider text-[11px]">
-                        Chirala Address &amp; Locality
+                         Address &amp; Locality
                       </span>
                       <span className="text-sm font-bold text-[#2E2E2E] flex items-center gap-1 mb-0.5">
                         <MapPin className="w-3.5 h-3.5 text-[#2D4F1E]" />
@@ -2293,7 +2293,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#4A4A4A]">Locality:</span>
-                  <strong className="text-[#2E2E2E]">{selectedJobDetails.neighborhood}, Chirala</strong>
+                  <strong className="text-[#2E2E2E]">{selectedJobDetails.neighborhood}, </strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#4A4A4A]">Full Address:</span>
@@ -2391,7 +2391,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   />
                 </div>
                 <p className="text-[11px] text-[#4A4A4A] mt-1 font-medium">
-                  Standard Chirala service benchmark: ₹250 – ₹600 depending on repair parts.
+                  Standard  service benchmark: ₹250 – ₹600 depending on repair parts.
                 </p>
               </div>
 
@@ -2454,7 +2454,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               >
                 <option value="Scheduling conflict">Scheduling conflict / Prior booking</option>
                 <option value="Customer unreachable">Customer unreachable / Phone switched off</option>
-                <option value="Outside accessible area">Outside accessible area in Chirala</option>
+                <option value="Outside accessible area">Outside accessible area in </option>
                 <option value="Specialized parts needed">Specialized parts or tools required</option>
                 <option value="Health emergency">Health / Personal emergency</option>
               </select>

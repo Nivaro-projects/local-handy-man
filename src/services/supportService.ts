@@ -135,3 +135,4 @@ export async function getCustomerTickets(): Promise<SupportTicket[]> {
   supportService.hydrateTickets(tickets);
   return tickets;
 }
+

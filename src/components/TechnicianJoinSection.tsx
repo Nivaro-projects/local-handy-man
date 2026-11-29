@@ -36,11 +36,11 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
             </p>
 
             <h2 className="text-3xl sm:text-4xl font-extrabold text-navy tracking-tight leading-tight mb-4">
-              For Electricians &amp; Plumbers in Chirala
+              For Electricians &amp; Plumbers in 
             </h2>
 
             <p className="text-base sm:text-lg text-slate-600 leading-relaxed mb-7">
-              Are you a skilled electrician or plumber in Chirala? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.
+              Are you a skilled electrician or plumber in ? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.
             </p>
 
             <div className="flex flex-col sm:flex-row flex-wrap gap-x-6 gap-y-3 border-t border-slate-200 pt-5 text-sm font-semibold text-navy">
@@ -93,7 +93,7 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 mt-6 leading-relaxed">
-              Need assistance joining? Call the Chirala coordinator desk at{' '}
+              Need assistance joining? Call the  coordinator desk at{' '}
               <a
                 href="tel:+919491242781"
                 className="font-bold text-navy hover:text-navy/80 underline decoration-gold decoration-2 underline-offset-2"
@@ -108,3 +108,4 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
     </section>
   );
 };
+

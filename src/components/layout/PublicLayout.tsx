@@ -23,8 +23,9 @@ export const PublicLayout: React.FC = () => {
         <Outlet />
       </main>
       <footer className="border-t border-[#E7E2DA] bg-white py-6 text-center text-xs text-neutral-500">
-        © 2026 Nivaro / CLR Services. Chirala, Andhra Pradesh.
+        © 2026 Nivaro / CLR Services. .
       </footer>
     </div>
   );
 };
+

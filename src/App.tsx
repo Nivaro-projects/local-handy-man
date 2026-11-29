@@ -24,9 +24,9 @@ import { ServicesCatalogPage } from './pages/ServicesCatalogPage';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 
 const HOME_SEO: SeoInput = {
-  title: 'Electrician & Plumber in Chirala | Nivaro Home Services',
+  title: 'Electrician & Plumber in  | Nivaro Home Services',
   description:
-    'Book an approved electrician or plumber in Chirala. On-site estimates before work, local technicians and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains.',
+    'Book an approved electrician or plumber in . On-site estimates before work, local technicians and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains.',
   path: '/',
   jsonLd: [businessLd(), ...serviceLd(), websiteLd()],
 };
@@ -377,3 +377,4 @@ export const App: React.FC = () => {
 };
 
 export default App;
+

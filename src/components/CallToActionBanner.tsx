@@ -19,7 +19,7 @@ export const CallToActionBanner: React.FC = () => {
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold mb-4"
             >
               <ShieldCheck className="w-4 h-4 text-sage" aria-hidden="true" />
-              <span>Prompt Local Assistance Across Chirala</span>
+              <span>Prompt Local Assistance Across </span>
             </div>
 
             <h2 
@@ -41,7 +41,7 @@ export const CallToActionBanner: React.FC = () => {
               className="flex flex-wrap gap-4 text-xs sm:text-sm font-semibold"
             >
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sage" /> Quick turnaround in Chirala
+                <span className="w-2 h-2 rounded-full bg-sage" /> Quick turnaround in 
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-sage" /> On-site estimates before work begins
@@ -77,3 +77,4 @@ export const CallToActionBanner: React.FC = () => {
     </section>
   );
 };
+
