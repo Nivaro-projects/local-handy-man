@@ -529,10 +529,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const handleGenerateInvite = async () => {
     setInviteLoading(true);
     try {
-      const res = await bffFetch<{ url: string }>('/admin/invite-generate', { method: 'POST' });
-      setInviteLink(res.url);
+      const res = await bffFetch<{ url?: string; token?: string }>('/admin/invite-generate', { method: 'POST' });
+      const link = res.url || (res.token ? `${window.location.origin}/accept-invite?token=${res.token}` : '');
+      setInviteLink(link);
       setInviteCopied(false);
     } catch (err) {
+      console.error(err);
       setNotification(err instanceof Error ? err.message : 'Failed to generate invite link.');
       setTimeout(() => setNotification(null), 4000);
     } finally {

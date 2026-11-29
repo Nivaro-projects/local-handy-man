@@ -33,8 +33,8 @@ export default async function handler(req, res) {
       return sendJson(res, 500, { error: 'Could not create invite link.' });
     }
 
-    const origin = req.headers.origin || '';
-    const inviteUrl = `${origin}/accept-invite?token=${data.token}`;
+    const origin = req.headers.origin || `https://${req.headers.host}` || '';
+    const inviteUrl = origin ? `${origin}/accept-invite?token=${data.token}` : `/accept-invite?token=${data.token}`;
 
     return sendJson(res, 201, { url: inviteUrl, token: data.token, expiresAt: data.expires_at });
   } catch (error) {
