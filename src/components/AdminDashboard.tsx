@@ -1662,7 +1662,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                                   {t.serviceCategory}
                                 </span>
                               </div>
-                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-100 text-[#FF9500] border border-[#FF9500]/30">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-[#FF9500]/10 text-[#FF9500] border border-[#FF9500]/30">
                                 Pending
                               </span>
                             </div>
@@ -2044,6 +2044,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 };
 
 export default AdminDashboard;
+
 
 
 

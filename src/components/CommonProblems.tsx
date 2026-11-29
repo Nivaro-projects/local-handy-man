@@ -89,18 +89,18 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
   };
 
   return (
-    <section id="common-problems" className="py-16 md:py-24 bg-sage-light border-b border-sage-border">
+    <section id="common-problems" className="py-16 md:py-24 bg-[#34C759]/10 border-b border-[#34C759]/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-walnut-deep text-xs font-bold mb-3 border border-sage-border shadow-subtle">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white text-[#1D1D1F] text-xs font-bold mb-3 border border-[#34C759]/20 shadow-subtle">
             <span>Everyday Household Breakdowns</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-walnut-deep mb-4">
+          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-4">
             Common Problems We Fix
           </h2>
-          <p className="text-base sm:text-lg text-walnut-medium">
+          <p className="text-base sm:text-lg text-[#86868B]">
             Facing one of these frequent household issues? Click any card to quickly pre-fill your repair request.
           </p>
         </div>
@@ -116,7 +116,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                 key={item.id}
                 type="button"
                 onClick={() => handleCardClick(item)}
-                className="group text-left p-6 rounded-card border border-sage-border bg-white hover:border-amber-glow hover:shadow-hover transition-all duration-200 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-glow cursor-pointer min-h-[160px]"
+                className="group text-left p-6 rounded-[22px] border border-[#34C759]/20 bg-white hover:border-[#FF9500] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all duration-200 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9500] cursor-pointer min-h-[160px]"
                 title={`Click to request repair for ${item.title}`}
               >
                 <div>
@@ -124,8 +124,8 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                     <span 
                       className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border ${
                         isElectrical 
-                          ? 'bg-amber-cream text-walnut-deep border-amber-glow/40' 
-                          : 'bg-sage-light text-walnut-deep border-sage-border'
+                          ? 'bg-amber-cream text-[#1D1D1F] border-amber-glow/40' 
+                          : 'bg-[#34C759]/10 text-[#1D1D1F] border-[#34C759]/20'
                       }`}
                     >
                       {isElectrical ? (
@@ -136,30 +136,30 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                       <span>{item.categoryType}</span>
                     </span>
 
-                    <div className="w-8 h-8 rounded-full bg-sage-light flex items-center justify-center text-walnut-deep group-hover:bg-amber-glow group-hover:text-walnut-deep transition-colors">
+                    <div className="w-8 h-8 rounded-full bg-[#34C759]/10 flex items-center justify-center text-[#1D1D1F] group-hover:bg-amber-glow group-hover:text-[#1D1D1F] transition-colors">
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </div>
                   </div>
 
                   <div className="flex items-start gap-3.5 mb-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-cream border border-sage-border text-walnut-deep flex items-center justify-center shrink-0">
-                      <Icon className="w-5 h-5 text-walnut-deep" aria-hidden="true" />
+                    <div className="w-10 h-10 rounded-xl bg-cream border border-[#34C759]/20 text-[#1D1D1F] flex items-center justify-center shrink-0">
+                      <Icon className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="text-base font-bold text-walnut-deep group-hover:text-amber-hover transition-colors">
+                      <h3 className="text-base font-bold text-[#1D1D1F] group-hover:text-amber-hover transition-colors">
                         {item.title}
                       </h3>
                     </div>
                   </div>
 
-                  <p className="text-sm text-walnut-medium leading-relaxed pl-[3.4rem]">
+                  <p className="text-sm text-[#86868B] leading-relaxed pl-[3.4rem]">
                     {item.description}
                   </p>
                 </div>
 
-                <div className="pt-4 mt-4 border-t border-sage-border/60 flex items-center justify-between text-xs font-bold text-walnut-deep">
+                <div className="pt-4 mt-4 border-t border-[#34C759]/20/60 flex items-center justify-between text-xs font-bold text-[#1D1D1F]">
                   <span className="text-sage">Quick Select</span>
-                  <span className="text-walnut-deep group-hover:text-amber-hover group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                  <span className="text-[#1D1D1F] group-hover:text-amber-hover group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
                     Pre-fill Form &rarr;
                   </span>
                 </div>
@@ -172,6 +172,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
     </section>
   );
 };
+
 
 
 

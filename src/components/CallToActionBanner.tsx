@@ -65,9 +65,9 @@ export const CallToActionBanner: React.FC = () => {
             <a
               href="#booking"
               style={{ backgroundColor: '#4A251D', color: '#FFFFFF' }}
-              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-base hover:bg-walnut-medium transition-all shadow-hover min-h-[44px]"
+              className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-bold text-base hover:bg-[#86868B] transition-all shadow-hover min-h-[44px]"
             >
-              <CalendarCheck className="w-5 h-5 text-amber-glow" aria-hidden="true" />
+              <CalendarCheck className="w-5 h-5 text-[#FF9500]" aria-hidden="true" />
               <span>Book Service</span>
             </a>
           </div>
@@ -77,6 +77,7 @@ export const CallToActionBanner: React.FC = () => {
     </section>
   );
 };
+
 
 
 
