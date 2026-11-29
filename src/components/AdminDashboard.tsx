@@ -589,15 +589,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const getStatusBadgeClass = (status: BookingStatus) => {
     switch (status) {
       case 'New':
-        return 'bg-amber-100 text-amber-900 border-amber-300';
+        return 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/30';
       case 'Contacted':
         return 'bg-blue-100 text-blue-900 border-blue-300';
       case 'Assigned':
-        return 'bg-purple-100 text-purple-900 border-purple-300';
+        return 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/30';
       case 'Accepted':
         return 'bg-sky-100 text-sky-900 border-sky-300';
       case 'In Progress':
-        return 'bg-amber-200 text-amber-900 border-amber-400 animate-pulse';
+        return 'bg-[#FF9500]/20 text-[#FF9500] border-[#FF9500]/40 animate-pulse';
       case 'Completed':
         return 'bg-emerald-100 text-emerald-900 border-emerald-300';
       case 'Cancelled':
@@ -844,8 +844,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           )}
 
           {!isSupabaseConfigured() && (
-            <div role="alert" className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+            <div role="alert" className="p-3.5 rounded-lg bg-amber-50 border border-amber-200 text-[#FF9500] text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-[#FF9500] shrink-0" />
               <span>Administrator sign-in is temporarily unavailable. Please contact support.</span>
             </div>
           )}
@@ -1072,7 +1072,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           
           <div className="flex items-center gap-3">
             {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-white/20 shadow-xs flex items-center justify-center shrink-0">
+            <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center shrink-0">
               <img
                 src="/brand/nivaro-logo.png"
                 alt="Nivaro"
@@ -1087,7 +1087,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   Admin Operations ({adminUser.email})
                 </span>
               </div>
-              <p className="text-xs text-slate-300">
+              <p className="text-xs text-[#D2D2D7]">
                 Ops &bull; Paparajuthota, Perala, Kothapeta &amp; Srinivas Colony
               </p>
             </div>
@@ -1172,9 +1172,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           </div>
 
           <div className="bg-white p-4 rounded-2xl border border-amber-300 bg-amber-50/40 shadow-subtle">
-            <span className="text-xs font-bold text-amber-900 uppercase tracking-wider block mb-1">New / Action</span>
+            <span className="text-xs font-bold text-[#FF9500] uppercase tracking-wider block mb-1">New / Action</span>
             <div className="flex items-baseline justify-between">
-              <span className="text-2xl font-black text-amber-900">{stats.newCount}</span>
+              <span className="text-2xl font-black text-[#FF9500]">{stats.newCount}</span>
               <AlertCircle className="w-4 h-4 text-amber-600" aria-hidden="true" />
             </div>
             <span className="text-[11px] text-amber-800 mt-1 block">Awaiting Dispatch</span>
@@ -1190,12 +1190,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           </div>
 
           <div className="bg-white p-4 rounded-2xl border border-amber-400 bg-amber-50/50 shadow-subtle">
-            <span className="text-xs font-bold text-amber-900 uppercase tracking-wider block mb-1">Commission Due</span>
+            <span className="text-xs font-bold text-[#FF9500] uppercase tracking-wider block mb-1">Commission Due</span>
             <div className="flex items-baseline justify-between">
               <span className="text-2xl font-black text-amber-800">₹{stats.commissionDue}</span>
               <DollarSign className="w-4 h-4 text-amber-600" aria-hidden="true" />
             </div>
-            <span className="text-[11px] text-amber-700 mt-1 font-semibold block">Uncollected &bull; Completed</span>
+            <span className="text-[11px] text-[#FF9500] mt-1 font-semibold block">Uncollected &bull; Completed</span>
           </div>
 
           <div className="bg-white p-4 rounded-2xl border border-emerald-300 bg-emerald-50/40 shadow-subtle">
@@ -1324,7 +1324,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             {/* Empty State */}
             {filteredBookings.length === 0 ? (
               <div className="bg-white rounded-3xl border-2 border-dashed border-sage-border p-12 text-center space-y-4">
-                <div className="w-14 h-14 rounded-2xl bg-amber-cream p-2 border border-amber-glow flex items-center justify-center mx-auto text-amber-900">
+                <div className="w-14 h-14 rounded-2xl bg-amber-cream p-2 border border-amber-glow flex items-center justify-center mx-auto text-[#FF9500]">
                   <Calendar className="w-7 h-7" />
                 </div>
                 <div>
@@ -1504,7 +1504,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                                 <span className={`px-2.5 py-0.5 rounded-full font-extrabold text-[10px] uppercase border ${
                                   comm.status === 'Commission Collected'
                                     ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
-                                    : 'bg-amber-200 text-amber-900 border-amber-400'
+                                    : 'bg-amber-200 text-[#FF9500] border-amber-400'
                                 }`}>
                                   {comm.status}
                                 </span>
@@ -1589,10 +1589,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               }`}>
                 <span className="text-xs font-bold uppercase tracking-wider block mb-1 text-amber-800">Pending Approvals</span>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-2xl font-black text-amber-900">{pendingTechs.length}</span>
+                  <span className="text-2xl font-black text-[#FF9500]">{pendingTechs.length}</span>
                   <AlertCircle className="w-4 h-4 text-amber-600" aria-hidden="true" />
                 </div>
-                <span className="text-[11px] text-amber-700 mt-1 block font-semibold">
+                <span className="text-[11px] text-[#FF9500] mt-1 block font-semibold">
                   {pendingTechs.length > 0 ? 'Requires Admin Verification' : 'All applications reviewed'}
                 </span>
               </div>
@@ -1640,7 +1640,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                           New local craftsmen applications awaiting identity and trade verification before dispatch access is granted.
                         </p>
                       </div>
-                      <span className="px-3 py-1 rounded-full bg-amber-200 text-amber-900 text-xs font-extrabold border border-amber-300">
+                      <span className="px-3 py-1 rounded-full bg-amber-200 text-[#FF9500] text-xs font-extrabold border border-amber-300">
                         Action Required
                       </span>
                     </div>
@@ -1662,7 +1662,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                                   {t.serviceCategory}
                                 </span>
                               </div>
-                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-100 text-[#FF9500] border border-amber-300">
                                 Pending
                               </span>
                             </div>
@@ -1791,7 +1791,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                               </div>
                               <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase border ${
                                 t.status === 'Approved' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' :
-                                t.status === 'Pending Approval' ? 'bg-amber-100 text-amber-900 border-amber-300' :
+                                t.status === 'Pending Approval' ? 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/30' :
                                 'bg-rose-100 text-rose-900 border-rose-300'
                               }`}>
                                 {t.status}
@@ -1897,7 +1897,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                       </div>
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                         t.status === 'Resolved' ? 'bg-emerald-100 text-emerald-900 border-emerald-300' :
-                        t.status === 'In Review' ? 'bg-amber-100 text-amber-900 border-amber-300' :
+                        t.status === 'In Review' ? 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/30' :
                         'bg-rose-100 text-rose-900 border-rose-300'
                       }`}>
                         {t.status}
@@ -2044,6 +2044,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 };
 
 export default AdminDashboard;
+
+
 
 
 

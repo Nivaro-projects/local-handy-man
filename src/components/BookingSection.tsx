@@ -618,7 +618,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             <p className="font-bold text-[#1D1D1F]">Prefer to book by phone?</p>
             <a
               href="tel:"
-              className="mt-0.5 inline-block text-sm font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-navy transition-colors"
+              className="mt-0.5 inline-block text-sm font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
             >
               
             </a>
@@ -637,7 +637,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <div 
                 className="p-5 border-l-4 border-[#0071E3] bg-[#F5F5F7] text-[#1D1D1F] flex items-start gap-4"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#1D1D1F] text-gold border border-[#D2D2D7] flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-12 h-12 rounded-xl bg-[#1D1D1F] text-[#0071E3] border border-[#D2D2D7] flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                   <IconCheck />
                 </div>
                 <div>
@@ -683,7 +683,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <div 
                           className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 transition-colors ${
                             isCurrent
-                              ? 'bg-[#0071E3] text-[#1D1D1F] ring-2 ring-gold-active font-black'
+                              ? 'bg-[#0071E3] text-[#1D1D1F] ring-2 ring-[#0071E3]-active font-black'
                               : isCompleted
                               ? 'bg-[#1D1D1F] text-white'
                               : 'bg-white border-2 border-slate-500 text-[#6E6E73]'
@@ -937,7 +937,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {/* Step 1: Customer Personal Details */}
               <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-gold" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-[#0071E3]" aria-hidden="true">
                     1
                   </span>
                   <div>
@@ -1029,7 +1029,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {/* Step 2: Service, Locality & Problem */}
               <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-gold" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-[#0071E3]" aria-hidden="true">
                     2
                   </span>
                   <div>
@@ -1168,7 +1168,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                           onClick={() => handleProblemSelect(prob.key)}
                           className={`px-3 py-1.5 rounded-md text-xs font-bold border transition-all cursor-pointer ${
                             selectedProblemKey === prob.key
-                              ? 'bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7] shadow-xs'
+                              ? 'bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                               : 'bg-white text-[#1D1D1F] border-slate-500 hover:border-[#D2D2D7] hover:bg-[#F5F5F7]'
                           }`}
                         >
@@ -1277,7 +1277,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {/* Step 3: Preferred Date & Time */}
               <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-gold" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-bold text-[#0071E3]" aria-hidden="true">
                     3
                   </span>
                   <div>
@@ -1495,6 +1495,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     </section>
   );
 };
+
 
 
 

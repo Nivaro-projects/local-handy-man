@@ -26,11 +26,11 @@ export const Footer: React.FC<FooterProps> = ({
           <div className="space-y-4">
             <a 
               href="/#home"
-              className="inline-flex flex-col items-start gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded-xl p-1 group"
+              className="inline-flex flex-col items-start gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-xl p-1 group"
               aria-label="Nivaro - Back to Top"
             >
               {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-11 rounded-xl bg-[#1D1D1F] overflow-hidden flex items-center shadow-xs group-hover:ring-2 group-hover:ring-[#0071E3] transition-shadow">
+              <div className="h-11 rounded-xl bg-[#1D1D1F] overflow-hidden flex items-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] group-hover:ring-2 group-hover:ring-[#0071E3] transition-shadow">
                 <img
                   src="/brand/nivaro-logo.png"
                   alt="Nivaro"
@@ -259,6 +259,7 @@ export const Footer: React.FC<FooterProps> = ({
     </footer>
   );
 };
+
 
 
 

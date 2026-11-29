@@ -32,7 +32,7 @@ const TECHNICIAN_BENEFITS = [
 
 export const PlatformBenefits: React.FC = () => {
   return (
-    <section id="benefits" className="py-16 md:py-20 bg-white border-b border-slate-200">
+    <section id="benefits" className="py-16 md:py-20 bg-white border-b border-black/[0.06]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div className="max-w-2xl mb-10">
@@ -48,8 +48,8 @@ export const PlatformBenefits: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-slate-200">
-          <div className="py-8 md:pr-10 lg:pr-14 border-b md:border-b-0 md:border-r border-slate-200">
+        <div className="grid grid-cols-1 md:grid-cols-2 border-t border-black/[0.06]">
+          <div className="py-8 md:pr-10 lg:pr-14 border-b md:border-b-0 md:border-r border-black/[0.06]">
             <div className="flex items-baseline justify-between gap-4 mb-5">
               <h3 className="text-xl font-bold text-[#1D1D1F]">For homeowners</h3>
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73]">
@@ -102,6 +102,7 @@ export const PlatformBenefits: React.FC = () => {
     </section>
   );
 };
+
 
 
 

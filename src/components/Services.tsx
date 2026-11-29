@@ -105,7 +105,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Section Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 pb-8 border-b border-slate-200">
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-10 pb-8 border-b border-black/[0.06]">
           <div className="max-w-2xl">
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#86868B] mb-3">
               Electrical &amp; plumbing
@@ -154,7 +154,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
               key={service.key}
               className={`py-8 md:py-10 ${
                 index === 0
-                  ? 'md:pr-10 lg:pr-14 border-b md:border-b-0 md:border-r border-slate-200'
+                  ? 'md:pr-10 lg:pr-14 border-b md:border-b-0 md:border-r border-black/[0.06]'
                   : 'md:pl-10 lg:pl-14'
               }`}
             >
@@ -209,6 +209,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
     </section>
   );
 };
+
 
 
 

@@ -79,3 +79,4 @@ export const SupabaseStatusBanner: React.FC = () => {
 
 export default SupabaseStatusBanner;
 
+

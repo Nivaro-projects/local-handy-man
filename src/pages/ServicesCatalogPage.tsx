@@ -88,7 +88,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
   useSeo(CATALOG_SEO);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-slate-600 font-sans selection:bg-gold/30 selection:text-navy overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-white text-[#86868B] font-sans selection:bg-[#0071E3]/30 selection:text-[#1D1D1F] overflow-x-hidden">
       <Navbar
         onOpenCustomerAuth={onOpenCustomerAuth}
         onOpenCustomerDashboard={onOpenCustomerDashboard}
@@ -96,19 +96,19 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
 
       <main className="flex-grow">
         {/* Hero */}
-        <section className="pt-8 pb-14 md:pt-12 md:pb-20 bg-white border-b border-slate-200">
+        <section className="pt-8 pb-14 md:pt-12 md:pb-20 bg-white border-b border-black/[0.06]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="mb-6">
-              <ol className="flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
+              <ol className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#6E6E73]">
                 <li>
-                  <a href="/" className="hover:text-navy transition-colors">
+                  <a href="/" className="hover:text-[#1D1D1F] transition-colors">
                     Home
                   </a>
                 </li>
-                <li aria-hidden="true" className="text-slate-400">
+                <li aria-hidden="true" className="text-[#D2D2D7]">
                   /
                 </li>
-                <li aria-current="page" className="text-navy">
+                <li aria-current="page" className="text-[#1D1D1F]">
                   Services
                 </li>
               </ol>
@@ -116,13 +116,13 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
               <div className="lg:col-span-7">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
                   Two trades, one local team
                 </p>
-                <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-navy leading-[1.08] mb-5">
+                <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#1D1D1F] leading-[1.08] mb-5">
                   Electrical &amp; plumbing repairs in Chirala.
                 </h1>
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mb-8">
+                <p className="text-base sm:text-lg text-[#86868B] leading-relaxed max-w-xl mb-8">
                   Switchboards, ceiling fans and wiring faults, or leaking taps, pipe joints and
                   blocked drains. Tell us what is wrong and an approved local technician inspects it
                   before quoting.
@@ -131,14 +131,14 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <a
                     href="#services"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-gold px-7 py-3.5 text-sm sm:text-base font-bold text-navy border border-navy hover:bg-gold-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy min-h-[48px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-bold text-[#1D1D1F] border border-[#D2D2D7] hover:bg-[#0071E3]-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
                   >
                     Choose a repair
                     <span aria-hidden="true">&rarr;</span>
                   </a>
                   <a
                     href={`tel:${SITE.phone}`}
-                    className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3.5 text-sm sm:text-base font-semibold text-navy border border-slate-500 hover:border-navy hover:bg-slate-50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-navy min-h-[48px]"
+                    className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3.5 text-sm sm:text-base font-semibold text-[#1D1D1F] border border-slate-500 hover:border-[#D2D2D7] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
                   >
                     Call {SITE.phoneDisplay}
                   </a>
@@ -146,8 +146,8 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               </div>
 
               {/* Plain facts rail */}
-              <div className="lg:col-span-5 w-full border border-slate-200 bg-slate-50 p-6 sm:p-7">
-                <h2 className="text-base font-bold text-navy pb-4 border-b border-slate-200">
+              <div className="lg:col-span-5 w-full border border-black/[0.06] bg-[#F5F5F7] p-6 sm:p-7">
+                <h2 className="text-base font-bold text-[#1D1D1F] pb-4 border-b border-black/[0.06]">
                   Before you book
                 </h2>
                 <dl className="divide-y divide-slate-200">
@@ -170,14 +170,14 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                     },
                   ].map((fact) => (
                     <div key={fact.term} className="py-3.5">
-                      <dt className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      <dt className="text-[11px] font-bold uppercase tracking-wider text-[#6E6E73] mb-1">
                         {fact.term}
                       </dt>
-                      <dd className="text-sm font-semibold text-navy leading-snug">{fact.detail}</dd>
+                      <dd className="text-sm font-semibold text-[#1D1D1F] leading-snug">{fact.detail}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="pt-4 border-t border-slate-200 text-xs text-slate-600 leading-relaxed">
+                <p className="pt-4 border-t border-black/[0.06] text-xs text-[#86868B] leading-relaxed">
                   No advance platform payment. Nothing is charged until the repair is finished.
                 </p>
               </div>
@@ -191,45 +191,45 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
         <section
           id="how-the-visit-works"
           aria-labelledby="visit-steps-heading"
-          className="py-16 md:py-20 bg-slate-50 border-b border-slate-200"
+          className="py-16 md:py-20 bg-[#F5F5F7] border-b border-black/[0.06]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-10">
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
                 From request to repair
               </p>
               <h2
                 id="visit-steps-heading"
-                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3"
+                className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3"
               >
                 How an on-site quote works
               </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+              <p className="text-sm sm:text-base text-[#86868B] leading-relaxed">
                 Nivaro does not publish fixed repair prices, because the cost depends on what the
                 technician finds. Here is the sequence you can expect.
               </p>
             </div>
 
-            <ol className="grid grid-cols-1 md:grid-cols-3 border-t border-slate-300">
+            <ol className="grid grid-cols-1 md:grid-cols-3 border-t border-black/[0.08]">
               {VISIT_STEPS.map((step, index) => (
                 <li
                   key={step.number}
                   className={`py-6 md:py-8 ${
                     index < VISIT_STEPS.length - 1
-                      ? 'border-b md:border-b-0 md:border-r border-slate-300 md:pr-8 lg:pr-10'
+                      ? 'border-b md:border-b-0 md:border-r border-black/[0.08] md:pr-8 lg:pr-10'
                       : 'md:pl-8 lg:pl-10'
                   } ${index === 1 ? 'md:pl-8 lg:pl-10' : ''}`}
                 >
-                  <span className="text-xs font-bold tracking-[0.18em] text-slate-500 tabular-nums">
+                  <span className="text-xs font-bold tracking-[0.18em] text-[#6E6E73] tabular-nums">
                     {step.number}
                   </span>
-                  <h3 className="mt-2 text-lg font-bold text-navy">{step.title}</h3>
-                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">{step.body}</p>
+                  <h3 className="mt-2 text-lg font-bold text-[#1D1D1F]">{step.title}</h3>
+                  <p className="mt-2 text-sm text-[#86868B] leading-relaxed">{step.body}</p>
                 </li>
               ))}
             </ol>
 
-            <p className="mt-8 text-xs text-slate-600 leading-relaxed max-w-3xl">
+            <p className="mt-8 text-xs text-[#86868B] leading-relaxed max-w-3xl">
               Cancellations are free before a technician is dispatched. Once a technician is assigned,
               call the support desk and the team will help you reschedule or cancel.
             </p>
@@ -240,44 +240,44 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
         <section
           id="service-areas"
           aria-labelledby="service-areas-heading"
-          className="py-16 md:py-20 bg-white border-b border-slate-200"
+          className="py-16 md:py-20 bg-white border-b border-black/[0.06]"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
               <div className="lg:col-span-5">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
                   Dispatch area
                 </p>
                 <h2
                   id="service-areas-heading"
-                  className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3"
+                  className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3"
                 >
                   Where we work
                 </h2>
-                <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+                <p className="text-sm sm:text-base text-[#86868B] leading-relaxed">
                   Service requests are coordinated. Current coverage:
                 </p>
               </div>
 
               <div className="lg:col-span-7 w-full">
-                <ul className="border-t border-slate-200">
+                <ul className="border-t border-black/[0.06]">
                   {SERVICE_AREAS.map((area, index) => (
                     <li
                       key={area}
-                      className="flex items-baseline gap-4 py-3.5 border-b border-slate-200 text-sm"
+                      className="flex items-baseline gap-4 py-3.5 border-b border-black/[0.06] text-sm"
                     >
-                      <span className="text-[11px] font-bold text-slate-500 tabular-nums">
+                      <span className="text-[11px] font-bold text-[#6E6E73] tabular-nums">
                         {String(index + 1).padStart(2, '0')}
                       </span>
-                      <span className="font-semibold text-navy">{area}</span>
+                      <span className="font-semibold text-[#1D1D1F]">{area}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 text-xs text-slate-600 leading-relaxed">
+                <p className="mt-4 text-xs text-[#86868B] leading-relaxed">
                   Just outside these areas? Call{' '}
                   <a
                     href={`tel:${SITE.phone}`}
-                    className="font-bold text-navy underline decoration-gold decoration-2 underline-offset-2 hover:decoration-navy transition-colors"
+                    className="font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
                   >
                     {SITE.phoneDisplay}
                   </a>{' '}
@@ -292,26 +292,26 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
         <section
           id="services-faq"
           aria-labelledby="services-faq-heading"
-          className="py-16 md:py-20 bg-slate-50 border-b border-slate-200"
+          className="py-16 md:py-20 bg-[#F5F5F7] border-b border-black/[0.06]"
         >
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2
               id="services-faq-heading"
-              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3"
+              className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#1D1D1F] mb-3"
             >
               Common questions
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-8 max-w-2xl">
+            <p className="text-sm sm:text-base text-[#86868B] leading-relaxed mb-8 max-w-2xl">
               Answers match how bookings and payments actually work on Nivaro.
             </p>
 
-            <div className="border-t border-slate-300">
+            <div className="border-t border-black/[0.08]">
               {FAQS.map((faq) => (
-                <details key={faq.question} className="group border-b border-slate-200">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-bold text-navy focus:outline-none focus-visible:ring-2 focus-visible:ring-navy [&::-webkit-details-marker]:hidden">
+                <details key={faq.question} className="group border-b border-black/[0.06]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-bold text-[#1D1D1F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] [&::-webkit-details-marker]:hidden">
                     <span>{faq.question}</span>
                     <svg
-                      className="h-4 w-4 shrink-0 text-navy transition-transform group-open:rotate-45"
+                      className="h-4 w-4 shrink-0 text-[#1D1D1F] transition-transform group-open:rotate-45"
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -321,23 +321,23 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                       <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
                     </svg>
                   </summary>
-                  <p className="pb-5 pr-8 text-sm text-slate-600 leading-relaxed">{faq.answer}</p>
+                  <p className="pb-5 pr-8 text-sm text-[#86868B] leading-relaxed">{faq.answer}</p>
                 </details>
               ))}
             </div>
 
-            <p className="mt-8 text-sm text-slate-600">
+            <p className="mt-8 text-sm text-[#86868B]">
               Still unsure which service you need? Call{' '}
               <a
                 href={`tel:${SITE.phone}`}
-                className="font-bold text-navy underline decoration-gold decoration-2 underline-offset-2 hover:decoration-navy transition-colors"
+                className="font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
               >
                 {SITE.phoneDisplay}
               </a>{' '}
               or email{' '}
               <a
                 href={`mailto:${SITE.email}`}
-                className="font-bold text-navy underline decoration-gold decoration-2 underline-offset-2 hover:decoration-navy transition-colors"
+                className="font-bold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
               >
                 {SITE.email}
               </a>
@@ -347,7 +347,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
         </section>
 
         {/* Closing CTA */}
-        <section aria-labelledby="catalog-cta-heading" className="bg-navy">
+        <section aria-labelledby="catalog-cta-heading" className="bg-[#1D1D1F]">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-16">
             <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
               <div className="max-w-2xl">
@@ -365,14 +365,14 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
                 <a
                   href="/#booking"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-gold px-7 py-3.5 text-sm sm:text-base font-bold text-navy hover:bg-gold-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-bold text-[#1D1D1F] hover:bg-[#0071E3]-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
                 >
                   Book a Service
                   <span aria-hidden="true">&rarr;</span>
                 </a>
                 <a
                   href={`tel:${SITE.phone}`}
-                  className="inline-flex items-center justify-center rounded-lg border border-slate-400 px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:border-white hover:bg-navy-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
+                  className="inline-flex items-center justify-center rounded-lg border border-slate-400 px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:border-white hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
                 >
                   {SITE.phoneDisplay}
                 </a>
@@ -390,5 +390,6 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
     </div>
   );
 };
+
 
 

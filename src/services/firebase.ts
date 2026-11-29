@@ -28,3 +28,4 @@ export const app: FirebaseApp | null = isFirebaseConfigured()
 export const auth: Auth | null = app ? getAuth(app) : null;
 
 
+

@@ -310,11 +310,11 @@ export const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-charcoal font-sans selection:bg-gold selection:text-navy overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-white text-[#1D1D1F] font-sans selection:bg-[#0071E3] selection:text-[#1D1D1F] overflow-x-hidden">
       {/* Skip to main content link for accessibility */}
       <a 
         href="#main-content" 
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-navy focus:text-white focus:top-2 focus:left-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-[#1D1D1F] focus:text-white focus:top-2 focus:left-2"
       >
         Skip to main content
       </a>
@@ -401,5 +401,6 @@ export const App: React.FC = () => {
 };
 
 export default App;
+
 
 

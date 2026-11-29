@@ -263,7 +263,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               title="Return to Nivaro Homepage"
             >
               {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/30 flex items-center shadow-xs transition-transform group-hover:scale-105">
+              <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/30 flex items-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-transform group-hover:scale-105">
                 <img
                   src="/brand/nivaro-logo.png"
                   alt="Nivaro"
@@ -330,7 +330,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </label>
                   
                   {/* Pill-shaped, fully rounded input field */}
-                  <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-xs">
+                  <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <div className="flex items-center gap-1.5 pr-3 text-[#2E2E2E] font-extrabold text-sm select-none shrink-0">
                       <Phone className="w-3.5 h-3.5 text-[#0071E3]" />
                       <span>+91</span>
@@ -415,7 +415,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </label>
                   
                   {/* Pill-shaped rounded OTP input */}
-                  <div className="rounded-full border-2 border-[#1D1D1F]/25 bg-white px-5 py-3 flex items-center justify-center focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-xs">
+                  <div className="rounded-full border-2 border-[#1D1D1F]/25 bg-white px-5 py-3 flex items-center justify-center focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <input
                       id="otp-input"
                       ref={otpInputRef}
@@ -445,7 +445,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     type="button"
                     onClick={handleResendOtp}
                     disabled={cooldownSeconds > 0 || isLoading}
-                    className="font-bold text-[#0071E3] hover:underline disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
+                    className="font-bold text-[#0071E3] hover:underline disabled:text-[#D2D2D7] disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
                   >
                     Resend Code
                   </button>
@@ -486,7 +486,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <label htmlFor="recovery-email-input" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-2">
                       Registered Email Address
                     </label>
-                    <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-xs">
+                    <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                       <input
                         id="recovery-email-input"
                         type="email"
@@ -564,7 +564,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             
             {/* Top Badge: Approved Chirala Services */}
             <div className="w-full flex justify-between items-center z-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#2E2E2E] text-xs font-bold border border-[#1D1D1F]/20 shadow-xs">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#2E2E2E] text-xs font-bold border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#34C759]" />
                 <span>Approved Chirala Technicians</span>
               </span>
@@ -623,6 +623,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     </div>
   );
 };
+
 
 
 

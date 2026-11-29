@@ -236,7 +236,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-10 px-3 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/30 flex items-center shadow-xs shrink-0">
+            <div className="h-10 px-3 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/30 flex items-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] shrink-0">
               <img
                 src="/brand/nivaro-logo.png"
                 alt="Nivaro"
@@ -472,7 +472,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 type="button"
                 onClick={handleResendOtp}
                 disabled={cooldownSeconds > 0 || isLoading}
-                className="inline-flex items-center gap-1 font-bold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+                className="inline-flex items-center gap-1 font-bold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-[#D2D2D7] disabled:no-underline disabled:cursor-not-allowed"
               >
                 
                 <span>Resend OTP</span>
@@ -576,6 +576,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     </div>
   );
 };
+
 
 
 

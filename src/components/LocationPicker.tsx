@@ -71,7 +71,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ onPick }) => {
       />
 
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <p className="flex-1 text-[11px] text-slate-500" aria-live="polite">
+        <p className="flex-1 text-[11px] text-[#6E6E73]" aria-live="polite">
           {status === 'locating' && 'Looking up this location…'}
           {status === 'error' &&
             'Could not look up this spot. Drag the pin again or type the address below.'}
@@ -82,7 +82,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ onPick }) => {
           <button
             type="button"
             onClick={() => onPick(detected)}
-            className="rounded-lg border border-navy px-3 py-1.5 text-xs font-bold text-navy transition-colors hover:bg-navy hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-navy cursor-pointer"
+            className="rounded-lg border border-[#D2D2D7] px-3 py-1.5 text-xs font-bold text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
           >
             Use this address
           </button>
@@ -91,5 +91,6 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ onPick }) => {
     </div>
   );
 };
+
 
 

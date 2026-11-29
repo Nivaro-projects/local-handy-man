@@ -530,7 +530,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col justify-center items-center px-4 py-12 font-sans">
         <div className="w-full max-w-md bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-md p-8 text-center space-y-5">
           {/* Official Nivaro Wordmark on Dark Backing */}
-          <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-xs flex items-center justify-center mx-auto w-fit">
+          <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
             <img
               src="/brand/nivaro-logo.png"
               alt="Nivaro"
@@ -569,7 +569,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   return (
     <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] font-sans flex flex-col">
       {/* Top Header Navigation */}
-      <header className="sticky top-0 z-40 bg-white/95 border-b border-[#1D1D1F]/15 shadow-xs backdrop-blur-md">
+      <header className="sticky top-0 z-40 bg-white/95 border-b border-[#1D1D1F]/15 shadow-[0_2px_10px_rgba(0,0,0,0.03)] backdrop-blur-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
           
           <div className="flex items-center gap-3 sm:gap-4">
@@ -584,7 +584,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
             <div className="flex items-center gap-3">
               {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-10 px-3.5 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/25 flex items-center justify-center shadow-xs shrink-0">
+              <div className="h-10 px-3.5 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/25 flex items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] shrink-0">
                 <img
                   src="/brand/nivaro-logo.png"
                   alt="Nivaro"
@@ -671,7 +671,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               onClick={() => setActiveTab('bookings')}
               className={`flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === 'bookings'
-                  ? 'bg-[#1D1D1F] text-white shadow-xs'
+                  ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                   : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
               }`}
             >
@@ -682,7 +682,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               onClick={() => setActiveTab('payments')}
               className={`flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === 'payments'
-                  ? 'bg-[#1D1D1F] text-white shadow-xs'
+                  ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                   : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
               }`}
             >
@@ -693,7 +693,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               onClick={() => setActiveTab('invoices')}
               className={`flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === 'invoices'
-                  ? 'bg-[#1D1D1F] text-white shadow-xs'
+                  ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                   : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
               }`}
             >
@@ -704,7 +704,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               onClick={() => setActiveTab('support')}
               className={`flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all cursor-pointer ${
                 activeTab === 'support'
-                  ? 'bg-[#1D1D1F] text-white shadow-xs'
+                  ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                   : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
               }`}
             >
@@ -900,7 +900,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                                     className={`w-6 h-6 ${
                                       star <= activeStars 
                                         ? 'text-amber-500 fill-amber-500' 
-                                        : 'text-slate-300'
+                                        : 'text-[#D2D2D7]'
                                     }`} 
                                   />
                                 </button>
@@ -1469,6 +1469,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     </div>
   );
 };
+
 
 
 

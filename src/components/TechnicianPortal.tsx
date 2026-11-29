@@ -881,7 +881,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
         <div className="w-full max-w-lg bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-sm p-6 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-16 h-16 rounded-xl bg-[#F5F5F7] p-1.5 border border-[#1D1D1F]/20 shadow-xs flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-xl bg-[#F5F5F7] p-1.5 border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto">
               <KeyRound className="w-8 h-8 text-[#2E2E2E]" aria-hidden="true" />
             </div>
             <div>
@@ -932,7 +932,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   setIsRecoveryMode(false);
                   setRecoverySuccess(null);
                 }}
-                className="w-full py-3 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer min-h-[46px]"
+                className="w-full py-3 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs sm:text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px]"
               >
                 Return to Technician Login
               </button>
@@ -1001,7 +1001,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <button
                 type="submit"
                 disabled={isUpdatingPassword}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUpdatingPassword ? (
                   <>
@@ -1051,7 +1051,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             {/* Header */}
             <div className="text-center space-y-2">
               {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-xs flex items-center justify-center mx-auto w-fit">
+              <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
                 <img
                   src="/brand/nivaro-logo.png"
                   alt="Nivaro"
@@ -1088,7 +1088,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 onClick={() => { setAuthTab('login'); setLoginError(null); }}
                 className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
                   authTab === 'login' 
-                    ? 'bg-[#1D1D1F] text-white shadow-xs' 
+                    ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]' 
                     : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                 }`}
               >
@@ -1101,7 +1101,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 onClick={() => { setAuthTab('register'); setRegErrors({}); }}
                 className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
                   authTab === 'register' 
-                    ? 'bg-[#1D1D1F] text-white shadow-xs' 
+                    ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]' 
                     : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                 }`}
               >
@@ -1121,7 +1121,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     onClick={() => { setLoginMethod('password'); setLoginError(null); }}
                     className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                       loginMethod === 'password'
-                        ? 'bg-white text-[#2E2E2E] shadow-xs'
+                        ? 'bg-white text-[#2E2E2E] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                         : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                     }`}
                   >
@@ -1134,7 +1134,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     onClick={() => { setLoginMethod('otp'); setLoginError(null); setTechOtpStep('phone'); }}
                     className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                       loginMethod === 'otp'
-                        ? 'bg-white text-[#2E2E2E] shadow-xs'
+                        ? 'bg-white text-[#2E2E2E] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                         : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                     }`}
                   >
@@ -1217,7 +1217,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isLoggingIn}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <Lock className="w-4 h-4 text-[#0071E3]" />
                       <span>{isLoggingIn ? 'Signing In...' : 'Sign In as Technician'}</span>
@@ -1262,7 +1262,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         <button
                           type="submit"
                           disabled={isLoggingIn || techOtpPhone.replace(/\D/g, '').length !== 10}
-                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <Lock className="w-4 h-4 text-[#0071E3]" />
                           <span>{isLoggingIn ? 'Sending OTP...' : 'Send Verification Code (OTP)'}</span>
@@ -1314,7 +1314,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             onClick={handleSendTechOtp}
                             disabled={techOtpCooldown > 0 || isLoggingIn}
-                            className="font-bold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+                            className="font-bold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-[#D2D2D7] disabled:no-underline disabled:cursor-not-allowed"
                           >
                             Resend Code
                           </button>
@@ -1323,7 +1323,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         <button
                           type="submit"
                           disabled={isLoggingIn || techOtpCode.trim().length !== 6}
-                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <CheckCircle2 className="w-4 h-4 text-white" />
                           <span>{isLoggingIn ? 'Verifying...' : 'Verify Code & Sign In'}</span>
@@ -1344,7 +1344,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="button"
                       onClick={handleQuickDemoSession}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5F5F7] hover:bg-[#faeed0] text-[#2E2E2E] border border-[#E59838] font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer min-h-[46px]"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5F5F7] hover:bg-[#faeed0] text-[#2E2E2E] border border-[#E59838] font-bold text-xs sm:text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px]"
                     >
                       <Sparkles className="w-4 h-4 text-[#0071E3]" />
                       <span>Quick Demo Technician Login</span>
@@ -1494,7 +1494,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isRegistering}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] font-bold text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
                     >
                       <UserCheck className="w-4 h-4 text-[#2E2E2E]" />
                       <span>{isRegistering ? 'Sending OTP...' : 'Send Verification OTP & Register'}</span>
@@ -1554,7 +1554,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         type="button"
                         onClick={handleInitiateRegister}
                         disabled={regOtpCooldown > 0 || isRegistering}
-                        className="font-bold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-slate-400 disabled:no-underline disabled:cursor-not-allowed"
+                        className="font-bold text-[#2E2E2E] hover:underline cursor-pointer disabled:text-[#D2D2D7] disabled:no-underline disabled:cursor-not-allowed"
                       >
                         Resend Code
                       </button>
@@ -1563,7 +1563,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isRegistering || regOtpCode.trim().length !== 6}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <CheckCircle2 className="w-4 h-4 text-white" />
                       <span>{isRegistering ? 'Verifying & Registering...' : 'Verify Code & Complete Application'}</span>
@@ -1648,7 +1648,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       setShowForgotModal(false);
                       setResetSentMessage(null);
                     }}
-                    className="w-full py-3 rounded-xl bg-[#1D1D1F] text-white font-bold text-xs shadow-xs cursor-pointer hover:bg-[#381a14]"
+                    className="w-full py-3 rounded-xl bg-[#1D1D1F] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer hover:bg-[#381a14]"
                   >
                     Return to Technician Login
                   </button>
@@ -1684,7 +1684,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isSendingReset}
-                      className="px-5 py-2.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="px-5 py-2.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <Mail className="w-3.5 h-3.5 text-white" />
                       <span>{isSendingReset ? 'Dispatching...' : 'Send Reset Link'}</span>
@@ -1710,7 +1710,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans overflow-x-hidden">
         <div className="w-full max-w-lg bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-sm p-8 sm:p-10 space-y-6 text-center">
           
-          <div className="w-16 h-16 rounded-xl bg-[#F5F5F7] p-1.5 border border-[#1D1D1F]/20 shadow-xs flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-xl bg-[#F5F5F7] p-1.5 border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto">
             {isRejected ? (
               <XCircle className="w-8 h-8 text-rose-600" />
             ) : (
@@ -1779,7 +1779,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 setNotification('Status refreshed.');
                 setTimeout(() => setNotification(null), 2000);
               }}
-              className="flex-1 py-3 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
+              className="flex-1 py-3 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs sm:text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
             >
               <RefreshCw className="w-3.5 h-3.5 text-white" />
               <span>Check Approval Status</span>
@@ -1813,7 +1813,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Logo & Technician Greeting */}
           <div className="flex items-center gap-3 w-full sm:w-auto">
             {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-white/20 shadow-xs flex items-center justify-center shrink-0">
+            <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center shrink-0">
               <img
                 src="/brand/nivaro-logo.png"
                 alt="Nivaro"
@@ -1876,7 +1876,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             <button
               type="button"
               onClick={handleNavigateHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] text-xs font-bold shadow-xs transition-colors cursor-pointer min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] text-xs font-bold shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[40px]"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-[#2E2E2E]" />
               <span>Website</span>
@@ -1892,7 +1892,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
         
         {/* Notification Toast */}
         {notification && (
-          <div role="status" className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2.5 animate-in fade-in shadow-xs">
+          <div role="status" className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-semibold flex items-center justify-between gap-2.5 animate-in fade-in shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>{notification}</span>
@@ -1909,7 +1909,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
         {/* Database Query Error Banner */}
         {bookingsQueryError && (
-          <div role="alert" className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          <div role="alert" className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs sm:text-sm font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
             <div className="flex items-center gap-2.5">
               <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
               <div>
@@ -1934,7 +1934,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Card 1: In Progress */}
           <div 
             onClick={() => setActiveJobFilter('in_progress')}
-            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#E59838] ${
+            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#E59838] ${
               activeJobFilter === 'in_progress' ? 'border-[#E59838] ring-1 ring-[#0071E3]' : 'border-[#1D1D1F]/20'
             }`}
           >
@@ -1957,7 +1957,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Card 2: Upcoming Jobs */}
           <div 
             onClick={() => setActiveJobFilter('upcoming')}
-            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#34C759] ${
+            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#34C759] ${
               activeJobFilter === 'upcoming' ? 'border-[#34C759] ring-1 ring-[#5F7D6B]' : 'border-[#1D1D1F]/20'
             }`}
           >
@@ -1980,7 +1980,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Card 3: Completed Today */}
           <div 
             onClick={() => setActiveJobFilter('completed')}
-            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#34C759] ${
+            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#34C759] ${
               activeJobFilter === 'completed' ? 'border-[#34C759] ring-1 ring-[#5F7D6B]' : 'border-[#1D1D1F]/20'
             }`}
           >
@@ -2002,7 +2002,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
           {/* Card 4: Awaiting Parts / Review */}
           <div 
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#1D1D1F]/20 shadow-xs"
+            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)]"
           >
             <span className="text-xs font-bold text-[#1D1D1F] uppercase tracking-wider block mb-1">
               Awaiting Parts / Review
@@ -2023,13 +2023,13 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
         </div>
 
         {/* Filter Navigation Tabs */}
-        <div className="flex flex-wrap rounded-xl bg-white p-1 border border-[#1D1D1F]/20 shadow-xs gap-1">
+        <div className="flex flex-wrap rounded-xl bg-white p-1 border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] gap-1">
           <button
             type="button"
             onClick={() => setActiveJobFilter('all')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'all'
-                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                 : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
@@ -2046,7 +2046,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             onClick={() => setActiveJobFilter('in_progress')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'in_progress'
-                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                 : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
@@ -2063,7 +2063,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             onClick={() => setActiveJobFilter('upcoming')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'upcoming'
-                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                 : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
@@ -2080,7 +2080,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             onClick={() => setActiveJobFilter('completed')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'completed'
-                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                 : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
@@ -2119,7 +2119,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               return (
                 <div 
                   key={job.id} 
-                  className="bg-white rounded-2xl border border-[#1D1D1F]/20 p-5 sm:p-6 shadow-xs space-y-4 hover:border-[#34C759] transition-all"
+                  className="bg-white rounded-2xl border border-[#1D1D1F]/20 p-5 sm:p-6 shadow-[0_2px_10px_rgba(0,0,0,0.03)] space-y-4 hover:border-[#34C759] transition-all"
                 >
                   {/* Card Header: Job ID, Status Badge & Quick Actions */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1D1D1F]/20">
@@ -2178,7 +2178,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                            className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
                             <span>Start Work (Arrived)</span>
@@ -2188,7 +2188,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'Accepted')}
-                            className="px-3 py-2 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3 py-2 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                             <span>Accept Job</span>
@@ -2213,7 +2213,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                            className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
                             <span>Start Work (Arrived)</span>
@@ -2223,7 +2223,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'Accepted')}
-                            className="px-3 py-2 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3 py-2 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                             <span>Accept Job</span>
@@ -2247,7 +2247,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           type="button"
                           disabled={isUpdatingThisJob}
                           onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                          className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                          className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                         >
                           {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
                           <span>Start Work (Arrived)</span>
@@ -2263,7 +2263,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                               setCompletingJob(job);
                               setCompletionBillInput(job.finalBillAmount ? String(job.finalBillAmount) : '350');
                             }}
-                            className="px-4 py-2 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px]"
+                            className="px-4 py-2 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px]"
                           >
                             <CheckCircle2 className="w-4 h-4 text-[#2E2E2E]" />
                             <span>Mark Completed</span>
@@ -2509,7 +2509,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <button
                   type="submit"
                   disabled={updatingJobId === completingJob.id}
-                  className="px-5 py-2.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {updatingJobId === completingJob.id ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
@@ -2571,7 +2571,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <button
                 type="button"
                 onClick={handleConfirmUnableToAttend}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-[0_2px_10px_rgba(0,0,0,0.03)] cursor-pointer transition-all"
               >
                 Confirm &amp; Release Job
               </button>
@@ -2585,5 +2585,6 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 };
 
 export default TechnicianPortal;
+
 
 
