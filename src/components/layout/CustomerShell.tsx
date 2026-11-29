@@ -35,3 +35,4 @@ export const CustomerShell: React.FC = () => {
     </div>
   );
 };
+

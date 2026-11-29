@@ -9,3 +9,4 @@ Disallow: /login
 Disallow: /reset-password
 
 Sitemap: https://nivaro.in/sitemap.xml
+

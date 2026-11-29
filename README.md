@@ -1,6 +1,6 @@
 # Nivaro — Home Services, Made Simple
 
-A modern, responsive, high-performance web application for **Nivaro**, connecting households across Chirala, Andhra Pradesh with skilled, dependable electricians and plumbers.
+A modern, responsive, high-performance web application for **Nivaro**, connecting households across  with skilled, dependable electricians and plumbers.
 
 ## 🛠️ Tech Stack & Features
 
@@ -20,7 +20,7 @@ A modern, responsive, high-performance web application for **Nivaro**, connectin
   - Official emblem logo (`/logo.png`) integrated in sticky header and footer with smooth back-to-top scroll.
   - Favicon and Apple Touch icons configured in `index.html`.
 - **Booking Flow & Success States**:
-  - Form validation for service categories, Chirala neighborhoods, issue descriptions (&ge;10 chars), and future dates.
+  - Form validation for service categories,  neighborhoods, issue descriptions (&ge;10 chars), and future dates.
   - Polished Success Banner with generated reference ID (e.g. `LH-2026-XXXX`) and dismissible toast notification.
 - **Error Handling & 404**:
   - Dedicated `NotFound` (404) page with brand logo, helpful messaging, and home navigation.
@@ -41,3 +41,4 @@ npm run build
 # Preview production build
 npm run preview
 ```
+

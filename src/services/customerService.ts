@@ -168,7 +168,7 @@ class CustomerService {
     const newCustomer: CustomerProfile = {
       id: uid, // Stable Provider UUID
       displayId: initialDisplayId,
-      fullName: (fullName || '').trim() || (uid.includes('demo') ? 'Chirala Resident (Demo Sandbox)' : 'Chirala Resident'),
+      fullName: (fullName || '').trim() || (uid.includes('demo') ? ' Resident (Demo Sandbox)' : ' Resident'),
       phoneNumber: cleanPhone || '9491242781',
       email: email?.trim() || undefined,
       authProvider: uid.includes('demo') ? 'demo-sandbox' : 'supabase-auth',
@@ -233,7 +233,7 @@ class CustomerService {
     return this.handleAuthenticatedSession(
       authUser.uid,
       '9491242781',
-      'Chirala Resident (Demo Sandbox)',
+      ' Resident (Demo Sandbox)',
       'customer.demo@clrservices.local'
     );
   }
@@ -259,3 +259,4 @@ class CustomerService {
 }
 
 export const customerService = new CustomerService();
+

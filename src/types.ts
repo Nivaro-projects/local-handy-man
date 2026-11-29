@@ -229,3 +229,4 @@ export interface SupportTicket {
   status: SupportTicketStatus;
   resolutionNote?: string;
 }
+

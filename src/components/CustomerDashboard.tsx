@@ -385,7 +385,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               <h1 className="text-xl font-bold text-[#2E2E2E] tracking-tight">Nivaro</h1>
               <h2 className="text-2xl font-bold text-[#2E2E2E] mt-1">Reset Customer Password</h2>
               <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
-                Set a new secure password for your Chirala customer account.
+                Set a new secure password for your  customer account.
               </p>
             </div>
           </div>
@@ -598,7 +598,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   My Account Dashboard
                 </h1>
                 <p className="text-[11px] font-semibold text-[#4A4A4A] uppercase tracking-wider">
-                  Chirala Ward Services &bull; Nivaro
+                   Ward Services &bull; Nivaro
                 </p>
               </div>
             </div>
@@ -808,7 +808,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                           </span>
                           <div className="flex items-center gap-1.5 font-bold text-[#2E2E2E]">
                             <MapPin className="w-3.5 h-3.5 text-[#2E2E2E] shrink-0" />
-                            <span>{b.neighborhood}, Chirala</span>
+                            <span>{b.neighborhood}, </span>
                           </div>
                           <p className="text-[#4A4A4A] truncate">{b.address}</p>
                         </div>
@@ -984,7 +984,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   </h2>
                 </div>
                 <p className="text-xs text-[#4A4A4A]">
-                  Report any service quality, billing, or technician issues directly to Chirala operations.
+                  Report any service quality, billing, or technician issues directly to  operations.
                 </p>
               </div>
 
@@ -1071,7 +1071,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               <div className="p-3 rounded-lg bg-[#FAF3E7] border border-[#E0CEAF] text-[11px] text-[#2E2E2E] space-y-1">
                 <p className="font-bold">Need Immediate Help?</p>
                 <p className="text-[#4A4A4A]">
-                  Call Nivaro Chirala Helpline directly at{' '}
+                  Call Nivaro  Helpline directly at{' '}
                   <a href="tel:+919491242781" className="font-bold underline text-[#2E2E2E]">
                     +91 94912 42781
                   </a>.
@@ -1174,7 +1174,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                         </span>
                         <span className="flex items-center gap-1 font-semibold text-[#2E2E2E]">
                           <HelpCircle className="w-3.5 h-3.5 text-[#2E2E2E]" />
-                          <span>Visible to Chirala Dispatch Admin</span>
+                          <span>Visible to  Dispatch Admin</span>
                         </span>
                       </div>
 
@@ -1196,7 +1196,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   Customer Payment History
                 </h2>
                 <p className="text-xs text-[#4A4A4A]">
-                  Official receipts and authenticated transaction records for services completed in Chirala.
+                  Official receipts and authenticated transaction records for services completed in .
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1339,7 +1339,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
                     <div className="flex items-center justify-between pt-2 border-t border-[#E0CEAF] text-xs">
                       <span className="text-[#4A4A4A]">
-                        {p.notes || 'Verified Nivaro Chirala Transaction'}
+                        {p.notes || 'Verified Nivaro  Transaction'}
                       </span>
                       <span className="text-emerald-700 font-bold flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
@@ -1362,7 +1362,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   Invoices &amp; Payment History
                 </h2>
                 <p className="text-xs text-[#4A4A4A]">
-                  Verified invoices for completed home services in Chirala.
+                  Verified invoices for completed home services in .
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -1424,7 +1424,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                           Service Performed
                         </span>
                         <p className="font-bold text-[#2E2E2E] text-sm">{inv.serviceCategory}</p>
-                        <p className="text-[#4A4A4A]">{inv.neighborhood}, Chirala</p>
+                        <p className="text-[#4A4A4A]">{inv.neighborhood}, </p>
                       </div>
 
                       <div className="space-y-1">
@@ -1455,7 +1455,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       </span>
                       <span className="text-emerald-700 font-bold flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Authorized Official Receipt &bull; Nivaro Chirala</span>
+                        <span>Authorized Official Receipt &bull; Nivaro </span>
                       </span>
                     </div>
                   </div>
@@ -1469,3 +1469,4 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     </div>
   );
 };
+

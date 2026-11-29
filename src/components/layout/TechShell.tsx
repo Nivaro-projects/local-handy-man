@@ -34,3 +34,4 @@ export const TechShell: React.FC = () => {
     </div>
   );
 };
+
