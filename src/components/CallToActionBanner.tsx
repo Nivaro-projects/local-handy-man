@@ -5,7 +5,7 @@ export const CallToActionBanner: React.FC = () => {
   return (
     <section 
       style={{ backgroundColor: '#FDF6E4' }}
-      className="py-16 md:py-20 w-full text-walnut-deep border-t-2 border-b-2 border-walnut-deep relative z-10 block opacity-100 visible"
+      className="py-16 md:py-20 w-full text-[#1D1D1F] border-t-2 border-b-2 border-[#1D1D1F] relative z-10 block opacity-100 visible"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div 
@@ -18,7 +18,7 @@ export const CallToActionBanner: React.FC = () => {
               style={{ backgroundColor: '#EEF3EF', borderColor: '#5F7D6B', color: '#4A251D' }}
               className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-xs font-bold mb-4"
             >
-              <ShieldCheck className="w-4 h-4 text-sage" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-[#34C759]" aria-hidden="true" />
               <span>Prompt Local Assistance</span>
             </div>
 
@@ -41,13 +41,13 @@ export const CallToActionBanner: React.FC = () => {
               className="flex flex-wrap gap-4 text-xs sm:text-sm font-semibold"
             >
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sage" /> Quick turnaround
+                <span className="w-2 h-2 rounded-full bg-[#34C759]" /> Quick turnaround
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sage" /> On-site estimates before work begins
+                <span className="w-2 h-2 rounded-full bg-[#34C759]" /> On-site estimates before work begins
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-sage" /> Experienced local professionals
+                <span className="w-2 h-2 rounded-full bg-[#34C759]" /> Experienced local professionals
               </span>
             </div>
           </div>
@@ -58,7 +58,7 @@ export const CallToActionBanner: React.FC = () => {
               style={{ backgroundColor: '#E59838', color: '#4A251D', borderColor: '#4A251D' }}
               className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border-2 font-extrabold text-base hover:brightness-105 transition-all shadow-subtle min-h-[44px]"
             >
-              <Phone className="w-5 h-5 text-walnut-deep" aria-hidden="true" />
+              <Phone className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
               <span></span>
             </a>
 
@@ -77,6 +77,7 @@ export const CallToActionBanner: React.FC = () => {
     </section>
   );
 };
+
 
 
 

@@ -1435,7 +1435,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.consent ? 'true' : 'false'}
                     aria-describedby={errors.consent ? 'consent-error' : undefined}
-                    className="mt-0.5 w-4 h-4 rounded accent-gold text-[#1D1D1F] focus:ring-[#0071E3] border-black/[0.08] cursor-pointer shrink-0"
+                    className="mt-0.5 w-4 h-4 rounded accent-[#0071E3] text-[#1D1D1F] focus:ring-[#0071E3] border-black/[0.08] cursor-pointer shrink-0"
                     required
                   />
                   <label htmlFor="consentAgreed" className="text-xs text-[#1D1D1F] leading-relaxed cursor-pointer select-none">
@@ -1495,6 +1495,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     </section>
   );
 };
+
 
 
 
