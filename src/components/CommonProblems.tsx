@@ -124,14 +124,14 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                     <span 
                       className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full border ${
                         isElectrical 
-                          ? 'bg-amber-cream text-[#1D1D1F] border-amber-glow/40' 
+                          ? 'bg-[#FF9500]/10 text-[#1D1D1F] border-[#FF9500]/40' 
                           : 'bg-[#34C759]/10 text-[#1D1D1F] border-[#34C759]/20'
                       }`}
                     >
                       {isElectrical ? (
-                        <Zap className="w-3.5 h-3.5 text-amber-glow shrink-0" aria-hidden="true" />
+                        <Zap className="w-3.5 h-3.5 text-[#FF9500] shrink-0" aria-hidden="true" />
                       ) : (
-                        <Droplets className="w-3.5 h-3.5 text-sage shrink-0" aria-hidden="true" />
+                        <Droplets className="w-3.5 h-3.5 text-[#34C759] shrink-0" aria-hidden="true" />
                       )}
                       <span>{item.categoryType}</span>
                     </span>
@@ -158,7 +158,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                 </div>
 
                 <div className="pt-4 mt-4 border-t border-[#34C759]/20/60 flex items-center justify-between text-xs font-bold text-[#1D1D1F]">
-                  <span className="text-sage">Quick Select</span>
+                  <span className="text-[#34C759]">Quick Select</span>
                   <span className="text-[#1D1D1F] group-hover:text-amber-hover group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
                     Pre-fill Form &rarr;
                   </span>
@@ -172,6 +172,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
     </section>
   );
 };
+
 
 
 
