@@ -1236,3 +1236,4 @@ class AuthService {
 
 export const authService = new AuthService();
 export { isSupabaseConfigured, isDemoModeAllowed, getSupabaseConfigStatus };
+

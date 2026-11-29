@@ -190,3 +190,4 @@ export function useSeo(seo: SeoInput | null): void {
     if (next) applySeo(next);
   }, [serialized]);
 }
+

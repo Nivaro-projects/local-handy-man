@@ -102,3 +102,4 @@ export const PlatformBenefits: React.FC = () => {
     </section>
   );
 };
+

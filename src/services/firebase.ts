@@ -26,3 +26,4 @@ export const app: FirebaseApp | null = isFirebaseConfigured()
   ? (getApps().length > 0 ? getApp() : initializeApp(firebaseConfig))
   : null;
 export const auth: Auth | null = app ? getAuth(app) : null;
+

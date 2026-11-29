@@ -122,3 +122,4 @@ export const TrustSupport: React.FC = () => {
     </section>
   );
 };
+

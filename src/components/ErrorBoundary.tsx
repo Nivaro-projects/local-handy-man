@@ -38,7 +38,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-md w-full bg-white rounded-2xl border border-sage-border shadow-hover p-8 text-center">
             
             {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#4A4A4A]/30 shadow-sm flex items-center justify-center mx-auto mb-5 w-fit">
+            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-sm flex items-center justify-center mx-auto mb-5 w-fit">
               <img
                 src="/brand/nivaro-logo.png"
                 alt="Nivaro"
@@ -88,4 +88,5 @@ export class ErrorBoundary extends Component<Props, State> {
     return this.props.children;
   }
 }
+
 

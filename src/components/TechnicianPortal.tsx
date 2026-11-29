@@ -52,7 +52,7 @@ const NEIGHBORHOODS: Neighborhood[] = [
   'Srinivas Colony',
 ];
 
-/* Nivaro Brand System: Warm Cream #F5E6CC, Charcoal Grey #4A4A4A, Terracotta Orange #E27D60, Forest Green #2D4F1E (Legacy: #4A251D #E59838 #5F7D6B #FDF6E4 #EEF3EF #DCE6E1) */
+/* Nivaro Brand System: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Terracotta Orange #0071E3, Forest Green #34C759 (Legacy: #4A251D #E59838 #5F7D6B #FDF6E4 #EEF3EF #DCE6E1) */
 export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({ 
   onBackToHome,
   initialTab 
@@ -878,16 +878,16 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   // =========================================================================
   if (isRecoveryMode) {
     return (
-      <div className="min-h-screen bg-[#F5E6CC] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
-        <div className="w-full max-w-lg bg-white rounded-2xl border border-[#4A4A4A]/20 shadow-sm p-6 sm:p-10 space-y-6">
+      <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
+        <div className="w-full max-w-lg bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-sm p-6 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-16 h-16 rounded-xl bg-[#FAF3E7] p-1.5 border border-[#4A4A4A]/20 shadow-xs flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-xl bg-[#F5F5F7] p-1.5 border border-[#1D1D1F]/20 shadow-xs flex items-center justify-center mx-auto">
               <KeyRound className="w-8 h-8 text-[#2E2E2E]" aria-hidden="true" />
             </div>
             <div>
               <h1 className="text-xl font-bold text-[#2E2E2E] tracking-tight">Nivaro</h1>
               <h2 className="text-2xl font-bold text-[#2E2E2E] mt-1">Reset Technician Password</h2>
-              <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
+              <p className="text-xs font-medium text-[#1D1D1F] mt-0.5">
                 Set a new secure password for your technician account.
               </p>
             </div>
@@ -932,7 +932,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   setIsRecoveryMode(false);
                   setRecoverySuccess(null);
                 }}
-                className="w-full py-3 rounded-xl bg-[#4A4A4A] hover:bg-[#3D3D3D] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer min-h-[46px]"
+                className="w-full py-3 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer min-h-[46px]"
               >
                 Return to Technician Login
               </button>
@@ -955,18 +955,18 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     placeholder="Enter new password (min. 6 characters)"
                     required
                     autoComplete="new-password"
-                    className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                    className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] rounded cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1D1D1F] hover:text-[#2E2E2E] rounded cursor-pointer"
                     aria-label={showNewPassword ? 'Hide password' : 'Show password'}
                   >
                     {showNewPassword ? <EyeOff className="w-4 h-4 text-[#2E2E2E]" /> : <Eye className="w-4 h-4 text-[#2E2E2E]" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-[#4A4A4A] mt-1 font-medium">Must be at least 6 characters long.</p>
+                <p className="text-[11px] text-[#1D1D1F] mt-1 font-medium">Must be at least 6 characters long.</p>
               </div>
 
               <div>
@@ -985,12 +985,12 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     placeholder="Re-enter your new password"
                     required
                     autoComplete="new-password"
-                    className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                    className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] rounded cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1D1D1F] hover:text-[#2E2E2E] rounded cursor-pointer"
                     aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4 text-[#2E2E2E]" /> : <Eye className="w-4 h-4 text-[#2E2E2E]" />}
@@ -1001,7 +1001,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <button
                 type="submit"
                 disabled={isUpdatingPassword}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isUpdatingPassword ? (
                   <>
@@ -1018,7 +1018,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             </form>
           )}
 
-          <div className="pt-2 text-center border-t border-[#4A4A4A]/20">
+          <div className="pt-2 text-center border-t border-[#1D1D1F]/20">
             <button
               type="button"
               onClick={() => {
@@ -1042,16 +1042,16 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   // =========================================================================
   if (!currentTech) {
     return (
-      <div className="min-h-screen bg-[#F5E6CC] text-[#2E2E2E] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans relative overflow-x-hidden">
+      <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans relative overflow-x-hidden">
         <div className="w-full max-w-lg relative z-10">
           
           {/* Card Container */}
-          <div className="bg-white rounded-2xl border border-[#4A4A4A]/20 shadow-sm p-6 sm:p-10 space-y-6">
+          <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-sm p-6 sm:p-10 space-y-6">
             
             {/* Header */}
             <div className="text-center space-y-2">
               {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#4A4A4A]/30 shadow-xs flex items-center justify-center mx-auto w-fit">
+              <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-xs flex items-center justify-center mx-auto w-fit">
                 <img
                   src="/brand/nivaro-logo.png"
                   alt="Nivaro"
@@ -1065,7 +1065,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <h2 className="text-2xl font-bold text-[#2E2E2E] mt-1">
                   Technician Sign In
                 </h2>
-                <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
+                <p className="text-xs font-medium text-[#1D1D1F] mt-0.5">
                   Chirala Electricians &amp; Plumbers Workspace
                 </p>
               </div>
@@ -1080,7 +1080,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             )}
 
             {/* Tab Switcher: Login vs Register */}
-            <div className="flex rounded-xl bg-[#F5E6CC] p-1 border border-[#4A4A4A]/20" role="tablist" aria-label="Technician authentication">
+            <div className="flex rounded-xl bg-[#F5F5F7] p-1 border border-[#1D1D1F]/20" role="tablist" aria-label="Technician authentication">
               <button
                 type="button"
                 role="tab"
@@ -1088,8 +1088,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 onClick={() => { setAuthTab('login'); setLoginError(null); }}
                 className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
                   authTab === 'login' 
-                    ? 'bg-[#4A4A4A] text-white shadow-xs' 
-                    : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                    ? 'bg-[#1D1D1F] text-white shadow-xs' 
+                    : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                 }`}
               >
                 Technician Sign In
@@ -1101,8 +1101,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 onClick={() => { setAuthTab('register'); setRegErrors({}); }}
                 className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
                   authTab === 'register' 
-                    ? 'bg-[#4A4A4A] text-white shadow-xs' 
-                    : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                    ? 'bg-[#1D1D1F] text-white shadow-xs' 
+                    : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                 }`}
               >
                 Join as Partner
@@ -1113,7 +1113,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             {authTab === 'login' && (
               <div className="space-y-4">
                 {/* Method Switcher: Password vs Phone OTP */}
-                <div className="flex rounded-lg bg-[#FAF3E7] p-1 border border-[#4A4A4A]/20" role="tablist" aria-label="Sign in method">
+                <div className="flex rounded-lg bg-[#F5F5F7] p-1 border border-[#1D1D1F]/20" role="tablist" aria-label="Sign in method">
                   <button
                     type="button"
                     role="tab"
@@ -1122,7 +1122,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                       loginMethod === 'password'
                         ? 'bg-white text-[#2E2E2E] shadow-xs'
-                        : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                        : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                     }`}
                   >
                     Password Sign In
@@ -1135,7 +1135,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                       loginMethod === 'otp'
                         ? 'bg-white text-[#2E2E2E] shadow-xs'
-                        : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                        : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
                     }`}
                   >
                     Phone OTP Sign In
@@ -1162,7 +1162,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         value={loginPhoneOrEmail}
                         onChange={(e) => setLoginPhoneOrEmail(e.target.value)}
                         placeholder="e.g. 9848012345 or tech@nivaro.in"
-                        className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                         required
                         aria-describedby={loginError ? 'login-error' : undefined}
                         aria-invalid={loginError ? 'true' : 'false'}
@@ -1180,7 +1180,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           value={loginPassword}
                           onChange={(e) => setLoginPassword(e.target.value)}
                           placeholder="Enter Password"
-                          className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                           required
                           aria-describedby={loginError ? 'login-error' : undefined}
                           aria-invalid={loginError ? 'true' : 'false'}
@@ -1189,7 +1189,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           type="button"
                           id="login-password-toggle"
                           onClick={() => setShowLoginPassword(!showLoginPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1D1D1F] hover:text-[#2E2E2E] cursor-pointer"
                           aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
                           aria-pressed={showLoginPassword}
                         >
@@ -1217,9 +1217,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isLoggingIn}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#4A4A4A] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      <Lock className="w-4 h-4 text-[#E27D60]" />
+                      <Lock className="w-4 h-4 text-[#0071E3]" />
                       <span>{isLoggingIn ? 'Signing In...' : 'Sign In as Technician'}</span>
                     </button>
                   </form>
@@ -1234,9 +1234,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           <label htmlFor="tech-otp-phone" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1.5">
                             Registered 10-Digit Mobile Number *
                           </label>
-                          <div className="flex rounded-xl border border-[#4A4A4A]/20 bg-[#FAF3E7] focus-within:bg-white focus-within:border-[#2D4F1E] focus-within:ring-1 focus-within:ring-[#5F7D6B] transition-colors overflow-hidden">
-                            <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#F5E6CC] border-r border-[#4A4A4A]/20 text-xs font-bold text-[#2E2E2E] select-none shrink-0">
-                              <Phone className="w-3.5 h-3.5 text-[#2D4F1E]" aria-hidden="true" />
+                          <div className="flex rounded-xl border border-[#1D1D1F]/20 bg-[#F5F5F7] focus-within:bg-white focus-within:border-[#34C759] focus-within:ring-1 focus-within:ring-[#5F7D6B] transition-colors overflow-hidden">
+                            <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#F5F5F7] border-r border-[#1D1D1F]/20 text-xs font-bold text-[#2E2E2E] select-none shrink-0">
+                              <Phone className="w-3.5 h-3.5 text-[#34C759]" aria-hidden="true" />
                               <span>+91</span>
                             </div>
                             <input
@@ -1254,7 +1254,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                               aria-invalid={loginError ? 'true' : 'false'}
                             />
                           </div>
-                          <p className="mt-1.5 text-[11px] text-[#4A4A4A]">
+                          <p className="mt-1.5 text-[11px] text-[#1D1D1F]">
                             Only approved registered technicians can sign in via OTP. Real SMS verification requires an active SMS gateway.
                           </p>
                         </div>
@@ -1262,17 +1262,17 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         <button
                           type="submit"
                           disabled={isLoggingIn || techOtpPhone.replace(/\D/g, '').length !== 10}
-                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#4A4A4A] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          <Lock className="w-4 h-4 text-[#E27D60]" />
+                          <Lock className="w-4 h-4 text-[#0071E3]" />
                           <span>{isLoggingIn ? 'Sending OTP...' : 'Send Verification Code (OTP)'}</span>
                         </button>
                       </form>
                     ) : (
                       <form onSubmit={handleVerifyTechOtp} className="space-y-4" noValidate>
-                        <div className="p-3 rounded-xl bg-[#FAF3E7] border border-[#4A4A4A]/20 flex items-center justify-between text-xs">
+                        <div className="p-3 rounded-xl bg-[#F5F5F7] border border-[#1D1D1F]/20 flex items-center justify-between text-xs">
                           <div>
-                            <span className="text-[#4A4A4A] block text-[10px] uppercase font-bold">Sent to:</span>
+                            <span className="text-[#1D1D1F] block text-[10px] uppercase font-bold">Sent to:</span>
                             <span className="font-bold text-[#2E2E2E] text-sm">+91 {techOtpPhone.replace(/\D/g, '').slice(-10)}</span>
                           </div>
                           <button
@@ -1299,7 +1299,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             placeholder="••••••"
                             maxLength={6}
                             required
-                            className="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-xl border-2 border-[#4A4A4A]/20 text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E]"
+                            className="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-xl border-2 border-[#1D1D1F]/20 text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759]"
                             aria-describedby={loginError ? 'login-error' : undefined}
                             aria-invalid={loginError ? 'true' : 'false'}
                           />
@@ -1307,7 +1307,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
                         {/* Resend Cooldown */}
                         <div className="flex items-center justify-between text-xs font-medium">
-                          <span className="text-[#4A4A4A]">
+                          <span className="text-[#1D1D1F]">
                             {techOtpCooldown > 0 ? `Resend in ${techOtpCooldown}s` : "Didn't receive code?"}
                           </span>
                           <button
@@ -1323,7 +1323,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         <button
                           type="submit"
                           disabled={isLoggingIn || techOtpCode.trim().length !== 6}
-                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                           <CheckCircle2 className="w-4 h-4 text-white" />
                           <span>{isLoggingIn ? 'Verifying...' : 'Verify Code & Sign In'}</span>
@@ -1337,16 +1337,16 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 {isDemoModeAllowed() && (
                   <div className="pt-2">
                     <div className="relative flex py-2 items-center">
-                      <div className="flex-grow border-t border-[#4A4A4A]/20" />
-                      <span className="flex-shrink mx-3 text-xs font-semibold text-[#4A4A4A]">developer demo mode</span>
-                      <div className="flex-grow border-t border-[#4A4A4A]/20" />
+                      <div className="flex-grow border-t border-[#1D1D1F]/20" />
+                      <span className="flex-shrink mx-3 text-xs font-semibold text-[#1D1D1F]">developer demo mode</span>
+                      <div className="flex-grow border-t border-[#1D1D1F]/20" />
                     </div>
                     <button
                       type="button"
                       onClick={handleQuickDemoSession}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FAF3E7] hover:bg-[#faeed0] text-[#2E2E2E] border border-[#E59838] font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer min-h-[46px]"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5F5F7] hover:bg-[#faeed0] text-[#2E2E2E] border border-[#E59838] font-bold text-xs sm:text-sm shadow-xs transition-colors cursor-pointer min-h-[46px]"
                     >
-                      <Sparkles className="w-4 h-4 text-[#E27D60]" />
+                      <Sparkles className="w-4 h-4 text-[#0071E3]" />
                       <span>Quick Demo Technician Login</span>
                     </button>
                   </div>
@@ -1378,7 +1378,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         value={regData.fullName}
                         onChange={(e) => setRegData({ ...regData, fullName: e.target.value })}
                         placeholder="e.g. Ramesh Kumar"
-                        className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                        className="w-full px-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                         aria-describedby={regErrors.fullName ? 'reg-full-name-error' : undefined}
                         aria-invalid={regErrors.fullName ? 'true' : 'false'}
                       />
@@ -1398,7 +1398,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           onChange={(e) => setRegData({ ...regData, phoneNumber: e.target.value })}
                           placeholder="e.g. 9491242781"
                           maxLength={10}
-                          className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          className="w-full px-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                           aria-describedby={regErrors.phoneNumber ? 'reg-phone-error' : undefined}
                           aria-invalid={regErrors.phoneNumber ? 'true' : 'false'}
                         />
@@ -1415,7 +1415,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           value={regData.email}
                           onChange={(e) => setRegData({ ...regData, email: e.target.value })}
                           placeholder="ramesh@gmail.com"
-                          className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          className="w-full px-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                           aria-describedby={regErrors.email ? 'reg-email-error' : undefined}
                           aria-invalid={regErrors.email ? 'true' : 'false'}
                         />
@@ -1433,7 +1433,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           id="reg-specialization"
                           value={regData.serviceCategory}
                           onChange={(e) => setRegData({ ...regData, serviceCategory: e.target.value as ServiceCategory })}
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-xs sm:text-sm font-bold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-xs sm:text-sm font-bold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                           aria-invalid={regErrors.serviceCategory ? 'true' : 'false'}
                         >
                           <option value="Electrical Repairs">Electrical Repairs</option>
@@ -1450,7 +1450,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           id="reg-locality"
                           value={regData.neighborhood}
                           onChange={(e) => setRegData({ ...regData, neighborhood: e.target.value as Neighborhood })}
-                          className="w-full px-3 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-xs sm:text-sm font-bold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          className="w-full px-3 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-xs sm:text-sm font-bold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                           aria-invalid={regErrors.neighborhood ? 'true' : 'false'}
                         >
                           {NEIGHBORHOODS.map((nh) => (
@@ -1473,7 +1473,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           value={regPassword}
                           onChange={(e) => setRegPassword(e.target.value)}
                           placeholder="Create a secure password"
-                          className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                           aria-describedby={regErrors.password ? 'reg-password-error' : undefined}
                           aria-invalid={regErrors.password ? 'true' : 'false'}
                         />
@@ -1481,7 +1481,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           type="button"
                           id="reg-password-toggle"
                           onClick={() => setShowRegPassword(!showRegPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] cursor-pointer"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#1D1D1F] hover:text-[#2E2E2E] cursor-pointer"
                           aria-label={showRegPassword ? 'Hide password' : 'Show password'}
                           aria-pressed={showRegPassword}
                         >
@@ -1494,7 +1494,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isRegistering}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#E27D60] hover:bg-[#D26B4E] text-white text-[#2E2E2E] font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
                     >
                       <UserCheck className="w-4 h-4 text-[#2E2E2E]" />
                       <span>{isRegistering ? 'Sending OTP...' : 'Send Verification OTP & Register'}</span>
@@ -1502,9 +1502,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   </form>
                 ) : (
                   <form onSubmit={handleVerifyRegisterOtp} className="space-y-4" noValidate>
-                    <div className="p-3 rounded-xl bg-[#FAF3E7] border border-[#4A4A4A]/20 flex items-center justify-between text-xs">
+                    <div className="p-3 rounded-xl bg-[#F5F5F7] border border-[#1D1D1F]/20 flex items-center justify-between text-xs">
                       <div>
-                        <span className="text-[#4A4A4A] block text-[10px] uppercase font-bold">Verification code sent to:</span>
+                        <span className="text-[#1D1D1F] block text-[10px] uppercase font-bold">Verification code sent to:</span>
                         <span className="font-bold text-[#2E2E2E] text-sm">+91 {regData.phoneNumber.replace(/\D/g, '').slice(-10)}</span>
                       </div>
                       <button
@@ -1538,7 +1538,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         placeholder="••••••"
                         maxLength={6}
                         required
-                        className="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-xl border-2 border-[#4A4A4A]/20 text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E]"
+                        className="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-xl border-2 border-[#1D1D1F]/20 text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759]"
                         aria-describedby={regErrors.otp ? 'reg-otp-error' : undefined}
                         aria-invalid={regErrors.otp ? 'true' : 'false'}
                       />
@@ -1547,7 +1547,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
                     {/* Resend Cooldown */}
                     <div className="flex items-center justify-between text-xs font-medium">
-                      <span className="text-[#4A4A4A]">
+                      <span className="text-[#1D1D1F]">
                         {regOtpCooldown > 0 ? `Resend in ${regOtpCooldown}s` : "Didn't receive code?"}
                       </span>
                       <button
@@ -1563,7 +1563,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="submit"
                       disabled={isRegistering || regOtpCode.trim().length !== 6}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-sm shadow-xs transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <CheckCircle2 className="w-4 h-4 text-white" />
                       <span>{isRegistering ? 'Verifying & Registering...' : 'Verify Code & Complete Application'}</span>
@@ -1574,7 +1574,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             )}
 
             {/* Back to Home Link */}
-            <div className="pt-2 text-center border-t border-[#4A4A4A]/20">
+            <div className="pt-2 text-center border-t border-[#1D1D1F]/20">
               <button
                 type="button"
                 onClick={handleNavigateHome}
@@ -1587,7 +1587,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
           </div>
 
-          <p className="text-center text-[11px] text-[#4A4A4A] font-medium mt-4">
+          <p className="text-center text-[11px] text-[#1D1D1F] font-medium mt-4">
             Nivaro &bull; Home Services, Made Simple
           </p>
 
@@ -1602,18 +1602,18 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             aria-modal="true"
             aria-labelledby="forgot-modal-title"
           >
-            <div className="bg-white rounded-2xl border border-[#4A4A4A]/20 max-w-md w-full p-6 sm:p-8 space-y-5 shadow-lg animate-in fade-in zoom-in-95">
+            <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 max-w-md w-full p-6 sm:p-8 space-y-5 shadow-lg animate-in fade-in zoom-in-95">
               
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#FAF3E7] p-1 border border-[#4A4A4A]/20 flex items-center justify-center">
+                  <div className="w-10 h-10 rounded-xl bg-[#F5F5F7] p-1 border border-[#1D1D1F]/20 flex items-center justify-center">
                     <KeyRound className="w-5 h-5 text-[#2E2E2E]" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 id="forgot-modal-title" className="text-base font-bold text-[#2E2E2E]">
                       Reset Technician Password
                     </h3>
-                    <p className="text-xs text-[#4A4A4A] font-medium">
+                    <p className="text-xs text-[#1D1D1F] font-medium">
                       Verified Technician Password Reset
                     </p>
                   </div>
@@ -1622,7 +1622,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(false)}
-                  className="p-1.5 rounded-lg text-[#4A4A4A] hover:text-[#2E2E2E] hover:bg-[#FAF3E7] transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-[#1D1D1F] hover:text-[#2E2E2E] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
                   aria-label="Close modal"
                 >
                   <X className="w-5 h-5" />
@@ -1648,14 +1648,14 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       setShowForgotModal(false);
                       setResetSentMessage(null);
                     }}
-                    className="w-full py-3 rounded-xl bg-[#4A4A4A] text-white font-bold text-xs shadow-xs cursor-pointer hover:bg-[#381a14]"
+                    className="w-full py-3 rounded-xl bg-[#1D1D1F] text-white font-bold text-xs shadow-xs cursor-pointer hover:bg-[#381a14]"
                   >
                     Return to Technician Login
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
-                  <p className="text-xs text-[#4A4A4A] leading-relaxed font-medium">
+                  <p className="text-xs text-[#1D1D1F] leading-relaxed font-medium">
                     Enter your registered email address or 10-digit mobile number. A verified password reset link will be dispatched securely.
                   </p>
 
@@ -1669,7 +1669,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       onChange={(e) => setForgotEmailOrPhone(e.target.value)}
                       placeholder="e.g. tech@nivaro.in or 9491242781"
                       required
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E]"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759]"
                     />
                   </div>
 
@@ -1677,14 +1677,14 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowForgotModal(false)}
-                      className="px-4 py-2.5 rounded-xl bg-white border border-[#4A4A4A]/20 hover:bg-[#FAF3E7] text-[#2E2E2E] font-bold text-xs cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl bg-white border border-[#1D1D1F]/20 hover:bg-[#F5F5F7] text-[#2E2E2E] font-bold text-xs cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSendingReset}
-                      className="px-5 py-2.5 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="px-5 py-2.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <Mail className="w-3.5 h-3.5 text-white" />
                       <span>{isSendingReset ? 'Dispatching...' : 'Send Reset Link'}</span>
@@ -1707,14 +1707,14 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     const isRejected = currentTech.status === 'Rejected';
 
     return (
-      <div className="min-h-screen bg-[#F5E6CC] text-[#2E2E2E] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans overflow-x-hidden">
-        <div className="w-full max-w-lg bg-white rounded-2xl border border-[#4A4A4A]/20 shadow-sm p-8 sm:p-10 space-y-6 text-center">
+      <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans overflow-x-hidden">
+        <div className="w-full max-w-lg bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-sm p-8 sm:p-10 space-y-6 text-center">
           
-          <div className="w-16 h-16 rounded-xl bg-[#FAF3E7] p-1.5 border border-[#4A4A4A]/20 shadow-xs flex items-center justify-center mx-auto">
+          <div className="w-16 h-16 rounded-xl bg-[#F5F5F7] p-1.5 border border-[#1D1D1F]/20 shadow-xs flex items-center justify-center mx-auto">
             {isRejected ? (
               <XCircle className="w-8 h-8 text-rose-600" />
             ) : (
-              <Clock3 className="w-8 h-8 text-[#E27D60] animate-pulse" />
+              <Clock3 className="w-8 h-8 text-[#0071E3] animate-pulse" />
             )}
           </div>
 
@@ -1722,9 +1722,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             <span className={`inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border mb-3 ${
               isRejected 
                 ? 'bg-rose-50 text-rose-900 border-rose-300' 
-                : 'bg-[#FAF3E7] text-[#2E2E2E] border-[#E59838]'
+                : 'bg-[#F5F5F7] text-[#2E2E2E] border-[#E59838]'
             }`}>
-              {isRejected ? <XCircle className="w-3.5 h-3.5 text-rose-600" /> : <Clock3 className="w-3.5 h-3.5 text-[#E27D60]" />}
+              {isRejected ? <XCircle className="w-3.5 h-3.5 text-rose-600" /> : <Clock3 className="w-3.5 h-3.5 text-[#0071E3]" />}
               <span>{currentTech.status}</span>
             </span>
 
@@ -1732,7 +1732,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               {isRejected ? 'Application Not Approved' : 'Account Pending Admin Approval'}
             </h2>
 
-            <p className="text-xs sm:text-sm text-[#4A4A4A] mt-2 leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#1D1D1F] mt-2 leading-relaxed">
               {isRejected ? (
                 <>Your application was reviewed and could not be approved at this time. Reason: {currentTech.rejectedReason || 'Verification check required.'}</>
               ) : (
@@ -1742,27 +1742,27 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           </div>
 
           {/* Registered Details Summary */}
-          <div className="bg-[#FAF3E7] p-4 rounded-xl border border-[#4A4A4A]/20 text-xs text-left space-y-1.5">
+          <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#1D1D1F]/20 text-xs text-left space-y-1.5">
             <div className="flex justify-between">
-              <span className="text-[#4A4A4A]">Technician Name:</span>
+              <span className="text-[#1D1D1F]">Technician Name:</span>
               <strong className="text-[#2E2E2E]">{currentTech.fullName}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#4A4A4A]">Registered Category:</span>
+              <span className="text-[#1D1D1F]">Registered Category:</span>
               <strong className="text-[#2E2E2E]">{currentTech.serviceCategory}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#4A4A4A]">Locality:</span>
+              <span className="text-[#1D1D1F]">Locality:</span>
               <strong className="text-[#2E2E2E]">{currentTech.neighborhood}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#4A4A4A]">Technician ID:</span>
+              <span className="text-[#1D1D1F]">Technician ID:</span>
               <strong className="text-[#2E2E2E]">{currentTech.displayId || currentTech.id}</strong>
             </div>
           </div>
 
           {/* Nivaro Operations Contact */}
-          <div className="p-3.5 rounded-xl bg-[#F5E6CC] border border-[#4A4A4A]/20 text-xs text-[#2E2E2E]">
+          <div className="p-3.5 rounded-xl bg-[#F5F5F7] border border-[#1D1D1F]/20 text-xs text-[#2E2E2E]">
             <span>Need prompt assistance? Contact Nivaro Operations directly at </span>
             <a href="tel:+919491242781" className="font-bold text-[#2E2E2E] hover:underline">
               +91 94912 42781
@@ -1779,7 +1779,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 setNotification('Status refreshed.');
                 setTimeout(() => setNotification(null), 2000);
               }}
-              className="flex-1 py-3 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
+              className="flex-1 py-3 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs sm:text-sm shadow-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
             >
               <RefreshCw className="w-3.5 h-3.5 text-white" />
               <span>Check Approval Status</span>
@@ -1788,7 +1788,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             <button
               type="button"
               onClick={handleLogout}
-              className="py-3 px-5 rounded-xl bg-white border border-[#4A4A4A]/20 hover:bg-[#FAF3E7] text-[#2E2E2E] font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
+              className="py-3 px-5 rounded-xl bg-white border border-[#1D1D1F]/20 hover:bg-[#F5F5F7] text-[#2E2E2E] font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
             >
               <LogOut className="w-3.5 h-3.5 text-[#2E2E2E]" />
               <span>Sign Out</span>
@@ -1804,10 +1804,10 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   // VIEW 3: APPROVED TECHNICIAN WORKSPACE DASHBOARD
   // =========================================================================
   return (
-    <div className="min-h-screen bg-[#F5E6CC] text-[#2E2E2E] flex flex-col font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col font-sans overflow-x-hidden">
       
       {/* Top Header */}
-      <header className="bg-[#4A4A4A] text-white border-b-2 border-[#2D4F1E] py-4 px-4 sm:px-8 sticky top-0 z-30 shadow-sm">
+      <header className="bg-[#1D1D1F] text-white border-b-2 border-[#34C759] py-4 px-4 sm:px-8 sticky top-0 z-30 shadow-sm">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           
           {/* Logo & Technician Greeting */}
@@ -1827,7 +1827,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <h1 className="text-lg font-bold text-white tracking-tight">
                   Hello, {currentTech.fullName}
                 </h1>
-                <span className="text-[10px] font-extrabold uppercase tracking-wider bg-[#FAF3E7] text-[#2E2E2E] px-2.5 py-0.5 rounded-full border border-[#E59838]/40">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider bg-[#F5F5F7] text-[#2E2E2E] px-2.5 py-0.5 rounded-full border border-[#E59838]/40">
                   {currentTech.serviceCategory}
                 </span>
               </div>
@@ -1876,7 +1876,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             <button
               type="button"
               onClick={handleNavigateHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#E27D60] hover:bg-[#D26B4E] text-white text-[#2E2E2E] text-xs font-bold shadow-xs transition-colors cursor-pointer min-h-[40px]"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] text-xs font-bold shadow-xs transition-colors cursor-pointer min-h-[40px]"
             >
               <ArrowLeft className="w-3.5 h-3.5 text-[#2E2E2E]" />
               <span>Website</span>
@@ -1935,21 +1935,21 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           <div 
             onClick={() => setActiveJobFilter('in_progress')}
             className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#E59838] ${
-              activeJobFilter === 'in_progress' ? 'border-[#E59838] ring-1 ring-[#E27D60]' : 'border-[#4A4A4A]/20'
+              activeJobFilter === 'in_progress' ? 'border-[#E59838] ring-1 ring-[#0071E3]' : 'border-[#1D1D1F]/20'
             }`}
           >
-            <span className="text-xs font-bold text-[#4A4A4A] uppercase tracking-wider block mb-1">
+            <span className="text-xs font-bold text-[#1D1D1F] uppercase tracking-wider block mb-1">
               In Progress
             </span>
             <div className="flex items-baseline justify-between">
               <span className="text-2xl sm:text-3xl font-extrabold text-[#2E2E2E]">
                 {inProgressJobs.length}
               </span>
-              <div className="w-8 h-8 rounded-lg bg-[#FAF3E7] flex items-center justify-center text-[#E27D60]">
+              <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#0071E3]">
                 <Play className="w-4 h-4 fill-[#E59838]" />
               </div>
             </div>
-            <span className="text-[11px] text-[#4A4A4A] mt-1.5 block font-medium">
+            <span className="text-[11px] text-[#1D1D1F] mt-1.5 block font-medium">
               Active repairs on-site
             </span>
           </div>
@@ -1957,22 +1957,22 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Card 2: Upcoming Jobs */}
           <div 
             onClick={() => setActiveJobFilter('upcoming')}
-            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#2D4F1E] ${
-              activeJobFilter === 'upcoming' ? 'border-[#2D4F1E] ring-1 ring-[#5F7D6B]' : 'border-[#4A4A4A]/20'
+            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#34C759] ${
+              activeJobFilter === 'upcoming' ? 'border-[#34C759] ring-1 ring-[#5F7D6B]' : 'border-[#1D1D1F]/20'
             }`}
           >
-            <span className="text-xs font-bold text-[#4A4A4A] uppercase tracking-wider block mb-1">
+            <span className="text-xs font-bold text-[#1D1D1F] uppercase tracking-wider block mb-1">
               Upcoming Jobs
             </span>
             <div className="flex items-baseline justify-between">
               <span className="text-2xl sm:text-3xl font-extrabold text-[#2E2E2E]">
                 {upcomingJobs.length}
               </span>
-              <div className="w-8 h-8 rounded-lg bg-[#F5E6CC] flex items-center justify-center text-[#2D4F1E]">
+              <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#34C759]">
                 <Clock className="w-4 h-4" />
               </div>
             </div>
-            <span className="text-[11px] text-[#4A4A4A] mt-1.5 block font-medium">
+            <span className="text-[11px] text-[#1D1D1F] mt-1.5 block font-medium">
               Assigned &amp; accepted
             </span>
           </div>
@@ -1980,11 +1980,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Card 3: Completed Today */}
           <div 
             onClick={() => setActiveJobFilter('completed')}
-            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#2D4F1E] ${
-              activeJobFilter === 'completed' ? 'border-[#2D4F1E] ring-1 ring-[#5F7D6B]' : 'border-[#4A4A4A]/20'
+            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-xs hover:border-[#34C759] ${
+              activeJobFilter === 'completed' ? 'border-[#34C759] ring-1 ring-[#5F7D6B]' : 'border-[#1D1D1F]/20'
             }`}
           >
-            <span className="text-xs font-bold text-[#4A4A4A] uppercase tracking-wider block mb-1">
+            <span className="text-xs font-bold text-[#1D1D1F] uppercase tracking-wider block mb-1">
               Completed Today
             </span>
             <div className="flex items-baseline justify-between">
@@ -1995,27 +1995,27 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <CheckCircle2 className="w-4 h-4 text-emerald-700" />
               </div>
             </div>
-            <span className="text-[11px] text-[#4A4A4A] mt-1.5 block font-medium">
+            <span className="text-[11px] text-[#1D1D1F] mt-1.5 block font-medium">
               Finished &amp; billed today
             </span>
           </div>
 
           {/* Card 4: Awaiting Parts / Review */}
           <div 
-            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#4A4A4A]/20 shadow-xs"
+            className="bg-white p-4 sm:p-5 rounded-2xl border border-[#1D1D1F]/20 shadow-xs"
           >
-            <span className="text-xs font-bold text-[#4A4A4A] uppercase tracking-wider block mb-1">
+            <span className="text-xs font-bold text-[#1D1D1F] uppercase tracking-wider block mb-1">
               Awaiting Parts / Review
             </span>
             <div className="flex items-baseline justify-between">
               <span className="text-2xl sm:text-3xl font-extrabold text-[#2E2E2E]">
                 {awaitingPartsJobs.length}
               </span>
-              <div className="w-8 h-8 rounded-lg bg-[#FAF3E7] flex items-center justify-center text-[#4A4A4A]">
-                <AlertCircle className="w-4 h-4 text-[#4A4A4A]" />
+              <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#1D1D1F]">
+                <AlertCircle className="w-4 h-4 text-[#1D1D1F]" />
               </div>
             </div>
-            <span className="text-[11px] text-[#4A4A4A] mt-1.5 block font-medium">
+            <span className="text-[11px] text-[#1D1D1F] mt-1.5 block font-medium">
               Parts required or review
             </span>
           </div>
@@ -2023,19 +2023,19 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
         </div>
 
         {/* Filter Navigation Tabs */}
-        <div className="flex flex-wrap rounded-xl bg-white p-1 border border-[#4A4A4A]/20 shadow-xs gap-1">
+        <div className="flex flex-wrap rounded-xl bg-white p-1 border border-[#1D1D1F]/20 shadow-xs gap-1">
           <button
             type="button"
             onClick={() => setActiveJobFilter('all')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'all'
-                ? 'bg-[#4A4A4A] text-white shadow-xs'
-                : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
             <span>All Jobs</span>
             <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-              activeJobFilter === 'all' ? 'bg-[#E27D60] text-[#2E2E2E]' : 'bg-[#F5E6CC] text-[#2E2E2E]'
+              activeJobFilter === 'all' ? 'bg-[#0071E3] text-[#2E2E2E]' : 'bg-[#F5F5F7] text-[#2E2E2E]'
             }`}>
               {techBookings.length}
             </span>
@@ -2046,13 +2046,13 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             onClick={() => setActiveJobFilter('in_progress')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'in_progress'
-                ? 'bg-[#4A4A4A] text-white shadow-xs'
-                : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
             <span>In Progress</span>
             <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-              activeJobFilter === 'in_progress' ? 'bg-[#E27D60] text-[#2E2E2E]' : 'bg-[#F5E6CC] text-[#2E2E2E]'
+              activeJobFilter === 'in_progress' ? 'bg-[#0071E3] text-[#2E2E2E]' : 'bg-[#F5F5F7] text-[#2E2E2E]'
             }`}>
               {inProgressJobs.length}
             </span>
@@ -2063,13 +2063,13 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             onClick={() => setActiveJobFilter('upcoming')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'upcoming'
-                ? 'bg-[#4A4A4A] text-white shadow-xs'
-                : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
             <span>Upcoming Jobs</span>
             <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-              activeJobFilter === 'upcoming' ? 'bg-[#E27D60] text-[#2E2E2E]' : 'bg-[#F5E6CC] text-[#2E2E2E]'
+              activeJobFilter === 'upcoming' ? 'bg-[#0071E3] text-[#2E2E2E]' : 'bg-[#F5F5F7] text-[#2E2E2E]'
             }`}>
               {upcomingJobs.length}
             </span>
@@ -2080,13 +2080,13 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             onClick={() => setActiveJobFilter('completed')}
             className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer flex items-center justify-center gap-2 ${
               activeJobFilter === 'completed'
-                ? 'bg-[#4A4A4A] text-white shadow-xs'
-                : 'text-[#4A4A4A] hover:text-[#2E2E2E]'
+                ? 'bg-[#1D1D1F] text-white shadow-xs'
+                : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
             }`}
           >
             <span>Completed</span>
             <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-              activeJobFilter === 'completed' ? 'bg-[#E27D60] text-[#2E2E2E]' : 'bg-[#F5E6CC] text-[#2E2E2E]'
+              activeJobFilter === 'completed' ? 'bg-[#0071E3] text-[#2E2E2E]' : 'bg-[#F5F5F7] text-[#2E2E2E]'
             }`}>
               {techBookings.filter((b) => b.status === 'Completed').length}
             </span>
@@ -2096,17 +2096,17 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
         {/* Job List Cards */}
         <div className="space-y-4">
           {isLoadingBookings ? (
-            <div className="bg-white rounded-2xl border border-[#4A4A4A]/20 p-12 text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-[#2D4F1E] mx-auto" />
-              <p className="text-xs font-bold text-[#4A4A4A]">Loading assigned jobs from database...</p>
+            <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 p-12 text-center space-y-3">
+              <Loader2 className="w-8 h-8 animate-spin text-[#34C759] mx-auto" />
+              <p className="text-xs font-bold text-[#1D1D1F]">Loading assigned jobs from database...</p>
             </div>
           ) : filteredJobs.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-dashed border-[#4A4A4A]/20 p-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#FAF3E7] text-[#2E2E2E] flex items-center justify-center mx-auto">
-                <Wrench className="w-6 h-6 text-[#2D4F1E]" />
+            <div className="bg-white rounded-2xl border border-dashed border-[#1D1D1F]/20 p-12 text-center space-y-3">
+              <div className="w-12 h-12 rounded-xl bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center mx-auto">
+                <Wrench className="w-6 h-6 text-[#34C759]" />
               </div>
               <h3 className="text-base font-bold text-[#2E2E2E]">No jobs in this category</h3>
-              <p className="text-xs text-[#4A4A4A] max-w-sm mx-auto">
+              <p className="text-xs text-[#1D1D1F] max-w-sm mx-auto">
                 {activeJobFilter === 'all'
                   ? `When Nivaro dispatch operations assign an ${currentTech.serviceCategory.toLowerCase()} request to you, it will appear here.`
                   : `There are currently 0 jobs filtered under "${activeJobFilter}". Select "All Jobs" to view your full history.`}
@@ -2119,12 +2119,12 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               return (
                 <div 
                   key={job.id} 
-                  className="bg-white rounded-2xl border border-[#4A4A4A]/20 p-5 sm:p-6 shadow-xs space-y-4 hover:border-[#2D4F1E] transition-all"
+                  className="bg-white rounded-2xl border border-[#1D1D1F]/20 p-5 sm:p-6 shadow-xs space-y-4 hover:border-[#34C759] transition-all"
                 >
                   {/* Card Header: Job ID, Status Badge & Quick Actions */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#4A4A4A]/20">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#1D1D1F]/20">
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-bold text-[#2E2E2E] bg-[#FAF3E7] border border-[#4A4A4A]/20 px-2.5 py-1 rounded-lg">
+                      <span className="text-xs font-bold text-[#2E2E2E] bg-[#F5F5F7] border border-[#1D1D1F]/20 px-2.5 py-1 rounded-lg">
                         {job.id}
                       </span>
 
@@ -2142,8 +2142,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         </span>
                       )}
                       {job.status === 'Accepted' && (
-                        <span className="text-xs font-bold uppercase bg-[#FAF3E7] text-[#2E2E2E] border border-[#E59838] px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#E27D60]" />
+                        <span className="text-xs font-bold uppercase bg-[#F5F5F7] text-[#2E2E2E] border border-[#E59838] px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-[#0071E3]" />
                           <span>Accepted</span>
                         </span>
                       )}
@@ -2166,7 +2166,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       <button
                         type="button"
                         onClick={() => setSelectedJobDetails(job)}
-                        className="px-3.5 py-2 rounded-xl bg-white border border-[#4A4A4A]/20 hover:bg-[#FAF3E7] text-[#2E2E2E] font-bold text-xs transition-colors cursor-pointer min-h-[38px]"
+                        className="px-3.5 py-2 rounded-xl bg-white border border-[#1D1D1F]/20 hover:bg-[#F5F5F7] text-[#2E2E2E] font-bold text-xs transition-colors cursor-pointer min-h-[38px]"
                       >
                         View Details
                       </button>
@@ -2178,7 +2178,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                            className="px-3.5 py-2 rounded-xl bg-[#4A4A4A] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
                             <span>Start Work (Arrived)</span>
@@ -2188,7 +2188,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'Accepted')}
-                            className="px-3 py-2 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3 py-2 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                             <span>Accept Job</span>
@@ -2213,7 +2213,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                            className="px-3.5 py-2 rounded-xl bg-[#4A4A4A] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
                             <span>Start Work (Arrived)</span>
@@ -2223,7 +2223,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             type="button"
                             disabled={isUpdatingThisJob}
                             onClick={() => handleUpdateJobStatus(job.id, 'Accepted')}
-                            className="px-3 py-2 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                            className="px-3 py-2 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                           >
                             {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
                             <span>Accept Job</span>
@@ -2247,7 +2247,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           type="button"
                           disabled={isUpdatingThisJob}
                           onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                          className="px-3.5 py-2 rounded-xl bg-[#4A4A4A] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
+                          className="px-3.5 py-2 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px] disabled:opacity-50"
                         >
                           {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin text-white" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
                           <span>Start Work (Arrived)</span>
@@ -2263,7 +2263,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                               setCompletingJob(job);
                               setCompletionBillInput(job.finalBillAmount ? String(job.finalBillAmount) : '350');
                             }}
-                            className="px-4 py-2 rounded-xl bg-[#E27D60] hover:bg-[#D26B4E] text-white text-[#2E2E2E] font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px]"
+                            className="px-4 py-2 rounded-xl bg-[#0071E3] hover:bg-[#0077ED] text-white text-[#2E2E2E] font-bold text-xs shadow-xs cursor-pointer flex items-center gap-1.5 transition-all min-h-[38px]"
                           >
                             <CheckCircle2 className="w-4 h-4 text-[#2E2E2E]" />
                             <span>Mark Completed</span>
@@ -2273,7 +2273,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
                       {/* Completed Badge Indicator */}
                       {job.status === 'Completed' && (
-                        <span className="text-xs font-bold text-[#2E2E2E] bg-[#FAF3E7] border border-[#4A4A4A]/20 px-3 py-1.5 rounded-lg">
+                        <span className="text-xs font-bold text-[#2E2E2E] bg-[#F5F5F7] border border-[#1D1D1F]/20 px-3 py-1.5 rounded-lg">
                           Billed: ₹{job.finalBillAmount || 0}
                         </span>
                       )}
@@ -2283,24 +2283,24 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   {/* Customer, Service Title, Locality & Schedule Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
                     <div>
-                      <span className="text-[#4A4A4A] font-bold block mb-1 uppercase tracking-wider text-[11px]">
+                      <span className="text-[#1D1D1F] font-bold block mb-1 uppercase tracking-wider text-[11px]">
                         Service &amp; Customer
                       </span>
                       <h4 className="text-sm font-bold text-[#2E2E2E] block mb-0.5">
                         {getJobServiceTitle(job)}
                       </h4>
-                      <span className="text-xs font-semibold text-[#2D4F1E] block mb-0.5">
+                      <span className="text-xs font-semibold text-[#34C759] block mb-0.5">
                         {job.serviceCategory}
                       </span>
-                      <span className="text-xs font-semibold text-[#4A4A4A] block">
+                      <span className="text-xs font-semibold text-[#1D1D1F] block">
                         Customer: {job.fullName}
                       </span>
                       <div className="flex items-center gap-2 mt-2">
                         <a
                           href={`tel:${job.phoneNumber}`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F5E6CC] hover:bg-[#dce6e1] text-[#2E2E2E] font-bold text-xs border border-[#4A4A4A]/20 transition-colors"
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F5F5F7] hover:bg-[#dce6e1] text-[#2E2E2E] font-bold text-xs border border-[#1D1D1F]/20 transition-colors"
                         >
-                          <Phone className="w-3.5 h-3.5 text-[#2D4F1E]" />
+                          <Phone className="w-3.5 h-3.5 text-[#34C759]" />
                           <span>Call</span>
                         </a>
                         <a
@@ -2316,37 +2316,37 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     </div>
 
                     <div>
-                      <span className="text-[#4A4A4A] font-bold block mb-1 uppercase tracking-wider text-[11px]">
+                      <span className="text-[#1D1D1F] font-bold block mb-1 uppercase tracking-wider text-[11px]">
                         Chirala Address &amp; Locality
                       </span>
                       <span className="text-sm font-bold text-[#2E2E2E] flex items-center gap-1 mb-0.5">
-                        <MapPin className="w-3.5 h-3.5 text-[#2D4F1E]" />
+                        <MapPin className="w-3.5 h-3.5 text-[#34C759]" />
                         {job.neighborhood}
                       </span>
-                      <span className="text-[#4A4A4A] block font-medium">
+                      <span className="text-[#1D1D1F] block font-medium">
                         {job.address}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[#4A4A4A] font-bold block mb-1 uppercase tracking-wider text-[11px]">
+                      <span className="text-[#1D1D1F] font-bold block mb-1 uppercase tracking-wider text-[11px]">
                         Scheduled Timing
                       </span>
                       <span className="text-sm font-bold text-[#2E2E2E] flex items-center gap-1 mb-0.5">
-                        <Calendar className="w-3.5 h-3.5 text-[#2D4F1E]" />
+                        <Calendar className="w-3.5 h-3.5 text-[#34C759]" />
                         {job.preferredDate}
                       </span>
-                      <span className="text-[#4A4A4A] block flex items-center gap-1 font-medium">
-                        <Clock className="w-3 h-3 text-[#4A4A4A]" />
+                      <span className="text-[#1D1D1F] block flex items-center gap-1 font-medium">
+                        <Clock className="w-3 h-3 text-[#1D1D1F]" />
                         {job.timeSlot}
                       </span>
                     </div>
                   </div>
 
                   {/* Reported Issue Scope */}
-                  <div className="bg-[#FAF3E7] p-3 rounded-xl border border-[#4A4A4A]/20 text-xs">
+                  <div className="bg-[#F5F5F7] p-3 rounded-xl border border-[#1D1D1F]/20 text-xs">
                     <span className="font-bold text-[#2E2E2E] block mb-0.5">Reported Issue:</span>
-                    <p className="text-[#4A4A4A] font-medium leading-relaxed">{job.description}</p>
+                    <p className="text-[#1D1D1F] font-medium leading-relaxed">{job.description}</p>
                   </div>
                 </div>
               );
@@ -2359,11 +2359,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       {/* VIEW DETAILS MODAL */}
       {selectedJobDetails && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#4A4A4A]/20 max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-lg animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-lg animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             
-            <div className="flex items-start justify-between border-b border-[#4A4A4A]/20 pb-3">
+            <div className="flex items-start justify-between border-b border-[#1D1D1F]/20 pb-3">
               <div>
-                <span className="text-xs font-bold text-[#4A4A4A] uppercase tracking-wider block">Job Details</span>
+                <span className="text-xs font-bold text-[#1D1D1F] uppercase tracking-wider block">Job Details</span>
                 <h3 className="text-lg font-bold text-[#2E2E2E] mt-0.5">
                   {selectedJobDetails.id} &bull; {selectedJobDetails.serviceCategory}
                 </h3>
@@ -2371,49 +2371,49 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedJobDetails(null)}
-                className="p-1.5 rounded-lg text-[#4A4A4A] hover:text-[#2E2E2E] hover:bg-[#FAF3E7] transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg text-[#1D1D1F] hover:text-[#2E2E2E] hover:bg-[#F5F5F7] transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="bg-[#FAF3E7] p-4 rounded-xl border border-[#4A4A4A]/20 space-y-2">
+              <div className="bg-[#F5F5F7] p-4 rounded-xl border border-[#1D1D1F]/20 space-y-2">
                 <div className="flex justify-between">
-                  <span className="text-[#4A4A4A]">Current Status:</span>
+                  <span className="text-[#1D1D1F]">Current Status:</span>
                   <strong className="text-[#2E2E2E] uppercase">{selectedJobDetails.status}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A4A4A]">Customer Name:</span>
+                  <span className="text-[#1D1D1F]">Customer Name:</span>
                   <strong className="text-[#2E2E2E]">{selectedJobDetails.fullName}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A4A4A]">Phone Number:</span>
+                  <span className="text-[#1D1D1F]">Phone Number:</span>
                   <strong className="text-[#2E2E2E]">+91 {selectedJobDetails.phoneNumber}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A4A4A]">Locality:</span>
+                  <span className="text-[#1D1D1F]">Locality:</span>
                   <strong className="text-[#2E2E2E]">{selectedJobDetails.neighborhood}</strong>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A4A4A]">Full Address:</span>
+                  <span className="text-[#1D1D1F]">Full Address:</span>
                   <span className="text-[#2E2E2E] text-right font-medium max-w-[65%]">{selectedJobDetails.address}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#4A4A4A]">Scheduled:</span>
+                  <span className="text-[#1D1D1F]">Scheduled:</span>
                   <strong className="text-[#2E2E2E]">{selectedJobDetails.preferredDate} ({selectedJobDetails.timeSlot})</strong>
                 </div>
                 {selectedJobDetails.finalBillAmount && (
-                  <div className="flex justify-between pt-1 border-t border-[#4A4A4A]/20">
-                    <span className="text-[#4A4A4A] font-bold">Final Billed Amount:</span>
-                    <strong className="text-[#2D4F1E] text-sm font-bold">₹{selectedJobDetails.finalBillAmount}</strong>
+                  <div className="flex justify-between pt-1 border-t border-[#1D1D1F]/20">
+                    <span className="text-[#1D1D1F] font-bold">Final Billed Amount:</span>
+                    <strong className="text-[#34C759] text-sm font-bold">₹{selectedJobDetails.finalBillAmount}</strong>
                   </div>
                 )}
               </div>
 
               <div>
                 <span className="font-bold text-[#2E2E2E] block mb-1">Issue Description:</span>
-                <p className="p-3 bg-[#F5E6CC] rounded-xl text-[#4A4A4A] font-medium leading-relaxed">
+                <p className="p-3 bg-[#F5F5F7] rounded-xl text-[#1D1D1F] font-medium leading-relaxed">
                   {selectedJobDetails.description}
                 </p>
               </div>
@@ -2422,9 +2422,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <div className="flex items-center gap-3 pt-1">
                 <a
                   href={`tel:${selectedJobDetails.phoneNumber}`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5E6CC] hover:bg-[#dce6e1] text-[#2E2E2E] font-bold border border-[#4A4A4A]/20 transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#F5F5F7] hover:bg-[#dce6e1] text-[#2E2E2E] font-bold border border-[#1D1D1F]/20 transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-[#2D4F1E]" />
+                  <Phone className="w-3.5 h-3.5 text-[#34C759]" />
                   <span>Call Customer</span>
                 </a>
                 <a
@@ -2439,11 +2439,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               </div>
             </div>
 
-            <div className="flex justify-end pt-3 border-t border-[#4A4A4A]/20">
+            <div className="flex justify-end pt-3 border-t border-[#1D1D1F]/20">
               <button
                 type="button"
                 onClick={() => setSelectedJobDetails(null)}
-                className="px-5 py-2.5 rounded-xl bg-[#4A4A4A] hover:bg-[#3D3D3D] text-white font-bold text-xs cursor-pointer transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-[#1D1D1F] hover:bg-[#3D3D3D] text-white font-bold text-xs cursor-pointer transition-colors"
               >
                 Close Details
               </button>
@@ -2456,7 +2456,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       {/* COMPLETE JOB MODAL (WITH FINAL BILL AMOUNT) */}
       {completingJob && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#4A4A4A]/20 max-w-md w-full p-6 sm:p-8 space-y-4 shadow-lg animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 max-w-md w-full p-6 sm:p-8 space-y-4 shadow-lg animate-in fade-in zoom-in-95">
             
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
@@ -2466,7 +2466,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <h3 className="text-base font-bold text-[#2E2E2E]">
                   Complete Job {completingJob.id}
                 </h3>
-                <p className="text-xs text-[#4A4A4A]">
+                <p className="text-xs text-[#1D1D1F]">
                   Enter the final bill collected from {completingJob.fullName}.
                 </p>
               </div>
@@ -2478,7 +2478,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   Final Bill Amount (₹) *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#4A4A4A]">₹</span>
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-[#1D1D1F]">₹</span>
                   <input
                     type="number"
                     min="1"
@@ -2487,29 +2487,29 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     value={completionBillInput}
                     onChange={(e) => setCompletionBillInput(e.target.value)}
                     placeholder="e.g. 350"
-                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-bold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E]"
+                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-bold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759]"
                   />
                 </div>
-                <p className="text-[11px] text-[#4A4A4A] mt-1 font-medium">
+                <p className="text-[11px] text-[#1D1D1F] mt-1 font-medium">
                   Standard service benchmark: ₹250 – ₹600 depending on repair parts.
                 </p>
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#4A4A4A]/20">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1D1D1F]/20">
                 <button
                   type="button"
                   onClick={() => {
                     setCompletingJob(null);
                     setCompletionBillInput('');
                   }}
-                  className="px-4 py-2.5 rounded-xl bg-white border border-[#4A4A4A]/20 hover:bg-[#FAF3E7] text-[#2E2E2E] font-bold text-xs cursor-pointer"
+                  className="px-4 py-2.5 rounded-xl bg-white border border-[#1D1D1F]/20 hover:bg-[#F5F5F7] text-[#2E2E2E] font-bold text-xs cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updatingJobId === completingJob.id}
-                  className="px-5 py-2.5 rounded-xl bg-[#2D4F1E] hover:bg-[#244018] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#34C759] hover:bg-[#244018] text-white font-bold text-xs shadow-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {updatingJobId === completingJob.id ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin text-white" />
@@ -2528,7 +2528,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       {/* UNABLE TO ATTEND MODAL */}
       {rejectingBookingId && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#4A4A4A]/20 max-w-md w-full p-6 sm:p-8 space-y-4 shadow-lg animate-in fade-in zoom-in-95">
+          <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 max-w-md w-full p-6 sm:p-8 space-y-4 shadow-lg animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0">
                 <AlertCircle className="w-5 h-5 text-rose-600" />
@@ -2537,7 +2537,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <h3 className="text-base font-bold text-[#2E2E2E]">
                   Unable to Attend Job {rejectingBookingId}
                 </h3>
-                <p className="text-xs text-[#4A4A4A]">
+                <p className="text-xs text-[#1D1D1F]">
                   Select a reason so dispatch operations can reassign this customer.
                 </p>
               </div>
@@ -2550,7 +2550,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <select
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-xs sm:text-sm font-medium text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E]"
+                className="w-full px-3 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-xs sm:text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759]"
               >
                 <option value="Scheduling conflict">Scheduling conflict / Prior booking</option>
                 <option value="Customer unreachable">Customer unreachable / Phone switched off</option>
@@ -2560,11 +2560,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               </select>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#4A4A4A]/20">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#1D1D1F]/20">
               <button
                 type="button"
                 onClick={() => setRejectingBookingId(null)}
-                className="px-4 py-2 rounded-xl bg-white border border-[#4A4A4A]/20 hover:bg-[#FAF3E7] text-[#2E2E2E] font-bold text-xs cursor-pointer transition-all"
+                className="px-4 py-2 rounded-xl bg-white border border-[#1D1D1F]/20 hover:bg-[#F5F5F7] text-[#2E2E2E] font-bold text-xs cursor-pointer transition-all"
               >
                 Cancel
               </button>
