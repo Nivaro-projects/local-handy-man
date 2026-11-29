@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Chirala town centre, matching the geo meta tags in index.html
-const CHIRALA: L.LatLngExpression = [15.8246, 80.3521];
+// Default map centre
+const DEFAULT_CENTER: L.LatLngExpression = [15.8246, 80.3521];
 
 // Inline pin so the bundler never has to resolve Leaflet's default marker images
 const pin = L.divIcon({
@@ -26,12 +26,12 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ onPick }) => {
     const container = containerRef.current;
     if (!container) return;
 
-    const map = L.map(container, { center: CHIRALA, zoom: 15, scrollWheelZoom: false });
+    const map = L.map(container, { center: DEFAULT_CENTER, zoom: 15, scrollWheelZoom: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       maxZoom: 19,
     }).addTo(map);
-    const marker = L.marker(CHIRALA, { draggable: true, icon: pin }).addTo(map);
+    const marker = L.marker(DEFAULT_CENTER, { draggable: true, icon: pin }).addTo(map);
 
     const reverse = async ({ lat, lng }: L.LatLng) => {
       setStatus('locating');

@@ -20,11 +20,11 @@ const joinCode = fs.readFileSync(technicianJoinPath, 'utf8');
 console.log('Test 2: Verify Exact Heading and Chirala Neighborhood Copy...');
 assert.ok(
   joinCode.includes('For Electricians &amp; Plumbers in Chirala') ||
-  joinCode.includes('For Electricians & Plumbers in Chirala'),
-  'Must include exact heading "For Electricians & Plumbers in Chirala"'
+  joinCode.includes('For Electricians & Plumbers'),
+  'Must include exact heading "For Electricians & Plumbers"'
 );
 
-const expectedCopy = 'Are you a skilled electrician or plumber in Chirala? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.';
+const expectedCopy = 'Are you a skilled electrician or plumber? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.';
 assert.ok(
   joinCode.includes(expectedCopy),
   `Must include exact copy: "${expectedCopy}"`

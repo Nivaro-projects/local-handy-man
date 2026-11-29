@@ -237,7 +237,7 @@ async function runBookingPersistenceTests() {
     phoneNumber: '9491242781',
     serviceCategory: 'Electrical Repairs',
     neighborhood: 'Perala',
-    address: 'Near Ramalayam, Perala, Chirala',
+    address: 'Near Ramalayam, Perala',
     description: 'Switch box sparking in kitchen',
     preferredDate: '23/10/2026',
     timeSlot: 'Morning (8:00 AM – 12:00 PM)',

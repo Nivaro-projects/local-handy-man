@@ -29,7 +29,7 @@ import {
 import { 
   BookingRecord, 
   BookingStatus,
-  ChiralaNeighborhood, 
+  Neighborhood, 
   ServiceCategory, 
   TechnicianAvailability, 
   TechnicianRecord, 
@@ -45,7 +45,7 @@ interface TechnicianPortalProps {
   initialTab?: 'login' | 'register';
 }
 
-const NEIGHBORHOODS: ChiralaNeighborhood[] = [
+const NEIGHBORHOODS: Neighborhood[] = [
   'Paparajuthota',
   'Perala',
   'Kothapeta',
@@ -553,7 +553,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     }
 
     if (!regData.neighborhood) {
-      errors.neighborhood = 'Please select your primary Chirala locality.';
+      errors.neighborhood = 'Please select your primary locality.';
     }
 
     if (!regPassword || regPassword.length < 6) {
@@ -841,7 +841,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <h1 className="text-xl font-bold text-[#2E2E2E] tracking-tight">Nivaro</h1>
               <h2 className="text-2xl font-bold text-[#2E2E2E] mt-1">Reset Technician Password</h2>
               <p className="text-xs font-medium text-[#4A4A4A] mt-0.5">
-                Set a new secure password for your Chirala technician account.
+                Set a new secure password for your technician account.
               </p>
             </div>
           </div>
@@ -1033,9 +1033,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             )}
 
             {/* Tab Switcher: Login vs Register */}
-            <div className="flex rounded-xl bg-[#F5E6CC] p-1 border border-[#4A4A4A]/20">
+            <div className="flex rounded-xl bg-[#F5E6CC] p-1 border border-[#4A4A4A]/20" role="tablist" aria-label="Technician authentication">
               <button
                 type="button"
+                role="tab"
+                aria-selected={authTab === 'login'}
                 onClick={() => { setAuthTab('login'); setLoginError(null); }}
                 className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
                   authTab === 'login' 
@@ -1047,6 +1049,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               </button>
               <button
                 type="button"
+                role="tab"
+                aria-selected={authTab === 'register'}
                 onClick={() => { setAuthTab('register'); setRegErrors({}); }}
                 className={`flex-1 py-2.5 text-xs sm:text-sm font-bold rounded-lg transition-all cursor-pointer ${
                   authTab === 'register' 
@@ -1062,9 +1066,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             {authTab === 'login' && (
               <div className="space-y-4">
                 {/* Method Switcher: Password vs Phone OTP */}
-                <div className="flex rounded-lg bg-[#FAF3E7] p-1 border border-[#4A4A4A]/20">
+                <div className="flex rounded-lg bg-[#FAF3E7] p-1 border border-[#4A4A4A]/20" role="tablist" aria-label="Sign in method">
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={loginMethod === 'password'}
                     onClick={() => { setLoginMethod('password'); setLoginError(null); }}
                     className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                       loginMethod === 'password'
@@ -1076,6 +1082,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={loginMethod === 'otp'}
                     onClick={() => { setLoginMethod('otp'); setLoginError(null); setTechOtpStep('phone'); }}
                     className={`flex-1 py-1.5 text-xs font-bold rounded-md transition-all cursor-pointer ${
                       loginMethod === 'otp'
@@ -1098,37 +1106,45 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 {loginMethod === 'password' && (
                   <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1.5">
+                      <label htmlFor="login-phone-email" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1.5">
                         Registered Mobile or Email *
                       </label>
                       <input
+                        id="login-phone-email"
                         type="text"
                         value={loginPhoneOrEmail}
                         onChange={(e) => setLoginPhoneOrEmail(e.target.value)}
                         placeholder="e.g. 9848012345 or tech@nivaro.in"
                         className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
                         required
+                        aria-describedby={loginError ? 'login-error' : undefined}
+                        aria-invalid={loginError ? 'true' : 'false'}
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1.5">
+                      <label htmlFor="login-password" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1.5">
                         Password *
                       </label>
                       <div className="relative">
                         <input
+                          id="login-password"
                           type={showLoginPassword ? 'text' : 'password'}
                           value={loginPassword}
                           onChange={(e) => setLoginPassword(e.target.value)}
                           placeholder="Enter Password"
                           className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
                           required
+                          aria-describedby={loginError ? 'login-error' : undefined}
+                          aria-invalid={loginError ? 'true' : 'false'}
                         />
                         <button
                           type="button"
+                          id="login-password-toggle"
                           onClick={() => setShowLoginPassword(!showLoginPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] cursor-pointer"
                           aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                          aria-pressed={showLoginPassword}
                         >
                           {showLoginPassword ? <EyeOff className="w-4 h-4 text-[#2E2E2E]" /> : <Eye className="w-4 h-4 text-[#2E2E2E]" />}
                         </button>
@@ -1168,7 +1184,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     {techOtpStep === 'phone' ? (
                       <form onSubmit={handleSendTechOtp} className="space-y-4" noValidate>
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1.5">
+                          <label htmlFor="tech-otp-phone" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1.5">
                             Registered 10-Digit Mobile Number *
                           </label>
                           <div className="flex rounded-xl border border-[#4A4A4A]/20 bg-[#FAF3E7] focus-within:bg-white focus-within:border-[#2D4F1E] focus-within:ring-1 focus-within:ring-[#5F7D6B] transition-colors overflow-hidden">
@@ -1177,6 +1193,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                               <span>+91</span>
                             </div>
                             <input
+                              id="tech-otp-phone"
                               type="tel"
                               inputMode="numeric"
                               pattern="[0-9]*"
@@ -1186,6 +1203,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                               maxLength={10}
                               required
                               className="w-full px-3.5 py-2.5 bg-transparent text-sm font-bold text-[#2E2E2E] focus:outline-none"
+                              aria-describedby={loginError ? 'login-error' : undefined}
+                              aria-invalid={loginError ? 'true' : 'false'}
                             />
                           </div>
                           <p className="mt-1.5 text-[11px] text-[#4A4A4A]">
@@ -1220,10 +1239,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                          <label htmlFor="tech-otp-code" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
                             6-Digit Verification Code *
                           </label>
                           <input
+                            id="tech-otp-code"
                             type="text"
                             inputMode="numeric"
                             pattern="[0-9]*"
@@ -1233,6 +1253,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                             maxLength={6}
                             required
                             className="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-xl border-2 border-[#4A4A4A]/20 text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E]"
+                            aria-describedby={loginError ? 'login-error' : undefined}
+                            aria-invalid={loginError ? 'true' : 'false'}
                           />
                         </div>
 
@@ -1300,105 +1322,126 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   <form onSubmit={handleInitiateRegister} className="space-y-4" noValidate>
                     {/* Full Name */}
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                      <label htmlFor="reg-full-name" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
                         Full Name *
                       </label>
                       <input
+                        id="reg-full-name"
                         type="text"
                         value={regData.fullName}
                         onChange={(e) => setRegData({ ...regData, fullName: e.target.value })}
                         placeholder="e.g. Ramesh Kumar"
                         className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                        aria-describedby={regErrors.fullName ? 'reg-full-name-error' : undefined}
+                        aria-invalid={regErrors.fullName ? 'true' : 'false'}
                       />
-                      {regErrors.fullName && <p className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.fullName}</p>}
+                      {regErrors.fullName && <p id="reg-full-name-error" className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.fullName}</p>}
                     </div>
 
                     {/* Mobile & Email (Optional) */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                        <label htmlFor="reg-phone" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
                           10-Digit Mobile *
                         </label>
                         <input
+                          id="reg-phone"
                           type="tel"
                           value={regData.phoneNumber}
                           onChange={(e) => setRegData({ ...regData, phoneNumber: e.target.value })}
                           placeholder="e.g. 9491242781"
                           maxLength={10}
                           className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          aria-describedby={regErrors.phoneNumber ? 'reg-phone-error' : undefined}
+                          aria-invalid={regErrors.phoneNumber ? 'true' : 'false'}
                         />
-                        {regErrors.phoneNumber && <p className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.phoneNumber}</p>}
+                        {regErrors.phoneNumber && <p id="reg-phone-error" className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.phoneNumber}</p>}
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                        <label htmlFor="reg-email" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
                           Email (optional)
                         </label>
                         <input
+                          id="reg-email"
                           type="email"
                           value={regData.email}
                           onChange={(e) => setRegData({ ...regData, email: e.target.value })}
                           placeholder="ramesh@gmail.com"
                           className="w-full px-4 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          aria-describedby={regErrors.email ? 'reg-email-error' : undefined}
+                          aria-invalid={regErrors.email ? 'true' : 'false'}
                         />
-                        {regErrors.email && <p className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.email}</p>}
+                        {regErrors.email && <p id="reg-email-error" className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.email}</p>}
                       </div>
                     </div>
 
                     {/* Specialization & Locality */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                        <label htmlFor="reg-specialization" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
                           Specialization *
                         </label>
                         <select
+                          id="reg-specialization"
                           value={regData.serviceCategory}
                           onChange={(e) => setRegData({ ...regData, serviceCategory: e.target.value as ServiceCategory })}
                           className="w-full px-3 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-xs sm:text-sm font-bold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          aria-invalid={regErrors.serviceCategory ? 'true' : 'false'}
                         >
                           <option value="Electrical Repairs">Electrical Repairs</option>
                           <option value="Plumbing Repairs">Plumbing Repairs</option>
                         </select>
+                        {regErrors.serviceCategory && <p id="reg-specialization-error" className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.serviceCategory}</p>}
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
-                          Chirala Locality *
+                        <label htmlFor="reg-locality" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                          Locality *
                         </label>
                         <select
+                          id="reg-locality"
                           value={regData.neighborhood}
-                          onChange={(e) => setRegData({ ...regData, neighborhood: e.target.value as ChiralaNeighborhood })}
+                          onChange={(e) => setRegData({ ...regData, neighborhood: e.target.value as Neighborhood })}
                           className="w-full px-3 py-2.5 rounded-xl border border-[#4A4A4A]/20 text-xs sm:text-sm font-bold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          aria-invalid={regErrors.neighborhood ? 'true' : 'false'}
                         >
                           {NEIGHBORHOODS.map((nh) => (
                             <option key={nh} value={nh}>{nh}</option>
                           ))}
                         </select>
+                        {regErrors.neighborhood && <p id="reg-locality-error" className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.neighborhood}</p>}
                       </div>
                     </div>
 
                     {/* Password */}
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                      <label htmlFor="reg-password" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
                         Password (Min 6 Characters) *
                       </label>
                       <div className="relative">
                         <input
+                          id="reg-password"
                           type={showRegPassword ? 'text' : 'password'}
                           value={regPassword}
                           onChange={(e) => setRegPassword(e.target.value)}
                           placeholder="Create a secure password"
                           className="w-full px-4 py-2.5 pr-11 rounded-xl border border-[#4A4A4A]/20 text-sm font-semibold text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E] transition-colors"
+                          aria-describedby={regErrors.password ? 'reg-password-error' : undefined}
+                          aria-invalid={regErrors.password ? 'true' : 'false'}
                         />
                         <button
                           type="button"
+                          id="reg-password-toggle"
                           onClick={() => setShowRegPassword(!showRegPassword)}
                           className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#4A4A4A] hover:text-[#2E2E2E] cursor-pointer"
+                          aria-label={showRegPassword ? 'Hide password' : 'Show password'}
+                          aria-pressed={showRegPassword}
                         >
                           {showRegPassword ? <EyeOff className="w-4 h-4 text-[#2E2E2E]" /> : <Eye className="w-4 h-4 text-[#2E2E2E]" />}
                         </button>
                       </div>
-                      {regErrors.password && <p className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.password}</p>}
+                      {regErrors.password && <p id="reg-password-error" className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.password}</p>}
                     </div>
 
                     <button
@@ -1435,10 +1478,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     )}
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
+                      <label htmlFor="reg-otp-code" className="block text-xs font-bold uppercase tracking-wider text-[#2E2E2E] mb-1">
                         6-Digit Verification Code *
                       </label>
                       <input
+                        id="reg-otp-code"
                         type="text"
                         inputMode="numeric"
                         pattern="[0-9]*"
@@ -1448,7 +1492,10 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         maxLength={6}
                         required
                         className="w-full text-center tracking-[0.5em] text-2xl font-bold px-4 py-3 rounded-xl border-2 border-[#4A4A4A]/20 text-[#2E2E2E] bg-[#FAF3E7] focus:bg-white focus:outline-none focus:border-[#2D4F1E]"
+                        aria-describedby={regErrors.otp ? 'reg-otp-error' : undefined}
+                        aria-invalid={regErrors.otp ? 'true' : 'false'}
                       />
+                      {regErrors.otp && <p id="reg-otp-error" className="mt-1 text-xs text-rose-600 font-semibold">{regErrors.otp}</p>}
                     </div>
 
                     {/* Resend Cooldown */}
@@ -1494,7 +1541,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           </div>
 
           <p className="text-center text-[11px] text-[#4A4A4A] font-medium mt-4">
-            Nivaro &bull; Home Services, Made Simple &bull; Chirala, AP
+            Nivaro &bull; Home Services, Made Simple
           </p>
 
         </div>
@@ -1652,7 +1699,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <strong className="text-[#2E2E2E]">{currentTech.serviceCategory}</strong>
             </div>
             <div className="flex justify-between">
-              <span className="text-[#4A4A4A]">Chirala Locality:</span>
+              <span className="text-[#4A4A4A]">Locality:</span>
               <strong className="text-[#2E2E2E]">{currentTech.neighborhood}</strong>
             </div>
             <div className="flex justify-between">
@@ -1732,7 +1779,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 </span>
               </div>
               <p className="text-xs text-[#E5E0D6] mt-0.5 font-medium">
-                {currentTech.neighborhood}, Chirala &bull; ID: {currentTech.displayId || currentTech.id}
+                {currentTech.neighborhood} &bull; ID: {currentTech.displayId || currentTech.id}
               </p>
             </div>
           </div>
@@ -2008,7 +2055,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               <h3 className="text-base font-bold text-[#2E2E2E]">No jobs in this category</h3>
               <p className="text-xs text-[#4A4A4A] max-w-sm mx-auto">
                 {activeJobFilter === 'all'
-                  ? `When Nivaro dispatch operations assign an ${currentTech.serviceCategory.toLowerCase()} request in Chirala to you, it will appear here.`
+                  ? `When Nivaro dispatch operations assign an ${currentTech.serviceCategory.toLowerCase()} request to you, it will appear here.`
                   : `There are currently 0 jobs filtered under "${activeJobFilter}". Select "All Jobs" to view your full history.`}
               </p>
             </div>
@@ -2293,7 +2340,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#4A4A4A]">Locality:</span>
-                  <strong className="text-[#2E2E2E]">{selectedJobDetails.neighborhood}, Chirala</strong>
+                  <strong className="text-[#2E2E2E]">{selectedJobDetails.neighborhood}</strong>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-[#4A4A4A]">Full Address:</span>
@@ -2391,7 +2438,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   />
                 </div>
                 <p className="text-[11px] text-[#4A4A4A] mt-1 font-medium">
-                  Standard Chirala service benchmark: ₹250 – ₹600 depending on repair parts.
+                  Standard service benchmark: ₹250 – ₹600 depending on repair parts.
                 </p>
               </div>
 
@@ -2454,7 +2501,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               >
                 <option value="Scheduling conflict">Scheduling conflict / Prior booking</option>
                 <option value="Customer unreachable">Customer unreachable / Phone switched off</option>
-                <option value="Outside accessible area">Outside accessible area in Chirala</option>
+                <option value="Outside accessible area">Outside accessible area</option>
                 <option value="Specialized parts needed">Specialized parts or tools required</option>
                 <option value="Health emergency">Health / Personal emergency</option>
               </select>

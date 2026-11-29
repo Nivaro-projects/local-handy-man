@@ -11,14 +11,14 @@ const HOME_BENEFITS = [
   },
   {
     title: 'Local follow-up',
-    description: 'The Chirala support desk helps if a booking needs an update or a follow-up visit.',
+    description: 'The support desk helps if a booking needs an update or a follow-up visit.',
   },
 ];
 
 const TECHNICIAN_BENEFITS = [
   {
     title: 'Work near home',
-    description: 'Receive requests from the Chirala neighbourhoods you already serve.',
+    description: 'Receive requests from the neighbourhoods you already serve.',
   },
   {
     title: 'Direct settlement',
@@ -40,7 +40,7 @@ export const PlatformBenefits: React.FC = () => {
             A local model
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-3">
-            Built for Chirala homes and tradespeople.
+            Built for homes and tradespeople.
           </h2>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             Nivaro is a coordination service, not a call centre. Households get a local point of
@@ -53,7 +53,7 @@ export const PlatformBenefits: React.FC = () => {
             <div className="flex items-baseline justify-between gap-4 mb-5">
               <h3 className="text-xl font-bold text-navy">For homeowners</h3>
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                Chirala households
+                Households
               </span>
             </div>
             <dl className="space-y-4">

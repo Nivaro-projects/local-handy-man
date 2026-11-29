@@ -1,5 +1,5 @@
 /**
- * Local Handyman (Chirala, AP) - Technician Foreign Key & Authentication Integrity Test Suite
+ * Local Handyman - Technician Foreign Key & Authentication Integrity Test Suite
  * 
  * Verifies:
  * 1. Technician registration validates auth_user_id UUID format and prevents foreign key violations.

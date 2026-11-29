@@ -1,5 +1,5 @@
 /**
- * Nivaro (Chirala, AP) - Optional Email Registration & Phone Auth Test Suite
+ * Nivaro - Optional Email Registration & Phone Auth Test Suite
  *
  * Requirements verified:
  * 1. Customer registration works with phone + verified SMS OTP without an email.

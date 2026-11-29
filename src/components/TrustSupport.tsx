@@ -22,14 +22,14 @@ const FAQS = [
       'You can cancel free of charge before a technician is dispatched. If a technician has already been assigned or is on the way, call the support desk and the team will help you update or cancel the visit.',
   },
   {
-    question: 'Which parts of Chirala do you cover?',
+    question: 'Which areas do you cover?',
     answer:
       'We currently dispatch across Paparajuthota, Perala, Kothapeta, Srinivas Colony and Vadarevu. If your street is just outside these areas, call the helpline to confirm coverage before booking.',
   },
   {
     question: 'What if I need help after the visit?',
     answer:
-      'Call or email the Chirala support desk with your booking reference. The team will review the job with the technician and help arrange a follow-up where appropriate.',
+      'Call or email the support desk with your booking reference. The team will review the job with the technician and help arrange a follow-up where appropriate.',
   },
 ];
 
@@ -54,7 +54,7 @@ export const TrustSupport: React.FC = () => {
 
             <div className="border-t border-slate-300 pt-6">
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-slate-500 mb-3">
-                Chirala support desk
+                Support desk
               </p>
               <a
                 href="tel:+919491242781"
@@ -76,7 +76,7 @@ export const TrustSupport: React.FC = () => {
                 </div>
                 <div className="flex justify-between gap-4 border-t border-slate-200 pt-3">
                   <dt className="text-slate-600">Dispatch area</dt>
-                  <dd className="font-semibold text-navy text-right">Chirala, Andhra Pradesh</dd>
+                  <dd className="font-semibold text-navy text-right"></dd>
                 </div>
                 <div className="flex justify-between gap-4 border-t border-slate-200 pt-3">
                   <dt className="text-slate-600">Booking changes</dt>

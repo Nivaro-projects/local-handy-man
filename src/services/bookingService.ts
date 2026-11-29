@@ -2,7 +2,7 @@ import {
   BookingFormData, 
   BookingRecord, 
   BookingStatus, 
-  ChiralaNeighborhood, 
+  Neighborhood, 
   CustomerInvoice,
   ServiceCategory, 
   TimeSlot,
@@ -212,7 +212,7 @@ class BookingService {
           full_name: data.fullName.trim(),
           phone: data.phoneNumber.trim(),
           service_category: data.serviceCategory as ServiceCategory,
-          neighborhood: data.neighborhood as ChiralaNeighborhood,
+          neighborhood: data.neighborhood as Neighborhood,
           address: data.address.trim(),
           description: data.description.trim(),
           preferred_date: data.preferredDate.trim(),
@@ -234,7 +234,7 @@ class BookingService {
       fullName: data.fullName.trim(),
       phoneNumber: data.phoneNumber.trim(),
       serviceCategory: data.serviceCategory as ServiceCategory,
-      neighborhood: data.neighborhood as ChiralaNeighborhood,
+      neighborhood: data.neighborhood as Neighborhood,
       address: data.address.trim(),
       description: data.description.trim(),
       preferredDate: data.preferredDate.trim(),
@@ -283,7 +283,7 @@ class BookingService {
           fullName: row.full_name,
           phoneNumber: row.phone,
           serviceCategory: row.service_category as ServiceCategory,
-          neighborhood: row.neighborhood as ChiralaNeighborhood,
+          neighborhood: row.neighborhood as Neighborhood,
           address: row.address,
           description: row.description,
           preferredDate: row.preferred_date,
@@ -359,7 +359,7 @@ class BookingService {
           fullName: row.full_name,
           phoneNumber: row.phone,
           serviceCategory: row.service_category as ServiceCategory,
-          neighborhood: row.neighborhood as ChiralaNeighborhood,
+          neighborhood: row.neighborhood as Neighborhood,
           address: row.address,
           description: row.description,
           preferredDate: row.preferred_date,
@@ -821,7 +821,7 @@ class BookingService {
       .filter((c) => c.status === 'Commission Collected')
       .reduce((sum, c) => sum + c.marketplaceCommission, 0);
 
-    // Estimated Commission for in-progress jobs (Standard Chirala inspection benchmark ₹350)
+    // Estimated Commission for in-progress jobs (Standard inspection benchmark ₹350)
     const inProgressCount = this.bookings.filter(
       (b) => b.status === 'In Progress' || b.status === 'Assigned' || b.status === 'Accepted'
     ).length;
@@ -862,7 +862,7 @@ class BookingService {
       phoneNumber: '9491242781',
       serviceCategory: 'Electrical Repairs',
       neighborhood: 'Perala',
-      address: 'H.No 4-12, Near Gandhi Statue, Perala, Chirala',
+      address: 'H.No 4-12, Near Gandhi Statue, Perala',
       description: 'Ceiling Fan Repair — Regulator replacement and bearing noise fix in living room',
       preferredDate: todayStr,
       timeSlot: 'Morning (8:00 AM – 12:00 PM)',
@@ -893,7 +893,7 @@ class BookingService {
       phoneNumber: '9491242781',
       serviceCategory: 'Plumbing Repairs',
       neighborhood: 'Paparajuthota',
-      address: 'Plot 18, Ward 6, Paparajuthota, Chirala',
+      address: 'Plot 18, Ward 6, Paparajuthota',
       description: 'Leaking Tap Fix — Kitchen sink mixer and drain pipe leakage repair',
       preferredDate: todayStr,
       timeSlot: 'Afternoon (12:00 PM – 4:00 PM)',
@@ -921,7 +921,7 @@ class BookingService {
       phoneNumber: '9491242781',
       serviceCategory: 'Electrical Repairs',
       neighborhood: 'Kothapeta',
-      address: 'H.No 12-4, Near Clock Tower, Kothapeta, Chirala',
+      address: 'H.No 12-4, Near Clock Tower, Kothapeta',
       description: 'Main Distribution Box MCB Tripping & Switchboard Inspection',
       preferredDate: todayStr,
       timeSlot: 'Morning (8:00 AM – 12:00 PM)',
@@ -948,7 +948,7 @@ class BookingService {
       phoneNumber: '9491242781',
       serviceCategory: 'Plumbing Repairs',
       neighborhood: 'Srinivas Colony',
-      address: 'Plot 7, Street 3, Srinivas Colony, Chirala',
+      address: 'Plot 7, Street 3, Srinivas Colony',
       description: 'Drainage Pipe Blockage — Awaiting replacement PVC parts from hardware store',
       preferredDate: todayStr,
       timeSlot: 'Evening (4:00 PM – 7:30 PM)',

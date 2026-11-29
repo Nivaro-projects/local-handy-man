@@ -1,5 +1,5 @@
 /**
- * Local Handyman (Chirala, AP) - Admin Password Reset Verification Suite
+ * Local Handyman - Admin Password Reset Verification Suite
  * 
  * Verifies:
  * 1. Admin email authorization and alias resolution for reset request.
@@ -72,8 +72,8 @@ async function runPasswordResetTests() {
   const AUTHORIZED_ADMIN_EMAILS = [
     'sarmakoniki2010@gmail.com',
     'admin@clrservices.in',
-    'clrsarma.chirala@gmail.com',
-    'admin@chiralahandyman.com',
+    'clrsarma@gmail.com',
+    'admin@handyman.com',
   ];
 
   const resolveAndValidateAdminEmail = (input) => {
@@ -151,14 +151,14 @@ async function runPasswordResetTests() {
 
   // TEST 2.3: Mismatched passwords rejected
   assertThrows(
-    () => validatePasswords('chirala@2026', 'chirala@2027'),
+    () => validatePasswords('local@2026', 'local@2027'),
     'Passwords do not match',
     'Mismatched new and confirm passwords are rejected'
   );
 
   // TEST 2.4: Valid matching passwords accepted
   assert(
-    validatePasswords('ChiralaAdmin#2026', 'ChiralaAdmin#2026') === true,
+    validatePasswords('LocalAdmin#2026', 'LocalAdmin#2026') === true,
     'Valid matching password (>= 6 chars) passes validation'
   );
 
@@ -258,14 +258,14 @@ async function runPasswordResetTests() {
   // TEST 4.2: Non-admin session throws 403 Forbidden
   let nonAdminThrown = false;
   try {
-    await mockUpdatePassword({ user: { email: 'customer@chirala.in' } }, 'validPass123');
+    await mockUpdatePassword({ user: { email: 'customer@local.in' } }, 'validPass123');
   } catch (err) {
     nonAdminThrown = err.message.includes('403 Forbidden');
   }
   assert(nonAdminThrown, 'Non-admin user attempting admin password update is blocked with 403 Forbidden');
 
   // TEST 4.3: Authorized admin session succeeds
-  const successRes = await mockUpdatePassword({ user: { email: 'sarmakoniki2010@gmail.com' } }, 'Chirala@Admin2026');
+  const successRes = await mockUpdatePassword({ user: { email: 'sarmakoniki2010@gmail.com' } }, 'Local@Admin2026');
   assert(successRes.success === true, 'Authorized admin session successfully updates password');
 
   // =================================================================

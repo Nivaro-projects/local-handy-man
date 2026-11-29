@@ -301,7 +301,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 Welcome back!
               </h1>
               <p className="text-sm text-[#4A4A4A] font-medium mt-2 leading-relaxed">
-                Log in with your mobile number to track your electrical and plumbing repairs in Chirala.
+                Log in with your mobile number to track your electrical and plumbing repairs.
               </p>
             </div>
 

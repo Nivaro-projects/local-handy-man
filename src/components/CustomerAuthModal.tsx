@@ -568,7 +568,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         {/* Footer info & Nivaro branding */}
         <div className="pt-2 text-center border-t border-[#E0CEAF] space-y-1">
           <p className="text-[11px] text-[#4A4A4A]">
-            Nivaro &bull; Home Services, Made Simple &bull; Chirala, AP
+            Nivaro &bull; Home Services, Made Simple
           </p>
         </div>
 

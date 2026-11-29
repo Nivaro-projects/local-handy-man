@@ -445,7 +445,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     if (note === null) return;
 
     try {
-      await supportService.resolveTicket(ticketId, note.trim() || 'Resolved by Chirala operations.');
+      await supportService.resolveTicket(ticketId, note.trim() || 'Resolved by operations.');
       setNotification(`Support ticket #${ticketId} marked as Resolved.`);
       setTimeout(() => setNotification(null), 4000);
     } catch (err: unknown) {
@@ -1088,7 +1088,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 </span>
               </div>
               <p className="text-xs text-slate-300">
-                Chirala Ops &bull; Paparajuthota, Perala, Kothapeta &amp; Srinivas Colony
+                Ops &bull; Paparajuthota, Perala, Kothapeta &amp; Srinivas Colony
               </p>
             </div>
           </div>
@@ -1287,7 +1287,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   onChange={(e) => setSelectedNeighborhood(e.target.value)}
                   className="px-3 py-2 rounded-xl border border-sage-border text-xs font-bold text-walnut-deep bg-cream-light focus:outline-none"
                 >
-                  <option value="All">All Chirala Wards</option>
+                  <option value="All">All Wards</option>
                   <option value="Paparajuthota">Paparajuthota</option>
                   <option value="Perala">Perala</option>
                   <option value="Kothapeta">Kothapeta</option>
@@ -1405,7 +1405,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                         </div>
 
                         <div>
-                          <span className="text-walnut-medium font-bold block mb-0.5 uppercase tracking-wider">Chirala Locality</span>
+                          <span className="text-walnut-medium font-bold block mb-0.5 uppercase tracking-wider">Locality</span>
                           <span className="font-extrabold text-sm text-walnut-deep flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-amber-glow" />
                             {b.neighborhood}
@@ -1637,7 +1637,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                           </h4>
                         </div>
                         <p className="text-xs text-amber-800 font-medium mt-0.5">
-                          New local craftsmen applications awaiting identity and trade verification in Chirala before dispatch access is granted.
+                          New local craftsmen applications awaiting identity and trade verification before dispatch access is granted.
                         </p>
                       </div>
                       <span className="px-3 py-1 rounded-full bg-amber-200 text-amber-900 text-xs font-extrabold border border-amber-300">
@@ -1858,7 +1858,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             <div className="bg-white p-4 rounded-2xl border border-sage-border shadow-subtle flex items-center justify-between">
               <div>
                 <h3 className="text-base font-extrabold text-walnut-deep">Support Tickets &amp; Disputes</h3>
-                <p className="text-xs text-walnut-medium">Investigate customer problem reports submitted across Chirala wards.</p>
+                <p className="text-xs text-walnut-medium">Investigate customer problem reports submitted across wards.</p>
               </div>
               <select
                 value={ticketFilterStatus}

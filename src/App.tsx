@@ -24,9 +24,9 @@ import { ServicesCatalogPage } from './pages/ServicesCatalogPage';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 
 const HOME_SEO: SeoInput = {
-  title: 'Electrician & Plumber in Chirala | Nivaro Home Services',
+  title: 'Electrician & Plumber at Your Doorstep | Nivaro Home Services',
   description:
-    'Book an approved electrician or plumber in Chirala. On-site estimates before work, local technicians and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains.',
+    'Book an approved electrician or plumber. On-site estimates before work, local technicians and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains.',
   path: '/',
   jsonLd: [businessLd(), ...serviceLd(), websiteLd()],
 };
@@ -298,13 +298,21 @@ export const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-charcoal font-sans selection:bg-gold selection:text-navy overflow-x-hidden">
+      {/* Skip to main content link for accessibility */}
+      <a 
+        href="#main-content" 
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-navy focus:text-white focus:top-2 focus:left-2"
+      >
+        Skip to main content
+      </a>
+      
       {/* Navigation Bar */}
       <Navbar 
         onOpenCustomerAuth={handleOpenCustomerLogin}
         onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
       />
 
-      <main className="flex-grow">
+      <main id="main-content" className="flex-grow">
         {/* Section 1: Hero */}
         <Hero
           onSelectService={handleSelectService}

@@ -3,7 +3,7 @@ import path from 'path';
 import assert from 'assert';
 
 console.log('========================================================================');
-console.log('  TECHNICIAN PORTAL UI & FUNCTIONALITY TEST SUITE (CHIRALA, AP)         ');
+console.log('  TECHNICIAN PORTAL UI & FUNCTIONALITY TEST SUITE         ');
 console.log('========================================================================\n');
 
 const projectRoot = process.cwd();
@@ -56,12 +56,12 @@ assert.ok(
   portalCode.includes('Perala') &&
   portalCode.includes('Kothapeta') &&
   portalCode.includes('Srinivas Colony'),
-  'Registration includes all 4 Chirala localities'
+  'Registration includes all 4 localities'
 );
 assert.ok(portalCode.includes('/^[6-9]\\d{9}$/'), 'Validates 10-digit Indian mobile number format starting with 6-9');
 assert.ok(portalCode.includes('Quick Demo Technician Login'), 'Includes Quick Demo Technician Login button for dev sandbox');
 assert.ok(portalCode.includes('isDemoModeAllowed()'), 'Quick Demo Technician Login is gated by isDemoModeAllowed()');
-console.log('  ✔ PASS: Registration fields, Chirala localities, 10-digit validation, and demo mode gate verified');
+console.log('  ✔ PASS: Registration fields, localities, 10-digit validation, and demo mode gate verified');
 
 // =========================================================================
 // SUITE 3: LOGGED-IN HEADER & DUTY CONTROL

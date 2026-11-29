@@ -40,7 +40,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
 
         {/* Description */}
         <p className="text-sm text-[#4A4A4A] mb-8 leading-relaxed max-w-md mx-auto">
-          The link you followed does not exist or may have been moved. Return to the main page to schedule electrical or plumbing service in Chirala.
+          The link you followed does not exist or may have been moved. Return to the main page to schedule electrical or plumbing service.
         </p>
 
         {/* Back Button */}
@@ -63,7 +63,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
         </div>
 
         <div className="mt-8 pt-6 border-t border-[#E0CEAF] text-xs text-[#4A4A4A]">
-          Nivaro &bull; Home Services, Made Simple &bull; Chirala, AP
+          Nivaro &bull; Home Services, Made Simple
         </div>
 
       </div>

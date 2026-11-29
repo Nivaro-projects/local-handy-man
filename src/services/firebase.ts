@@ -9,17 +9,17 @@ import { getAuth, Auth } from 'firebase/auth';
  * Real credentials should be populated via environment variables in .env.local
  */
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyLocalHandymanChirala2026PublicApiKey",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "local-handyman-chirala.firebaseapp.com",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "local-handyman-chirala",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "local-handyman-chirala.appspot.com",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyLocalHandyman2026PublicApiKey",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "local-handyman.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "local-handyman",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "local-handyman.appspot.com",
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "949124278100",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:949124278100:web:localhandymanchirala"
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:949124278100:web:localhandyman"
 };
 
 export const isFirebaseConfigured = (): boolean => {
   const key = import.meta.env.VITE_FIREBASE_API_KEY;
-  return Boolean(key && key !== "AIzaSyLocalHandymanChirala2026PublicApiKey" && key.length > 20);
+  return Boolean(key && key !== "AIzaSyLocalHandyman2026PublicApiKey" && key.length > 20);
 };
 
 export const app: FirebaseApp | null = isFirebaseConfigured()

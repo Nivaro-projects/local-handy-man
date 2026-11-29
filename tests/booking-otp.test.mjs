@@ -1,5 +1,5 @@
 /**
- * Local Handyman (Chirala, AP) - Customer Zero-Bookings & Real OTP Verification Test Suite
+ * Local Handyman - Customer Zero-Bookings & Real OTP Verification Test Suite
  * 
  * Verifies:
  * 1. New customer starts with 0 bookings (empty state text & button).
@@ -139,7 +139,7 @@ async function runTests() {
     phoneNumber: '9491242781',
     serviceCategory: 'Electrical Repairs',
     neighborhood: 'Perala',
-    address: 'Main Bazaar, Perala, Chirala',
+    address: 'Main Bazaar, Perala',
     description: 'Ceiling fan regulator replacement',
   }, NEW_CUSTOMER_ID);
 

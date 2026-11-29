@@ -8,8 +8,6 @@ export const SITE = {
   phone: '+919491242781',
   phoneDisplay: '+91 94912 42781',
   email: 'contact@nivaro.in',
-  city: 'Chirala',
-  region: 'Andhra Pradesh',
   country: 'IN',
   logoPath: '/brand/nivaro-logo.png',
   iconPath: '/brand/nivaro-icon-512.png',
@@ -31,14 +29,14 @@ const SERVICES = [
     name: 'Electrical Repairs',
     serviceType: 'Electrician',
     description:
-      'Electrician in Chirala for switchboards, sockets, MCB breakers, ceiling fans, lighting, wiring faults and appliance connections.',
+      'Electrician for switchboards, sockets, MCB breakers, ceiling fans, lighting, wiring faults and appliance connections.',
   },
   {
     id: 'plumbing-repairs',
     name: 'Plumbing Repairs',
     serviceType: 'Plumber',
     description:
-      'Plumber in Chirala for leaking taps, mixers, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank fittings.',
+      'Plumber for leaking taps, mixers, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank fittings.',
   },
 ] as const;
 
@@ -66,17 +64,12 @@ export function businessLd(): Record<string, unknown> {
     telephone: SITE.phone,
     email: SITE.email,
     description:
-      'Nivaro connects households in Chirala, Andhra Pradesh with approved local electricians and plumbers for electrical and plumbing repairs, with an on-site quote before work begins.',
+      'Nivaro connects households with approved local electricians and plumbers for electrical and plumbing repairs, with an on-site quote before work begins.',
     address: {
       '@type': 'PostalAddress',
-      addressLocality: SITE.city,
-      addressRegion: SITE.region,
       addressCountry: SITE.country,
     },
-    areaServed: [
-      { '@type': 'City', name: SITE.city },
-      ...SERVICE_AREAS.map((area) => ({ '@type': 'Place', name: `${area}, Chirala` })),
-    ],
+    areaServed: SERVICE_AREAS.map((area) => ({ '@type': 'Place', name: area })),
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
@@ -87,7 +80,7 @@ export function businessLd(): Record<string, unknown> {
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'Home repair services in Chirala',
+      name: 'Home repair services',
       itemListElement: SERVICES.map((service) => ({
         '@type': 'Offer',
         itemOffered: { '@id': `${SITE.url}/services#${service.id}` },
@@ -100,11 +93,11 @@ export function serviceLd(): Record<string, unknown>[] {
   return SERVICES.map((service) => ({
     '@type': 'Service',
     '@id': `${SITE.url}/services#${service.id}`,
-    name: `${service.name} in Chirala`,
+    name: service.name,
     serviceType: service.serviceType,
     description: service.description,
     provider: { '@id': businessId },
-    areaServed: { '@type': 'City', name: SITE.city },
+    areaServed: SERVICE_AREAS.map((area) => ({ '@type': 'Place', name: area })),
     availableChannel: {
       '@type': 'ServiceChannel',
       serviceUrl: `${SITE.url}/services`,

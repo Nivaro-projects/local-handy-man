@@ -1,5 +1,5 @@
 /**
- * Local Handyman (Chirala, AP) - Technician Management & Approval Workflow Test Suite
+ * Local Handyman - Technician Management & Approval Workflow Test Suite
  * 
  * Verifies:
  * 1. Initial technician count starts strictly at 0 (all mock/demo arrays purged).
@@ -179,7 +179,7 @@ async function runTechnicianWorkflowTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 2: Technician Registration & Duplicate Prevention${RESET}`);
 
-  // TEST 2.1: Register first technician partner (Electrician in Chirala)
+  // TEST 2.1: Register first technician partner (Electrician)
   const tech1 = mockService.registerTechnician({
     fullName: 'Venkat Rao',
     phoneNumber: '9848012345',
@@ -231,13 +231,13 @@ async function runTechnicianWorkflowTests() {
     'Duplicate registration attempt with same Supabase user ID throws validation error'
   );
 
-  // TEST 2.5: Register second technician (Plumber in Chirala)
+  // TEST 2.5: Register second technician (Plumber)
   const tech2 = mockService.registerTechnician({
     fullName: 'Subba Rao',
     phoneNumber: '9848054321',
     email: 'subbarao.plumber@example.com',
     serviceCategory: 'Plumbing Repairs',
-    neighborhood: 'Old Chirala',
+    neighborhood: 'Old Town',
   }, 'auth-uid-subba-002');
 
   const countsAfterTech2 = mockService.getCounts();

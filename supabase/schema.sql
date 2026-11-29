@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- LOCAL HANDYMAN (CLR SERVICES) - POSTGRES SCHEMA & ROW LEVEL SECURITY (RLS)
--- Location: Chirala, Andhra Pradesh
+
 -- ==============================================================================
 
 -- Enable UUID extension if not enabled

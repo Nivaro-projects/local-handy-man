@@ -1,5 +1,5 @@
 /**
- * Local Handyman (Chirala, AP) - Supabase Password Recovery Comprehensive Audit Suite
+ * Local Handyman - Supabase Password Recovery Comprehensive Audit Suite
  *
  * Verifies:
  * 1. Supabase PKCE recovery code exchange race-condition protection.

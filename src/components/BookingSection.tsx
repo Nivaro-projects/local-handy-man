@@ -51,7 +51,7 @@ import {
   BookingFormErrors, 
   BookingRecord, 
   BookingStatus, 
-  ChiralaNeighborhood, 
+  Neighborhood, 
   ServiceCategory, 
   TimeSlot 
 } from '../types';
@@ -65,7 +65,7 @@ interface BookingSectionProps {
   onOpenPrivacyPolicy?: () => void;
 }
 
-const NEIGHBORHOODS: ChiralaNeighborhood[] = [
+const NEIGHBORHOODS: Neighborhood[] = [
   'Paparajuthota',
   'Perala',
   'Kothapeta',
@@ -331,7 +331,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
     // 4. Neighborhood
     if (!formData.neighborhood) {
-      newErrors.neighborhood = 'Please select your locality in Chirala.';
+      newErrors.neighborhood = 'Please select your locality.';
     }
 
     // 5. House / Street Address / Landmark
@@ -439,7 +439,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       const technicalFailure = /row-level security|permission denied|jwt|fetch|network/i.test(msg);
       setSubmissionError(
         technicalFailure
-          ? 'We could not save this request just now. Please try again, or call +91 94912 42781 and the Chirala desk will take the details by phone.'
+          ? 'We could not save this request just now. Please try again, or call +91 94912 42781 and the desk will take the details by phone.'
           : msg
       );
     } finally {
@@ -573,7 +573,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <div className="flex-1 text-left">
             <h4 className="text-sm font-bold text-navy">Service Request Received</h4>
             <p className="text-xs text-slate-500 mt-0.5">
-              Ref #{activeBooking.id}: Our Chirala local coordinator will contact {activeBooking.fullName} shortly.
+              Ref #{activeBooking.id}: Our local coordinator will contact {activeBooking.fullName} shortly.
             </p>
           </div>
           <button
@@ -594,10 +594,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <div className="max-w-2xl">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-slate-600 mb-2">
               <IconMapPin />
-              Chirala local dispatch
+              Local dispatch
             </p>
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-navy mb-2">
-              Book a service in Chirala
+              Book a service
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               Tell us what needs fixing. Our local desk calls to coordinate the visit with an
@@ -758,7 +758,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
                 <div>
                   <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block mb-1">
-                    Chirala Locality
+                    Locality
                   </span>
                   <span className="font-bold text-navy flex items-center gap-2">
                     <IconMapPin />
@@ -810,7 +810,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <div className="p-4 border-l-2 border-navy bg-slate-50 text-slate-700 text-xs leading-relaxed flex items-start gap-3">
                 <span className="text-xs font-bold text-navy">[i]</span>
                 <div>
-                  <strong className="font-bold text-navy">Booking Confirmed:</strong> Your service request has been logged in the active system (Ref: #{activeBooking.id}). Our Chirala dispatcher coordinates directly with local technicians to confirm your arrival window.
+                  <strong className="font-bold text-navy">Booking Confirmed:</strong> Your service request has been logged in the active system (Ref: #{activeBooking.id}). Our dispatcher coordinates directly with local technicians to confirm your arrival window.
                 </div>
               </div>
 
@@ -1067,20 +1067,20 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   )}
                 </div>
 
-                {/* 4. Chirala Neighborhood (Strict 4 Localities) */}
+                {/* 4. Neighborhood (Strict 4 Localities) */}
                 <div>
                   <label 
                     htmlFor="neighborhood" 
                     className="block text-sm font-bold text-navy mb-2"
                   >
-                    Neighborhood in Chirala <span className="text-red-900" aria-hidden="true">*</span>
+                    Neighborhood <span className="text-red-900" aria-hidden="true">*</span>
                   </label>
                   <select
                     id="neighborhood"
                     name="neighborhood"
                     value={formData.neighborhood}
                     onChange={(e) => {
-                      setFormData({ ...formData, neighborhood: e.target.value as ChiralaNeighborhood });
+                      setFormData({ ...formData, neighborhood: e.target.value as Neighborhood });
                       if (errors.neighborhood) setErrors({ ...errors, neighborhood: undefined });
                     }}
                     aria-invalid={errors.neighborhood ? 'true' : 'false'}
@@ -1092,7 +1092,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }`}
                     required
                   >
-                    <option value="">-- Select Locality in Chirala --</option>
+                    <option value="">-- Select Locality --</option>
                     {NEIGHBORHOODS.map((loc) => (
                       <option key={loc} value={loc}>
                         {loc}
@@ -1405,7 +1405,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   </p>
                 )}
                 <p className="mt-3 text-[11px] text-slate-500 leading-relaxed">
-                  Next: the Chirala desk calls to confirm the technician and arrival window. The
+                  Next: the desk calls to confirm the technician and arrival window. The
                   technician quotes the repair on site before starting any work.
                 </p>
               </div>
@@ -1430,7 +1430,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   />
                   <label htmlFor="consentAgreed" className="text-xs text-navy leading-relaxed cursor-pointer select-none">
                     <span className="font-bold text-navy">Required Consent: </span>
-                    I agree to let Nivaro share my contact details and domestic address with an approved local technician in Chirala solely for service coordination and repair dispatch, in accordance with the{' '}
+                    I agree to let Nivaro share my contact details and domestic address with an approved local technician solely for service coordination and repair dispatch, in accordance with the{' '}
                     <button
                       type="button"
                       onClick={onOpenPrivacyPolicy}

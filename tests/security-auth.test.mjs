@@ -64,7 +64,7 @@ function assertThrows(fn, expectedSubstring, testName) {
 
 async function runSecurityTestSuite() {
   console.log(`\n${BOLD}${CYAN}================================================================${RESET}`);
-  console.log(`${BOLD}${CYAN}  LOCAL HANDYMAN (CHIRALA, AP) - SECURITY AUTHORIZATION TEST SUITE  ${RESET}`);
+  console.log(`${BOLD}${CYAN}  LOCAL HANDYMAN - SECURITY AUTHORIZATION TEST SUITE  ${RESET}`);
   console.log(`${BOLD}${CYAN}================================================================${RESET}\n`);
 
   // =================================================================
@@ -83,7 +83,7 @@ async function runSecurityTestSuite() {
       if (!uid) throw new Error('Cannot establish customer session without verified provider UID.');
       const profile = {
         id: uid,
-        fullName: fullName || 'Chirala Resident',
+        fullName: fullName || 'Resident',
         phoneNumber: phoneNumber || '9491242781',
         createdAt: new Date().toISOString(),
         authProvider: 'firebase-phone-otp'
@@ -192,20 +192,20 @@ async function runSecurityTestSuite() {
   const suppService = new MockSupportService();
 
   // Populate two distinct customers
-  const UID_ALICE = 'firebase_uid_alice_chirala_101';
-  const UID_BOB = 'firebase_uid_bob_chirala_102';
+  const UID_ALICE = 'firebase_uid_alice_101';
+  const UID_BOB = 'firebase_uid_bob_102';
 
-  const aliceProfile = custService.handleAuthenticatedSession(UID_ALICE, '9491242781', 'Alice Chirala');
-  const bobProfile = custService.handleAuthenticatedSession(UID_BOB, '9876543210', 'Bob Chirala');
+  const aliceProfile = custService.handleAuthenticatedSession(UID_ALICE, '9491242781', 'Alice');
+  const bobProfile = custService.handleAuthenticatedSession(UID_BOB, '9876543210', 'Bob');
 
   // Alice books an electrical repair
   const aliceBooking = bookService.createBooking({
     customerId: UID_ALICE,
-    fullName: 'Alice Chirala',
+    fullName: 'Alice',
     phoneNumber: '9491242781',
     serviceCategory: 'Electrician',
     neighborhood: 'Paparajuthota',
-    address: 'Near Ramalayam, Paparajuthota, Chirala',
+    address: 'Near Ramalayam, Paparajuthota',
     description: 'Ceiling fan regulator short circuit',
     preferredDate: '20/10/2026',
     timeSlot: 'Morning (8:00 AM – 12:00 PM)',
@@ -214,16 +214,16 @@ async function runSecurityTestSuite() {
   });
 
   // Alice creates a support ticket
-  suppService.createTicket(UID_ALICE, aliceBooking.id, 'Alice Chirala', '9491242781', 'Work Quality', 'Need inspection of extra wiring');
+  suppService.createTicket(UID_ALICE, aliceBooking.id, 'Alice', '9491242781', 'Work Quality', 'Need inspection of extra wiring');
 
   // Bob books a plumbing repair
   const bobBooking = bookService.createBooking({
     customerId: UID_BOB,
-    fullName: 'Bob Chirala',
+    fullName: 'Bob',
     phoneNumber: '9876543210',
     serviceCategory: 'Plumber',
     neighborhood: 'Kothapeta',
-    address: 'Main Bazaar, Kothapeta, Chirala',
+    address: 'Main Bazaar, Kothapeta',
     description: 'Kitchen sink pipe blockage',
     preferredDate: '21/10/2026',
     timeSlot: 'Evening (4:00 PM – 7:30 PM)',
@@ -296,7 +296,7 @@ async function runSecurityTestSuite() {
   // TEST 3.1: Authorized Owner Access: Alice can access her own profile
   const aliceReadProfile = custService.getAuthorizedProfile(UID_ALICE, UID_ALICE);
   assert(
-    aliceReadProfile.id === UID_ALICE && aliceReadProfile.fullName === 'Alice Chirala',
+    aliceReadProfile.id === UID_ALICE && aliceReadProfile.fullName === 'Alice',
     'Authorized Owner can access their own profile'
   );
 
@@ -461,8 +461,8 @@ async function runSecurityTestSuite() {
     const recognized = [
       'sarmakoniki2010@gmail.com',
       'admin@clrservices.in',
-      'clrsarma.chirala@gmail.com',
-      'admin@chiralahandyman.com'
+      'clrsarma@gmail.com',
+      'admin@handyman.com'
     ];
     if (!recognized.includes(email.trim().toLowerCase())) {
       throw new Error('Administrator email is not recognized. Please check and try again.');
@@ -580,7 +580,7 @@ async function runSecurityTestSuite() {
     'TECH-CH-1001',
     450,
     'UPI',
-    'Chirala electrician completed switchboard repair'
+    'Electrician completed switchboard repair'
   );
 
   // TEST 9.1: Unauthenticated visitor blocked from reading payments

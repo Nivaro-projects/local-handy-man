@@ -4,6 +4,43 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
 /**
+ * Circuit breaker state for Supabase connection failures.
+ * Prevents repeated retry attempts when the service is known to be unavailable.
+ */
+const circuitBreaker = {
+  failures: 0,
+  lastFailure: 0,
+  state: 'closed' as 'closed' | 'open' | 'half-open',
+  threshold: 5,
+  timeout: 30000, // 30 seconds
+};
+
+export const recordSupabaseFailure = () => {
+  circuitBreaker.failures++;
+  circuitBreaker.lastFailure = Date.now();
+  if (circuitBreaker.failures >= circuitBreaker.threshold) {
+    circuitBreaker.state = 'open';
+  }
+};
+
+export const recordSupabaseSuccess = () => {
+  circuitBreaker.failures = 0;
+  circuitBreaker.state = 'closed';
+};
+
+export const isSupabaseCircuitOpen = (): boolean => {
+  if (circuitBreaker.state === 'open') {
+    // Check if timeout has passed to transition to half-open
+    if (Date.now() - circuitBreaker.lastFailure > circuitBreaker.timeout) {
+      circuitBreaker.state = 'half-open';
+      return false;
+    }
+    return true;
+  }
+  return false;
+};
+
+/**
  * Checks whether valid Supabase environment variables have been supplied.
  */
 export const isSupabaseConfigured = (): boolean => {
@@ -57,6 +94,7 @@ export const getSupabaseConfigStatus = () => {
     url: supabaseUrl || '',
     hasKey: Boolean(supabaseAnonKey && supabaseAnonKey.length > 20),
     demoAllowed: isDemoModeAllowed(),
+    circuitOpen: isSupabaseCircuitOpen(),
   };
 };
 
@@ -64,6 +102,7 @@ export const getSupabaseConfigStatus = () => {
  * Shared Supabase Client instance.
  * Uses real credentials when configured, or a fallback client that returns explicit errors
  * instead of crashing the React tree on import.
+ * Includes circuit breaker to prevent repeated retries on connection failure.
  */
 export const supabase: SupabaseClient = isSupabaseConfigured()
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
@@ -72,10 +111,30 @@ export const supabase: SupabaseClient = isSupabaseConfigured()
         autoRefreshToken: true,
         detectSessionInUrl: true,
       },
+      // Add circuit breaker to fetch
+      global: {
+        fetch: async (url, options) => {
+          if (isSupabaseCircuitOpen()) {
+            throw new Error('Supabase circuit breaker open - service unavailable');
+          }
+          try {
+            const response = await fetch(url, options);
+            if (!response.ok && response.status >= 500) {
+              recordSupabaseFailure();
+            } else {
+              recordSupabaseSuccess();
+            }
+            return response;
+          } catch (error) {
+            recordSupabaseFailure();
+            throw error;
+          }
+        },
+      },
     })
   : createClient(
-      supabaseUrl && supabaseUrl.startsWith('http') ? supabaseUrl : 'https://placeholder-chirala.supabase.co',
-      supabaseAnonKey || 'placeholder-anon-key-localhandyman-chirala',
+      supabaseUrl && supabaseUrl.startsWith('http') ? supabaseUrl : 'https://placeholder.supabase.co',
+      supabaseAnonKey || 'placeholder-anon-key-localhandyman',
       {
         auth: {
           persistSession: false,

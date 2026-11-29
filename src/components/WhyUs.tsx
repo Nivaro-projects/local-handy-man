@@ -4,8 +4,8 @@ import { Compass, CircleDollarSign, Smartphone, LifeBuoy } from 'lucide-react';
 export const WhyUs: React.FC = () => {
   const principles = [
     {
-      title: 'Local focus on Chirala',
-      description: 'Built specifically for households and neighborhoods across Chirala since 2026.',
+      title: 'Local focus',
+      description: 'Built specifically for households and neighborhoods since 2026.',
       icon: Compass,
     },
     {

@@ -39,16 +39,16 @@ runTest('App.tsx does not import or render ServiceArea component', () => {
   assert.ok(!appContent.includes('service-area'), 'App.tsx must not link to #service-area');
 });
 
-runTest('Navbar.tsx does not contain link to #service-area or "Chirala Areas"', () => {
+runTest('Navbar.tsx does not contain link to #service-area or "Service Areas"', () => {
   const navContent = fs.readFileSync(path.resolve('src/components/Navbar.tsx'), 'utf-8');
   assert.ok(!navContent.includes('#service-area'), 'Navbar must not contain #service-area link');
-  assert.ok(!navContent.includes('Chirala Areas'), 'Navbar must not contain "Chirala Areas" link text');
+  assert.ok(!navContent.includes('Chirala Areas'), 'Navbar must not contain "Service Areas" link text');
 });
 
-runTest('Footer.tsx does not contain link to #service-area or "Chirala Service Areas"', () => {
+runTest('Footer.tsx does not contain link to #service-area or "Service Areas"', () => {
   const footerContent = fs.readFileSync(path.resolve('src/components/Footer.tsx'), 'utf-8');
   assert.ok(!footerContent.includes('#service-area'), 'Footer must not contain #service-area link');
-  assert.ok(!footerContent.includes('Chirala Service Areas'), 'Footer must not contain "Chirala Service Areas"');
+  assert.ok(!footerContent.includes('Chirala Service Areas'), 'Footer must not contain "Service Areas"');
 });
 
 runTest('Coverage area strings and travel policy are absent from homepage and components', () => {

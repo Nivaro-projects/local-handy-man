@@ -33,8 +33,8 @@ BEGIN
       (auth.jwt() ->> 'email') IN (
         'sarmakoniki2010@gmail.com',
         'admin@clrservices.in',
-        'clrsarma.chirala@gmail.com',
-        'admin@chiralahandyman.com'
+        'clrsarma@gmail.com',
+        'admin@handyman.com'
       )
       -- Identity must be securely verified. Missing or unverified claims evaluate to FALSE.
       AND (

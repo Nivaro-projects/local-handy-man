@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 
 export type LegalPolicyTab = 'privacy' | 'terms' | 'cookies' | 'refund';
 
@@ -15,14 +15,45 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
   onTabChange,
   onClose,
 }) => {
+  const modalRef = useRef<HTMLDivElement>(null);
+  const previousActiveElement = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    if (isOpen) {
+      previousActiveElement.current = document.activeElement as HTMLElement;
+      // Focus the close button or first focusable element
+      setTimeout(() => {
+        const closeButton = modalRef.current?.querySelector('button[aria-label="Close legal policy modal"]') as HTMLElement;
+        closeButton?.focus();
+      }, 0);
+
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') {
+          onClose();
+        }
+        // Trap focus within modal
+        if (e.key === 'Tab' && modalRef.current) {
+          const focusableElements = modalRef.current.querySelectorAll<HTMLElement>(
+            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+          );
+          const firstElement = focusableElements[0];
+          const lastElement = focusableElements[focusableElements.length - 1];
+
+          if (e.shiftKey && document.activeElement === firstElement) {
+            e.preventDefault();
+            lastElement?.focus();
+          } else if (!e.shiftKey && document.activeElement === lastElement) {
+            e.preventDefault();
+            firstElement?.focus();
+          }
+        }
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    } else {
+      // Restore focus to the element that opened the modal
+      previousActiveElement.current?.focus();
+    }
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
@@ -35,6 +66,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
       aria-labelledby="legal-policy-modal-title"
     >
       <div 
+        ref={modalRef}
         className="relative w-full max-w-4xl bg-[#FAF3E7] rounded-xl border-2 border-[#E0CEAF] overflow-hidden flex flex-col max-h-[90vh]"
         onClick={(e) => e.stopPropagation()}
       >
@@ -52,7 +84,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 Legal Policies &amp; Compliance
               </h2>
               <p className="text-xs text-[#FAF3E7] font-medium">
-                Nivaro &bull; Chirala, Andhra Pradesh (Est. 2026)
+                Nivaro (Est. 2026)
               </p>
             </div>
           </div>
@@ -128,12 +160,12 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <div className="border-b border-[#E0CEAF] pb-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#E27D60]">Data Minimization &amp; Protection</span>
                 <h3 className="text-2xl font-extrabold text-[#2E2E2E] mt-1">Privacy Policy</h3>
-                <p className="text-xs text-[#4A4A4A] mt-1">Last Updated: 23 October 2026 &bull; Chirala, Andhra Pradesh</p>
+                <p className="text-xs text-[#4A4A4A] mt-1">Last Updated: 23 October 2026</p>
               </div>
 
               <div className="p-4 rounded-lg bg-[#FAF3E7] border border-[#E27D60] text-xs text-[#2E2E2E]">
                 <p>
-                  <strong>Summary of our commitment:</strong> Nivaro operates exclusively in Chirala, Andhra Pradesh. We collect only the contact, address and job details needed to dispatch an electrician or plumber to your doorstep, and we store them in our own Supabase PostgreSQL database. We <strong>never sell, lease, or share your data</strong> with advertisers or data brokers.
+                  <strong>Summary of our commitment:</strong> Nivaro operates exclusively in our service areas. We collect only the contact, address and job details needed to dispatch an electrician or plumber to your doorstep, and we store them in our own Supabase PostgreSQL database. We <strong>never sell, lease, or share your data</strong> with advertisers or data brokers.
                 </p>
               </div>
 
@@ -143,7 +175,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 <ul className="list-disc pl-5 space-y-1 text-xs text-[#4A4A4A]">
                   <li><strong>Full name and mobile number</strong> — customer identification, sign-in OTP, and arrival coordination.</li>
                   <li><strong>Email address (optional)</strong> — only if you provide it for account or support contact.</li>
-                  <li><strong>Neighbourhood and service address</strong> — confined to Chirala localities, used to dispatch the technician.</li>
+                  <li><strong>Neighbourhood and service address</strong> — used to dispatch the technician.</li>
                   <li><strong>Service category, problem description, preferred date and time slot</strong> — to allocate the right trade and tools.</li>
                   <li><strong>Service rating and feedback</strong> — optional 1-to-5 star rating on completed jobs.</li>
                   <li><strong>Support tickets</strong> — the issue type, description and any replies you send us.</li>
@@ -281,7 +313,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   <p className="font-bold mb-1">Grievance Officer (placeholder — confirm before launch)</p>
                   <p>Name: <strong>[Grievance Officer name]</strong></p>
                   <p>Email: <a href="mailto:grievance@nivaro.in" className="font-bold hover:underline">grievance@nivaro.in</a> &bull; Phone: <a href="tel:+919491242781" className="font-bold hover:underline">+91 94912 42781</a></p>
-                  <p>Address: Nivaro / CLR Services, Chirala, Bapatla District, Andhra Pradesh, India</p>
+                  <p>Address: Nivaro / CLR Services</p>
                   <p className="mt-2">
                     We acknowledge grievances within 24 hours and aim to resolve them within 15 days. If you are not satisfied, you may escalate to the Data Protection Board of India once it is operational, or to the appropriate consumer forum.
                   </p>
@@ -303,20 +335,20 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <div className="border-b border-[#E0CEAF] pb-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#E27D60]">Service Agreement</span>
                 <h3 className="text-2xl font-extrabold text-[#2E2E2E] mt-1">Terms of Service</h3>
-                <p className="text-xs text-[#4A4A4A] mt-1">Last Updated: January 2026 &bull; Applicable in Chirala, AP</p>
+                <p className="text-xs text-[#4A4A4A] mt-1">Last Updated: January 2026</p>
               </div>
 
               <div className="space-y-3">
                 <h4 className="text-base font-bold text-[#2E2E2E]">1. About Nivaro</h4>
                 <p>
-                  Nivaro is an independent community coordination initiative established in 2026 to connect households across Chirala, Andhra Pradesh, with trusted, skilled local electricians and plumbers. By accessing our platform or submitting a service request, you agree to these Terms.
+                  Nivaro is an independent community coordination initiative established in 2026 to connect households with trusted, skilled local electricians and plumbers. By accessing our platform or submitting a service request, you agree to these Terms.
                 </p>
               </div>
 
               <div className="space-y-3">
                 <h4 className="text-base font-bold text-[#2E2E2E]">2. Service Scope &amp; Localities</h4>
                 <p>
-                  Our services are focused on the recognized neighborhoods of Chirala: <strong>Paparajuthota, Perala, Kothapeta, Srinivas Colony, Vadarevu, and adjacent town limits</strong>. Requests submitted outside these wards are subject to availability or local coordinator review.
+                  Our services are focused on the recognized neighborhoods: <strong>Paparajuthota, Perala, Kothapeta, Srinivas Colony, Vadarevu, and adjacent town limits</strong>. Requests submitted outside these wards are subject to availability or local coordinator review.
                 </p>
               </div>
 
@@ -337,7 +369,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <div className="space-y-3">
                 <h4 className="text-base font-bold text-[#2E2E2E]">5. Governing Law &amp; Jurisdiction</h4>
                 <p>
-                  These Terms of Service shall be governed by and construed in accordance with the laws of India. Any disputes arising out of or in connection with this service shall be resolved through amicable community mediation or subject to the exclusive jurisdiction of the courts in Chirala / Bapatla District, Andhra Pradesh.
+                  These Terms of Service shall be governed by and construed in accordance with the laws of India. Any disputes arising out of or in connection with this service shall be resolved through amicable community mediation or subject to the exclusive jurisdiction of the courts.
                 </p>
               </div>
             </div>
@@ -418,7 +450,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <div className="border-b border-[#E0CEAF] pb-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#E27D60]">Fair &amp; Transparent</span>
                 <h3 className="text-2xl font-extrabold text-[#2E2E2E] mt-1">Refund &amp; Cancellation Policy</h3>
-                <p className="text-xs text-[#4A4A4A] mt-1">Direct Settlement &bull; Chirala, Andhra Pradesh</p>
+                <p className="text-xs text-[#4A4A4A] mt-1">Direct Settlement</p>
               </div>
 
               <div className="space-y-3">
@@ -454,7 +486,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
           {/* Contact Footer Inside Modal */}
           <div className="p-4 rounded-lg bg-[#FAF3E7] border border-[#E0CEAF] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-[#2E2E2E] mt-6">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-[#2E2E2E]">Nivaro &bull; Chirala, AP</span>
+              <span className="font-semibold text-[#2E2E2E]">Nivaro</span>
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <a href="tel:+919491242781" className="font-bold text-[#2E2E2E] hover:underline">

@@ -135,8 +135,8 @@ WHERE u.email IS NOT NULL
     lower(u.email) IN (
       'sarmakoniki2010@gmail.com',
       'admin@clrservices.in',
-      'clrsarma.chirala@gmail.com',
-      'admin@chiralahandyman.com',
+      'clrsarma@gmail.com',
+      'admin@handyman.com',
       'admin@nivaro.in'
     )
     OR coalesce(u.raw_app_meta_data ->> 'role', '') = 'admin'

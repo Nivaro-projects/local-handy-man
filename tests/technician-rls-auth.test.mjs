@@ -1,5 +1,5 @@
 /**
- * Nivaro (Chirala, AP) - Technician Row-Level Security (RLS) & Auth Integrity Test Suite
+ * Nivaro - Technician Row-Level Security (RLS) & Auth Integrity Test Suite
  *
  * Requirements verified:
  * 1. Unauthenticated inserts (auth.uid() = null) are strictly rejected by RLS.

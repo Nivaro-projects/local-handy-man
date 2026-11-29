@@ -5,13 +5,13 @@ const STEPS = [
     number: '01',
     title: 'Submit your service request',
     description:
-      'Choose electrical or plumbing, pick your preferred date and time window, and add your Chirala neighbourhood and street address.',
+      'Choose electrical or plumbing, pick your preferred date and time window, and add your neighbourhood and street address.',
   },
   {
     number: '02',
     title: 'Local technician coordination',
     description:
-      'Our Chirala desk reviews the request and coordinates with an approved technician near your area, who calls to confirm the visit.',
+      'Our desk reviews the request and coordinates with an approved technician near your area, who calls to confirm the visit.',
   },
   {
     number: '03',

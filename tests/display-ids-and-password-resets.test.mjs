@@ -65,7 +65,7 @@ function assertThrows(fn, expectedSubstring, message) {
 
 async function runTests() {
   console.log(`\n${BOLD}${CYAN}========================================================================${RESET}`);
-  console.log(`${BOLD}${CYAN}  DISPLAY IDS & PASSWORD RESETS VERIFICATION SUITE (CHIRALA, AP)       ${RESET}`);
+  console.log(`${BOLD}${CYAN}  DISPLAY IDS & PASSWORD RESETS VERIFICATION SUITE       ${RESET}`);
   console.log(`${BOLD}${CYAN}========================================================================${RESET}\n`);
 
   // =========================================================================

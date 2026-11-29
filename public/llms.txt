@@ -1,15 +1,15 @@
 # Nivaro
 
-> Nivaro is a local home-repair marketplace in Chirala, Andhra Pradesh, connecting households with approved electricians and plumbers for doorstep electrical and plumbing repairs. Every visit starts with an on-site inspection and a clear labour-and-parts quote before work begins.
+> Nivaro is a local home-repair marketplace connecting households with approved electricians and plumbers for doorstep electrical and plumbing repairs. Every visit starts with an on-site inspection and a clear labour-and-parts quote before work begins.
 
 ## Services
 
-- [Electrical repairs](https://nivaro.in/services): electrician in Chirala for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
-- [Plumbing repairs](https://nivaro.in/services): plumber in Chirala for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
+- [Electrical repairs](https://nivaro.in/services): electrician for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
+- [Plumbing repairs](https://nivaro.in/services): plumber for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
 
 ## Coverage
 
-Chirala, Bapatla district, Andhra Pradesh, India. Current dispatch neighbourhoods: Paparajuthota, Perala, Kothapeta, Srinivas Colony, Vadarevu.
+Current dispatch neighbourhoods: Paparajuthota, Perala, Kothapeta, Srinivas Colony, Vadarevu.
 
 ## Booking
 

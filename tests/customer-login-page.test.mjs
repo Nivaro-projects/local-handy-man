@@ -1,5 +1,5 @@
 /**
- * Local Handyman (Chirala, AP) - Customer Split-Screen Login UI Test Suite
+ * Local Handyman - Customer Split-Screen Login UI Test Suite
  *
  * Verifies:
  * 1. Split-screen 50/50 responsive layout (desktop split, mobile centered single column).
@@ -55,7 +55,7 @@ function assert(condition, message) {
 
 async function runLoginTests() {
   console.log(`\n${BOLD}${CYAN}========================================================================${RESET}`);
-  console.log(`${BOLD}${CYAN}  CUSTOMER SPLIT-SCREEN LOGIN UI TEST SUITE (LOCAL HANDYMAN CHIRALA)   ${RESET}`);
+  console.log(`${BOLD}${CYAN}  CUSTOMER SPLIT-SCREEN LOGIN UI TEST SUITE   ${RESET}`);
   console.log(`${BOLD}${CYAN}========================================================================${RESET}\n`);
 
   // =========================================================================
@@ -132,8 +132,8 @@ async function runLoginTests() {
 
   assert(loginContent.includes('Welcome back!'), 'LoginPage features bold "Welcome back!" heading');
   assert(
-    loginContent.includes('Log in with your mobile number to track your electrical and plumbing repairs in Chirala.'),
-    'LoginPage features exact Chirala repair tracking subtext'
+    loginContent.includes('Log in with your mobile number to track your electrical and plumbing repairs.'),
+    'LoginPage features repair tracking subtext'
   );
   assert(
     loginContent.includes('10-Digit Mobile Number'),

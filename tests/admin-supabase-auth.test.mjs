@@ -22,6 +22,7 @@ const rootDir = path.resolve(__dirname, '..');
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
 const CYAN = '\x1b[36m';
+const YELLOW = '\x1b[33m';
 const BOLD = '\x1b[1m';
 const RESET = '\x1b[0m';
 
@@ -171,8 +172,8 @@ async function runTests() {
   const LEGACY_APPROVED_EMAILS = [
     'sarmakoniki2010@gmail.com',
     'admin@clrservices.in',
-    'clrsarma.chirala@gmail.com',
-    'admin@chiralahandyman.com',
+    'clrsarma@gmail.com',
+    'admin@handyman.com',
   ];
 
   // TEST 3.10: Migration file 20261021_fix_admin_privilege_escalation.sql exists and enforces safe checks
@@ -284,7 +285,7 @@ async function runTests() {
     'SQL is_admin: Ordinary technician claiming user_metadata.role: "admin" is strictly REJECTED'
   );
   assert(
-    evalSqlIsAdmin({ sub: 'customer-1', email: 'customer@chirala.in', email_verified: true, user_metadata: { role: 'admin' } }, { id: 'customer-1', email: 'customer@chirala.in', email_confirmed_at: '2026-10-20T00:00:00Z' }) === false,
+    evalSqlIsAdmin({ sub: 'customer-1', email: 'customer@local.in', email_verified: true, user_metadata: { role: 'admin' } }, { id: 'customer-1', email: 'customer@local.in', email_confirmed_at: '2026-10-20T00:00:00Z' }) === false,
     'SQL is_admin: Verified ordinary customer claiming user_metadata.role: "admin" is strictly REJECTED (not in approved list)'
   );
 
@@ -353,7 +354,7 @@ async function runTests() {
   const simulateClientUpdateUser = (clientPayload, isServiceRole = false) => {
     const userSession = {
       sub: 'cust-123',
-      email: 'customer@chirala.in',
+      email: 'customer@local.in',
       app_metadata: { role: 'customer' },
       user_metadata: { full_name: 'Customer Kumar' },
     };
@@ -469,26 +470,32 @@ async function runTests() {
   // =================================================================
   // SUITE 5: ENVIRONMENT FILE & SECRET INTEGRITY AUDIT
   // =================================================================
+  // This suite validates local development .env.local configuration.
+  // It runs only when .env.local exists (local development), and is skipped in CI.
   console.log(`\n${BOLD}Suite 5: Environment File & Secret Integrity Audit${RESET}`);
 
   const envLocalPath = path.join(rootDir, '.env.local');
-  assert(fs.existsSync(envLocalPath), '.env.local file exists');
+  if (!fs.existsSync(envLocalPath)) {
+    console.log(`  ${YELLOW}⊘ SKIP${RESET}: .env.local not found (skipping local env validation)`);
+  } else {
+    assert(fs.existsSync(envLocalPath), '.env.local file exists');
 
-  const envLocalContent = fs.readFileSync(envLocalPath, 'utf8');
-  assert(
-    envLocalContent.includes('VITE_SUPABASE_URL=https://tdmxvefgqwtzqtslgnpb.supabase.co'),
-    '.env.local contains active Supabase URL'
-  );
+    const envLocalContent = fs.readFileSync(envLocalPath, 'utf8');
+    assert(
+      envLocalContent.includes('VITE_SUPABASE_URL=https://tdmxvefgqwtzqtslgnpb.supabase.co'),
+      '.env.local contains active Supabase URL'
+    );
 
-  assert(
-    envLocalContent.includes('VITE_SUPABASE_ANON_KEY=eyJhbGciOi'),
-    '.env.local contains active Supabase public anon key'
-  );
+    assert(
+      envLocalContent.includes('VITE_SUPABASE_ANON_KEY=eyJhbGciOi'),
+      '.env.local contains active Supabase public anon key'
+    );
 
-  assert(
-    !envLocalContent.includes('service_role'),
-    '.env.local does NOT contain or expose any Supabase service_role secret key'
-  );
+    assert(
+      !envLocalContent.includes('service_role'),
+      '.env.local does NOT contain or expose any Supabase service_role secret key'
+    );
+  }
 
   // TEST 5.4: Firebase service file does not auto-initialize with fake keys
   const firebaseServiceSrc = fs.readFileSync(path.join(rootDir, 'src', 'services', 'firebase.ts'), 'utf8');

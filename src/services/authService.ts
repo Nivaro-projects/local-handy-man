@@ -411,7 +411,7 @@ class AuthService {
       uid: 'customer-demo-sandbox',
       email: 'customer.demo@clrservices.local',
       phoneNumber: '+919491242781',
-      displayName: 'Chirala Resident (Demo Sandbox)',
+      displayName: 'Resident (Demo Sandbox)',
       isDemo: true,
       getIdTokenResult: async () => ({ claims: { role: 'customer', isDemo: true } }),
       getIdToken: async () => 'mock-demo-customer-jwt',
