@@ -24,7 +24,10 @@ import {
   Mail, 
   Loader2,
   Sparkles,
-  Check
+  Check,
+  Sun,
+  Monitor,
+  Moon
 } from 'lucide-react';
 import { 
   BookingRecord, 
@@ -39,6 +42,7 @@ import { technicianService } from '../services/technicianService';
 import { bookingService } from '../services/bookingService';
 import { authService, ConfirmationResult } from '../services/authService';
 import { supabase, isSupabaseConfigured, isDemoModeAllowed } from '../services/supabase';
+import { useTheme } from '../context/ThemeContext';
 
 interface TechnicianPortalProps {
   onBackToHome?: () => void;
@@ -57,6 +61,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   onBackToHome,
   initialTab 
 }) => {
+  const { theme, setTheme } = useTheme();
   // Current logged in technician
   const [currentTech, setCurrentTech] = useState<TechnicianRecord | null>(() => {
     return technicianService.getCurrentTechnician();
@@ -2352,6 +2357,51 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               );
             })
           )}
+        </div>
+        {/* SETTINGS SECTION: APPEARANCE */}
+        <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] overflow-hidden">
+          <div className="p-5 border-b border-[#1D1D1F]/10">
+            <h2 className="text-lg font-semibold text-[#2E2E2E] tracking-tight">Settings</h2>
+            <p className="text-xs text-[#1D1D1F]/60 mt-0.5">
+              Manage your account preferences.
+            </p>
+          </div>
+          <div className="p-5 space-y-4">
+            <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#2E2E2E]">
+              Appearance
+            </h3>
+            <div className="inline-flex items-center gap-1 rounded-xl border border-[#1D1D1F]/15 bg-[#F5F5F7]">
+              {[
+                { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
+                { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
+                { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
+              ].map((option) => {
+                const active = theme === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => setTheme(option.id)}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                      active
+                        ? 'bg-[#1D1D1F] text-white shadow-sm'
+                        : 'text-[#1D1D1F]/50 hover:text-[#2E2E2E] hover:bg-[#F5F5F7]/50'
+                    }`}
+                  >
+                    {option.icon}
+                    <span>{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[11px] text-[#1D1D1F]/50">
+              {theme === 'system'
+                ? 'Follows your device preference.'
+                : theme === 'dark'
+                ? 'Dark theme is active.'
+                : 'Light theme is active.'}
+            </p>
+          </div>
         </div>
 
       </main>

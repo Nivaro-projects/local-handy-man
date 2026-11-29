@@ -19,6 +19,7 @@ import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
 import { BookingFormData, ServiceCategory } from './types';
 import { authService } from './services/authService';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
+import { ThemeProvider } from './context/ThemeContext';
 
 // Lazy-load heavy components for better initial load performance
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
@@ -406,9 +407,11 @@ export const AppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <ErrorBoundary>
-      <AppContent />
-    </ErrorBoundary>
+    <ThemeProvider>
+      <ErrorBoundary>
+        <AppContent />
+      </ErrorBoundary>
+    </ThemeProvider>
   );
 };
 

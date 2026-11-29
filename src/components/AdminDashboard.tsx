@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import {
   Phone,
   MapPin,
@@ -34,6 +35,9 @@ import {
   Download,
   Plus,
   Bell,
+  Sun,
+  Monitor,
+  Moon,
 } from 'lucide-react';
 import {
   BookingRecord,
@@ -140,6 +144,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [profilePhone, setProfilePhone] = useState<string>('');
   const [profileEmail, setProfileEmail] = useState<string>(adminUser?.email || '');
   const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false);
+  const { theme, setTheme } = useTheme();
   useEffect(() => {
     if (adminUser) {
       setProfileName(adminUser.displayName || '');
@@ -2450,6 +2455,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   type="button"
                   disabled={isSavingProfile}
                   onClick={async () => {
+                    if (!profileName.trim()) {
                       setNotification('Username must not be empty.');
                       setTimeout(() => setNotification(null), 3000);
                       return;
@@ -2833,6 +2839,52 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     <span>Add Trade</span>
                   </button>
                 </div>
+              </div>
+            </section>
+          )}
+
+          {adminTab === 'settings' && (
+            <section className="bg-white rounded-[24px] border border-black/[0.05] shadow-[0_4px_24px_rgba(0,0,0,0.03)] overflow-hidden mt-5">
+              <div className="p-5 border-b border-black/[0.06]">
+                <h2 className="text-[15px] font-semibold tracking-[-0.01em] text-[#1D1D1F]">
+                  Appearance
+                </h2>
+                <p className="text-xs text-[#86868B] mt-0.5">
+                  Choose your app theme preference.
+                </p>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.06] bg-[#F5F5F7]">
+                  {[
+                    { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
+                    { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
+                    { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
+                  ].map((option) => {
+                    const active = theme === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setTheme(option.id)}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                          active
+                            ? 'bg-[#1C1C1E] text-white shadow-sm'
+                            : 'text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7]/50'
+                        }`}
+                      >
+                        {option.icon}
+                        <span>{option.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-[#86868B]">
+                  {theme === 'system'
+                    ? 'Follows your device preference.'
+                    : theme === 'dark'
+                    ? 'Dark theme is active.'
+                    : 'Light theme is active.'}
+                </p>
               </div>
             </section>
           )}

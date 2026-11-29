@@ -19,6 +19,23 @@
   --color-orange: #FF9500;
 }
 
+html.dark {
+  /* Apple HIG Dark Mode Tokens */
+  --color-canvas: #000000;
+  --color-surface: #0A0A0A;
+  --color-ink: #FFFFFF;
+  --color-ink-secondary: #AEAEB2;
+  --color-ink-tertiary: #6E6E73;
+  --color-cta: #0A84FF;
+  --color-cta-hover: #2396FF;
+  --color-cta-active: #006EE8;
+  --color-link: #3A8DFF;
+  --color-hairline: #3A3A3C;
+  --color-green: #30D158;
+  --color-red: #FF453A;
+  --color-orange: #FF9F0A;
+}
+
 @layer base {
   html, body {
     overflow-x: hidden;
@@ -27,13 +44,14 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #F5F5F7;
-    color: #1D1D1F;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     font-feature-settings: "kern" 1, "liga" 1;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, .font-display {
@@ -72,6 +90,16 @@
   background: #0071E3;
 }
 
+html.dark ::-webkit-scrollbar-track {
+  background: #1A1A1A;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3A3A3C;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #0A84FF;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html,
   body {
@@ -86,4 +114,93 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ==========================================================================
+   GLOBAL DARK MODE OVERRIDES (app-wide via html.dark)
+   Maps the Nivaro light design tokens to dark equivalents.
+   ========================================================================== */
+html.dark {
+  /* Page + surface backgrounds: light greys/creams -> deep dark */
+  .bg-\[\#F5F5F7\],
+  .bg-\[\#EFEEE9\],
+  .bg-\[\#E8E8ED\],
+  .bg-\[\#EAEAEF\],
+  .bg-\[\#DCDCE0\],
+  .bg-\[\#D6D6DC\],
+  .bg-\[\#FAF3E7\],
+  .bg-\[\#F5E6CC\],
+  .bg-white,
+  .bg-white\/45,
+  .bg-white\/50,
+  .bg-white\/60,
+  .bg-white\/65,
+  .bg-white\/70,
+  .bg-white\/80,
+  .bg-white\/90 {
+    background-color: #111114;
+  }
+
+  /* Light tinted panels that must stay one step above canvas */
+  .bg-\[\#F2F2F4\],
+  .bg-\[\#F1F1F3\] {
+    background-color: #1C1C1E;
+  }
+
+  /* Inverted (already dark) surfaces - keep them dark, lift slightly */
+  .bg-\[\#1C1C1E\],
+  .bg-\[\#1D1D1F\],
+  .bg-\[\#2E2E2E\],
+  .bg-black,
+  .bg-black\/5,
+  .bg-black\/10 {
+    background-color: #1C1C1E;
+  }
+
+  /* Primary text: near-black -> white */
+  .text-\[\#1D1D1F\],
+  .text-\[\#2E2E2E\],
+  .text-\[\#1A1A1C\] {
+    color: #FFFFFF;
+  }
+
+  /* Secondary / muted text -> readable light grey */
+  .text-\[\#86868B\],
+  .text-\[\#6E6E73\],
+  .text-\[\#6E6E6E\],
+  .text-\[\#4A4A4A\] {
+    color: #AEAEB2;
+  }
+
+  /* Hairline + dark borders -> neutral dark borders */
+  .border-\[\#D2D2D7\],
+  .border-\[\#E0CEAF\],
+  .border-\[\#E8D5B5\],
+  .border-\[\#D8CBB6\],
+  .border-\[\#1D1D1F\]\/20,
+  .border-\[\#1D1D1F\]\/15,
+  .border-\[\#1D1D1F\]\/10,
+  .border-white\/80,
+  .border-white\/20 {
+    border-color: #3A3A3C;
+  }
+
+  /* Status accents: keep them vivid but tuned for dark surfaces */
+  .text-\[\#FF3B30\] { color: #FF6961; }
+  .text-\[\#FF9500\] { color: #FFB340; }
+  .text-\[\#34C759\] { color: #30D94A; }
+  .text-\[\#0071E3\],
+  .text-\[\#0066CC\] { color: #409CFF; }
+
+  /* Glassy / image backings stay dark */
+  .bg-black\/5,
+  .bg-black\/10 {
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+}
+
+/* Transparent page backdrops used on the public site */
+html.dark body {
+  background-color: #000000;
+  color: #FFFFFF;
 }

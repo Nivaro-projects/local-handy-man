@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTheme } from '../context/ThemeContext';
 import { 
   Wrench, 
   Phone, 
@@ -22,7 +23,10 @@ import {
   Eye,
   EyeOff,
   KeyRound,
-  Loader2
+  Loader2,
+  Sun,
+  Monitor,
+  Moon,
 } from 'lucide-react';
 import { 
   BookingRecord, 
@@ -48,11 +52,12 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   onBackToHome,
   onOpenBooking,
 }) => {
+  const { theme, setTheme } = useTheme();
   const [customer, setCustomer] = useState<CustomerProfile | null>(() => {
     return customerService.getCurrentCustomer();
   });
 
-  const [activeTab, setActiveTab] = useState<'bookings' | 'payments' | 'invoices' | 'support'>('bookings');
+  const [activeTab, setActiveTab] = useState<'bookings' | 'payments' | 'invoices' | 'support' | 'settings'>('bookings');
   const [customerBookings, setCustomerBookings] = useState<BookingRecord[]>([]);
   const [customerTickets, setCustomerTickets] = useState<SupportTicket[]>([]);
   const [isLoadingTickets, setIsLoadingTickets] = useState<boolean>(false);
@@ -710,6 +715,17 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             >
               Report a Problem ({customerTickets.length})
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('settings')}
+              className={`flex-1 md:flex-initial px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                activeTab === 'settings'
+                  ? 'bg-[#1D1D1F] text-white shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
+                  : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
+              }`}
+            >
+              Settings
+            </button>
           </div>
         </div>
 
@@ -1184,6 +1200,62 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               )}
             </div>
 
+          </div>
+        )}
+
+        {/* TAB: SETTINGS */}
+        {activeTab === 'settings' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-[#2E2E2E] tracking-tight">
+                Settings
+              </h2>
+            </div>
+
+            {/* Appearance */}
+            <div className="bg-[#1D1D1F] rounded-[24px] border border-[#1D1D1F]/15 shadow-[0_2px_10px_rgba(0,0,0,0.03)] overflow-hidden">
+              <div className="p-5 border-b border-[#1D1D1F]/10">
+                <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-[#2E2E2E]">
+                  Appearance
+                </h3>
+                <p className="text-xs text-[#1D1D1F]/60 mt-0.5">
+                  Choose your app theme preference.
+                </p>
+              </div>
+              <div className="p-5 space-y-4">
+                <div className="inline-flex items-center gap-1 rounded-xl border border-[#1D1D1F]/15 bg-[#F5F5F7]">
+                  {[
+                    { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
+                    { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
+                    { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
+                  ].map((option) => {
+                    const active = theme === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        onClick={() => setTheme(option.id)}
+                        className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                          active
+                            ? 'bg-[#1D1D1F] text-white shadow-sm'
+                            : 'text-[#1D1D1F]/50 hover:text-[#2E2E2E] hover:bg-[#F5F5F7]/50'
+                        }`}
+                      >
+                        {option.icon}
+                        <span>{option.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <p className="text-[11px] text-[#1D1D1F]/50">
+                  {theme === 'system'
+                    ? 'Follows your device preference.'
+                    : theme === 'dark'
+                    ? 'Dark theme is active.'
+                    : 'Light theme is active.'}
+                </p>
+              </div>
+            </div>
           </div>
         )}
 
