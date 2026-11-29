@@ -26,8 +26,16 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #FFFFFF;
-    color: #4A4A4A;
+    background-color: #F5F5F7;
+    color: #1D1D1F;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    letter-spacing: -0.03em;
+    font-weight: 700;
   }
 
   /* Dual-tone focus ring: navy reads on white, gold halo reads on dark surfaces */
