@@ -2,21 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  /* Official Nivaro 60-30-10 Brand Palette Tokens */
-  --color-navy: #0071E3;            /* 60% Dominant Background */
-  --color-navy-deep: #101E3E;
-  --color-navy-raised: #22376B;
-  --color-navy-border: #33486F;
-  --color-navy-muted: #C9D3E8;
-  --color-navy-text: #F7F5F0;
-  --color-rose: #EDA6A3;            /* 30% Secondary Surfaces */
-  --color-rose-light: #F6C9C6;
-  --color-rose-muted: #2C3E66;
-  --color-gold: #0071E3;            /* 10% Accent */
-  --color-gold-hover: #E3A62D;
-  --color-gold-active: #C98F1D;
-}
+:root {\n  /* Apple HIG Color Tokens */\n  --color-canvas: #F5F5F7;\n  --color-surface: #FFFFFF;\n  --color-ink: #1D1D1F;\n  --color-ink-secondary: #86868B;\n  --color-ink-tertiary: #6E6E73;\n  --color-cta: #0071E3;\n  --color-cta-hover: #0077ED;\n  --color-cta-active: #0068D1;\n  --color-link: #0066CC;\n  --color-hairline: #D2D2D7;\n  --color-green: #34C759;\n  --color-red: #FF3B30;\n  --color-orange: #FF9500;\n}
 
 @layer base {
   html, body {
@@ -80,6 +66,7 @@
     scroll-behavior: auto !important;
   }
 }
+
 
 
 
