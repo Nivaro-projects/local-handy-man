@@ -57,11 +57,13 @@ import {
 } from '../types';
 import { bookingService } from '../services/bookingService';
 import { customerService } from '../services/customerService';
+import { isSupabaseConfigured } from '../services/supabase';
 
 interface BookingSectionProps {
   formData: BookingFormData;
   setFormData: React.Dispatch<React.SetStateAction<BookingFormData>>;
   onOpenPrivacyPolicy?: () => void;
+  hideHeader?: boolean;
 }
 
 const NEIGHBORHOODS: Neighborhood[] = [
@@ -186,6 +188,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   formData, 
   setFormData,
   onOpenPrivacyPolicy,
+  hideHeader = false,
 }) => {
   const [errors, setErrors] = useState<BookingFormErrors>({});
   const [consentAgreed, setConsentAgreed] = useState<boolean>(false);
@@ -443,7 +446,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setSubmissionError(null);
+
+    if (!isSupabaseConfigured()) {
+      setSubmissionError(
+        'Online booking is temporarily unavailable because the booking service is not configured. Please try again later.'
+      );
+      return;
+    }
 
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
@@ -634,6 +645,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header */}
+        {!hideHeader && (
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8 pb-6 border-b border-black/[0.06]">
           <div className="max-w-2xl">
             <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#86868B] mb-2">
@@ -659,6 +671,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             <p className="mt-1">Daily, 8:00 AM &ndash; 7:30 PM</p>
           </div>
         </div>
+        )}
 
         {/* Form or Confirmation Card */}
         <div className="bg-white border border-black/[0.06] p-5 sm:p-8">

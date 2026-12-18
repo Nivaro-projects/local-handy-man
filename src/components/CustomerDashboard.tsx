@@ -256,7 +256,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     if (onOpenBooking) {
       onOpenBooking();
     } else {
-      window.history.pushState({}, '', '/#booking');
+      window.history.pushState({}, '', '/book');
       window.dispatchEvent(new PopStateEvent('popstate'));
       const el = document.getElementById('booking');
       if (el) el.scrollIntoView({ behavior: 'smooth' });

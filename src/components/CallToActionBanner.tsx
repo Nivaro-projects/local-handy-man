@@ -63,7 +63,7 @@ export const CallToActionBanner: React.FC = () => {
             </a>
 
             <a
-              href="#booking"
+              href="/book"
               style={{ backgroundColor: '#4A251D', color: '#FFFFFF' }}
               className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-base hover:bg-[#86868B] transition-all shadow-hover min-h-[44px]"
             >

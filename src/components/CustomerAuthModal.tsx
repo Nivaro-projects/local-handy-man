@@ -229,7 +229,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   };
 
   return (
-    <div className="auth-screen fixed inset-0 bg-black/60  z-50 flex items-center justify-center p-4">
+    <div className="auth-screen fixed inset-0 bg-black/60  z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="bg-[#FFFFFF] rounded-2xl border border-[#E0CEAF] max-w-md w-full p-6 sm:p-8 space-y-5  animate-in fade-in zoom-in-95">
         
         {/* Header */}

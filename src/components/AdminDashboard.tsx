@@ -1022,7 +1022,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         </div>
 
         {showForgotModal && (
-          <div className="fixed inset-0 bg-black/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+          <div className="fixed inset-0 bg-black/35 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
             <div className="bg-white rounded-[24px] border border-black/[0.06] max-w-md w-full p-6 sm:p-8 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.14)]">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
@@ -2778,7 +2778,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           )}
 
           {showCommissionModal && (
-            <div className="fixed inset-0 bg-black/35 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+            <div className="fixed inset-0 bg-black/35 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
               <div className="bg-white rounded-[24px] border border-black/[0.06] max-w-md w-full p-6 sm:p-8 space-y-5 shadow-[0_24px_70px_rgba(0,0,0,0.14)]">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-3">

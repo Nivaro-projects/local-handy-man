@@ -2409,7 +2409,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
       {/* VIEW DETAILS MODAL */}
       {selectedJobDetails && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-lg animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
             
             <div className="flex items-start justify-between border-b border-[#1D1D1F]/20 pb-3">
@@ -2506,7 +2506,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
       {/* COMPLETE JOB MODAL (WITH FINAL BILL AMOUNT) */}
       {completingJob && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 max-w-md w-full p-6 sm:p-8 space-y-4 shadow-lg animate-in fade-in zoom-in-95">
             
             <div className="flex items-center gap-3">
@@ -2578,7 +2578,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
       {/* UNABLE TO ATTEND MODAL */}
       {rejectingBookingId && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 max-w-md w-full p-6 sm:p-8 space-y-4 shadow-lg animate-in fade-in zoom-in-95">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#FF3B30]/5 text-[#FF3B30] border border-[#FF3B30]/20 flex items-center justify-center shrink-0">

@@ -66,7 +66,7 @@ export const HowItWorks: React.FC = () => {
             </p>
             <Tilt3D maxTilt={12} className="inline-block">
               <a
-                href="#booking"
+                href="/book"
                 className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-black text-white text-sm font-semibold min-h-[44px]"
               >
                 <span>Start a Booking</span>

@@ -357,7 +357,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               </div>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
                 <a
-                  href="/#booking"
+                  href="/book"
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-[#0077ED] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
                 >
                   Book a Service

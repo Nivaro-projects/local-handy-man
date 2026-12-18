@@ -28,6 +28,7 @@ const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m =
 const TechnicianPortal = lazy(() => import('./components/TechnicianPortal').then(m => ({ default: m.TechnicianPortal })));
 const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
 const ServicesCatalogPage = lazy(() => import('./pages/ServicesCatalogPage').then(m => ({ default: m.ServicesCatalogPage })));
+const BookPage = lazy(() => import('./pages/BookPage').then(m => ({ default: m.BookPage })));
 const AcceptInvitePage = lazy(() => import('./pages/AcceptInvitePage').then(m => ({ default: m.AcceptInvitePage })));
 
 const HOME_SEO: SeoInput = {
@@ -43,6 +44,30 @@ const PRIVATE_SEO: SeoInput = {
   title: 'Nivaro | Account Access',
   path: '/',
   noindex: true,
+};
+
+const NOT_FOUND_SEO: SeoInput = {
+  title: '404 – Page Not Found | Nivaro',
+  description: 'The requested page could not be found on Nivaro.',
+  path: '/404',
+  noindex: true,
+};
+
+const getSafeReturnPath = (): string | null => {
+  if (typeof window === 'undefined') return null;
+  const params = new URLSearchParams(window.location.search);
+  const next = params.get('next') || params.get('redirect') || '';
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.includes('\\')) return null;
+  try {
+    const parsed = new URL(next, window.location.origin);
+    if (parsed.origin !== window.location.origin) return null;
+    if (parsed.pathname !== '/book' && parsed.pathname !== '/book/' && parsed.pathname !== '/customer') {
+      return null;
+    }
+    return `${parsed.pathname}${parsed.search}`;
+  } catch {
+    return null;
+  }
 };
 
 export const AppContent: React.FC = () => {
@@ -68,7 +93,7 @@ export const AppContent: React.FC = () => {
     }
     return 'login';
   });
-  const [, setFormData] = useState<BookingFormData>({
+  const [formData, setFormData] = useState<BookingFormData>({
     fullName: '',
     phoneNumber: '',
     serviceCategory: '',
@@ -153,6 +178,9 @@ export const AppContent: React.FC = () => {
   // Determine if on the public services catalog route
   const isServices = currentPath === '/services' || currentPath === '/services/';
 
+  // Determine if on the dedicated booking route
+  const isBook = currentPath === '/book' || currentPath === '/book/' || currentPath.startsWith('/book/');
+
   // Determine if on accept-invite route
   const isAcceptInvite = currentPath === '/accept-invite' || currentPath === '/accept-invite/';
 
@@ -172,12 +200,27 @@ export const AppContent: React.FC = () => {
     isTechnician ||
     isCustomer ||
     isLogin ||
+    isBook ||
     currentPath === '/' || 
     currentPath === '' || 
     currentPath.endsWith('index.html');
 
-  // /services owns its own metadata; private shells get noindex.
-  useSeo(isServices ? null : isAdmin || isTechnician || isCustomer || isLogin || !isHome ? PRIVATE_SEO : HOME_SEO);
+  // /services and /book own their own metadata; private shells and 404 get route-specific titles + noindex.
+  const routeSeo: SeoInput | null =
+    isServices || isBook
+      ? null
+      : isAdmin
+      ? { ...PRIVATE_SEO, title: 'Admin Console | Nivaro', path: '/admin' }
+      : isTechnician
+      ? { ...PRIVATE_SEO, title: 'Technician Portal | Nivaro', path: '/technician' }
+      : isCustomer
+      ? { ...PRIVATE_SEO, title: 'My Account | Nivaro', path: '/customer' }
+      : isLogin
+      ? { ...PRIVATE_SEO, title: 'Sign In | Nivaro', path: '/login' }
+      : !isHome
+      ? NOT_FOUND_SEO
+      : HOME_SEO;
+  useSeo(routeSeo);
 
   const handleGoHome = () => {
     window.history.pushState({}, '', '/');
@@ -240,15 +283,20 @@ export const AppContent: React.FC = () => {
     }));
   };
 
+  const handleGoToBooking = (category?: ServiceCategory, problemDescription?: string) => {
+    const params = new URLSearchParams();
+    if (category) params.set('category', category);
+    if (problemDescription) params.set('problem', problemDescription);
+    const url = `/book${params.toString() ? `?${params.toString()}` : ''}`;
+    window.history.pushState({}, '', url);
+    setCurrentPath('/book');
+    setCurrentHash('');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleSelectServiceFromCatalog = (category: ServiceCategory, problemDescription?: string) => {
     handleSelectService(category, problemDescription);
-    window.history.pushState({}, '', '/#booking');
-    setCurrentPath('/');
-    setCurrentHash('#booking');
-    setTimeout(() => {
-      const el = document.getElementById('booking');
-      if (el) el.scrollIntoView({ behavior: 'smooth' });
-    }, 100);
+    handleGoToBooking(category, problemDescription);
   };
 
   if (isAdmin) {
@@ -280,11 +328,7 @@ export const AppContent: React.FC = () => {
           }}
           onOpenBooking={() => {
             setShowCustomerDashboard(false);
-            handleGoHome();
-            setTimeout(() => {
-              const el = document.getElementById('booking');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }, 100);
+            handleGoToBooking();
           }}
         />
       </Suspense>
@@ -297,19 +341,19 @@ export const AppContent: React.FC = () => {
         initialMode={customerAuthMode}
         onBackToHome={handleGoHome}
         onLoginSuccess={() => {
+          const next = getSafeReturnPath();
+          if (next) {
+            window.history.pushState({}, '', next);
+            setCurrentPath(new URL(next, window.location.origin).pathname);
+            setCurrentHash('');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
           window.history.pushState({}, '', '/customer');
           setCurrentPath('/customer');
           setShowCustomerDashboard(true);
         }}
-        onBookService={() => {
-          window.history.pushState({}, '', '/#booking');
-          setCurrentPath('/');
-          setCurrentHash('#booking');
-          setTimeout(() => {
-            const el = document.getElementById('booking');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }, 100);
-        }}
+        onBookService={() => handleGoToBooking()}
       />
     );
   }
@@ -319,6 +363,29 @@ export const AppContent: React.FC = () => {
       <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
         <AcceptInvitePage onBackToHome={handleGoHome} />
       </Suspense>
+    );
+  }
+
+  if (isBook) {
+    return (
+      <>
+        <Suspense fallback={<PageSkeleton variant="home" />}>
+          <BookPage
+            formData={formData}
+            setFormData={setFormData}
+            onOpenCustomerAuth={handleOpenCustomerLogin}
+            onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+            onOpenPolicy={setActivePolicyTab}
+          />
+        </Suspense>
+        <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
+        <LegalPolicyModal
+          isOpen={activePolicyTab !== null}
+          activeTab={activePolicyTab || 'privacy'}
+          onTabChange={setActivePolicyTab}
+          onClose={() => setActivePolicyTab(null)}
+        />
+      </>
     );
   }
 

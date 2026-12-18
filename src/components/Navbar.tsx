@@ -146,7 +146,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             )}
 
             <a
-              href="/#booking"
+              href="/book"
               className="inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-semibold text-white bg-cta hover:bg-cta-hover active:bg-cta-active rounded-full transition-colors shadow-subtle min-h-[40px] whitespace-nowrap"
             >
               Book a Service
@@ -156,7 +156,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Mobile Hamburger Toggle */}
           <div className="flex lg:hidden items-center gap-2">
             <a
-              href="/#booking"
+              href="/book"
               className="inline-flex items-center justify-center px-3.5 py-2 text-xs font-semibold text-white bg-cta hover:bg-cta-hover rounded-full transition-colors min-h-[40px]"
             >
               Book
@@ -247,7 +247,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               )}
 
               <a
-                href="/#booking"
+                href="/book"
                 onClick={handleLinkClick}
                 className="w-full flex items-center justify-center px-4 py-3 rounded-xl text-sm font-semibold text-white bg-cta hover:bg-cta-hover transition-colors min-h-[44px]"
               >

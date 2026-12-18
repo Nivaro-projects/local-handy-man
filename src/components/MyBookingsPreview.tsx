@@ -202,7 +202,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                     </button>
 
                     <a
-                      href="#booking"
+                      href="/book"
                       className="text-xs font-semibold text-ink underline decoration-cta decoration-2 underline-offset-2 hover:text-link"
                     >
                       + Book another repair
@@ -219,7 +219,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                     You haven&apos;t submitted any service requests yet. Book electrical or plumbing repair for your home below.
                   </p>
                   <a
-                    href="#booking"
+                    href="/book"
                     className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px]"
                   >
                     <span>Book a Service</span>
@@ -245,7 +245,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                   <span>Sign In</span>
                 </button>
                 <a
-                  href="#booking"
+                  href="/book"
                   className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-2.5 rounded-lg bg-white text-[#1D1D1F] border border-black/[0.12] font-semibold text-sm hover:bg-[#F5F5F7] hover:border-[#D2D2D7]/40 transition-colors min-h-[44px]"
                 >
                   Book New Service

@@ -107,7 +107,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
               </li>
               <li>
-                <a href="/#booking" className="text-link hover:underline transition-colors py-1 inline-block font-semibold">
+                <a href="/book" className="text-link hover:underline transition-colors py-1 inline-block font-semibold">
                   Book a Service &rarr;
                 </a>
               </li>
