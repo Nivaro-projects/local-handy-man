@@ -139,7 +139,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 <button
                   type="button"
                   onClick={onOpenCustomerDashboard}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:text-[#1D1D1F]/80 underline cursor-pointer transition-colors"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink underline decoration-cta decoration-2 underline-offset-2 hover:text-link cursor-pointer transition-colors"
                 >
                   <span>Open Full Dashboard</span>
                   <span>&rarr;</span>
@@ -196,14 +196,14 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                     <button
                       type="button"
                       onClick={onOpenCustomerDashboard}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#1D1D1F] hover:bg-[#1D1D1F]-raised text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] cursor-pointer"
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-ink hover:opacity-90 text-surface font-semibold text-xs sm:text-sm shadow-sm transition-colors min-h-[40px] cursor-pointer"
                     >
                       <span>Manage All Bookings</span>
                     </button>
 
                     <a
                       href="#booking"
-                      className="text-xs font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:text-[#1D1D1F]/80"
+                      className="text-xs font-semibold text-ink underline decoration-cta decoration-2 underline-offset-2 hover:text-link"
                     >
                       + Book another repair
                     </a>

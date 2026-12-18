@@ -34,8 +34,8 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F5F5F7]-surface flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white rounded-2xl border border-[#34C759]/20 shadow-hover p-8 text-center">
+        <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
+          <div className="max-w-md w-full bg-surface-elevated rounded-2xl border border-hairline shadow-hover p-8 text-center">
             
             {/* Official Nivaro Wordmark on Dark Backing */}
             <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-sm flex items-center justify-center mx-auto mb-5 w-fit">
@@ -73,7 +73,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#34C759]/10 hover:bg-sage/10 text-[#1D1D1F] border border-[#34C759]/20 font-semibold text-sm transition-all cursor-pointer min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-status-success/10 hover:bg-status-success/20 text-ink border border-status-success/25 font-semibold text-sm transition-all cursor-pointer min-h-[44px]"
               >
                 <Home className="w-4 h-4 text-[#34C759]" aria-hidden="true" />
                 <span>Back to Homepage</span>

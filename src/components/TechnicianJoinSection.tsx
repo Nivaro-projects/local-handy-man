@@ -96,7 +96,7 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
               Need assistance joining? Call the coordinator desk at{' '}
               <a
                 href="tel:"
-                className="font-semibold text-[#1D1D1F] hover:text-[#1D1D1F]/80 underline decoration-gold decoration-2 underline-offset-2"
+                className="font-semibold text-[#1D1D1F] hover:text-[#1D1D1F]/80 underline decoration-cta decoration-2 underline-offset-2"
               >
                 
               </a>

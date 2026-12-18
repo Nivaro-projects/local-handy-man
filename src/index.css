@@ -3,37 +3,55 @@
 @tailwind utilities;
 
 :root {
-  /* Apple HIG Color Tokens */
+  /* Apple HIG Color Tokens (Light) */
   --color-canvas: #F5F5F7;
   --color-surface: #FFFFFF;
+  --color-surface-elevated: #FFFFFF;
+  --color-surface-subtle: #F2F2F4;
   --color-ink: #1D1D1F;
-  --color-ink-secondary: #86868B;
+  --color-ink-secondary: #6E6E73;
   --color-ink-tertiary: #6E6E73;
+  --color-ink-muted: #86868B;
   --color-cta: #0071E3;
   --color-cta-hover: #0077ED;
   --color-cta-active: #0068D1;
   --color-link: #0066CC;
   --color-hairline: #D2D2D7;
   --color-green: #34C759;
+  --color-green-text: #1F7A36;
   --color-red: #FF3B30;
+  --color-red-text: #C81E1E;
   --color-orange: #FF9500;
+  --color-orange-text: #A64B00;
+
+  /* Motion Tokens */
+  --duration-fast: 150ms;
+  --duration-normal: 200ms;
+  --duration-slow: 300ms;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html.dark {
   /* Apple HIG Dark Mode Tokens */
   --color-canvas: #000000;
   --color-surface: #0A0A0A;
+  --color-surface-elevated: #1C1C1E;
+  --color-surface-subtle: #111114;
   --color-ink: #FFFFFF;
   --color-ink-secondary: #AEAEB2;
-  --color-ink-tertiary: #6E6E73;
+  --color-ink-tertiary: #AEAEB2;
+  --color-ink-muted: #8E8E93;
   --color-cta: #0A84FF;
   --color-cta-hover: #2396FF;
   --color-cta-active: #006EE8;
-  --color-link: #3A8DFF;
+  --color-link: #409CFF;
   --color-hairline: #3A3A3C;
   --color-green: #30D158;
+  --color-green-text: #30D94A;
   --color-red: #FF453A;
+  --color-red-text: #FF6961;
   --color-orange: #FF9F0A;
+  --color-orange-text: #FFB340;
 }
 
 @layer base {
@@ -63,15 +81,15 @@ html.dark {
     font-weight: 600;
   }
 
-  /* Dual-tone focus ring: Apple system blue on white surfaces */
+  /* High-contrast dual-layer focus ring visible on all surfaces including CTA buttons */
   a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 2px solid #0071E3;
+    outline: 2px solid var(--color-cta);
     outline-offset: 2px;
-    box-shadow: 0 0 0 4px #0071E3;
+    box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-cta);
   }
 }
 

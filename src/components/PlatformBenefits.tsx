@@ -66,7 +66,7 @@ export const PlatformBenefits: React.FC = () => {
             </dl>
             <a
               href="#booking"
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-4 hover:decoration-[#0066CC] transition-colors"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-4 hover:decoration-[#0066CC] transition-colors"
             >
               Book a service for your home
               <span aria-hidden="true">&rarr;</span>
@@ -90,7 +90,7 @@ export const PlatformBenefits: React.FC = () => {
             </dl>
             <a
               href="/technician"
-              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-4 hover:decoration-[#0066CC] transition-colors"
+              className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-4 hover:decoration-[#0066CC] transition-colors"
             >
               Technician portal and onboarding
               <span aria-hidden="true">&rarr;</span>

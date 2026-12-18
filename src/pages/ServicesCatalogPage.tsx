@@ -277,7 +277,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                   Just outside these areas? Call{' '}
                   <a
                     href={`tel:${SITE.phone}`}
-                    className="font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
+                    className="font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
                   >
                     {SITE.phoneDisplay}
                   </a>{' '}
@@ -330,14 +330,14 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               Still unsure which service you need? Call{' '}
               <a
                 href={`tel:${SITE.phone}`}
-                className="font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
+                className="font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
               >
                 {SITE.phoneDisplay}
               </a>{' '}
               or email{' '}
               <a
                 href={`mailto:${SITE.email}`}
-                className="font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
+                className="font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
               >
                 {SITE.email}
               </a>

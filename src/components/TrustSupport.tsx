@@ -64,7 +64,7 @@ export const TrustSupport: React.FC = () => {
               </a>
               <a
                 href="mailto:contact@nivaro.in"
-                className="mt-1 inline-block text-sm font-semibold text-[#86868B] underline decoration-gold decoration-2 underline-offset-4 hover:text-[#1D1D1F] transition-colors"
+                className="mt-1 inline-block text-sm font-semibold text-[#86868B] underline decoration-cta decoration-2 underline-offset-4 hover:text-[#1D1D1F] transition-colors"
               >
                 contact@nivaro.in
               </a>
