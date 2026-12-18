@@ -229,7 +229,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60  z-50 flex items-center justify-center p-4">
+    <div className="auth-screen fixed inset-0 bg-black/60  z-50 flex items-center justify-center p-4">
       <div className="bg-[#FFFFFF] rounded-2xl border border-[#E0CEAF] max-w-md w-full p-6 sm:p-8 space-y-5  animate-in fade-in zoom-in-95">
         
         {/* Header */}
@@ -310,7 +310,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Satya Sarma"
-                  className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#0071E3] focus:ring-1 focus:ring-[#0071E3]"
+                  className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#E27D60] focus:ring-1 focus:ring-[#E27D60]"
                 />
                 
 <svg className="w-4 h-4 text-[#1D1D1F] absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -329,7 +329,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   value={customerEmail}
                   onChange={(e) => setCustomerEmail(e.target.value)}
                   placeholder="e.g. satya@gmail.com"
-                  className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#0071E3] focus:ring-1 focus:ring-[#0071E3]"
+                  className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#E27D60] focus:ring-1 focus:ring-[#E27D60]"
                 />
                 <svg className="w-4 h-4 text-[#1D1D1F] absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -341,7 +341,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-1">
                 10-Digit Mobile Number *
               </label>
-              <div className="flex rounded-lg border border-[#E0CEAF] bg-[#F5F5F7] focus-within:bg-[#FFFFFF] focus-within:border-[#0071E3] focus-within:ring-1 focus-within:ring-[#0071E3] transition-colors overflow-hidden">
+              <div className="flex rounded-lg border border-[#E0CEAF] bg-[#F5F5F7] focus-within:bg-[#FFFFFF] focus-within:border-[#E27D60] focus-within:ring-1 focus-within:ring-[#E27D60] transition-colors overflow-hidden">
                 <div className="flex items-center gap-1.5 px-3 py-2.5 bg-[#F5F5F7] border-r border-[#E0CEAF] text-xs font-semibold text-[#2E2E2E] select-none shrink-0">
                   
 <svg className="w-3.5 h-3.5 text-[#2E2E2E]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
@@ -455,7 +455,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                 maxLength={6}
                 required
                 disabled={isLoading}
-                className="w-full text-center tracking-[0.5em] text-2xl font-semibold px-4 py-3 rounded-lg border-2 border-[#E0CEAF] text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#0071E3] disabled:opacity-60"
+                className="w-full text-center tracking-[0.5em] text-2xl font-semibold px-4 py-3 rounded-lg border-2 border-[#E0CEAF] text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#E27D60] disabled:opacity-60"
               />
             </div>
 
@@ -528,7 +528,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   placeholder="e.g. customer@example.com"
                   required
                   autoFocus
-                  className="w-full px-4 py-2.5 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#0071E3] focus:ring-1 focus:ring-[#0071E3]"
+                  className="w-full px-4 py-2.5 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#E27D60] focus:ring-1 focus:ring-[#E27D60]"
                 />
               </div>
             )}

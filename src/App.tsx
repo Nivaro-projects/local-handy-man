@@ -5,7 +5,6 @@ import { Services } from './components/Services';
 import { HowItWorks } from './components/HowItWorks';
 import { PlatformBenefits } from './components/PlatformBenefits';
 import { MyBookingsPreview } from './components/MyBookingsPreview';
-import { BookingSection } from './components/BookingSection';
 import { TrustSupport } from './components/TrustSupport';
 import { TechnicianJoinSection } from './components/TechnicianJoinSection';
 import { Footer } from './components/Footer';
@@ -16,10 +15,13 @@ import { LegalPolicyModal, LegalPolicyTab } from './components/LegalPolicyModal'
 import { CookieBanner } from './components/CookieBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
-import { BookingFormData, ServiceCategory } from './types';
+import { BookingFormData, Neighborhood, ServiceCategory } from './types';
 import { authService } from './services/authService';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 import { ThemeProvider } from './context/ThemeContext';
+import { PageSkeleton } from './components/ui/Skeleton';
+import { OfflineBanner } from './components/ui/OfflineState';
+import { useNetworkStatus } from './hooks/useNetworkStatus';
 
 // Lazy-load heavy components for better initial load performance
 const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
@@ -46,7 +48,14 @@ const PRIVATE_SEO: SeoInput = {
 export const AppContent: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname);
   const [currentHash, setCurrentHash] = useState<string>(window.location.hash);
+  const { isOffline, isRetrying, errorMessage: offlineMessage, retry: retryNetwork } = useNetworkStatus();
   const [customerAuthOpen, setCustomerAuthOpen] = useState<boolean>(false);
+  const [customerAuthMode, setCustomerAuthMode] = useState<'login' | 'signup'>(() => {
+    if (typeof window !== 'undefined' && window.location.search.includes('mode=signup')) {
+      return 'signup';
+    }
+    return 'login';
+  });
   const [showCustomerDashboard, setShowCustomerDashboard] = useState<boolean>(false);
   const [activePolicyTab, setActivePolicyTab] = useState<LegalPolicyTab | null>(null);
   const [technicianInitialTab, setTechnicianInitialTab] = useState<'login' | 'register'>(() => {
@@ -59,7 +68,7 @@ export const AppContent: React.FC = () => {
     }
     return 'login';
   });
-  const [formData, setFormData] = useState<BookingFormData>({
+  const [, setFormData] = useState<BookingFormData>({
     fullName: '',
     phoneNumber: '',
     serviceCategory: '',
@@ -76,6 +85,11 @@ export const AppContent: React.FC = () => {
     const handleLocationChange = () => {
       setCurrentPath(window.location.pathname);
       setCurrentHash(window.location.hash);
+      if (window.location.search.includes('mode=signup')) {
+        setCustomerAuthMode('signup');
+      } else if (window.location.pathname.startsWith('/login')) {
+        setCustomerAuthMode('login');
+      }
       if (window.location.search.includes('tab=register') || window.location.search.includes('register')) {
         setTechnicianInitialTab('register');
       } else if (window.location.pathname.startsWith('/technician')) {
@@ -172,10 +186,12 @@ export const AppContent: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOpenCustomerLogin = () => {
-    window.history.pushState({}, '', '/login');
+  const handleOpenCustomerLogin = (mode: 'login' | 'signup' = 'login') => {
+    const targetUrl = mode === 'signup' ? '/login?mode=signup' : '/login';
+    window.history.pushState({}, '', targetUrl);
     setCurrentPath('/login');
     setCurrentHash('');
+    setCustomerAuthMode(mode);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -188,12 +204,11 @@ export const AppContent: React.FC = () => {
   };
 
   const handleSelectService = (category: ServiceCategory, problemDescription?: string) => {
-    const defaultDesc = 
-      category === 'Electrical Repairs' 
-        ? 'Electrical problem' 
-        : category === 'Plumbing Repairs' 
-        ? 'Plumbing problem' 
-        : '';
+    if (category !== 'Electrical Repairs' && category !== 'Plumbing Repairs') {
+      return;
+    }
+    const defaultDesc =
+      category === 'Electrical Repairs' ? 'Electrical problem' : 'Plumbing problem';
 
     setFormData((prev) => {
       const targetDesc = problemDescription || defaultDesc;
@@ -205,6 +220,8 @@ export const AppContent: React.FC = () => {
         'Switch or socket is not working',
         'Water leakage problem',
         'Tap repair required',
+        'AC service or repair required',
+        'Carpentry service or repair required',
       ].includes(prev.description.trim());
 
       return {
@@ -213,6 +230,14 @@ export const AppContent: React.FC = () => {
         description: isKnownDefault ? targetDesc : prev.description,
       };
     });
+  };
+
+  const handleSelectLocation = (neighborhood?: Neighborhood | '', address?: string) => {
+    setFormData((prev) => ({
+      ...prev,
+      ...(neighborhood !== undefined ? { neighborhood } : {}),
+      ...(address ? { address } : {}),
+    }));
   };
 
   const handleSelectServiceFromCatalog = (category: ServiceCategory, problemDescription?: string) => {
@@ -228,7 +253,7 @@ export const AppContent: React.FC = () => {
 
   if (isAdmin) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
+      <Suspense fallback={<PageSkeleton variant="dashboard" />}>
         <AdminDashboard onBackToHome={handleGoHome} />
       </Suspense>
     );
@@ -236,7 +261,7 @@ export const AppContent: React.FC = () => {
 
   if (isTechnician) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
+      <Suspense fallback={<PageSkeleton variant="dashboard" />}>
         <TechnicianPortal 
           onBackToHome={handleGoHome} 
           initialTab={technicianInitialTab} 
@@ -247,7 +272,7 @@ export const AppContent: React.FC = () => {
 
   if (isCustomer || showCustomerDashboard) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
+      <Suspense fallback={<PageSkeleton variant="dashboard" />}>
         <CustomerDashboard
           onBackToHome={() => {
             setShowCustomerDashboard(false);
@@ -269,6 +294,7 @@ export const AppContent: React.FC = () => {
   if (isLogin) {
     return (
       <LoginPage
+        initialMode={customerAuthMode}
         onBackToHome={handleGoHome}
         onLoginSuccess={() => {
           window.history.pushState({}, '', '/customer');
@@ -299,7 +325,7 @@ export const AppContent: React.FC = () => {
   if (isServices) {
     return (
       <>
-        <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
+        <Suspense fallback={<PageSkeleton variant="services" />}>
           <ServicesCatalogPage
             onSelectService={handleSelectServiceFromCatalog}
             onOpenCustomerAuth={handleOpenCustomerLogin}
@@ -323,7 +349,7 @@ export const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#1D1D1F] font-sans selection:bg-[#0071E3] selection:text-[#1D1D1F] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-canvas text-ink font-sans selection:bg-cta selection:text-white overflow-x-hidden">
       {/* Skip to main content link for accessibility */}
       <a 
         href="#main-content" 
@@ -338,6 +364,16 @@ export const AppContent: React.FC = () => {
         onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
       />
 
+      {/* Offline / Retry Banner */}
+      {(isOffline || isRetrying) && (
+        <OfflineBanner
+          variant={isServices ? 'services' : isAdmin || isTechnician || isCustomer ? 'dashboard' : 'home'}
+          message={offlineMessage}
+          isRetrying={isRetrying}
+          onRetry={retryNetwork}
+        />
+      )}
+
       {/* Supabase Status Banner */}
       <SupabaseStatusBanner />
 
@@ -345,6 +381,7 @@ export const AppContent: React.FC = () => {
         {/* Section 1: Hero */}
         <Hero
           onSelectService={handleSelectService}
+          onSelectLocation={handleSelectLocation}
           onOpenTechnician={handleOpenTechnician}
         />
 
@@ -354,14 +391,7 @@ export const AppContent: React.FC = () => {
         {/* Section 3: How It Works */}
         <HowItWorks />
 
-        {/* Section 4: Booking */}
-        <BookingSection 
-          formData={formData} 
-          setFormData={setFormData} 
-          onOpenPrivacyPolicy={() => setActivePolicyTab('privacy')}
-        />
-
-        {/* Section 5: My Bookings Preview */}
+        {/* Section 4: My Bookings Preview */}
         <MyBookingsPreview
           onOpenCustomerAuth={handleOpenCustomerLogin}
           onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}

@@ -187,6 +187,12 @@ class BookingService {
     customerId?: string,
     customerDisplayId?: string
   ): Promise<BookingRecord> {
+    if (data.serviceCategory !== 'Electrical Repairs' && data.serviceCategory !== 'Plumbing Repairs') {
+      throw new Error(
+        `"${data.serviceCategory || 'Unknown'}" is not available for booking yet. Only Electrical Repairs and Plumbing Repairs are currently active.`
+      );
+    }
+
     await new Promise((resolve) => setTimeout(resolve, 600));
 
     if (this.simulateFailure) {

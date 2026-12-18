@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { PageSkeleton } from './ui/Skeleton';
 import { 
   Wrench, 
   Phone, 
@@ -54,6 +55,7 @@ const NEIGHBORHOODS: Neighborhood[] = [
   'Perala',
   'Kothapeta',
   'Srinivas Colony',
+  'Vadarevu',
 ];
 
 /* Nivaro Brand System: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Terracotta Orange #0071E3, Forest Green #34C759 (Legacy: #4A251D #E59838 #5F7D6B #FDF6E4 #EEF3EF #DCE6E1) */
@@ -883,7 +885,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   // =========================================================================
   if (isRecoveryMode) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
+      <div className="auth-screen min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 font-sans">
         <div className="w-full max-w-lg bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-sm p-6 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
             <div className="w-16 h-16 rounded-xl bg-[#F5F5F7] p-1.5 border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto">
@@ -1047,7 +1049,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   // =========================================================================
   if (!currentTech) {
     return (
-      <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans relative overflow-x-hidden">
+      <div className="auth-screen min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans relative overflow-x-hidden">
         <div className="w-full max-w-lg relative z-10">
           
           {/* Card Container */}
@@ -1068,7 +1070,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
               <div>
                 <h2 className="text-2xl font-semibold text-[#2E2E2E] mt-1">
-                  Technician Sign In
+                  {authTab === 'register' ? 'Join as Partner' : 'Technician Sign In'}
                 </h2>
                 <p className="text-xs font-medium text-[#1D1D1F] mt-0.5">
                   Chirala Electricians &amp; Plumbers Workspace
@@ -1126,8 +1128,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     onClick={() => { setLoginMethod('password'); setLoginError(null); }}
                     className={`flex-1 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                       loginMethod === 'password'
-                        ? 'bg-white text-[#2E2E2E] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
-                        : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
+                        ? 'bg-white text-[#1D1D1F] shadow-sm border border-[#D2D2D7]'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                     }`}
                   >
                     Password Sign In
@@ -1139,8 +1141,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     onClick={() => { setLoginMethod('otp'); setLoginError(null); setTechOtpStep('phone'); }}
                     className={`flex-1 py-1.5 text-xs font-semibold rounded-xl transition-all cursor-pointer ${
                       loginMethod === 'otp'
-                        ? 'bg-white text-[#2E2E2E] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
-                        : 'text-[#1D1D1F] hover:text-[#2E2E2E]'
+                        ? 'bg-white text-[#1D1D1F] shadow-sm border border-[#D2D2D7]'
+                        : 'text-[#6E6E73] hover:text-[#1D1D1F]'
                     }`}
                   >
                     Phone OTP Sign In
@@ -1769,8 +1771,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Nivaro Operations Contact */}
           <div className="p-3.5 rounded-xl bg-[#F5F5F7] border border-[#1D1D1F]/20 text-xs text-[#2E2E2E]">
             <span>Need prompt assistance? Contact Nivaro Operations directly at </span>
-            <a href="tel:" className="font-semibold text-[#2E2E2E] hover:underline">
-              
+            <a href="mailto:contact@nivaro.in" className="font-semibold text-[#2E2E2E] hover:underline">
+              contact@nivaro.in
             </a>
           </div>
 
@@ -2101,9 +2103,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
         {/* Job List Cards */}
         <div className="space-y-4">
           {isLoadingBookings ? (
-            <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 p-12 text-center space-y-3">
-              <Loader2 className="w-8 h-8 animate-spin text-[#34C759] mx-auto" />
-              <p className="text-xs font-semibold text-[#1D1D1F]">Loading assigned jobs from database...</p>
+            <div className="bg-white rounded-2xl border border-[#1D1D1F]/20 p-2">
+              <PageSkeleton variant="table" />
             </div>
           ) : filteredJobs.length === 0 ? (
             <div className="bg-white rounded-2xl border border-dashed border-[#1D1D1F]/20 p-12 text-center space-y-3">

@@ -68,7 +68,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
           <button
             type="button"
             onClick={handleAccept}
-            className="px-5 py-2.5 rounded-lg bg-[#0071E3] text-[#1D1D1F] border border-[#D2D2D7] shadow-sm font-semibold text-xs sm:text-sm hover:bg-[#0071E3]-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
+            className="px-5 py-2.5 rounded-lg bg-[#0071E3] text-white border border-[#0071E3] shadow-sm font-semibold text-xs sm:text-sm hover:bg-[#0077ED] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
           >
             Accept
           </button>

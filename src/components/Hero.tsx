@@ -1,14 +1,122 @@
-import React from 'react';
-import { ServiceCategory } from '../types';
+import React, { useState } from 'react';
+import { MapPin, LocateFixed, Search, ArrowRight } from 'lucide-react';
+import { Neighborhood, ServiceCategory } from '../types';
+import { Tilt3D } from './ui';
 
 interface HeroProps {
   onSelectService?: (category: ServiceCategory, problemDescription?: string) => void;
+  onSelectLocation?: (neighborhood?: Neighborhood | '', address?: string) => void;
   onOpenTechnician?: (tab: 'login' | 'register') => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician }) => {
-  const chooseService = (category: ServiceCategory, problemDescription: string) => {
-    onSelectService?.(category, problemDescription);
+const CHIRALA_AREAS: Neighborhood[] = [
+  'Paparajuthota',
+  'Perala',
+  'Kothapeta',
+  'Srinivas Colony',
+  'Vadarevu',
+];
+
+const SERVICE_OPTIONS: { label: string; category: ServiceCategory; description: string }[] = [
+  { label: 'Electrical Repairs', category: 'Electrical Repairs', description: 'Electrical problem' },
+  { label: 'Plumbing Repairs', category: 'Plumbing Repairs', description: 'Plumbing problem' },
+];
+
+export const Hero: React.FC<HeroProps> = ({
+  onSelectService,
+  onSelectLocation,
+}) => {
+  const [selectedArea, setSelectedArea] = useState<Neighborhood | ''>('');
+  const [selectedTrade, setSelectedTrade] = useState<ServiceCategory>('Electrical Repairs');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [detectStatus, setDetectStatus] = useState<'idle' | 'locating' | 'ready' | 'error'>('idle');
+  const [detectedLabel, setDetectedLabel] = useState('');
+  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width - 0.5;
+    const py = (e.clientY - rect.top) / rect.height - 0.5;
+    setTilt({ rx: Number((-py * 8).toFixed(2)), ry: Number((px * 8).toFixed(2)) });
+  };
+
+  const handleHeroMouseLeave = () => {
+    setTilt({ rx: 0, ry: 0 });
+  };
+
+  const QUICK_SEARCH_ITEMS: { label: string; category: ServiceCategory; description: string; active: boolean }[] = [
+    { label: 'Switches, sockets & MCB', category: 'Electrical Repairs', description: 'Switch or socket is not working', active: true },
+    { label: 'Ceiling fan not working', category: 'Electrical Repairs', description: 'Fan is not working', active: true },
+    { label: 'Electrical wiring problem', category: 'Electrical Repairs', description: 'Electrical problem', active: true },
+    { label: 'Tap repair', category: 'Plumbing Repairs', description: 'Tap repair required', active: true },
+    { label: 'Water leakage / pipe leak', category: 'Plumbing Repairs', description: 'Water leakage problem', active: true },
+    { label: 'Washbasin blockage / drainage', category: 'Plumbing Repairs', description: 'Plumbing problem', active: true },
+    { label: 'AC Repair & Services', category: 'AC Repair & Services', description: '', active: false },
+    { label: 'Carpentry Services', category: 'Carpentry Services', description: '', active: false },
+  ];
+
+  const searchMatches = searchQuery.trim()
+    ? QUICK_SEARCH_ITEMS.filter(
+        (item) =>
+          item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+          item.category.toLowerCase().includes(searchQuery.trim().toLowerCase())
+      )
+    : [];
+
+  const handleDetectLocation = () => {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setDetectStatus('error');
+      return;
+    }
+    setDetectStatus('locating');
+    let settled = false;
+    const timeoutGuard = window.setTimeout(() => {
+      if (!settled) {
+        settled = true;
+        setDetectStatus('error');
+      }
+    }, 8500);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutGuard);
+        try {
+          const { latitude, longitude } = pos.coords;
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=en&lat=${latitude}&lon=${longitude}`
+          );
+          if (!res.ok) throw new Error('Geocoding unavailable');
+          const data = (await res.json()) as { display_name?: string };
+          const addr = data.display_name || '';
+          const matchedArea = CHIRALA_AREAS.find((a) =>
+            addr.toLowerCase().includes(a.toLowerCase())
+          );
+          if (matchedArea) setSelectedArea(matchedArea);
+          setDetectedLabel(addr ? addr.split(',').slice(0, 2).join(', ') : 'Location detected');
+          setDetectStatus('ready');
+          onSelectLocation?.(matchedArea, addr || undefined);
+        } catch {
+          setDetectStatus('error');
+        }
+      },
+      () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timeoutGuard);
+        setDetectStatus('error');
+      },
+      { timeout: 8000 }
+    );
+  };
+
+  const handleStartBooking = (e: React.FormEvent) => {
+    e.preventDefault();
+    const matched = SERVICE_OPTIONS.find((s) => s.category === selectedTrade) || SERVICE_OPTIONS[0];
+    onSelectService?.(matched.category, matched.description);
+    if (selectedArea) {
+      onSelectLocation?.(selectedArea);
+    }
     const bookingSection = document.getElementById('booking');
     if (bookingSection) {
       bookingSection.scrollIntoView({ behavior: 'smooth' });
@@ -18,247 +126,225 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onOpenTechnician })
   return (
     <section
       id="home"
-      className="relative pt-20 pb-24 md:pt-28 md:pb-32 overflow-hidden bg-[#F5F5F7] text-[#1D1D1F] antialiased selection:bg-[#0071E3] selection:text-white"
-      style={{
-        fontFamily:
-          '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif',
-      }}
+      className="relative pt-12 pb-16 md:pt-16 md:pb-24 overflow-hidden bg-canvas text-ink border-b border-hairline"
     >
-      <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div
-          className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full opacity-35 blur-[120px]"
-          style={{ background: 'radial-gradient(circle, rgba(0,113,227,0.18) 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute top-1/4 -right-48 w-[640px] h-[640px] rounded-full opacity-30 blur-[140px]"
-          style={{ background: 'radial-gradient(circle, rgba(134,134,139,0.20) 0%, transparent 70%)' }}
-        />
-        <div
-          className="absolute -bottom-32 left-1/3 w-[460px] h-[460px] rounded-full opacity-25 blur-[110px]"
-          style={{ background: 'radial-gradient(circle, rgba(0,113,227,0.14) 0%, transparent 70%)' }}
-        />
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
 
-      <div className="relative max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-black/[0.06] shadow-[0_2px_10px_rgba(0,0,0,0.02)] mb-7">
-            </div>
-
-            <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-semibold tracking-[-0.035em] text-[#1D1D1F] leading-[1.05] mb-6">
-              Electricians &amp; plumbers.{' '}
-              <span className="text-[#86868B]">Right in your area.</span>
+          {/* Left: Editorial headline, copy, and floating search/booking launcher */}
+          <div className="lg:col-span-7 space-y-6">
+            <h1 className="text-4xl sm:text-5xl lg:text-[56px] font-semibold tracking-[-0.035em] text-ink leading-[1.06]">
+              Reliable Local Home Services.{' '}
+              <span className="text-ink-muted">Right at Your Doorstep.</span>
             </h1>
 
-            <p className="text-lg sm:text-xl text-[#86868B] font-normal leading-[1.55] tracking-[-0.01em] max-w-xl mb-10">
-              Book a home repair and an approved local technician will inspect the problem on site.
-              Get a clear quote before work begins, and pay only after the job is done.
+            <p className="text-base sm:text-lg text-ink-secondary leading-relaxed max-w-xl">
+              Find trusted technicians in Chirala for electrical, plumbing, AC repair, and carpentry.
+              Transparent pricing, convenient booking, and dependable service with Nivaro.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-7">
-              <a
-                href="#booking"
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full font-medium text-[15px] bg-[#0071E3] text-white shadow-[0_4px_14px_rgba(0,113,227,0.3)] hover:bg-[#0077ED] active:bg-[#0068D1] hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 cursor-pointer"
-              >
-                <span>Book a Service</span>
-                <svg
-                  className="w-4 h-4 text-white"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  aria-hidden="true"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                </svg>
-              </a>
-
-              <a
-                href="/technician?tab=register"
-                onClick={(e) => {
-                  e.preventDefault();
-                  onOpenTechnician?.('register');
-                }}
-                className="inline-flex items-center justify-center px-7 py-3.5 rounded-full font-medium text-[15px] text-[#0066CC] bg-white/80 backdrop-blur-xl border border-black/[0.08] shadow-[0_2px_12px_rgba(0,0,0,0.03)] hover:bg-white hover:text-[#0071E3] hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 cursor-pointer"
-              >
-                Join as a Technician
-              </a>
-            </div>
-
-            <a
-              href="/services"
-              className="group inline-flex items-center gap-1 text-[15px] font-normal text-[#0066CC] hover:underline underline-offset-4 transition-all"
+            {/* Reference-inspired Floating Search & Booking Pill Bar */}
+            <form
+              onSubmit={handleStartBooking}
+              className="rounded-2xl bg-surface-elevated border border-hairline shadow-hover p-2.5 sm:p-3 max-w-2xl"
+              aria-label="Quick location and service search"
             >
-              <span>See everything we repair</span>
-              <span
-                aria-hidden="true"
-                className="transition-transform duration-300 group-hover:translate-x-0.5"
-              >
-                &rsaquo;
-              </span>
-            </a>
-
-            <dl className="mt-12 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              {[
-                { label: 'Pricing', value: 'On-site quote before work' },
-                { label: 'Support', value: 'Daily, 8:00 AM – 7:30 PM' },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  className="rounded-[22px] p-5 bg-white/75 backdrop-blur-xl border border-black/[0.06] shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:bg-white hover:-translate-y-0.5 transition-all duration-300"
-                >
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#86868B] mb-1.5">
-                    {item.label}
-                  </dt>
-                  <dd className="text-[14px] font-semibold text-[#1D1D1F] leading-snug tracking-[-0.01em]">
-                    {item.value}
-                  </dd>
+              {/* Keyword Search Bar */}
+              <div className="relative mb-2.5">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-canvas border border-hairline hover:border-[#4A4A4A]/30 focus-within:border-[#E27D60] focus-within:shadow-[0_0_0_3px_rgba(226,125,96,0.18)] transition-[border-color,box-shadow] duration-150 min-h-[46px]">
+                  <Search className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
+                  <input
+                    id="hero-service-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search services (e.g. fan, switch, tap, leak, AC, carpentry)..."
+                    aria-label="Search home services"
+                    className="w-full bg-transparent text-xs sm:text-sm font-medium text-ink placeholder:text-ink-secondary focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                      className="text-xs font-semibold text-ink-secondary hover:text-ink px-1.5 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
                 </div>
-              ))}
-            </dl>
+                {searchQuery.trim() && (
+                  <ul
+                    className="mt-1.5 rounded-xl border border-hairline bg-surface-elevated divide-y divide-hairline shadow-hover max-h-56 overflow-y-auto"
+                    role="listbox"
+                    aria-label="Service search results"
+                  >
+                    {searchMatches.length === 0 ? (
+                      <li className="px-3.5 py-2.5 text-xs text-ink-secondary">
+                        No matching services found. Try fan, switch, tap, or leak.
+                      </li>
+                    ) : (
+                      searchMatches.map((item) => (
+                        <li key={item.label}>
+                          {item.active ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedTrade(item.category);
+                                setSearchQuery('');
+                                onSelectService?.(item.category, item.description);
+                                const el = document.getElementById('booking');
+                                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                              }}
+                              className="w-full px-3.5 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between gap-2 hover:bg-canvas transition-colors cursor-pointer"
+                            >
+                              <span className="font-medium text-ink">{item.label}</span>
+                              <span className="text-[11px] font-semibold text-cta">Book &rarr;</span>
+                            </button>
+                          ) : (
+                            <div className="w-full px-3.5 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between gap-2 opacity-80">
+                              <span className="font-medium text-ink-secondary">{item.label}</span>
+                              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-surface-subtle border border-hairline text-ink-secondary">
+                                Coming Soon
+                              </span>
+                            </div>
+                          )}
+                        </li>
+                      ))
+                    )}
+                  </ul>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr,1fr,auto] gap-2 items-center">
+                {/* Location selector + detect */}
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-subtle border border-hairline/70 min-h-[46px]">
+                  <MapPin className="w-4 h-4 text-cta shrink-0" aria-hidden="true" />
+                  <label htmlFor="hero-location-select" className="sr-only">
+                    Select Chirala area
+                  </label>
+                  <select
+                    id="hero-location-select"
+                    value={selectedArea}
+                    onChange={(e) => {
+                      const val = e.target.value as Neighborhood | '';
+                      setSelectedArea(val);
+                      if (val) onSelectLocation?.(val);
+                    }}
+                    className="w-full bg-transparent text-xs sm:text-sm font-medium text-ink focus:outline-none cursor-pointer"
+                  >
+                    <option value="">Select Chirala area</option>
+                    {CHIRALA_AREAS.map((area) => (
+                      <option key={area} value={area}>
+                        {area}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={handleDetectLocation}
+                    title="Detect current location"
+                    aria-label="Detect current location"
+                    className="p-1.5 rounded-lg text-ink-secondary hover:text-cta hover:bg-surface transition-colors shrink-0 cursor-pointer"
+                  >
+                    <LocateFixed className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </div>
+
+                {/* Service selector */}
+                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-subtle border border-hairline/70 min-h-[46px]">
+                  <Search className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
+                  <label htmlFor="hero-service-select" className="sr-only">
+                    Choose service category
+                  </label>
+                  <select
+                    id="hero-service-select"
+                    value={selectedTrade}
+                    onChange={(e) => setSelectedTrade(e.target.value as ServiceCategory)}
+                    className="w-full bg-transparent text-xs sm:text-sm font-medium text-ink focus:outline-none cursor-pointer"
+                  >
+                    {SERVICE_OPTIONS.map((opt) => (
+                      <option key={opt.category} value={opt.category}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Primary CTA */}
+                <Tilt3D maxTilt={10}>
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cta hover:bg-cta-hover active:bg-cta-active text-white font-semibold text-sm transition-colors shadow-subtle min-h-[46px] cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Book a Service</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                </Tilt3D>
+              </div>
+
+              {detectStatus !== 'idle' && (
+                <p className="mt-2 px-2 text-[11px] text-ink-secondary" aria-live="polite">
+                  {detectStatus === 'locating' && 'Detecting your location…'}
+                  {detectStatus === 'ready' && `Location noted: ${detectedLabel}. Confirm exact street in the booking form below.`}
+                  {detectStatus === 'error' && 'Could not detect GPS location. Please select your Chirala area above.'}
+                </p>
+              )}
+            </form>
+
+            {/* Secondary link */}
+            <div className="flex flex-wrap items-center gap-4 pt-1 text-sm">
+              <a
+                href="/services"
+                className="font-semibold text-link hover:underline underline-offset-4"
+              >
+                Explore all electrical &amp; plumbing services &rarr;
+              </a>
+            </div>
           </div>
 
-          <div className="lg:col-span-5 w-full">
-            <div className="rounded-[28px] p-7 sm:p-8 bg-white/80 backdrop-blur-2xl saturate-150 border border-black/[0.06] shadow-[0_20px_50px_rgba(0,0,0,0.06)]">
-              <div className="flex items-start justify-between gap-4 pb-5 border-b border-[#D2D2D7]/60">
-                <div>
-                  <h2 className="text-xl font-semibold tracking-[-0.02em] text-[#1D1D1F]">
-                    What needs fixing?
-                  </h2>
-                  <p className="text-xs text-[#86868B] mt-1">
-                    Pick a trade to pre-fill your request.
-                  </p>
-                </div>
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide bg-[#F5F5F7] text-[#86868B]">
-                  Step 1 of 3
-                </span>
+          {/* Right: Interactive 3D-perspective hero showcase (zero-dep CSS 3D + reduced-motion safe) */}
+          <div
+            className="lg:col-span-5 [perspective:1200px]"
+            onMouseMove={handleHeroMouseMove}
+            onMouseLeave={handleHeroMouseLeave}
+          >
+            <div
+              className="relative rounded-3xl overflow-hidden border border-hairline bg-surface shadow-hover transition-transform duration-300 ease-out will-change-transform motion-reduce:transform-none motion-reduce:transition-none"
+              style={{
+                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                transformStyle: 'preserve-3d',
+              }}
+            >
+              <img
+                src="/images/hero-technician.jpg"
+                alt="Nivaro local home service technician ready with tool kit"
+                className="w-full h-[300px] sm:h-[380px] lg:h-[420px] object-cover object-top"
+                width={1280}
+                height={720}
+                loading="eager"
+              />
+              <div
+                className="absolute top-4 left-4 rounded-full bg-surface/85 backdrop-blur-md border border-hairline px-3 py-1 text-[11px] font-semibold text-ink shadow-subtle"
+                style={{ transform: 'translateZ(24px)' }}
+              >
+                Electrical &amp; Plumbing
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-5">
-                {[
-                  {
-                    category: 'Electrical Repairs' as ServiceCategory,
-                    desc: 'Electrical problem',
-                    label: 'Electrical',
-                    sub: 'Switches, fans, wiring & fittings',
-                    icon: (
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M13 10V3L4 14h7v7l9-11h-7z"
-                      />
-                    ),
-                  },
-                  {
-                    category: 'Plumbing Repairs' as ServiceCategory,
-                    desc: 'Plumbing problem',
-                    label: 'Plumbing',
-                    sub: 'Taps, leaks, drains & tank fittings',
-                    icon: (
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"
-                      />
-                    ),
-                  },
-                ].map((svc) => (
-                  <button
-                    key={svc.label}
-                    type="button"
-                    onClick={() => chooseService(svc.category, svc.desc)}
-                    className="group relative rounded-[22px] p-5 text-left bg-[#F5F5F7]/70 hover:bg-white border border-black/[0.05] hover:border-[#0071E3]/30 shadow-[0_2px_10px_rgba(0,0,0,0.01)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.06)] hover:-translate-y-0.5 active:scale-[0.99] transition-all duration-300 cursor-pointer flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-3">
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#86868B]">
-                          {svc.label}
-                        </span>
-                        <span className="w-7 h-7 rounded-full bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center group-hover:bg-[#0071E3] group-hover:text-white transition-colors duration-300">
-                          <svg
-                            className="w-3.5 h-3.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            {svc.icon}
-                          </svg>
-                        </span>
-                      </div>
-                      <span className="block text-[15px] font-semibold text-[#1D1D1F] leading-snug tracking-[-0.01em]">
-                        {svc.sub}
-                      </span>
-                    </div>
-
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-medium text-[#0066CC] group-hover:underline">
-                      Start request
-                      <span
-                        aria-hidden="true"
-                        className="transition-transform duration-300 group-hover:translate-x-0.5"
-                      >
-                        &rsaquo;
-                      </span>
-                    </span>
-                  </button>
-                ))}
+              <div
+                className="absolute top-4 right-4 rounded-full bg-surface/85 backdrop-blur-md border border-hairline px-3 py-1 text-[11px] font-semibold text-status-success-text shadow-subtle"
+                style={{ transform: 'translateZ(30px)' }}
+              >
+                Live in Chirala
               </div>
-
-              <ol className="mt-6 pt-2 border-t border-[#D2D2D7]/60 divide-y divide-[#D2D2D7]/50">
-                {[
-                  {
-                    num: '01',
-                    title: 'Send the request',
-                    desc: 'Choose the trade, date and time window, then add your address.',
-                  },
-                  {
-                    num: '02',
-                    title: 'We call to coordinate',
-                    desc: 'Our local desk confirms the visit with an approved technician.',
-                  },
-                  {
-                    num: '03',
-                    title: 'Inspect, quote, repair',
-                    desc: 'Approve the on-site quote first, then pay the technician directly.',
-                  },
-                ].map((step) => (
-                  <li key={step.num} className="flex items-start gap-3.5 py-3.5">
-                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#F5F5F7] text-[11px] font-semibold text-[#86868B] tabular-nums shrink-0 mt-0.5">
-                      {step.num}
-                    </span>
-                    <p className="text-xs text-[#86868B] leading-relaxed">
-                      <strong className="text-[#1D1D1F] font-semibold">{step.title}.</strong>{' '}
-                      {step.desc}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-
-              <div className="mt-4 pt-4 border-t border-[#D2D2D7]/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="text-[#86868B]">Prefer to talk it through?</span>
-                <a
-                  href="tel:"
-                  className="inline-flex items-center gap-1.5 font-medium text-[#0066CC] hover:underline"
-                >
-                  <svg
-                    className="w-3.5 h-3.5 text-[#0071E3]"
-                    fill="currentColor"
-                    viewBox="0 0 20 20"
-                    aria-hidden="true"
-                  >
-                    <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
-                  </svg>
-                  <span></span>
-                </a>
+              <div className="p-4 sm:p-5 bg-surface-elevated border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-ink">On-site inspection &amp; clear quote first</span>
+                <span className="text-ink-secondary">Pay directly after completion</span>
               </div>
             </div>
           </div>
+
         </div>
       </div>
     </section>
   );
 };
-
-
-
-

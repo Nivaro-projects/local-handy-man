@@ -54,12 +54,12 @@ export const CallToActionBanner: React.FC = () => {
 
           <div className="shrink-0 w-full md:w-auto flex flex-col sm:flex-row gap-3.5">
             <a
-              href="tel:"
+              href="mailto:contact@nivaro.in"
               style={{ backgroundColor: '#E59838', color: '#4A251D', borderColor: '#4A251D' }}
               className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl border-2 font-semibold text-base hover:brightness-105 transition-all shadow-subtle min-h-[44px]"
             >
               <Phone className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
-              <span></span>
+              <span>Email Support</span>
             </a>
 
             <a

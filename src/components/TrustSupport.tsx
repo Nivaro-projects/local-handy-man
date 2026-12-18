@@ -1,116 +1,123 @@
 import React from 'react';
+import { Mail, Clock, MapPin } from 'lucide-react';
+import { Card } from './ui';
 
 const FAQS = [
   {
-    question: 'How is the price of a repair decided?',
+    question: 'How does Nivaro work?',
     answer:
-      'Every visit starts with an on-site inspection. The technician explains a clear quote covering labour and any required replacement parts before work begins. You then pay the technician directly after the job is completed.',
+      'Submit your request with your Chirala area, service category (Electrical, Plumbing, AC Repair, or Carpentry), and preferred time slot. An approved local professional visits to inspect the issue, provides a clear quote before starting, and you settle directly after the job is done.',
   },
   {
-    question: 'Who will come to my home?',
+    question: 'How do I book an electrician?',
     answer:
-      'Local electricians and plumbers register on Nivaro and are reviewed and approved by our team before they can take bookings. Your job is assigned to an approved technician for your neighbourhood.',
+      'Select Electrical Repairs in the hero search bar or Services section, choose a common issue or describe your problem, pick your Chirala neighbourhood and date/time slot, and submit your request.',
   },
   {
-    question: 'When and how do I pay?',
+    question: 'How do I book a plumber?',
     answer:
-      'There is no advance platform payment. Once the repair is complete, you settle the agreed amount directly with the technician by cash or UPI. Any parts used are included in the quote you approve on site.',
+      'Select Plumbing Repairs in the hero search bar or Services section, choose your issue (such as a leaking tap, pipe joint, or drain clearing), confirm your address, and submit.',
   },
   {
-    question: 'Can I cancel or reschedule a booking?',
+    question: 'Can I also book AC repair or carpentry services?',
     answer:
-      'You can cancel free of charge before a technician is dispatched. If a technician has already been assigned or is on the way, call the support desk and the team will help you update or cancel the visit.',
+      'Yes. Select AC Repair & Services or Carpentry Services in the hero search bar or Our Core Services section, review the covered subservices, and submit your preferred date and Chirala neighbourhood.',
   },
   {
-    question: 'Which areas do you cover?',
+    question: 'How does transparent pricing work?',
     answer:
-      'We currently dispatch across Paparajuthota, Perala, Kothapeta, Srinivas Colony and Vadarevu. If your street is just outside these areas, call the helpline to confirm coverage before booking.',
+      'There is no advance platform payment. The assigned professional inspects the problem on site and explains the labour and replacement-part quote before work begins. You pay only after approving the quote and completing the service.',
   },
   {
-    question: 'What if I need help after the visit?',
+    question: 'How can I cancel a booking?',
     answer:
-      'Call or email the support desk with your booking reference. The team will review the job with the technician and help arrange a follow-up where appropriate.',
+      'You can cancel free of charge from your Customer Dashboard before a professional is dispatched, or contact support if your visit is already scheduled.',
+  },
+  {
+    question: 'How can I contact support?',
+    answer:
+      'Email us at contact@nivaro.in during operating hours (Daily, 8:00 AM to 7:30 PM) or raise a support ticket directly inside your Customer Dashboard for booking-specific help.',
   },
 ];
 
 export const TrustSupport: React.FC = () => {
   return (
-    <section id="help" className="py-16 md:py-20 bg-white border-b border-black/[0.06]">
+    <section id="help" className="py-16 md:py-24 bg-canvas border-b border-hairline">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
 
-          {/* Left: heading and support details */}
+          {/* Left: Heading & genuine support desk card */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#86868B] mb-3">
-              Help and support
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-secondary mb-3">
+              Help &amp; Support
             </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#1D1D1F] mb-3">
-              Questions, answered.
+            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-3">
+              Questions? We&rsquo;ve got answers.
             </h2>
-            <p className="text-sm sm:text-base text-[#86868B] leading-relaxed mb-8">
-              The details below match how bookings actually work. If something is still unclear, the
-              local desk is a phone call away.
+            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed mb-8">
+              Everything below reflects how bookings, quotes, and support actually work on Nivaro.
             </p>
 
-            <div className="border-t border-black/[0.08] pt-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
-                Support desk
+            <Card surface="elevated" className="p-6 space-y-4">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-secondary">
+                Support Desk
               </p>
-              <a
-                href="tel:"
-                className="block text-xl font-semibold text-[#1D1D1F] hover:text-[#1D1D1F]/80 transition-colors"
-              >
-                
-              </a>
+
               <a
                 href="mailto:contact@nivaro.in"
-                className="mt-1 inline-block text-sm font-semibold text-[#86868B] underline decoration-cta decoration-2 underline-offset-4 hover:text-[#1D1D1F] transition-colors"
+                className="flex items-center gap-2.5 text-base font-semibold text-ink hover:text-link transition-colors"
               >
-                contact@nivaro.in
+                <Mail className="w-4 h-4 text-cta shrink-0" aria-hidden="true" />
+                <span>contact@nivaro.in</span>
               </a>
 
-              <dl className="mt-6 space-y-3 text-sm">
-                <div className="flex justify-between gap-4 border-t border-black/[0.06] pt-3">
-                  <dt className="text-[#86868B]">Hours</dt>
-                  <dd className="font-semibold text-[#1D1D1F] text-right">Daily, 8:00 AM &ndash; 7:30 PM</dd>
+              <dl className="space-y-3 pt-2 border-t border-hairline text-xs sm:text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="flex items-center gap-2 text-ink-secondary">
+                    <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Hours</span>
+                  </dt>
+                  <dd className="font-semibold text-ink text-right">
+                    Daily, 8:00 AM &ndash; 7:30 PM
+                  </dd>
                 </div>
-                <div className="flex justify-between gap-4 border-t border-black/[0.06] pt-3">
-                  <dt className="text-[#86868B]">Dispatch area</dt>
-                  <dd className="font-semibold text-[#1D1D1F] text-right"></dd>
-                </div>
-                <div className="flex justify-between gap-4 border-t border-black/[0.06] pt-3">
-                  <dt className="text-[#86868B]">Booking changes</dt>
-                  <dd className="font-semibold text-[#1D1D1F] text-right">Free before dispatch</dd>
+                <div className="flex items-center justify-between gap-4 border-t border-hairline/60 pt-3">
+                  <dt className="flex items-center gap-2 text-ink-secondary">
+                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Service Area</span>
+                  </dt>
+                  <dd className="font-semibold text-ink text-right">
+                    Chirala, Andhra Pradesh
+                  </dd>
                 </div>
               </dl>
 
               <a
-                href="tel:"
-                className="mt-6 w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-lg bg-[#1D1D1F] text-white font-semibold text-sm hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[44px]"
+                href="mailto:contact@nivaro.in"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-ink text-surface font-semibold text-sm hover:opacity-90 transition-opacity min-h-[44px]"
               >
-                Call the support desk
+                Email Support Desk
               </a>
-            </div>
+            </Card>
           </div>
 
-          {/* Right: native FAQ accordion */}
-          <div className="lg:col-span-7 border-t border-black/[0.08]">
+          {/* Right: Accordion FAQ cards */}
+          <div className="lg:col-span-7 space-y-3">
             {FAQS.map((faq) => (
-              <details key={faq.question} className="group border-b border-black/[0.06]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-semibold text-[#1D1D1F] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] [&::-webkit-details-marker]:hidden">
+              <details
+                key={faq.question}
+                className="group rounded-2xl border border-hairline bg-surface-elevated px-5 sm:px-6 transition-colors"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
                   <span>{faq.question}</span>
-                  <svg
-                    className="h-4 w-4 shrink-0 text-[#1D1D1F] transition-transform group-open:rotate-45"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
+                  <span
                     aria-hidden="true"
+                    className="w-7 h-7 rounded-full bg-surface-subtle border border-hairline flex items-center justify-center text-ink shrink-0 transition-transform duration-fast group-open:rotate-45"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 5v14M5 12h14" />
-                  </svg>
+                    +
+                  </span>
                 </summary>
-                <p className="pb-5 pr-8 text-sm text-[#86868B] leading-relaxed">
+                <p className="pb-5 pr-8 text-sm text-ink-secondary leading-relaxed">
                   {faq.answer}
                 </p>
               </details>
@@ -122,9 +129,3 @@ export const TrustSupport: React.FC = () => {
     </section>
   );
 };
-
-
-
-
-
-

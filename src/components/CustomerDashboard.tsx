@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { PageSkeleton } from './ui/Skeleton';
 import { 
   Wrench, 
   Phone, 
@@ -1087,9 +1088,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               <div className="p-3 rounded-lg bg-[#F5F5F7] border border-[#E0CEAF] text-[11px] text-[#2E2E2E] space-y-1">
                 <p className="font-semibold">Need Immediate Help?</p>
                 <p className="text-[#1D1D1F]">
-                  Call Nivaro  Helpline directly at{' '}
-                  <a href="tel:" className="font-semibold underline text-[#2E2E2E]">
-                    
+                  Email Nivaro Support directly at{' '}
+                  <a href="mailto:contact@nivaro.in" className="font-semibold underline text-[#2E2E2E]">
+                    contact@nivaro.in
                   </a>.
                 </p>
               </div>
@@ -1111,11 +1112,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               )}
 
               {isLoadingTickets && (
-                <div className="bg-white rounded-2xl border border-[#E0CEAF] p-8 text-center space-y-2">
-                  <Loader2 className="w-8 h-8 text-[#2E2E2E] mx-auto animate-spin" />
-                  <h4 className="text-sm font-semibold text-[#2E2E2E]">
-                    Loading support tickets
-                  </h4>
+                <div className="bg-white rounded-2xl border border-[#E0CEAF] p-2">
+                  <PageSkeleton variant="table" />
                 </div>
               )}
 
@@ -1281,10 +1279,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
             {/* Loading State */}
             {isLoadingPayments && (
-              <div className="bg-white rounded-2xl border border-[#E0CEAF] p-12 text-center space-y-3">
-                <div className="w-8 h-8 border-3 border-[#0071E3] border-t-transparent rounded-full animate-spin mx-auto" />
-                <p className="text-sm font-semibold text-[#2E2E2E]">Retrieving verified payment history...</p>
-                <p className="text-xs text-[#1D1D1F]">Enforcing server-side authorization check (requesterUid === targetCustomerId)</p>
+              <div className="bg-white rounded-2xl border border-[#E0CEAF] p-2">
+                <PageSkeleton variant="table" />
               </div>
             )}
 

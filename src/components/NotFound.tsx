@@ -1,10 +1,14 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 
 interface NotFoundProps {
   onGoHome?: () => void;
 }
 
 export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
+  useEffect(() => {
+    document.title = 'Page Not Found | Nivaro';
+  }, []);
+
   const handleHomeClick = () => {
     if (onGoHome) {
       onGoHome();
@@ -14,7 +18,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F7] flex flex-col items-center justify-center p-4 text-center">
+    <main className="min-h-screen bg-[#F5F5F7] flex flex-col items-center justify-center p-4 text-center">
       <div className="max-w-lg w-full bg-[#F5F5F7] rounded-xl border border-[#E0CEAF] p-8 sm:p-12">
         
         {/* Official Nivaro Wordmark on Dark Backing */}
@@ -67,7 +71,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
         </div>
 
       </div>
-    </div>
+    </main>
   );
 };
 

@@ -91,6 +91,22 @@ html.dark {
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-cta);
   }
+
+  /* Replace blue focus ring inside the Hero search bar with subtle terracotta feedback */
+  form[aria-label="Quick location and service search"] input:focus,
+  form[aria-label="Quick location and service search"] input:focus-visible,
+  form[aria-label="Quick location and service search"] select:focus,
+  form[aria-label="Quick location and service search"] button:focus {
+    outline: none;
+    box-shadow: none;
+  }
+
+  form[aria-label="Quick location and service search"] select:focus-visible,
+  form[aria-label="Quick location and service search"] button:focus-visible {
+    outline: 2px solid #E27D60;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px rgba(226, 125, 96, 0.2);
+  }
 }
 
 /* Custom scrollbar subtle styling for the light surface */
@@ -221,4 +237,48 @@ html.dark {
 html.dark body {
   background-color: #000000;
   color: #FFFFFF;
+}
+
+/* Subtle neutral skeleton shimmer animation */
+@keyframes nivaroShimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.nivaro-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  background-size: 200% 100%;
+  animation: nivaroShimmer 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nivaro-shimmer {
+    animation: none;
+  }
+}
+
+/* Auth screens: replace global blue focus outline with subtle terracotta (#E27D60) */
+.auth-screen input:focus,
+.auth-screen input:focus-visible,
+.auth-screen textarea:focus,
+.auth-screen textarea:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.auth-screen select:focus-visible,
+.auth-screen button:focus-visible,
+.auth-screen a:focus-visible {
+  outline: 2px solid #E27D60;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(226, 125, 96, 0.2);
 }

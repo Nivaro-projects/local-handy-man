@@ -14,23 +14,20 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenPolicy,
 }) => {
   return (
-    <footer 
-      className="w-full pt-16 pb-12 bg-[#F5F5F7] text-[#1D1D1F] border-t border-black/[0.06] relative z-10"
-    >
+    <footer className="w-full pt-16 pb-12 bg-canvas text-ink border-t border-hairline relative z-10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Main Footer Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-black/[0.06]">
-          
-          {/* Col 1: Brand Column & Wordmark */}
-          <div className="space-y-4">
-            <a 
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-hairline">
+
+          {/* Brand Column */}
+          <div className="lg:col-span-2 space-y-4">
+            <a
               href="/#home"
-              className="inline-flex flex-col items-start gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] rounded-xl p-1 group"
+              className="inline-flex flex-col items-start gap-2 rounded-xl p-1 group"
               aria-label="Nivaro - Back to Top"
             >
-              {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-11 rounded-xl bg-[#1D1D1F] overflow-hidden flex items-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] group-hover:ring-2 group-hover:ring-[#0071E3] transition-shadow">
+              <div className="h-10 rounded-xl bg-[#1D1D1F] overflow-hidden flex items-center shadow-subtle group-hover:ring-2 group-hover:ring-cta transition-shadow">
                 <img
                   src="/brand/nivaro-logo.png"
                   alt="Nivaro"
@@ -40,79 +37,96 @@ export const Footer: React.FC<FooterProps> = ({
                   loading="lazy"
                 />
               </div>
-              <span 
-                className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F] pl-0.5"
-              >
+              <span className="text-xs font-semibold uppercase tracking-wider text-ink pl-0.5">
                 Home Services, Made Simple
               </span>
             </a>
-            <p 
-              className="text-sm leading-relaxed text-left font-normal text-[#86868B]"
-            >
-              Connecting households with approved local electricians and plumbers for home repairs.
+            <p className="text-sm leading-relaxed text-ink-secondary max-w-sm">
+              Connecting households across Chirala, Andhra Pradesh, with approved local technicians
+              for electrical, plumbing, AC repair, and carpentry services.
+            </p>
+            <p className="text-xs text-ink-secondary">
+              Support email:{' '}
+              <a
+                href="mailto:contact@nivaro.in"
+                className="font-semibold text-ink hover:text-link transition-colors"
+              >
+                contact@nivaro.in
+              </a>
             </p>
           </div>
 
-          {/* Col 2: Navigation Links */}
+          {/* Company */}
           <div className="text-left">
-            <h3 
-              className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F] mb-4"
-            >
-              Navigation
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink mb-4">
+              Company
             </h3>
-            <ul 
-              className="space-y-2.5 text-sm list-none p-0 m-0"
-            >
+            <ul className="space-y-2.5 text-sm list-none p-0 m-0">
               <li>
-                <a 
-                  href="/#home"
-                  className="text-[#86868B] hover:text-[#1D1D1F] transition-colors py-1 inline-block font-medium"
-                >
-                  Home
+                <a href="/#benefits" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
+                  About Us
                 </a>
               </li>
               <li>
-                <a 
-                  href="/services"
-                  className="text-[#86868B] hover:text-[#1D1D1F] transition-colors py-1 inline-block font-medium"
-                >
-                  Our Services
-                </a>
-              </li>
-              <li>
-                <a 
-                  href="/#how-it-works"
-                  className="text-[#86868B] hover:text-[#1D1D1F] transition-colors py-1 inline-block font-medium"
-                >
+                <a href="/#how-it-works" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
                   How It Works
                 </a>
               </li>
               <li>
-                <a 
-                  href="/#my-bookings"
-                  className="text-[#86868B] hover:text-[#1D1D1F] transition-colors py-1 inline-block font-medium"
-                >
-                  My Bookings
+                <a href="/#technicians" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
+                  For Professionals
                 </a>
               </li>
               <li>
-                <a 
-                  href="/#help"
-                  className="text-[#86868B] hover:text-[#1D1D1F] transition-colors py-1 inline-block font-medium"
-                >
+                <a href="/technician" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
+                  Professional Portal
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Services */}
+          <div className="text-left">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink mb-4">
+              Services
+            </h3>
+            <ul className="space-y-2.5 text-sm list-none p-0 m-0">
+              <li>
+                <a href="/services" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
+                  All Services
+                </a>
+              </li>
+              <li>
+                <a href="/#services" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
+                  Electrical &amp; Plumbing
+                </a>
+              </li>
+              <li>
+                <a href="/#services" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
+                  AC Repair &amp; Carpentry
+                </a>
+              </li>
+              <li>
+                <a href="/#booking" className="text-link hover:underline transition-colors py-1 inline-block font-semibold">
+                  Book a Service &rarr;
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Customer Support & Legal */}
+          <div className="text-left">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-ink mb-4">
+              Support &amp; Legal
+            </h3>
+            <ul className="space-y-2.5 text-sm list-none p-0 m-0">
+              <li>
+                <a href="/#help" className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium">
                   Help &amp; Support
                 </a>
               </li>
               <li>
-                <a 
-                  href="/#booking"
-                  className="text-[#1D1D1F] hover:underline transition-colors py-1 inline-flex items-center gap-1.5 font-semibold"
-                >
-                  <span>&rarr; Book a Service</span>
-                </a>
-              </li>
-              <li className="pt-2 border-t border-black/[0.06]">
-                <button 
+                <button
                   type="button"
                   onClick={() => {
                     const current = customerService.getCurrentCustomer();
@@ -122,136 +136,60 @@ export const Footer: React.FC<FooterProps> = ({
                       onOpenCustomerAuth();
                     }
                   }}
-                  className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 transition-colors py-1 inline-flex items-center gap-1.5 font-semibold text-xs cursor-pointer text-left bg-transparent border-none p-0"
+                  className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium bg-transparent border-none p-0 cursor-pointer text-left"
                 >
-                  <span>Customer Login / Account</span>
+                  My Account / Login
                 </button>
               </li>
-              <li className="pt-1">
-                <a 
-                  href="/technician" 
-                  className="text-[#86868B] hover:text-[#1D1D1F] transition-colors py-1 inline-flex items-center gap-1.5 font-semibold text-xs"
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('privacy')}
+                  className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium bg-transparent border-none p-0 cursor-pointer text-left"
                 >
-                  <span>Technician Portal</span>
-                </a>
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('terms')}
+                  className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium bg-transparent border-none p-0 cursor-pointer text-left"
+                >
+                  Terms &amp; Conditions
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onOpenPolicy?.('refund')}
+                  className="text-ink-secondary hover:text-ink transition-colors py-1 inline-block font-medium bg-transparent border-none p-0 cursor-pointer text-left"
+                >
+                  Cancellation Policy
+                </button>
               </li>
             </ul>
-          </div>
-
-          {/* Col 3: Support Contact */}
-          <div className="text-left">
-            <h3 
-              className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F] mb-4"
-            >
-              Support
-            </h3>
-            <ul 
-              className="space-y-3.5 text-sm list-none p-0 m-0"
-            >
-              <li className="flex items-start gap-3">
-                <span className="text-[#1D1D1F] font-semibold">&bull;</span>
-                <span className="text-[#1D1D1F] font-medium">
-                  
-                </span>
-              </li>
-
-              <li className="flex items-start gap-3">
-                <span className="text-[#1D1D1F] font-semibold">&bull;</span>
-                <div>
-                  <span className="text-xs text-[#86868B] block">Telephone Helpline</span>
-                  <a 
-                    href="tel:" 
-                    className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 font-semibold transition-colors"
-                    title="Call Nivaro directly"
-                  >
-                    
-                  </a>
-                </div>
-              </li>
-
-              <li className="flex items-start gap-3">
-                <span className="text-[#1D1D1F] font-semibold">&bull;</span>
-                <div>
-                  <span className="text-xs text-[#86868B] block">Direct Email</span>
-                  <a 
-                    href="mailto:contact@nivaro.in" 
-                    className="text-[#1D1D1F] hover:text-[#1D1D1F]/80 font-semibold transition-colors"
-                    title="Email Nivaro"
-                  >
-                    contact@nivaro.in
-                  </a>
-                </div>
-              </li>
-            </ul>
-          </div>
-
-          {/* Col 4: Service Hours & Local Coverage */}
-          <div className="text-left">
-            <h3 
-              className="text-xs font-semibold uppercase tracking-wider text-[#1D1D1F] mb-4"
-            >
-              Operating Hours
-            </h3>
-            <div 
-              className="border-t border-black/[0.06] pt-4 text-xs text-[#86868B] space-y-1.5"
-            >
-              <p className="font-semibold text-[#1D1D1F] text-sm mb-1">Monday &ndash; Sunday</p>
-              <p className="text-[#86868B]">8:00 AM &ndash; 7:30 PM</p>
-              <div 
-                className="pt-2 border-t border-black/[0.06] mt-2 text-[11px] font-medium text-[#86868B]"
-              >
-                Local dispatch coverage across Paparajuthota, Perala, Kothapeta, Srinivas Colony, and Vadarevu.
-              </div>
-            </div>
           </div>
 
         </div>
 
-        {/* Legal Policies & Compliance Modal Triggers */}
-        <div className="pt-8 pb-4 flex flex-wrap items-center justify-center sm:justify-start gap-y-2 gap-x-5 text-xs border-b border-black/[0.06]">
-          <span className="text-[#1D1D1F] font-semibold uppercase tracking-wider text-[11px]">
-            Policies:
+        {/* Operating Hours & Coverage Note */}
+        <div className="pt-6 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ink-secondary border-b border-hairline">
+          <span>
+            Operating Hours: Monday &ndash; Sunday, 8:00 AM &ndash; 7:30 PM
           </span>
-          <button
-            type="button"
-            onClick={() => onOpenPolicy?.('privacy')}
-            className="text-[#86868B] hover:text-[#1D1D1F] transition-colors font-medium bg-transparent border-none p-0 cursor-pointer underline-offset-4 hover:underline"
-          >
-            Privacy Policy
-          </button>
-          <span className="text-[#D2D2D7]" aria-hidden="true">&bull;</span>
-          <button
-            type="button"
-            onClick={() => onOpenPolicy?.('terms')}
-            className="text-[#86868B] hover:text-[#1D1D1F] transition-colors font-medium bg-transparent border-none p-0 cursor-pointer underline-offset-4 hover:underline"
-          >
-            Terms of Service
-          </button>
-          <span className="text-[#D2D2D7]" aria-hidden="true">&bull;</span>
-          <button
-            type="button"
-            onClick={() => onOpenPolicy?.('cookies')}
-            className="text-[#86868B] hover:text-[#1D1D1F] transition-colors font-medium bg-transparent border-none p-0 cursor-pointer underline-offset-4 hover:underline"
-          >
-            Cookie Policy
-          </button>
-          <span className="text-[#D2D2D7]" aria-hidden="true">&bull;</span>
-          <button
-            type="button"
-            onClick={() => onOpenPolicy?.('refund')}
-            className="text-[#86868B] hover:text-[#1D1D1F] transition-colors font-medium bg-transparent border-none p-0 cursor-pointer underline-offset-4 hover:underline"
-          >
-            Refund &amp; Cancellation Policy
-          </button>
+          <span>
+            Local dispatch coverage: Paparajuthota, Perala, Kothapeta, Srinivas Colony &amp; Vadarevu
+          </span>
         </div>
 
         {/* Copyright Bar */}
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-center sm:text-left">
-          <p className="font-semibold text-[#1D1D1F]">
+          <p className="font-semibold text-ink">
             &copy; 2026 Nivaro. All rights reserved.
           </p>
-          <p className="font-medium text-[#6E6E73]">
-            Home Services, Made Simple.
+          <p className="font-medium text-ink-secondary">
+            Home Services, Made Simple &bull; Chirala, AP.
           </p>
         </div>
 
@@ -259,9 +197,3 @@ export const Footer: React.FC<FooterProps> = ({
     </footer>
   );
 };
-
-
-
-
-
-

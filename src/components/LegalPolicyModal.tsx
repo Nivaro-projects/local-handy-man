@@ -312,7 +312,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                 <div className="p-4 rounded-lg bg-[#F5F5F7] border border-dashed border-[#0071E3] text-xs text-[#2E2E2E]">
                   <p className="font-semibold mb-1">Grievance Officer (placeholder — confirm before launch)</p>
                   <p>Name: <strong>[Grievance Officer name]</strong></p>
-                  <p>Email: <a href="mailto:grievance@nivaro.in" className="font-semibold hover:underline">grievance@nivaro.in</a> &bull; Phone: <a href="tel:" className="font-semibold hover:underline"></a></p>
+                  <p>Email: <a href="mailto:grievance@nivaro.in" className="font-semibold hover:underline">grievance@nivaro.in</a></p>
                   <p>Address: Nivaro / CLR Services</p>
                   <p className="mt-2">
                     We acknowledge grievances within 24 hours and aim to resolve them within 15 days. If you are not satisfied, you may escalate to the Data Protection Board of India once it is operational, or to the appropriate consumer forum.
@@ -489,9 +489,6 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <span className="font-semibold text-[#2E2E2E]">Nivaro</span>
             </div>
             <div className="flex flex-wrap items-center gap-4">
-              <a href="tel:" className="font-semibold text-[#2E2E2E] hover:underline">
-                Tel: 
-              </a>
               <a href="mailto:contact@nivaro.in" className="font-semibold text-[#2E2E2E] hover:underline">
                 contact@nivaro.in
               </a>

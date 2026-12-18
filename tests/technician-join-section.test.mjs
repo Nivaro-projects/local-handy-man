@@ -31,32 +31,32 @@ assert.ok(
 );
 console.log('✔ Test 2 Passed: Exact title and local neighborhood copy verified');
 
-// Test 3: Theming & Visual Rules (White surface, navy text, gold CTA)
-console.log('Test 3: Verify White Theme Tokens (bg-white, text-navy, bg-gold, border-slate-200)...');
+// Test 3: Theming & Visual Rules (Apple HIG semantic tokens)
+console.log('Test 3: Verify Apple HIG Semantic Tokens (bg-surface, text-ink, bg-cta, border-hairline)...');
 assert.ok(
-  joinCode.includes('bg-white'),
-  'Must utilize a white section background'
+  joinCode.includes('bg-surface'),
+  'Must utilize semantic bg-surface section background'
 );
 assert.ok(
-  joinCode.includes('text-navy'),
-  'Must utilize navy for primary text'
+  joinCode.includes('text-ink'),
+  'Must utilize semantic text-ink for primary text'
 );
 assert.ok(
-  joinCode.includes('bg-gold'),
-  'Must utilize gold for the CTA button'
+  joinCode.includes('bg-cta'),
+  'Must utilize semantic bg-cta for the primary CTA button'
 );
 assert.ok(
-  joinCode.includes('border-slate-200'),
-  'Must utilize light slate borders on white'
+  joinCode.includes('border-hairline'),
+  'Must utilize semantic border-hairline borders'
 );
-console.log('✔ Test 3 Passed: White theme tokens verified');
+console.log('✔ Test 3 Passed: Apple HIG semantic theme tokens verified');
 
 // Test 4: Button 1 & Button 2 CTAs and routing
-console.log('Test 4: Verify Both CTAs (Technician Login & Join as Partner)...');
-assert.ok(joinCode.includes('Technician Login'), 'Button 1 must read "Technician Login"');
+console.log('Test 4: Verify Both CTAs (Professional Login & Join as a Professional)...');
+assert.ok(joinCode.includes('Professional Login'), 'Button 1 must read "Professional Login"');
 assert.ok(
-  joinCode.includes('Join as a Partner / Sign Up') || joinCode.includes('Join as a Partner'),
-  'Button 2 must read "Join as a Partner / Sign Up"'
+  joinCode.includes('Join as a Professional'),
+  'Button 2 must read "Join as a Professional"'
 );
 assert.ok(joinCode.includes('/technician'), 'Button 1 must link to /technician');
 assert.ok(

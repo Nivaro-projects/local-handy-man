@@ -266,14 +266,10 @@ runTest('LocationPicker.tsx renders a draggable pin and reverse geocodes it', ()
   assert.ok(picker.includes('onPick(detected)'), 'detected address must be handed back to the form');
 });
 
-runTest('BookingSection renders LocationPicker for the address field', () => {
+runTest('BookingSection no longer renders LocationPicker map', () => {
   const bookingContent = fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
-  assert.ok(bookingContent.includes("from './LocationPicker'"), 'BookingSection must import LocationPicker');
-  assert.ok(bookingContent.includes('<LocationPicker'), 'BookingSection must render LocationPicker');
-  assert.ok(
-    bookingContent.includes('setFormData({ ...formData, address })'),
-    'picked address must fill the address field'
-  );
+  assert.ok(!bookingContent.includes("from './LocationPicker'"), 'BookingSection must not import LocationPicker');
+  assert.ok(!bookingContent.includes('<LocationPicker'), 'BookingSection must not render LocationPicker');
 });
 
 runTest('Booking form no longer asks for a service priority rating', () => {

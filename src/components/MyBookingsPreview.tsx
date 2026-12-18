@@ -35,8 +35,8 @@ const renderStatusBadge = (status: BookingStatus) => {
       );
     case 'In Progress':
       return (
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7]">
-          <span className="w-2 h-2 rounded-full bg-[#1D1D1F]" />
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-[#0071E3] text-white border-2 border-[#0071E3]">
+          <span className="w-2 h-2 rounded-full bg-white" />
           <span>In Progress</span>
         </span>
       );

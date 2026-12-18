@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import { PageSkeleton } from './ui/Skeleton';
 import {
   Phone,
   MapPin,
@@ -228,30 +229,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       setTickets(updatedTickets);
     });
 
-    const loadInitialTechs = async () => {
-      setIsLoadingTechs(true);
-      setTechsQueryError(null);
-      try {
-        await technicianService.fetchFromSupabase();
-      } catch (err: unknown) {
-        setTechsQueryError(
-          (err as Error).message || 'Failed to load technician records from Supabase.'
-        );
-      } finally {
-        setIsLoadingTechs(false);
-      }
-    };
-    loadInitialTechs();
-
-    const loadInitialBookings = async () => {
-      try {
-        await bookingService.fetchFromSupabase();
-      } catch (err: unknown) {
-        console.warn('Failed to load initial bookings from Supabase:', err);
-      }
-    };
-    loadInitialBookings();
-
     return () => {
       unsubBookings();
       unsubTechs();
@@ -262,7 +239,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   useEffect(() => {
     if (!adminUser) return;
     let cancelled = false;
+    setIsLoadingTechs(true);
+    setTechsQueryError(null);
     setSupportQueryError(null);
+
+    technicianService
+      .fetchFromSupabase()
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setTechsQueryError(
+            (err as Error).message || 'Failed to load technician records from Supabase.'
+          );
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingTechs(false);
+      });
+
+    bookingService.fetchFromSupabase().catch((err: unknown) => {
+      if (!cancelled) {
+        console.warn('Failed to load initial bookings from Supabase:', err);
+      }
+    });
+
     supportService.fetchAllTickets().catch((err: unknown) => {
       if (!cancelled)
         setSupportQueryError((err as Error).message || 'Failed to load support tickets.');
@@ -667,6 +666,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   const pendingTechs = technicians.filter((t) => t.status === 'Pending Approval');
   const approvedTechs = technicians.filter((t) => t.status === 'Approved');
+  const rejectedTechs = technicians.filter((t) => t.status === 'Rejected');
+  const totalTechsCount = technicians.length;
 
   const filteredTechnicians = technicians.filter((t) => {
     if (techFilterCategory !== 'All' && t.serviceCategory !== techFilterCategory) return false;
@@ -702,7 +703,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   if (isRecoveryMode) {
     return (
       <div
-        className="min-h-screen bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased"
+        className="auth-screen min-h-screen bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased"
         style={APPLE_FONT_STYLE}
       >
         <div className="w-full max-w-md bg-white/80 backdrop-blur-2xl rounded-[28px] border border-white/80 shadow-[0_24px_70px_rgba(0,0,0,0.08)] p-7 sm:p-10 space-y-6">
@@ -870,7 +871,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   if (!adminUser) {
     return (
       <div
-        className="min-h-screen bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased"
+        className="auth-screen min-h-screen bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center p-4 sm:p-6 antialiased"
         style={APPLE_FONT_STYLE}
       >
         <div className="w-full max-w-md bg-white/80 backdrop-blur-2xl rounded-[28px] border border-white/80 shadow-[0_24px_70px_rgba(0,0,0,0.08)] p-7 sm:p-10 space-y-6">
@@ -2042,6 +2043,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                             <span className="block font-normal text-[#86868B] tabular-nums">
                               {b.phoneNumber} &bull; #{b.id}
                             </span>
+                            <span className="block font-normal text-[11px] text-[#6E6E73] tabular-nums">
+                              {b.customerDisplayId || b.customerId || 'Guest Booking'}
+                            </span>
                           </td>
                           <td className="py-3.5 px-4">
                             <span className="font-medium text-[#1D1D1F] block">
@@ -2104,7 +2108,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                                     .filter((t) => t.serviceCategory === b.serviceCategory)
                                     .map((t) => (
                                       <option key={t.id} value={t.id}>
-                                        {t.fullName}
+                                        {t.displayId ? `${t.displayId} - ` : ''}{t.fullName}
                                       </option>
                                     ))}
                                 </select>
@@ -2165,12 +2169,90 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 </div>
               </div>
 
-              {isLoadingTechs ? (
-                <div className="p-12 text-center">
-                  <Loader2 className="w-6 h-6 animate-spin mx-auto text-[#86868B]" />
+              {/* Categorized Technician Status KPIs */}
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-5 border-b border-black/[0.06] bg-[#F5F5F7]/50">
+                <div className="rounded-2xl bg-white border border-black/[0.06] p-3.5">
+                  <p className="text-[11px] font-medium text-[#6E6E73]">Total Registered</p>
+                  <p className="text-xl font-semibold text-[#1D1D1F] tabular-nums mt-0.5">{totalTechsCount}</p>
                 </div>
+                <div className="rounded-2xl bg-white border border-black/[0.06] p-3.5">
+                  <p className="text-[11px] font-medium text-[#6E6E73]">Pending Approvals</p>
+                  <p className="text-xl font-semibold text-[#1D1D1F] tabular-nums mt-0.5">{pendingTechs.length}</p>
+                </div>
+                <div className="rounded-2xl bg-white border border-black/[0.06] p-3.5">
+                  <p className="text-[11px] font-medium text-[#6E6E73]">Approved &amp; Active</p>
+                  <p className="text-xl font-semibold text-[#1D1D1F] tabular-nums mt-0.5">{approvedTechs.length}</p>
+                </div>
+                <div className="rounded-2xl bg-white border border-black/[0.06] p-3.5">
+                  <p className="text-[11px] font-medium text-[#6E6E73]">Rejected</p>
+                  <p className="text-xl font-semibold text-[#1D1D1F] tabular-nums mt-0.5">{rejectedTechs.length}</p>
+                </div>
+              </div>
+
+              {/* Dedicated Pending Technician Approvals Section */}
+              {pendingTechs.length > 0 && (
+                <div className="p-5 border-b border-black/[0.06] bg-[#F5F5F7]/40 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-[#1D1D1F]">
+                      Pending Technician Approvals ({pendingTechs.length})
+                    </h3>
+                    <span className="text-xs text-[#6E6E73]">Review and approve to enable dispatch</span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {pendingTechs.map((t) => (
+                      <div
+                        key={t.id}
+                        className="rounded-2xl bg-white border border-black/[0.06] p-4 flex items-center justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#1D1D1F] truncate">{t.fullName}</p>
+                          <p className="text-xs text-[#6E6E73] truncate">
+                            {t.displayId || t.id} &bull; {t.serviceCategory}
+                          </p>
+                          <p className="text-xs text-[#86868B] tabular-nums">{t.phoneNumber}</p>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleApproveTechnician(t.id)}
+                            className="h-8 px-3 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold cursor-pointer"
+                          >
+                            Approve
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRejectTechnician(t.id)}
+                            className="h-8 px-3 rounded-full bg-[#F5F5F7] hover:bg-[#E5E5EA] text-[#1D1D1F] border border-black/[0.08] text-xs font-medium cursor-pointer"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {isLoadingTechs ? (
+                <PageSkeleton variant="table" />
               ) : techsQueryError ? (
-                <div className="p-12 text-center text-[#1D1D1F] text-sm">{techsQueryError}</div>
+                <div className="p-12 text-center space-y-3">
+                  <p className="text-[#1D1D1F] text-sm">{techsQueryError}</p>
+                  <button
+                    type="button"
+                    onClick={handleManualRefresh}
+                    className="inline-flex items-center justify-center h-9 px-4 rounded-full bg-[#0071E3] hover:bg-[#0077ED] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Retry Supabase Query
+                  </button>
+                </div>
+              ) : totalTechsCount === 0 ? (
+                <div className="p-12 text-center">
+                  <p className="text-sm font-medium text-[#1D1D1F]">0 Technicians Registered</p>
+                  <p className="text-xs text-[#86868B] mt-1">
+                    Technician applications will appear here once professionals register.
+                  </p>
+                </div>
               ) : filteredTechnicians.length === 0 ? (
                 <div className="p-12 text-center">
                   <p className="text-sm font-medium text-[#1D1D1F]">No technicians found</p>

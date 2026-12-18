@@ -11,18 +11,30 @@ import { authService, ConfirmationResult } from '../services/authService';
 import { customerService } from '../services/customerService';
 
 interface LoginPageProps {
+  initialMode?: 'login' | 'signup';
   onBackToHome?: () => void;
   onLoginSuccess?: () => void;
   onBookService?: () => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
+  initialMode = 'login',
   onBackToHome,
   onLoginSuccess,
   onBookService,
 }) => {
+  // Auth mode: 'login' (existing customers) | 'signup' (new customers)
+  const [authMode, setAuthMode] = useState<'login' | 'signup'>(() => {
+    if (typeof window !== 'undefined' && window.location.search.includes('mode=signup')) {
+      return 'signup';
+    }
+    return initialMode;
+  });
+
   // Authentication Step: 'phone' -> 'otp' -> 'forgot'
   const [step, setStep] = useState<'phone' | 'otp' | 'forgot'>('phone');
+  const [fullName, setFullName] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [forgotEmail, setForgotEmail] = useState('');
@@ -38,6 +50,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const otpInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<any>(null);
+
+  useEffect(() => {
+    setAuthMode(initialMode);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+  }, [initialMode]);
 
   // Auto-bypass login if user already has an active authenticated customer session
   useEffect(() => {
@@ -109,6 +127,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setErrorMsg(null);
     setSuccessMsg(null);
 
+    if (authMode === 'signup' && fullName.trim().length < 2) {
+      setErrorMsg('Please enter your full name (at least 2 characters) to create an account.');
+      return;
+    }
+
+    if (authMode === 'signup' && customerEmail.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(customerEmail.trim())) {
+        setErrorMsg('Please enter a valid email address or leave it blank.');
+        return;
+      }
+    }
+
     const clean = cleanPhoneDigits(phone);
     if (!/^[6-9]\d{9}$/.test(clean)) {
       setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9491242781).');
@@ -136,6 +167,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const handleResendOtp = async () => {
     if (cooldownSeconds > 0 || isLoading) return;
     setErrorMsg(null);
+
+    if (authMode === 'signup' && fullName.trim().length < 2) {
+      setErrorMsg('Please enter your full name (at least 2 characters) to create an account.');
+      return;
+    }
+
+    if (authMode === 'signup' && customerEmail.trim()) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(customerEmail.trim())) {
+        setErrorMsg('Please enter a valid email address or leave it blank.');
+        return;
+      }
+    }
 
     const clean = cleanPhoneDigits(phone);
     setIsLoading(true);
@@ -174,7 +218,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       customerService.handleAuthenticatedSession(
         authUser.uid,
         authUser.phoneNumber || cleanPhoneDigits(phone),
-        authUser.displayName || undefined
+        (authMode === 'signup' ? fullName.trim() : '') || authUser.displayName || undefined,
+        authMode === 'signup' && customerEmail.trim() ? customerEmail.trim() : undefined
       );
 
       setSuccessMsg('Phone verified successfully! Opening your account...');
@@ -245,7 +290,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans selection:bg-[#0071E3]/20 selection:text-[#2E2E2E]">
+    <div className="auth-screen min-h-screen w-full bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans selection:bg-[#E27D60]/20 selection:text-[#2E2E2E]">
       {/* Brand Palette: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Terracotta Orange #0071E3, Forest Green #34C759 (Legacy: #4A251D #E59838 #EEF3EF #DCE6E1) */}
       <div className="w-full max-w-7xl bg-white rounded-3xl border border-[#1D1D1F]/20 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 min-h-[640px] lg:min-h-[720px]">
         
@@ -293,15 +338,57 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
 
           {/* Form Content Area (Centered) */}
-          <div className="my-auto py-8 sm:py-10 max-w-md w-full mx-auto">
+          <main className="my-auto py-8 sm:py-10 max-w-md w-full mx-auto">
+
+            {/* Existing Customer (Log In) vs New Customer (Create Account) Switcher */}
+            {step === 'phone' && (
+              <div className="mb-6 grid grid-cols-2 p-1 rounded-full bg-[#F5F5F7] border border-[#1D1D1F]/10" role="tablist" aria-label="Account mode">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === 'login'}
+                  onClick={() => {
+                    setAuthMode('login');
+                    setErrorMsg(null);
+                    setSuccessMsg(null);
+                  }}
+                  className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    authMode === 'login'
+                      ? 'bg-white text-[#1D1D1F] shadow-sm'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  Log In
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={authMode === 'signup'}
+                  onClick={() => {
+                    setAuthMode('signup');
+                    setErrorMsg(null);
+                    setSuccessMsg(null);
+                  }}
+                  className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    authMode === 'signup'
+                      ? 'bg-white text-[#1D1D1F] shadow-sm'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  Create Account
+                </button>
+              </div>
+            )}
             
             {/* Header Text */}
             <div className="mb-8">
               <h1 className="text-3xl sm:text-4xl font-semibold text-[#2E2E2E] tracking-tight">
-                Welcome back!
+                {authMode === 'signup' ? 'Create your account' : 'Welcome back!'}
               </h1>
               <p className="text-sm text-[#1D1D1F] font-medium mt-2 leading-relaxed">
-                Log in with your mobile number to track your electrical and plumbing repairs.
+                {authMode === 'signup'
+                  ? 'Sign up as a new customer to book home repairs and track your requests.'
+                  : 'Log in with your mobile number to track your electrical and plumbing repairs.'}
               </p>
             </div>
 
@@ -324,13 +411,58 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {/* STEP 1: MOBILE NUMBER INPUT */}
             {step === 'phone' && (
               <form onSubmit={handleSendOtp} className="space-y-4" noValidate>
+                {authMode === 'signup' && (
+                  <>
+                    <div>
+                      <label htmlFor="signup-fullname" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
+                        Full Name <span className="text-[#FF3B30]">*</span>
+                      </label>
+                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                        <input
+                          id="signup-fullname"
+                          type="text"
+                          value={fullName}
+                          onChange={(e) => {
+                            setFullName(e.target.value);
+                            if (errorMsg) setErrorMsg(null);
+                          }}
+                          placeholder="e.g. Ramesh Varma"
+                          required
+                          disabled={isLoading}
+                          className="w-full bg-transparent text-sm font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none disabled:opacity-60"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="signup-email" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
+                        Email Address <span className="text-[11px] font-normal normal-case text-[#6E6E73]">(Optional)</span>
+                      </label>
+                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                        <input
+                          id="signup-email"
+                          type="email"
+                          value={customerEmail}
+                          onChange={(e) => {
+                            setCustomerEmail(e.target.value);
+                            if (errorMsg) setErrorMsg(null);
+                          }}
+                          placeholder="you@example.com"
+                          disabled={isLoading}
+                          className="w-full bg-transparent text-sm font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none disabled:opacity-60"
+                        />
+                      </div>
+                    </div>
+                  </>
+                )}
+
                 <div>
                   <label htmlFor="mobile-input" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
                     10-Digit Mobile Number
                   </label>
                   
                   {/* Pill-shaped, fully rounded input field */}
-                  <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                  <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <div className="flex items-center gap-1.5 pr-3 text-[#2E2E2E] font-semibold text-sm select-none shrink-0">
                       <Phone className="w-3.5 h-3.5 text-[#0071E3]" />
                       <span>+91</span>
@@ -367,7 +499,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <span>Sending Login Code...</span>
                     </>
                   ) : (
-                    <span>Send Login Code (OTP)</span>
+                    <span>{authMode === 'signup' ? 'Create Account & Send OTP' : 'Send Login Code (OTP)'}</span>
                   )}
                 </button>
 
@@ -415,7 +547,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </label>
                   
                   {/* Pill-shaped rounded OTP input */}
-                  <div className="rounded-full border-2 border-[#1D1D1F]/25 bg-white px-5 py-3 flex items-center justify-center focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                  <div className="rounded-full border-2 border-[#1D1D1F]/25 bg-white px-5 py-3 flex items-center justify-center focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <input
                       id="otp-input"
                       ref={otpInputRef}
@@ -486,7 +618,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <label htmlFor="recovery-email-input" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
                       Registered Email Address
                     </label>
-                    <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#0071E3] focus-within:ring-2 focus-within:ring-[#0071E3]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                    <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                       <input
                         id="recovery-email-input"
                         type="email"
@@ -536,7 +668,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               </form>
             )}
 
-          </div>
+          </main>
 
           {/* Bottom Link: Need a repair? Book a service */}
           <div className="pt-6 border-t border-[#1D1D1F]/15 text-center">

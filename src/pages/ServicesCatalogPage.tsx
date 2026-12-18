@@ -74,7 +74,7 @@ const VISIT_STEPS = [
 
 interface ServicesCatalogPageProps {
   onSelectService: (category: ServiceCategory, problemDescription?: string) => void;
-  onOpenCustomerAuth: () => void;
+  onOpenCustomerAuth: (mode?: 'login' | 'signup') => void;
   onOpenCustomerDashboard: () => void;
   onOpenPolicy: (tab: LegalPolicyTab) => void;
 }
@@ -117,10 +117,10 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
               <div className="lg:col-span-7">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#6E6E73] mb-3">
-                  Two trades, one local team
+                  Four core categories, one local team
                 </p>
                 <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[#1D1D1F] leading-[1.08] mb-5">
-                  Electrical &amp; plumbing repairs in Chirala.
+                  Electrical, plumbing, AC &amp; carpentry repairs in Chirala.
                 </h1>
                 <p className="text-base sm:text-lg text-[#86868B] leading-relaxed max-w-xl mb-8">
                   Switchboards, ceiling fans and wiring faults, or leaking taps, pipe joints and
@@ -131,16 +131,16 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <a
                     href="#services"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-semibold text-[#1D1D1F] border border-[#D2D2D7] hover:bg-[#0071E3]-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-semibold text-white border border-[#0071E3] hover:bg-[#0077ED] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
                   >
                     Choose a repair
                     <span aria-hidden="true">&rarr;</span>
                   </a>
                   <a
-                    href={`tel:${SITE.phone}`}
+                    href={`mailto:${SITE.email}`}
                     className="inline-flex items-center justify-center rounded-lg bg-white px-6 py-3.5 text-sm sm:text-base font-semibold text-[#1D1D1F] border border-black/[0.12] hover:border-[#D2D2D7] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
                   >
-                    Call {SITE.phoneDisplay}
+                    Email {SITE.email}
                   </a>
                 </div>
               </div>
@@ -274,12 +274,12 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                   ))}
                 </ul>
                 <p className="mt-4 text-xs text-[#86868B] leading-relaxed">
-                  Just outside these areas? Call{' '}
+                  Just outside these areas? Email{' '}
                   <a
-                    href={`tel:${SITE.phone}`}
+                    href={`mailto:${SITE.email}`}
                     className="font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
                   >
-                    {SITE.phoneDisplay}
+                    {SITE.email}
                   </a>{' '}
                   to confirm coverage before booking.
                 </p>
@@ -327,14 +327,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
             </div>
 
             <p className="mt-8 text-sm text-[#86868B]">
-              Still unsure which service you need? Call{' '}
-              <a
-                href={`tel:${SITE.phone}`}
-                className="font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
-              >
-                {SITE.phoneDisplay}
-              </a>{' '}
-              or email{' '}
+              Still unsure which service you need? Email{' '}
               <a
                 href={`mailto:${SITE.email}`}
                 className="font-semibold text-[#1D1D1F] underline decoration-cta decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
@@ -365,16 +358,16 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
                 <a
                   href="/#booking"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-semibold text-[#1D1D1F] hover:bg-[#0071E3]-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-[#0077ED] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
                 >
                   Book a Service
                   <span aria-hidden="true">&rarr;</span>
                 </a>
                 <a
-                  href={`tel:${SITE.phone}`}
-                  className="inline-flex items-center justify-center rounded-lg border border-black/[0.12] px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:border-white hover:bg-[#1D1D1F]-raised transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
+                  href={`mailto:${SITE.email}`}
+                  className="inline-flex items-center justify-center rounded-lg border border-white/25 px-6 py-3.5 text-sm sm:text-base font-semibold text-white hover:border-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
                 >
-                  {SITE.phoneDisplay}
+                  Email {SITE.email}
                 </a>
               </div>
             </div>

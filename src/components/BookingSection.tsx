@@ -55,7 +55,6 @@ import {
   ServiceCategory, 
   TimeSlot 
 } from '../types';
-import { LocationPicker } from './LocationPicker';
 import { bookingService } from '../services/bookingService';
 import { customerService } from '../services/customerService';
 
@@ -70,6 +69,7 @@ const NEIGHBORHOODS: Neighborhood[] = [
   'Perala',
   'Kothapeta',
   'Srinivas Colony',
+  'Vadarevu',
 ];
 
 const TIME_SLOTS: TimeSlot[] = [
@@ -172,6 +172,14 @@ export const KNOWN_DEFAULT_DESCRIPTIONS = [
   'Switch or socket is not working',
   'Water leakage problem',
   'Tap repair required',
+  'AC service or repair required',
+  'AC servicing and cleaning required',
+  'AC installation or uninstallation required',
+  'AC gas and cooling diagnostics required',
+  'Carpentry service or repair required',
+  'Furniture repair required',
+  'Door or cabinet repair required',
+  'Hinges, handles or fittings repair required',
 ];
 
 export const BookingSection: React.FC<BookingSectionProps> = ({ 
@@ -198,8 +206,27 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   });
   const [isDescriptionUserEdited, setIsDescriptionUserEdited] = useState<boolean>(false);
 
-  // Sync selected problem key if formData changes externally (e.g. Services component)
+  // Sync selected problem key and clear stale errors if formData changes externally (e.g. Hero or Services)
   useEffect(() => {
+    if (formData.serviceCategory || formData.neighborhood || formData.description) {
+      setErrors((prev) => {
+        const next = { ...prev };
+        let changed = false;
+        if (formData.serviceCategory && next.serviceCategory) {
+          delete next.serviceCategory;
+          changed = true;
+        }
+        if (formData.neighborhood && next.neighborhood) {
+          delete next.neighborhood;
+          changed = true;
+        }
+        if (formData.description.trim().length >= 10 && next.description) {
+          delete next.description;
+          changed = true;
+        }
+        return changed ? next : prev;
+      });
+    }
     if (formData.description) {
       const match = COMMON_PROBLEMS.find((p) => formData.description.startsWith(p.defaultText));
       if (match) {
@@ -217,23 +244,25 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   }, [formData.serviceCategory, formData.description]);
 
   const handleCategoryChange = (category: ServiceCategory | '') => {
-    if (!category) {
+    if (!category || (category !== 'Electrical Repairs' && category !== 'Plumbing Repairs')) {
       setFormData((prev) => ({
         ...prev,
         serviceCategory: '',
       }));
       setSelectedProblemKey('');
+      if (category) {
+        setErrors((prev) => ({
+          ...prev,
+          serviceCategory: `"${category}" is coming soon. Please choose Electrical Repairs or Plumbing Repairs.`,
+        }));
+      }
       return;
     }
 
-    const defaultDesc = 
-      category === 'Electrical Repairs' 
-        ? 'Electrical problem' 
-        : 'Plumbing problem';
-    const defaultProblemKey = 
-      category === 'Electrical Repairs' 
-        ? 'Electrical' 
-        : 'Plumbing';
+    const defaultDesc =
+      category === 'Electrical Repairs' ? 'Electrical problem' : 'Plumbing problem';
+    const defaultProblemKey =
+      category === 'Electrical Repairs' ? 'Electrical' : 'Plumbing';
 
     setSelectedProblemKey(defaultProblemKey);
 
@@ -327,6 +356,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     // 3. Service Category
     if (!formData.serviceCategory) {
       newErrors.serviceCategory = 'Please choose a repair category.';
+    } else if (
+      formData.serviceCategory !== 'Electrical Repairs' &&
+      formData.serviceCategory !== 'Plumbing Repairs'
+    ) {
+      newErrors.serviceCategory = 'Only Electrical Repairs and Plumbing Repairs are currently available.';
     }
 
     // 4. Neighborhood
@@ -552,7 +586,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       ),
     },
     {
-      label: 'Visit preference',
+      label: 'Preferred date & time',
       complete: Boolean(formData.preferredDate.trim() && formData.timeSlot),
     },
   ];
@@ -615,12 +649,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             </p>
           </div>
           <div className="text-xs text-[#86868B] shrink-0">
-            <p className="font-semibold text-[#1D1D1F]">Prefer to book by phone?</p>
+            <p className="font-semibold text-[#1D1D1F]">Need booking help?</p>
             <a
-              href="tel:"
+              href="mailto:contact@nivaro.in"
               className="mt-0.5 inline-block text-sm font-semibold text-[#1D1D1F] underline decoration-[#0071E3] decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
             >
-              
+              contact@nivaro.in
             </a>
             <p className="mt-1">Daily, 8:00 AM &ndash; 7:30 PM</p>
           </div>
@@ -643,7 +677,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span 
-                      className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#0071E3] text-[#1D1D1F]"
+                      className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#0071E3] text-white"
                     >
                       Status: {activeBooking.status}
                     </span>
@@ -683,7 +717,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <div 
                           className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 transition-colors ${
                             isCurrent
-                              ? 'bg-[#0071E3] text-[#1D1D1F] ring-2 ring-[#0071E3]-active font-semibold'
+                              ? 'bg-[#0071E3] text-white ring-2 ring-[#0068D1] font-semibold'
                               : isCompleted
                               ? 'bg-[#1D1D1F] text-white'
                               : 'bg-white border-2 border-black/[0.08] text-[#6E6E73]'
@@ -712,7 +746,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         onClick={() => handleTransitionStatus(s)}
                         className={`text-[10px] font-semibold px-2 py-1 rounded-xl border transition-colors cursor-pointer ${
                           activeBooking.status === s
-                            ? 'bg-[#0071E3] text-[#1D1D1F] border-[#0071E3]'
+                            ? 'bg-[#0071E3] text-white border-[#0071E3]'
                             : 'bg-white text-[#1D1D1F] border-black/[0.08] hover:bg-[#F5F5F7]'
                         }`}
                       >
@@ -824,20 +858,20 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </div>
               </div>
 
-              {/* Direct Call & Action Buttons */}
+              {/* Direct Support & Action Buttons */}
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <a
-                  href="tel:"
+                  href="mailto:contact@nivaro.in"
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#1D1D1F] text-white border border-black/[0.06] hover:border-[#0071E3] text-sm font-semibold transition-colors min-h-[44px]"
                 >
                   <IconPhone />
-                  <span>Call Support: </span>
+                  <span>Email Support: contact@nivaro.in</span>
                 </a>
 
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0071E3] text-[#1D1D1F] text-sm font-semibold hover:bg-[#0071E3]-hover border border-[#D2D2D7] shadow-sm transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0071E3] text-white text-sm font-semibold hover:bg-[#0077ED] border border-[#0071E3] shadow-sm transition-colors cursor-pointer min-h-[44px]"
                 >
                   <IconRotate />
                   <span>Submit Another Request</span>
@@ -998,7 +1032,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     id="phoneNumber"
                     name="phoneNumber"
                     autoComplete="tel"
-                    placeholder="e.g. 9491242781 or "
+                    placeholder="e.g. 9491242781"
                     value={formData.phoneNumber}
                     onChange={(e) => {
                       setFormData({ ...formData, phoneNumber: e.target.value });
@@ -1168,7 +1202,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                           onClick={() => handleProblemSelect(prob.key)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                             selectedProblemKey === prob.key
-                              ? 'bg-[#0071E3] text-[#1D1D1F] border-2 border-[#D2D2D7] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
+                              ? 'bg-[#0071E3] text-white border-2 border-[#0071E3] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                               : 'bg-white text-[#1D1D1F] border-black/[0.08] hover:border-[#D2D2D7] hover:bg-[#F5F5F7]'
                           }`}
                         >
@@ -1187,13 +1221,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 >
                   House / Street Address / Landmark <span className="text-red-900" aria-hidden="true">*</span>
                 </label>
-
-                <LocationPicker
-                  onPick={(address) => {
-                    setFormData({ ...formData, address });
-                    if (errors.address) setErrors({ ...errors, address: undefined });
-                  }}
-                />
 
                 <input
                   type="text"
@@ -1274,20 +1301,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
               </div>
 
-              {/* Step 3: Preferred Date & Time */}
+              {/* Schedule & Consent */}
               <div className="border-t border-black/[0.06] pt-6">
-                <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-semibold text-[#0071E3]" aria-hidden="true">
-                    3
-                  </span>
-                  <div>
-                    <h3 className="text-base font-semibold text-[#1D1D1F]">Visit preference</h3>
-                    <p className="text-xs text-[#6E6E73] mt-0.5">
-                      Choose when you would like the technician to visit, then confirm your consent.
-                    </p>
-                  </div>
-                </div>
-
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 
                 {/* 7. Preferred Date (dd/mm/yyyy display + custom picker) */}
@@ -1467,7 +1482,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[#0071E3] text-[#1D1D1F] font-semibold text-sm sm:text-base hover:bg-[#0071E3]-hover border border-[#D2D2D7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer min-h-[48px] disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[#0071E3] text-white font-semibold text-sm sm:text-base hover:bg-[#0077ED] border border-[#0071E3] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer min-h-[48px] disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
                 >
                   {isSubmitting ? (
                     <>
