@@ -1,19 +1,19 @@
 <!doctype html>
 <html lang="en-IN" class="scroll-smooth overflow-x-hidden">
-  <script>
-    // Apply stored/system theme before paint to prevent a flash of the wrong theme.
-    (function () {
-      try {
-        var t = localStorage.getItem('nivaro_theme');
-        if (t === 'dark' || ((!t || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    })();
-  </script>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply stored/system theme before paint to prevent a flash of the wrong theme.
+      (function () {
+        try {
+          var t = localStorage.getItem('nivaro_theme');
+          if (t === 'dark' || ((!t || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
     <title>Electrician & Plumber at Your Doorstep | Nivaro Home Services</title>
     <meta name="description" content="Book an approved electrician or plumber. On-site estimates before work begins, local technicians and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains." />
     <meta name="author" content="Nivaro" />

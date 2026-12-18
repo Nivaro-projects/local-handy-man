@@ -54,10 +54,15 @@ class TechnicianService {
   constructor() {
     this.loadFromStorage();
     if (typeof window !== 'undefined' && isSupabaseConfigured()) {
-      this.fetchFromSupabase().catch((err) => {
-        console.warn('Initial technician fetch note:', err);
-      });
-      this.initRealtimeSubscription();
+      // Only sync protected technicians table when an authenticated session exists (avoids anon 401 on public pages)
+      supabase.auth.getSession().then(({ data }) => {
+        if (data?.session?.user) {
+          this.fetchFromSupabase().catch((err) => {
+            console.warn('Initial technician fetch note:', err);
+          });
+          this.initRealtimeSubscription();
+        }
+      }).catch(() => {});
     }
   }
 
@@ -159,6 +164,11 @@ class TechnicianService {
    */
   public async fetchFromSupabase(): Promise<TechnicianRecord[]> {
     if (!isSupabaseConfigured()) {
+      return [...this.technicians];
+    }
+
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData?.session?.user) {
       return [...this.technicians];
     }
 

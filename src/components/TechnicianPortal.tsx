@@ -2371,11 +2371,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               Appearance
             </h3>
             <div className="inline-flex items-center gap-1 rounded-xl border border-[#1D1D1F]/15 bg-[#F5F5F7]">
-              {[
+              {([
                 { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
                 { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
                 { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
-              ].map((option) => {
+              ] as const).map((option) => {
                 const active = theme === option.id;
                 return (
                   <button

@@ -169,7 +169,7 @@ class CustomerService {
       id: uid, // Stable Provider UUID
       displayId: initialDisplayId,
       fullName: (fullName || '').trim() || (uid.includes('demo') ? ' Resident (Demo Sandbox)' : ' Resident'),
-      phoneNumber: cleanPhone || '9491242781',
+      phoneNumber: cleanPhone || '',
       email: email?.trim() || undefined,
       authProvider: uid.includes('demo') ? 'demo-sandbox' : 'supabase-auth',
       isDemo: uid.includes('demo'),
