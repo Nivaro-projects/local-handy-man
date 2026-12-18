@@ -1,74 +1,119 @@
-# DESIGN.md — Nivaro Design System
+# DESIGN.md — Nivaro Apple-Inspired Design System
 
-> **Status:** Active canonical design system for Nivaro. Preserves Nivaro's established brand identity, logo (`/brand/nivaro-logo.png`), and official 60-30-10 palette.
+> **Status:** Active canonical design system for Nivaro (Chirala Electrical & Plumbing Marketplace).  
+> **Theme Support:** Light, System, and Dark modes via `ThemeProvider` (`src/context/ThemeContext.tsx`) and CSS custom properties (`src/index.css`).  
+> **Retired Palettes:** Do **not** restore legacy terracotta (`#E27D60`), cream (`#F5E6CC`), charcoal (`#4A4A4A`), forest-green (`#2D4F1E`), or navy/gold tokens.
 
 ---
 
 ## 1. Brand Principles
-1. **Local Trust First:** Every screen communicates clear, honest information for Chirala households and local electrical/plumbing professionals. Zero fake ratings, counts, or artificial urgency.
-2. **Clarity Over Decoration:** Apple-inspired restraint (generous whitespace, clean 1px warm borders, scannable hierarchy) paired with Urban Company-level booking clarity.
-3. **Price & Scope Transparency:** Always surface inspection/quote conditions and settlement terms (`Cash or UPI after completion`) before confirmation.
+1. **Clarity Over Decoration:** Content-first visual hierarchy, purposeful whitespace, and hairline borders (`1px`).
+2. **Consistency Across All Surfaces:** Customer website, booking flow, Customer Dashboard, Professional Portal, and Admin Dashboard share the same semantic tokens and UI primitives (`src/components/ui/`).
+3. **Truthful Interactions:** Loading, success, and error states reflect actual backend responses (Supabase/BFF). No fake metrics, ratings, or optimistic success masks.
+4. **Accessibility & Performance First:** Target WCAG 2.2 AA contrast, keyboard navigation, `prefers-reduced-motion`, and fast initial paint.
 
 ---
 
-## 2. Colour Tokens (`tailwind.config.js` & `src/index.css`)
+## 2. Approved Color Tokens (`src/index.css` & `tailwind.config.js`)
 
-| Role | Token | Hex | Usage |
-| :--- | :--- | :--- | :--- |
-| **60% Dominant Surface** | `cream` / `cream-100` / `cream-50` | `#F5E6CC` / `#FAF3E7` / `#FDFBF7` | Page backgrounds, soft section bands, secondary containers |
-| **Surface Borders** | `cream-border` | `#E8D5B5` | 1px card dividers, input borders, section hairlines |
-| **30% Text & Structure** | `charcoal` / `charcoal-heading` / `charcoal-muted` | `#4A4A4A` / `#2E2E2E` / `#6E6E6E` | Body copy, primary headings, secondary metadata, dark header/logo backing |
-| **10% Primary Accent / CTA** | `terracotta` / `terracotta-hover` / `terracotta-light` | `#E27D60` / `#D26B4E` / `#FDF0EB` | Primary buttons (*Book a Service*, *Join as a Professional*), active tabs, focus accents |
-| **Supporting Trust / Success** | `forest` / `forest-light` | `#2D4F1E` / `#EDF5EA` | Approved professional status, verified indicators, completed states, security assurances |
-
-*Rule:* Do not introduce external brand palettes (`purple`, `neon`, `navy`/`gold` on new application surfaces).
-
----
-
-## 3. Typography
-- **Type Scale:** Clean system/sans stack with tight tracking (`tracking-tight`) on `h1`–`h3`.
-  - Display `H1`: `text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.08] text-charcoal-heading`
-  - Section `H2`: `text-3xl sm:text-4xl font-extrabold tracking-tight text-charcoal-heading`
-  - Card `H3`: `text-lg sm:text-xl font-bold text-charcoal-heading`
-  - Eyebrow: `text-xs font-bold uppercase tracking-[0.18em] text-terracotta-active`
-  - Body: `text-sm sm:text-base leading-relaxed text-charcoal`
-  - Tabular numbers (`tabular-nums`) for prices (`₹`), dates, booking IDs (`LH-`), and step counters (`01`, `02`, `03`).
+| Semantic Token | CSS Variable | Light (`:root`) | Dark (`html.dark`) | Usage |
+| :--- | :--- | :--- | :--- | :--- |
+| `canvas` | `--color-canvas` | `#F5F5F7` | `#000000` | Page & viewport background |
+| `surface` | `--color-surface` | `#FFFFFF` | `#0A0A0A` | Primary cards, modals, navigation bars |
+| `surface-elevated` | `--color-surface-elevated` | `#FFFFFF` | `#1C1C1E` | Elevated cards, popovers, dropdowns |
+| `surface-subtle` | `--color-surface-subtle` | `#F2F2F4` | `#111114` | Nested panels, table headers, input wells |
+| `ink` | `--color-ink` | `#1D1D1F` | `#FFFFFF` | Primary headings, labels, body copy |
+| `ink-secondary` | `--color-ink-secondary` | `#6E6E73` | `#AEAEB2` | Supporting copy, metadata, captions (WCAG AA ≥ 4.6:1 on canvas/surface) |
+| `ink-muted` | `--color-ink-muted` | `#86868B` | `#8E8E93` | Large display subtitles & non-critical decorative text only |
+| `cta` | `--color-cta` | `#0071E3` | `#0A84FF` | Primary actions, active selections, focus accent |
+| `cta-hover` | `--color-cta-hover` | `#0077ED` | `#2396FF` | Primary button hover |
+| `cta-active` | `--color-cta-active` | `#0068D1` | `#006EE8` | Primary button pressed state |
+| `link` | `--color-link` | `#0066CC` | `#409CFF` | Inline links and text actions |
+| `hairline` | `--color-hairline` | `#D2D2D7` | `#3A3A3C` | 1px card borders, dividers, input outlines |
+| `status-success` | `--color-green` / `--color-green-text` | `#34C759` / `#1F7A36` | `#30D158` / `#30D94A` | Verified/Approved states, completed jobs |
+| `status-warning` | `--color-orange` / `--color-orange-text` | `#FF9500` / `#A64B00` | `#FF9F0A` / `#FFB340` | Pending approval, caution banners |
+| `status-error` | `--color-red` / `--color-red-text` | `#FF3B30` / `#C81E1E` | `#FF453A` / `#FF6961` | Validation errors, destructive actions, rejected states |
 
 ---
 
-## 4. Spacing & Layout Grid
-- **Container:** `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`
-- **Section Vertical Rhythm:** `py-16 md:py-20` with `1px` `border-cream-border` separators.
-- **Card Padding:** `p-6 sm:p-8` (`rounded-2xl`), avoiding nested card-in-card clutter.
+## 3. Typography Scale
+- **Font Stack:** `-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif`
+- **Scale & Tokens:**
+  - **Display:** `text-4xl sm:text-5xl lg:text-[64px] font-semibold tracking-[-0.035em] leading-[1.05]`
+  - **H1:** `text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-[-0.03em] leading-[1.1]`
+  - **H2:** `text-2xl sm:text-3xl font-semibold tracking-[-0.025em] leading-[1.15]`
+  - **H3:** `text-lg sm:text-xl font-semibold tracking-[-0.02em] leading-[1.25]`
+  - **H4–H6:** `text-base font-semibold tracking-[-0.015em]`
+  - **Body Large:** `text-base sm:text-lg leading-relaxed`
+  - **Body Regular:** `text-sm sm:text-base leading-relaxed`
+  - **Body Small / Label:** `text-xs sm:text-sm font-medium`
+  - **Caption / Eyebrow:** `text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-secondary`
+  - **Numeric Alignment:** Use `tabular-nums` for prices (`₹`), dates, booking IDs (`LH-`), and counters.
 
 ---
 
-## 5. Component Rules (`src/components/ui/`)
-- **Buttons (`Button.tsx`):** Minimum `min-h-[44px]` (`48px` for primary hero/form CTAs); `rounded-xl`; single primary `terracotta` action per section/card.
-- **Cards (`Card.tsx`):** `rounded-2xl border border-cream-border` on `white`, `cream-50`, or `cream-100`.
-- **Badges (`Badge.tsx`):** Pill (`rounded-full`) semantic status only (`forest` = Approved/Verified, `terracotta` = Action/Waitlist, `cream` = Neutral).
-- **Forms & Inputs:** Visible `<label>`s, inline validation messages (`role="alert"`), `16px` mobile font size to prevent iOS Safari zoom.
-- **Modals / Drawers:** Escape-key dismissal, focus trapping, accessible close buttons—**never** browser `alert()` or `prompt()`.
+## 4. Spacing Scale & Responsive Grid
+- **Base Scale:** `4px` unit (`p-1` = 4px, `p-2` = 8px, `p-3` = 12px, `p-4` = 16px, `p-6` = 24px, `p-8` = 32px, `py-16 md:py-20` section rhythm).
+- **Container & Gutters:** `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8`.
+- **Grid:** 12-column responsive grid (`grid-cols-1 md:grid-cols-2 lg:grid-cols-12`, `gap-6 lg:gap-8`).
+- **Breakpoints:** Mobile `< 640px` (`390px` baseline), Tablet `640px–1023px`, Laptop `1024px–1279px`, Desktop `>= 1280px`.
+
+---
+
+## 5. Component Specifications (`src/components/ui/`)
+- **Buttons (`Button.tsx`):** `rounded-xl`, `min-h-[44px]` (`48px` hero/checkout CTAs), variants: `primary` (`bg-cta text-white`), `secondary` (`bg-ink text-surface`), `outline` (`bg-surface border-hairline text-ink`), `ghost`, `danger`. Includes `isLoading` spinner state.
+- **Cards (`Card.tsx`):** `rounded-2xl border border-hairline bg-surface` (or `surface-subtle` / `surface-elevated`), `p-6 sm:p-8`.
+- **Badges (`Badge.tsx`):** `rounded-full` pills pairing icon/label with accessible contrast (`neutral`, `info`, `success`, `warning`, `error`). Never rely on color alone.
+- **Inputs (`Input.tsx`):** Explicit `<label>`, `min-h-[44px]`, `text-base sm:text-sm` (prevents iOS Safari zoom), `border-hairline`, inline `role="alert"` error message.
+- **Modals (`Modal.tsx`):** `role="dialog"`, `aria-modal="true"`, Escape-key dismissal, backdrop click, explicit close button. Replaces all browser `alert()` / `prompt()` / `confirm()` calls.
+- **Toasts (`Toast.tsx`):** Non-blocking status notifications (`role="status"` / `role="alert"`).
+- **Empty States (`EmptyState.tsx`):** Icon, concise title, explanation, and recovery CTA.
 
 ---
 
 ## 6. Interaction & Motion Principles
-- **Purposeful Transitions Only:** `150–200ms` ease-out on hover/border/focus states; never block user input with artificial animations.
-- **Reduced Motion:** Respect `@media (prefers-reduced-motion: reduce)` globally (`src/index.css`).
-- **Tactile Feedback:** Clear `:hover`, `:active`, and `disabled` states on every interactive element.
+- **Motion Tokens (`src/index.css`):**
+  - `--duration-fast: 150ms` (buttons, inputs, links)
+  - `--duration-normal: 200ms` (cards, theme transitions)
+  - `--duration-slow: 300ms` (modals, drawers)
+  - `--ease-standard: cubic-bezier(0.22, 1, 0.36, 1)`
+- **Reduced Motion:** `@media (prefers-reduced-motion: reduce)` disables non-essential transitions/animations globally.
 
 ---
 
-## 7. Accessibility & Responsive Behaviour
-- **Focus Ring:** High-contrast `#2E2E2E` 2px outline + `rgba(226, 125, 96, 0.35)` halo on all focusable elements (`focus-visible`).
-- **Contrast:** Charcoal `#2E2E2E` / `#4A4A4A` on `#FDFBF7` / `#FAF3E7` and white text on `#2E2E2E` / `#2D4F1E` (ensure large/bold text on `#E27D60` or use `#BF5C41` `terracotta-active` for small text on light backgrounds).
-- **Mobile-First (`390×844` baseline):** Zero horizontal overflow (`overflow-x-hidden`), single-column stacking, `44px+` touch targets, sticky bottom action bar on multi-step booking if needed.
+## 7. Accessibility Requirements (WCAG 2.2 AA)
+- **Focus Ring:** Dual-contrast `focus-visible` indicator (`2px` `--color-surface` inner gap + `3px` `--color-cta` outer ring) visible on all surfaces including `#0071E3` buttons.
+- **Touch Targets:** Minimum `44×44px` on all interactive buttons, links, and form controls.
+- **Semantics:** Landmarks (`<header>`, `<nav>`, `<main>`, `<footer>`), native `<details>` FAQs, `aria-live="polite"` for status updates.
 
 ---
 
-## 8. Anti-Patterns (Strictly Forbidden)
-- Generic AI purple/indigo gradients or neon glow effects.
-- Card-inside-card-inside-card nesting.
-- Fake star ratings, fake "10,000+ bookings", fake countdowns, or unverified ETA badges.
-- Native `window.alert()` / `window.prompt()` in Admin or Customer portals.
-- Querying protected RLS tables (`public.technicians`) from unauthenticated public pages.
+## 8. Anti-Patterns (Forbidden)
+- Scattering raw hex colors (`#1D1D1F`, `#F5F5F7`, `#0071E3`, `#E0CEAF`) where semantic Tailwind tokens apply.
+- Restoring retired palettes (terracotta, cream, charcoal, forest-green, navy, gold).
+- Using `window.alert()`, `window.prompt()`, or `window.confirm()` in user/admin flows.
+- Fabricated testimonials, fake booking counts, or decorative continuous animations.
+- Using `#86868B` or bright `#34C759`/`#FF9500` for small body text on white backgrounds (contrast failure).
+
+---
+
+## 9. Implementation Example
+
+```tsx
+import { Button, Card, Badge } from '@/components/ui';
+
+export function ServiceSummaryCard() {
+  return (
+    <Card className="p-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <h3 className="text-lg font-semibold text-ink">Electrical Inspection</h3>
+        <Badge variant="success">Approved Network</Badge>
+      </div>
+      <p className="text-sm text-ink-secondary">
+        On-site assessment and clear quote before repair begins.
+      </p>
+      <Button variant="primary" size="md">Book a Service</Button>
+    </Card>
+  );
+}
+```
