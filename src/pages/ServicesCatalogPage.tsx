@@ -88,7 +88,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
   useSeo(CATALOG_SEO);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#86868B] font-sans selection:bg-[#0071E3]/30 selection:text-[#1D1D1F] overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-white text-[#86868B] font-sans selection:bg-[#E27D60]/30 selection:text-[#1D1D1F] overflow-x-hidden">
       <Navbar
         onOpenCustomerAuth={onOpenCustomerAuth}
         onOpenCustomerDashboard={onOpenCustomerDashboard}
@@ -131,7 +131,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                   <a
                     href="#services"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-semibold text-white border border-[#0071E3] hover:bg-[#0077ED] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] min-h-[48px]"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E27D60] px-7 py-3.5 text-sm sm:text-base font-semibold text-white border border-[#D46B4D] hover:bg-[#D46B4D] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E27D60] min-h-[48px]"
                   >
                     Choose a repair
                     <span aria-hidden="true">&rarr;</span>
@@ -358,7 +358,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
                 <a
                   href="/book"
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0071E3] px-7 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-[#0077ED] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white min-h-[48px]"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#E27D60] px-7 py-3.5 text-sm sm:text-base font-semibold text-white hover:bg-[#D46B4D] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F5E6CC] min-h-[48px]"
                 >
                   Book a Service
                   <span aria-hidden="true">&rarr;</span>

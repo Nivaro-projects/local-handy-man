@@ -23,6 +23,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onLoginSuccess,
   onBookService,
 }) => {
+  // Minimal Profile landing step before showing the phone/OTP form
+  const [showAuthForm, setShowAuthForm] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && window.location.search.includes('mode=signup')) {
+      return true;
+    }
+    return false;
+  });
+
   // Auth mode: 'login' (existing customers) | 'signup' (new customers)
   const [authMode, setAuthMode] = useState<'login' | 'signup'>(() => {
     if (typeof window !== 'undefined' && window.location.search.includes('mode=signup')) {
@@ -340,6 +348,35 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           {/* Form Content Area (Centered) */}
           <main className="my-auto py-8 sm:py-10 max-w-md w-full mx-auto">
 
+            {!showAuthForm && step === 'phone' ? (
+              <div className="space-y-6">
+                <div>
+                  <h1 className="text-3xl sm:text-4xl font-semibold text-[#2E2E2E] tracking-tight">
+                    Profile
+                  </h1>
+                  <p className="text-sm text-[#6E6E73] mt-2 leading-relaxed">
+                    Sign in or create an account to track your electrical and plumbing repairs.
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAuthForm(true)}
+                  className="w-full py-4 px-6 rounded-full bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-sm sm:text-base shadow-sm transition-colors cursor-pointer min-h-[50px]"
+                >
+                  Log in or sign up
+                </button>
+
+                <button
+                  type="button"
+                  onClick={navigateToHome}
+                  className="w-full py-3 px-4 rounded-full bg-[#F5F5F7] hover:bg-[#EAEAEF] text-[#2E2E2E] border border-[#1D1D1F]/10 text-sm font-medium transition-colors cursor-pointer min-h-[44px]"
+                >
+                  About Nivaro
+                </button>
+              </div>
+            ) : (
+            <>
             {/* Existing Customer (Log In) vs New Customer (Create Account) Switcher */}
             {step === 'phone' && (
               <div className="mb-6 grid grid-cols-2 p-1 rounded-full bg-[#F5F5F7] border border-[#1D1D1F]/10" role="tablist" aria-label="Account mode">
@@ -666,6 +703,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </button>
                 </div>
               </form>
+            )}
+            </>
             )}
 
           </main>

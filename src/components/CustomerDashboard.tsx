@@ -501,7 +501,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               <button
                 type="submit"
                 disabled={isUpdatingPassword || !newPassword || !confirmPassword}
-                className="w-full mt-2 py-3 px-4 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] disabled:opacity-50 text-[#2E2E2E] font-semibold text-sm shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
+                className="w-full mt-2 py-3 px-4 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] disabled:opacity-50 text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
               >
                 {isUpdatingPassword ? (
                   <>
@@ -562,7 +562,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
           <button
             type="button"
             onClick={handleNavigateHome}
-            className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4 text-white" />
             <span>Return to Homepage</span>
@@ -623,7 +623,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             <button
               type="button"
               onClick={handleBookService}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-xs shadow-sm transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-xs shadow-sm transition-colors cursor-pointer"
             >
               <CalendarCheck className="w-4 h-4 text-white" />
               <span>Book New Service</span>
@@ -762,7 +762,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 <button
                   type="button"
                   onClick={handleBookService}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4 text-white" />
                   <span>Book a Service</span>
@@ -800,7 +800,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                             b.status === 'Completed'
                               ? 'bg-[#34C759]/10 text-[#34C759] border-[#34C759]/30'
                               : b.status === 'In Progress' || b.status === 'Accepted'
-                              ? 'bg-[#0071E3]/10 text-[#0071E3] border-[#0071E3]/30'
+                              ? 'bg-[#E27D60]/10 text-[#C45E41] border-[#E27D60]/30'
                               : b.status === 'Assigned'
                               ? 'bg-[#1D1D1F]/10 text-[#2E2E2E] border-[#1D1D1F]/30'
                               : b.status === 'Cancelled'
@@ -873,7 +873,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
                           <a
                             href={`tel:+91${resolvedTechPhone}`}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-[#2E2E2E] font-semibold text-xs shadow-sm transition-colors"
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-xs shadow-sm transition-colors"
                           >
                             <Phone className="w-3.5 h-3.5 text-[#2E2E2E]" />
                             <span>Call Technician</span>
@@ -937,7 +937,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleRateJob(b.id, b.serviceRating || 5)}
-                                className="px-3 py-1.5 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] font-semibold text-xs text-[#2E2E2E] transition-colors cursor-pointer"
+                                className="px-3 py-1.5 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] font-semibold text-xs text-white transition-colors cursor-pointer"
                               >
                                 Save Review
                               </button>
@@ -1078,9 +1078,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmittingTicket}
-                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#0071E3] hover:bg-[#0077ED] text-[#2E2E2E] font-semibold text-sm shadow-sm transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-sm shadow-sm transition-colors cursor-pointer min-h-[44px]"
                 >
-                  <Send className="w-4 h-4 text-[#2E2E2E]" />
+                  <Send className="w-4 h-4 text-white" />
                   <span>{isSubmittingTicket ? 'Submitting...' : 'Submit Support Ticket'}</span>
                 </button>
               </form>
@@ -1365,7 +1365,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                         </span>
 
                         {p.refundStatus && p.refundStatus !== 'None' && (
-                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border bg-[#0071E3]/5 text-[#0071E3] border-[#0071E3]/20">
+                          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border bg-[#E27D60]/10 text-[#C45E41] border-[#E27D60]/25">
                             Refund: {p.refundStatus} {p.refundAmount ? `(₹${p.refundAmount})` : ''}
                           </span>
                         )}

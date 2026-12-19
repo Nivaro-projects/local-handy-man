@@ -45,7 +45,7 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
           <div className="shrink-0">
             <a
               href="/book"
-              className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-cta hover:bg-cta-hover text-white font-semibold text-sm sm:text-base transition-colors shadow-subtle min-h-[48px]"
+              className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full bg-[#E27D60] hover:bg-[#D46B4D] active:bg-[#C45E41] text-white font-semibold text-sm sm:text-base transition-colors shadow-subtle min-h-[48px]"
             >
               <span>Book Your Service</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />

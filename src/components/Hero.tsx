@@ -1,7 +1,35 @@
-import React, { useState } from 'react';
-import { MapPin, LocateFixed, Search, ArrowRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { MapPin, LocateFixed, Search, ArrowRight, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { Neighborhood, ServiceCategory } from '../types';
 import { Tilt3D } from './ui';
+
+const PROMO_SLIDES = [
+  {
+    key: 'electrical',
+    category: 'Electrical Repairs' as ServiceCategory,
+    badge: 'Available in Chirala',
+    title: 'Safe Electrical Repairs & Diagnostics',
+    subtitle: 'Switches, sockets, MCB tripping, fans, and residential wiring faults.',
+    image: '/images/service-electrical.jpg',
+    imageAlt: 'Electrician inspecting a residential wall switchboard',
+  },
+  {
+    key: 'plumbing',
+    category: 'Plumbing Repairs' as ServiceCategory,
+    badge: 'Available in Chirala',
+    title: 'Dependable Plumbing & Leak Fixes',
+    subtitle: 'Taps, mixers, showers, pipe leaks, drainage, and water tank fittings.',
+    image: '/images/service-plumbing.jpg',
+    imageAlt: 'Plumber adjusting a brushed-steel kitchen mixer tap',
+  },
+];
+
+const OUR_PROMISES = [
+  'Trained & experienced professionals',
+  'Vetted & background-verified',
+  'Transparent & fixed pricing',
+  'Unconditional warranty on all repair jobs',
+];
 
 interface HeroProps {
   onSelectService?: (category: ServiceCategory, problemDescription?: string) => void;
@@ -31,18 +59,19 @@ export const Hero: React.FC<HeroProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [detectStatus, setDetectStatus] = useState<'idle' | 'locating' | 'ready' | 'error'>('idle');
   const [detectedLabel, setDetectedLabel] = useState('');
-  const [tilt, setTilt] = useState<{ rx: number; ry: number }>({ rx: 0, ry: 0 });
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [carouselPaused, setCarouselPaused] = useState(false);
 
-  const handleHeroMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: Number((-py * 8).toFixed(2)), ry: Number((px * 8).toFixed(2)) });
-  };
-
-  const handleHeroMouseLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
-  };
+  useEffect(() => {
+    if (carouselPaused) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+    const id = window.setInterval(() => {
+      setSlideIdx((prev) => (prev + 1) % PROMO_SLIDES.length);
+    }, 5000);
+    return () => window.clearInterval(id);
+  }, [carouselPaused]);
 
   const QUICK_SEARCH_ITEMS: { label: string; category: ServiceCategory; description: string; active: boolean }[] = [
     { label: 'Switches, sockets & MCB', category: 'Electrical Repairs', description: 'Switch or socket is not working', active: true },
@@ -275,7 +304,7 @@ export const Hero: React.FC<HeroProps> = ({
                 <Tilt3D maxTilt={10}>
                   <button
                     type="submit"
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-cta hover:bg-cta-hover active:bg-cta-active text-white font-semibold text-sm transition-colors shadow-subtle min-h-[46px] cursor-pointer whitespace-nowrap"
+                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#E27D60] hover:bg-[#D46B4D] active:bg-[#C45E41] text-white font-semibold text-sm transition-colors shadow-subtle min-h-[46px] cursor-pointer whitespace-nowrap"
                   >
                     <span>Book a Service</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -303,43 +332,91 @@ export const Hero: React.FC<HeroProps> = ({
             </div>
           </div>
 
-          {/* Right: Interactive 3D-perspective hero showcase (zero-dep CSS 3D + reduced-motion safe) */}
-          <div
-            className="lg:col-span-5 [perspective:1200px]"
-            onMouseMove={handleHeroMouseMove}
-            onMouseLeave={handleHeroMouseLeave}
-          >
+          {/* Right: Rotating 3D Promotional Carousel + Our Promises */}
+          <div className="lg:col-span-5 space-y-4">
             <div
-              className="relative rounded-3xl overflow-hidden border border-hairline bg-surface shadow-hover transition-transform duration-300 ease-out will-change-transform motion-reduce:transform-none motion-reduce:transition-none"
-              style={{
-                transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                transformStyle: 'preserve-3d',
-              }}
+              onMouseEnter={() => setCarouselPaused(true)}
+              onMouseLeave={() => setCarouselPaused(false)}
+              onTouchStart={() => setCarouselPaused(true)}
+              onTouchEnd={() => setCarouselPaused(false)}
             >
-              <img
-                src="/images/hero-technician.jpg"
-                alt="Nivaro local home service technician ready with tool kit"
-                className="w-full h-[300px] sm:h-[380px] lg:h-[420px] object-cover object-top"
-                width={1280}
-                height={720}
-                loading="eager"
-              />
-              <div
-                className="absolute top-4 left-4 rounded-full bg-surface/85 backdrop-blur-md border border-hairline px-3 py-1 text-[11px] font-semibold text-ink shadow-subtle"
-                style={{ transform: 'translateZ(24px)' }}
-              >
-                Electrical &amp; Plumbing
+              <Tilt3D maxTilt={8}>
+                <div className="relative rounded-3xl overflow-hidden border border-hairline bg-surface shadow-hover">
+                  <div className="relative h-[260px] sm:h-[300px] overflow-hidden">
+                    <img
+                      src={PROMO_SLIDES[slideIdx].image}
+                      alt={PROMO_SLIDES[slideIdx].imageAlt}
+                      className="w-full h-full object-cover object-top transition-opacity duration-500"
+                      width={1280}
+                      height={720}
+                      loading="eager"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                    <div className="absolute top-3 left-3 rounded-full bg-surface/90 backdrop-blur-md border border-hairline px-3 py-1 text-[11px] font-semibold text-ink shadow-subtle">
+                      {PROMO_SLIDES[slideIdx].badge}
+                    </div>
+                    <div className="absolute bottom-3 left-4 right-4 text-white">
+                      <h2 className="text-lg sm:text-xl font-semibold leading-snug">
+                        {PROMO_SLIDES[slideIdx].title}
+                      </h2>
+                      <p className="text-xs text-white/85 mt-1">
+                        {PROMO_SLIDES[slideIdx].subtitle}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="px-4 py-3 bg-surface-elevated border-t border-hairline flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5" role="tablist" aria-label="Promotional slides">
+                      {PROMO_SLIDES.map((slide, idx) => (
+                        <button
+                          key={slide.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={idx === slideIdx}
+                          aria-label={`Show slide ${idx + 1}: ${slide.title}`}
+                          onClick={() => setSlideIdx(idx)}
+                          className={`h-2 rounded-full transition-all cursor-pointer ${
+                            idx === slideIdx ? 'w-6 bg-[#E27D60]' : 'w-2 bg-hairline'
+                          }`}
+                        />
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setSlideIdx((prev) => (prev === 0 ? PROMO_SLIDES.length - 1 : prev - 1))}
+                        aria-label="Previous slide"
+                        className="p-1.5 rounded-full border border-hairline bg-surface hover:bg-surface-subtle text-ink cursor-pointer"
+                      >
+                        <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSlideIdx((prev) => (prev + 1) % PROMO_SLIDES.length)}
+                        aria-label="Next slide"
+                        className="p-1.5 rounded-full border border-hairline bg-surface hover:bg-surface-subtle text-ink cursor-pointer"
+                      >
+                        <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </Tilt3D>
+            </div>
+
+            {/* Our Promises (Directly beneath promotional banner) */}
+            <div className="rounded-2xl border border-hairline bg-surface-elevated p-4 sm:p-5 shadow-subtle">
+              <div className="flex items-center gap-2 mb-3">
+                <CheckCircle2 className="w-4 h-4 text-[#2D4F1E]" aria-hidden="true" />
+                <h3 className="text-sm font-semibold text-ink">Our Promises</h3>
               </div>
-              <div
-                className="absolute top-4 right-4 rounded-full bg-surface/85 backdrop-blur-md border border-hairline px-3 py-1 text-[11px] font-semibold text-status-success-text shadow-subtle"
-                style={{ transform: 'translateZ(30px)' }}
-              >
-                Live in Chirala
-              </div>
-              <div className="p-4 sm:p-5 bg-surface-elevated border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-ink">On-site inspection &amp; clear quote first</span>
-                <span className="text-ink-secondary">Pay directly after completion</span>
-              </div>
+              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-ink-secondary">
+                {OUR_PROMISES.map((promise) => (
+                  <li key={promise} className="flex items-start gap-2">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#2D4F1E] shrink-0 mt-0.5" aria-hidden="true" />
+                    <span className="leading-snug text-ink">{promise}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
 

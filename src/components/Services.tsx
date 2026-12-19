@@ -222,7 +222,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                             >
                               <span
                                 className={`mt-1.5 h-1.5 w-1.5 rounded-full shrink-0 ${
-                                  isSubSelected ? 'bg-cta' : 'bg-hairline'
+                                  isSubSelected ? 'bg-[#E27D60]' : 'bg-hairline'
                                 }`}
                                 aria-hidden="true"
                               />
@@ -289,7 +289,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                 <button
                   type="button"
                   onClick={() => handleBook(item.key, item.category, item.description)}
-                  className="w-full h-full p-4 rounded-2xl border border-hairline bg-canvas hover:border-cta text-left transition-colors cursor-pointer flex items-center justify-between gap-3"
+                  className="w-full h-full p-4 rounded-2xl border border-hairline bg-canvas hover:border-[#E27D60] text-left transition-colors cursor-pointer flex items-center justify-between gap-3"
                 >
                   <div>
                     <span className="block text-sm font-semibold text-ink">{item.label}</span>

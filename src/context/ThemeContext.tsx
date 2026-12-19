@@ -19,7 +19,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
     return stored && ['light', 'system', 'dark'].includes(stored) ? stored : DEFAULT_THEME;
   });
-  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
+    if (typeof window === 'undefined') return 'light';
+    return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+  });
   const [mounted, setMounted] = useState(false);
 
   const applyTheme = useCallback((mode: ThemeMode) => {
@@ -65,7 +68,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   if (!mounted) {
     return (
-      <ThemeContext.Provider value={{ theme: DEFAULT_THEME, setTheme, resolvedTheme: 'light' }}>
+      <ThemeContext.Provider value={{ theme, setTheme, resolvedTheme }}>
         {children}
       </ThemeContext.Provider>
     );

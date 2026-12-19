@@ -42,8 +42,8 @@ assert.ok(
   'Must utilize semantic text-ink for primary text'
 );
 assert.ok(
-  joinCode.includes('bg-cta'),
-  'Must utilize semantic bg-cta for the primary CTA button'
+  joinCode.includes('bg-[#E27D60]'),
+  'Must utilize Nivaro brand Terracotta (bg-[#E27D60]) for the primary CTA button'
 );
 assert.ok(
   joinCode.includes('border-hairline'),

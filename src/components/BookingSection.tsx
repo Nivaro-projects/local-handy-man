@@ -664,7 +664,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             <p className="font-semibold text-[#1D1D1F]">Need booking help?</p>
             <a
               href="mailto:contact@nivaro.in"
-              className="mt-0.5 inline-block text-sm font-semibold text-[#1D1D1F] underline decoration-[#0071E3] decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
+              className="mt-0.5 inline-block text-sm font-semibold text-[#1D1D1F] underline decoration-[#E27D60] decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"
             >
               contact@nivaro.in
             </a>
@@ -682,15 +682,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               
               {/* Banner */}
               <div 
-                className="p-5 border-l-4 border-[#0071E3] bg-[#F5F5F7] text-[#1D1D1F] flex items-start gap-4"
+                className="p-5 border-l-4 border-[#E27D60] bg-[#F5F5F7] text-[#1D1D1F] flex items-start gap-4"
               >
-                <div className="w-12 h-12 rounded-xl bg-[#1D1D1F] text-[#0071E3] border border-[#D2D2D7] flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                <div className="w-12 h-12 rounded-xl bg-[#1D1D1F] text-[#E27D60] border border-[#D2D2D7] flex items-center justify-center shrink-0 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                   <IconCheck />
                 </div>
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1">
                     <span 
-                      className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#0071E3] text-white"
+                      className="text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full bg-[#2D4F1E] text-white"
                     >
                       Status: {activeBooking.status}
                     </span>
@@ -730,7 +730,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         <div 
                           className={`w-8 h-8 rounded-full flex items-center justify-center mb-1.5 transition-colors ${
                             isCurrent
-                              ? 'bg-[#0071E3] text-white ring-2 ring-[#0068D1] font-semibold'
+                              ? 'bg-[#E27D60] text-white ring-2 ring-[#2D4F1E] font-semibold'
                               : isCompleted
                               ? 'bg-[#1D1D1F] text-white'
                               : 'bg-white border-2 border-black/[0.08] text-[#6E6E73]'
@@ -738,7 +738,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         >
                           {isCompleted ? '' : idx + 1}
                         </div>
-                        <span className={`text-[11px] ${isCurrent ? 'text-[#1D1D1F] font-semibold underline decoration-[#0071E3] decoration-2 underline-offset-2' : 'text-[#6E6E73]'}`}>
+                        <span className={`text-[11px] ${isCurrent ? 'text-[#1D1D1F] font-semibold underline decoration-[#E27D60] decoration-2 underline-offset-2' : 'text-[#6E6E73]'}`}>
                           {step}
                         </span>
                       </div>
@@ -759,7 +759,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                         onClick={() => handleTransitionStatus(s)}
                         className={`text-[10px] font-semibold px-2 py-1 rounded-xl border transition-colors cursor-pointer ${
                           activeBooking.status === s
-                            ? 'bg-[#0071E3] text-white border-[#0071E3]'
+                            ? 'bg-[#E27D60] text-white border-[#E27D60]'
                             : 'bg-white text-[#1D1D1F] border-black/[0.08] hover:bg-[#F5F5F7]'
                         }`}
                       >
@@ -875,7 +875,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
                 <a
                   href="mailto:contact@nivaro.in"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#1D1D1F] text-white border border-black/[0.06] hover:border-[#0071E3] text-sm font-semibold transition-colors min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-[#1D1D1F] text-white border border-black/[0.06] hover:border-[#E27D60] text-sm font-semibold transition-colors min-h-[44px]"
                 >
                   <IconPhone />
                   <span>Email Support: contact@nivaro.in</span>
@@ -884,7 +884,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#0071E3] text-white text-sm font-semibold hover:bg-[#0077ED] border border-[#0071E3] shadow-sm transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-[#E27D60] text-white text-sm font-semibold hover:bg-[#D46B4D] border border-[#D46B4D] shadow-sm transition-colors cursor-pointer min-h-[44px]"
                 >
                   <IconRotate />
                   <span>Submit Another Request</span>
@@ -984,7 +984,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {/* Step 1: Customer Personal Details */}
               <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-semibold text-[#0071E3]" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-semibold text-[#E27D60]" aria-hidden="true">
                     1
                   </span>
                   <div>
@@ -1021,7 +1021,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.fullName 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                     }`}
                     required
                   />
@@ -1056,7 +1056,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.phoneNumber 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                     }`}
                     required
                   />
@@ -1076,7 +1076,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {/* Step 2: Service, Locality & Problem */}
               <div className="border-t border-black/[0.06] pt-6">
                 <div className="flex items-start gap-3 mb-5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-semibold text-[#0071E3]" aria-hidden="true">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1D1D1F] text-xs font-semibold text-[#E27D60]" aria-hidden="true">
                     2
                   </span>
                   <div>
@@ -1109,7 +1109,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.serviceCategory 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                     }`}
                     required
                   >
@@ -1145,7 +1145,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.neighborhood 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                     }`}
                     required
                   >
@@ -1215,7 +1215,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                           onClick={() => handleProblemSelect(prob.key)}
                           className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                             selectedProblemKey === prob.key
-                              ? 'bg-[#0071E3] text-white border-2 border-[#0071E3] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
+                              ? 'bg-[#E27D60] text-white border-2 border-[#D46B4D] shadow-[0_2px_10px_rgba(0,0,0,0.03)]'
                               : 'bg-white text-[#1D1D1F] border-black/[0.08] hover:border-[#D2D2D7] hover:bg-[#F5F5F7]'
                           }`}
                         >
@@ -1250,7 +1250,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   className={`mt-3 w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                     errors.address 
                       ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                      : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                      : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                   }`}
                   required
                 />
@@ -1293,7 +1293,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none ${
                     errors.description 
                       ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                      : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                      : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                   }`}
                   required
                 />
@@ -1341,7 +1341,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       className={`w-full pl-4 pr-12 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] tracking-wide font-medium ${
                         errors.preferredDate 
                           ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                          : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                          : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                       }`}
                       required
                     />
@@ -1349,7 +1349,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenCalendar}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg text-[#6E6E73] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E27D60] cursor-pointer"
                       title="Open calendar picker"
                       aria-label="Open calendar date picker"
                     >
@@ -1400,7 +1400,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     className={`w-full px-4 py-3 rounded-lg border bg-white text-[#1D1D1F] placeholder:text-[#1D1D1F]/70 text-sm transition-colors focus:outline-none min-h-[44px] ${
                       errors.timeSlot 
                         ? 'border-red-700 focus:border-red-800 focus:ring-1 focus:ring-red-700 !bg-red-50'
-                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#0071E3]'
+                        : 'border-black/[0.08] focus:border-[#D2D2D7] focus:ring-1 focus:ring-[#E27D60]'
                     }`}
                     required
                   >
@@ -1463,7 +1463,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     }}
                     aria-invalid={errors.consent ? 'true' : 'false'}
                     aria-describedby={errors.consent ? 'consent-error' : undefined}
-                    className="mt-0.5 w-4 h-4 rounded accent-[#0071E3] text-[#1D1D1F] focus:ring-[#0071E3] border-black/[0.08] cursor-pointer shrink-0"
+                    className="mt-0.5 w-4 h-4 rounded accent-[#E27D60] text-[#1D1D1F] focus:ring-[#E27D60] border-black/[0.08] cursor-pointer shrink-0"
                     required
                   />
                   <label htmlFor="consentAgreed" className="text-xs text-[#1D1D1F] leading-relaxed cursor-pointer select-none">
@@ -1472,7 +1472,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <button
                       type="button"
                       onClick={onOpenPrivacyPolicy}
-                      className="text-[#1D1D1F] font-semibold underline decoration-[#0071E3] decoration-2 hover:text-[#1D1D1F]/80 inline cursor-pointer p-0 bg-transparent border-none"
+                      className="text-[#1D1D1F] font-semibold underline decoration-[#E27D60] decoration-2 hover:text-[#1D1D1F]/80 inline cursor-pointer p-0 bg-transparent border-none"
                     >
                       Privacy Policy
                     </button>.
@@ -1495,7 +1495,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[#0071E3] text-white font-semibold text-sm sm:text-base hover:bg-[#0077ED] border border-[#0071E3] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer min-h-[48px] disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-lg bg-[#E27D60] text-white font-semibold text-sm sm:text-base hover:bg-[#D46B4D] border border-[#D46B4D] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E27D60] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer min-h-[48px] disabled:opacity-70 disabled:cursor-not-allowed shadow-sm"
                 >
                   {isSubmitting ? (
                     <>
