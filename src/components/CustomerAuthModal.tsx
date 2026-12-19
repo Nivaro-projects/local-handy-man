@@ -6,6 +6,7 @@ import {
   VerificationRateLimitInfo
 } from '../services/authService';
 import { customerService } from '../services/customerService';
+import { extractMsg91Message, extractMsg91ReqId } from '../services/msg91Service';
 
 interface CustomerAuthModalProps {
   isOpen: boolean;
@@ -62,6 +63,45 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
       otpInputRef.current.focus();
     }
   }, [step]);
+
+  // Surface MSG91 widget callback errors/dispatch events in React modal state
+  useEffect(() => {
+    if (!isOpen) return;
+    const onMsg91Failure = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      setIsLoading(false);
+      setErrorMsg(extractMsg91Message(detail, 'OTP verification failed. Please try again.'));
+    };
+    const onMsg91Success = (ev: Event) => {
+      const detail = (ev as CustomEvent).detail;
+      const clean = phone.replace(/\D/g, '').slice(-10);
+      if (step === 'phone' && !isLoading && /^[6-9]\d{9}$/.test(clean) && !confirmationResult) {
+        const reqId = extractMsg91ReqId(detail);
+        setConfirmationResult({
+          phone: `+91${clean}`,
+          isDemo: false,
+          provider: 'msg91',
+          reqId,
+          confirm: async (code: string) => {
+            const user = await authService.verifyOtp(
+              { phone: `+91${clean}`, isDemo: false, provider: 'msg91', reqId, confirm: async () => ({ user: {} as any }) },
+              code
+            );
+            return { user };
+          },
+        });
+        setStep('otp');
+        setCooldownSeconds(60);
+        setSuccessMsg(`SMS verification code sent to +91 ${clean}.`);
+      }
+    };
+    window.addEventListener('nivaro:msg91-failure', onMsg91Failure);
+    window.addEventListener('nivaro:msg91-success', onMsg91Success);
+    return () => {
+      window.removeEventListener('nivaro:msg91-failure', onMsg91Failure);
+      window.removeEventListener('nivaro:msg91-success', onMsg91Success);
+    };
+  }, [isOpen, step, isLoading, phone, confirmationResult]);
 
   // Reset modal state when closed or opened
   useEffect(() => {

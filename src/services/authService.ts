@@ -7,6 +7,12 @@ import {
 } from './supabase';
 import { AdminProfile } from '../types';
 import { bffFetch } from '../lib/bffClient';
+import {
+  isMsg91Available,
+  retryMsg91Otp,
+  sendMsg91Otp,
+  verifyMsg91Otp,
+} from './msg91Service';
 
 export interface AppAuthUser {
   id: string;
@@ -37,6 +43,8 @@ export interface VerificationRateLimitInfo {
 export interface ConfirmationResult {
   phone: string;
   isDemo: boolean;
+  provider?: 'msg91' | 'supabase';
+  reqId?: string;
   confirm: (code: string) => Promise<{ user: AppAuthUser }>;
 }
 
@@ -302,6 +310,42 @@ class AuthService {
       throw new Error('A verification request is already in progress. Please wait a moment.');
     }
 
+    // Prefer MSG91 OTP Widget when loaded and initialized in browser
+    if (isMsg91Available()) {
+      const clean10 = e164Phone.slice(-10);
+      this.isOtpRequestInProgress = true;
+      try {
+        const shouldRetry =
+          this.activeConfirmation?.provider === 'msg91' &&
+          this.activeConfirmation.phone === e164Phone &&
+          Boolean(this.activeConfirmation.reqId);
+
+        const dispatchRes = shouldRetry
+          ? await retryMsg91Otp(this.activeConfirmation?.reqId)
+          : await sendMsg91Otp(clean10);
+
+        const confirmation: ConfirmationResult = {
+          phone: e164Phone,
+          isDemo: false,
+          provider: 'msg91',
+          reqId: dispatchRes.reqId,
+          confirm: async (code: string) => {
+            const user = await this.verifyOtp(confirmation, code);
+            return { user };
+          },
+        };
+
+        this.activeConfirmation = confirmation;
+        this.lastSentTimestamp = Date.now();
+        this.attemptsInWindow += 1;
+        return confirmation;
+      } catch (err: unknown) {
+        throw new Error((err as Error).message || 'Failed to dispatch SMS verification code.');
+      } finally {
+        this.isOtpRequestInProgress = false;
+      }
+    }
+
     // Live Supabase Auth Phone OTP Verification
     if (!isSupabaseConfigured()) {
       throw new Error(
@@ -367,6 +411,41 @@ class AuthService {
 
     if (!/^\d{6}$/.test(cleanCode)) {
       throw new Error('Please enter a valid 6-digit verification code.');
+    }
+
+    if (targetConfirmation.provider === 'msg91') {
+      try {
+        const { accessToken } = await verifyMsg91Otp(cleanCode, targetConfirmation.reqId);
+        const sessionResp = await bffFetch<{ access_token: string; refresh_token: string }>(
+          '/auth/msg91-verify',
+          {
+            method: 'POST',
+            body: {
+              accessToken,
+              phone: targetConfirmation.phone,
+            },
+          }
+        );
+
+        const { data, error } = await supabase.auth.setSession({
+          access_token: sessionResp.access_token,
+          refresh_token: sessionResp.refresh_token,
+        });
+
+        if (error || !data.user) {
+          throw new Error(error?.message || 'Failed to establish authenticated session.');
+        }
+
+        this.activeConfirmation = null;
+        this.attemptsInWindow = 0;
+        const mapped = this.mapSupabaseUser(data.user);
+        this.currentDemoUser = null;
+        this.currentUser = mapped;
+        this.notifySubscribers(mapped);
+        return mapped;
+      } catch (err: unknown) {
+        throw new Error((err as Error).message || 'Verification failed. Please try again.');
+      }
     }
 
     if (!isSupabaseConfigured()) {

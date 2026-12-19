@@ -60,15 +60,18 @@
 var configuration = {
   widgetId: "366c73636d41353733303034",
   tokenAuth: "601426TsXIFmwWQ6b25f678P1",
-  identifier: "<enter mobile number/email here> (optional)",
-  exposeMethods: "<true | false> (optional)",  // When true will expose the methods for OTP verification. Refer 'How it works?' for more details
+  exposeMethods: true,
   success: (data) => {
-      // get verified token in response
-      console.log('success response', data);
+      window.dispatchEvent(new CustomEvent('nivaro:msg91-success', { detail: data }));
+      if (window.__nivaroMsg91 && typeof window.__nivaroMsg91.onSuccess === 'function') {
+          window.__nivaroMsg91.onSuccess(data);
+      }
   },
   failure: (error) => {
-      // handle error
-      console.log('failure reason', error);
+      window.dispatchEvent(new CustomEvent('nivaro:msg91-failure', { detail: error }));
+      if (window.__nivaroMsg91 && typeof window.__nivaroMsg91.onFailure === 'function') {
+          window.__nivaroMsg91.onFailure(error);
+      }
   },
 
 };
