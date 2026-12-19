@@ -1,9 +1,9 @@
-import {
+﻿import {
   methodNotAllowed,
   requireAdmin,
   sendJson,
   supabaseAdmin,
-} from '../../_lib/supabaseAdmin.mjs';
+} from './supabaseAdmin.mjs';
 
 function getCommissionId(req) {
   const raw = req.query?.id;

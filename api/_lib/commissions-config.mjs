@@ -4,7 +4,7 @@ import {
   requireAdmin,
   sendJson,
   supabaseAdmin,
-} from '../_lib/supabaseAdmin.mjs';
+} from './supabaseAdmin.mjs';
 
 export function parseCommissionConfigInput(body) {
   if (!body || typeof body !== 'object') {

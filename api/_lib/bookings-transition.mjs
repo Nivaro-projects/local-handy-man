@@ -1,11 +1,11 @@
-import {
+﻿import {
   isActiveAdmin,
   methodNotAllowed,
   readJsonBody,
   requireUser,
   sendJson,
   supabaseAdmin,
-} from '../../_lib/supabaseAdmin.mjs';
+} from './supabaseAdmin.mjs';
 
 const BOOKING_ID_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
 const ALLOWED_ACTIONS = new Set(['assign', 'start', 'unable_to_attend', 'cancel', 'rate']);

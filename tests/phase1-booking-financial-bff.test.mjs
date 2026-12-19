@@ -3,15 +3,15 @@ import fs from 'node:fs';
 import {
   parseTransitionInput,
   computeTransitionUpdate,
-} from '../api/bookings/[id]/transition.mjs';
+} from '../api/_lib/bookings-transition.mjs';
 import {
   parseCompleteInput,
   calculateCommissionSplit,
   mapRpcError,
-} from '../api/bookings/[id]/complete.mjs';
+} from '../api/_lib/bookings-complete.mjs';
 import {
   parseCommissionConfigInput,
-} from '../api/commissions/config.mjs';
+} from '../api/_lib/commissions-config.mjs';
 
 let passed = 0;
 function test(name, fn) {
@@ -25,7 +25,7 @@ const migrationSql = fs.readFileSync(
   'utf8'
 );
 const completeSource = fs.readFileSync(
-  new URL('../api/bookings/[id]/complete.mjs', import.meta.url),
+  new URL('../api/_lib/bookings-complete.mjs', import.meta.url),
   'utf8'
 );
 
@@ -113,7 +113,7 @@ test('parseCommissionConfigInput validates type and rate bounds', () => {
 console.log(`\nAll ${passed} Phase 1 BFF + Atomic RPC regression checks passed.\n`);
 
 // Verify booking_events schema alignment, idempotency mismatch checks, and missing commission_config
-const transitionSrc = fs.readFileSync('api/bookings/[id]/transition.mjs', 'utf8');
+const transitionSrc = fs.readFileSync('api/_lib/bookings-transition.mjs', 'utf8');
 const migrationSqlCheck = fs.readFileSync('supabase/migrations/20261219_phase1_booking_financial_rpc.sql', 'utf8');
 assert.ok(migrationSqlCheck.includes('actor_role') && migrationSqlCheck.includes('booking_version') && migrationSqlCheck.includes('reason'), 'complete_booking_atomic must use real booking_events columns');
 assert.ok(!/INSERT INTO public\.booking_events[\s\S]*?\bnote\b/.test(migrationSqlCheck), 'complete_booking_atomic must not use nonexistent note column');

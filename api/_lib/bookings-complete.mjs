@@ -1,10 +1,10 @@
-import {
+﻿import {
   methodNotAllowed,
   readJsonBody,
   requireUser,
   sendJson,
   supabaseAdmin,
-} from '../../_lib/supabaseAdmin.mjs';
+} from './supabaseAdmin.mjs';
 
 const BOOKING_ID_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
 const ALLOWED_METHODS = new Set(['Cash on Completion', 'UPI']);

@@ -2,6 +2,22 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/api/bookings/:id/complete",
+      "destination": "/api/bookings?action=complete&id=:id"
+    },
+    {
+      "source": "/api/bookings/:id/transition",
+      "destination": "/api/bookings?action=transition&id=:id"
+    },
+    {
+      "source": "/api/commissions/config",
+      "destination": "/api/commissions?action=config"
+    },
+    {
+      "source": "/api/commissions/:id/collect",
+      "destination": "/api/commissions?action=collect&id=:id"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
