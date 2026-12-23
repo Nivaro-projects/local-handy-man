@@ -18,6 +18,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
 import { BookingFormData, ServiceCategory } from './types';
 import { authService } from './services/authService';
+import { hasRecoveryParam } from './lib/recovery';
+import { navigateTo } from './lib/navigate';
 import { customerService } from './services/customerService';
 import { isSupabaseConfigured } from './services/supabase';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
@@ -84,7 +86,6 @@ export const AppContent: React.FC = () => {
     }
     return 'login';
   });
-  const [showCustomerDashboard, setShowCustomerDashboard] = useState<boolean>(false);
   const [activePolicyTab, setActivePolicyTab] = useState<LegalPolicyTab | null>(null);
   const [technicianInitialTab, setTechnicianInitialTab] = useState<'login' | 'register'>(() => {
     if (typeof window !== 'undefined') {
@@ -150,11 +151,8 @@ export const AppContent: React.FC = () => {
   // Determine if URL contains password recovery tokens, authorization code, or error states
   const isRecoveryParam = 
     typeof window !== 'undefined' && 
-    (window.location.search.includes('code=') || 
-     window.location.search.includes('type=recovery') || 
-     window.location.hash.includes('type=recovery') ||
-     window.location.search.includes('error=') ||
-     window.location.hash.includes('error=') ||
+    // Matches ?code= and #type=recovery by exact key, not by substring.
+    (hasRecoveryParam(window.location.search, window.location.hash) ||
      authService.isRecoveryMode());
 
   // Determine if on technician route
@@ -224,6 +222,8 @@ export const AppContent: React.FC = () => {
       ? NOT_FOUND_SEO
       : HOME_SEO;
   useSeo(routeSeo);
+
+  const openDashboard = () => navigateTo('/customer');
 
   const handleGoHome = () => {
     window.history.pushState({}, '', '/');
@@ -316,18 +316,12 @@ export const AppContent: React.FC = () => {
     );
   }
 
-  if (isCustomer || showCustomerDashboard) {
+  if (isCustomer) {
     return (
       <Suspense fallback={<PageSkeleton variant="dashboard" />}>
         <CustomerDashboard
-          onBackToHome={() => {
-            setShowCustomerDashboard(false);
-            handleGoHome();
-          }}
-          onOpenBooking={() => {
-            setShowCustomerDashboard(false);
-            handleGoToBooking();
-          }}
+          onBackToHome={handleGoHome}
+          onOpenBooking={() => handleGoToBooking()}
         />
       </Suspense>
     );
@@ -341,15 +335,14 @@ export const AppContent: React.FC = () => {
         onLoginSuccess={() => {
           const next = getSafeReturnPath();
           if (next) {
-            window.history.pushState({}, '', next);
+            window.history.replaceState({}, '', next);
             setCurrentPath(new URL(next, window.location.origin).pathname);
             setCurrentHash('');
             window.scrollTo({ top: 0, behavior: 'smooth' });
             return;
           }
-          window.history.pushState({}, '', '/customer');
+          window.history.replaceState({}, '', '/customer');
           setCurrentPath('/customer');
-          setShowCustomerDashboard(true);
         }}
         onBookService={() => handleGoToBooking()}
       />
@@ -372,7 +365,7 @@ export const AppContent: React.FC = () => {
             formData={formData}
             setFormData={setFormData}
             onOpenCustomerAuth={handleOpenCustomerLogin}
-            onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+            onOpenCustomerDashboard={openDashboard}
             onOpenPolicy={setActivePolicyTab}
           />
         </Suspense>
@@ -394,7 +387,7 @@ export const AppContent: React.FC = () => {
           <ServicesCatalogPage
             onSelectService={handleSelectServiceFromCatalog}
             onOpenCustomerAuth={handleOpenCustomerLogin}
-            onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+            onOpenCustomerDashboard={openDashboard}
             onOpenPolicy={setActivePolicyTab}
           />
         </Suspense>
@@ -402,7 +395,7 @@ export const AppContent: React.FC = () => {
           active="services"
           onBook={() => handleGoToBooking()}
           onOpenCustomerAuth={() => handleOpenCustomerLogin()}
-          onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+          onOpenCustomerDashboard={openDashboard}
         />
         <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
         <LegalPolicyModal
@@ -432,7 +425,7 @@ export const AppContent: React.FC = () => {
       {/* Navigation Bar */}
       <Navbar 
         onOpenCustomerAuth={handleOpenCustomerLogin}
-        onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+        onOpenCustomerDashboard={openDashboard}
       />
 
       {/* Offline / Retry Banner */}
@@ -464,7 +457,7 @@ export const AppContent: React.FC = () => {
         {/* Section 4: My Bookings Preview */}
         <MyBookingsPreview
           onOpenCustomerAuth={handleOpenCustomerLogin}
-          onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+          onOpenCustomerDashboard={openDashboard}
         />
 
         {/* Section 5: About Nivaro and where we work */}
@@ -480,7 +473,7 @@ export const AppContent: React.FC = () => {
       {/* Footer */}
       <Footer 
         onOpenCustomerAuth={handleOpenCustomerLogin}
-        onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+        onOpenCustomerDashboard={openDashboard}
         onOpenPolicy={(tab) => setActivePolicyTab(tab)}
       />
 
@@ -488,14 +481,14 @@ export const AppContent: React.FC = () => {
         active="home"
         onBook={() => handleGoToBooking()}
         onOpenCustomerAuth={() => handleOpenCustomerLogin()}
-        onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+        onOpenCustomerDashboard={openDashboard}
       />
 
       {/* Customer Account Auth Modal (Login / Signup) */}
       <CustomerAuthModal
         isOpen={customerAuthOpen}
         onClose={() => setCustomerAuthOpen(false)}
-        onSuccess={() => setShowCustomerDashboard(true)}
+        onSuccess={openDashboard}
       />
 
       {/* Essential Cookie & Storage Consent Banner */}

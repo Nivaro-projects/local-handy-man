@@ -177,7 +177,7 @@ class CustomerService {
     const newCustomer: CustomerProfile = {
       id: uid, // Stable Provider UUID
       displayId: initialDisplayId,
-      fullName: (fullName || '').trim() || (uid.includes('demo') ? ' Resident (Demo Sandbox)' : ' Resident'),
+      fullName: (fullName || '').trim() || (uid.includes('demo') ? ' Resident (Demo Sandbox)' : 'Resident'),
       phoneNumber: cleanPhone || '',
       email: email?.trim() || undefined,
       authProvider: uid.includes('demo') ? 'demo-sandbox' : 'supabase-auth',

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { COMING_SOON_SERVICES, REPAIRS } from './Services';
 import { goToBooking } from '../lib/navigate';
@@ -10,7 +10,18 @@ interface ServiceSearchProps {
 
 export const ServiceSearch: React.FC<ServiceSearchProps> = ({ id, className = '' }) => {
   const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(true);
+  const formRef = useRef<HTMLFormElement>(null);
   const q = query.trim().toLowerCase();
+
+  // A tap anywhere else closes the results.
+  useEffect(() => {
+    const close = (e: PointerEvent) => {
+      if (!formRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
 
   const repairs = q
     ? REPAIRS.filter((r) => `${r.label} ${r.detail} ${r.category}`.toLowerCase().includes(q))
@@ -28,18 +39,22 @@ export const ServiceSearch: React.FC<ServiceSearchProps> = ({ id, className = ''
   };
 
   return (
-    <form onSubmit={handleSubmit} role="search" className={`relative ${className}`}>
+    <form ref={formRef} onSubmit={handleSubmit} role="search" className={`relative ${className}`}>
       <label htmlFor={id} className="sr-only">
         Search for a repair
       </label>
-      <div className="flex items-center gap-3 h-12 px-4 rounded-xl bg-surface border border-hairline focus-within:border-ink transition-colors">
+      <div className="flex items-center gap-3 h-12 px-5 rounded-full bg-surface border border-hairline focus-within:border-ink transition-colors">
         <Search className="w-[18px] h-[18px] text-ink-secondary shrink-0" aria-hidden="true" />
         <input
           id={id}
           type="search"
           autoComplete="off"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+          }}
+          onFocus={() => setOpen(true)}
           onKeyDown={(e) => {
             if (e.key === 'Escape') setQuery('');
           }}
@@ -48,8 +63,8 @@ export const ServiceSearch: React.FC<ServiceSearchProps> = ({ id, className = ''
         />
       </div>
 
-      {q && (
-        <ul className="absolute inset-x-0 top-full mt-2 p-2 rounded-2xl border border-hairline bg-surface-elevated shadow-hover max-h-80 overflow-y-auto z-50">
+      {open && q && (
+        <ul className="absolute inset-x-0 top-full mt-2 p-2 rounded-3xl border border-hairline bg-surface-elevated shadow-hover max-h-80 overflow-y-auto z-50">
           {repairs.map((r) => (
             <li key={r.key}>
               <button

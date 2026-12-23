@@ -405,7 +405,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <button
               type="button"
               onClick={navigateToHome}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-ink py-1.5 px-3 rounded-lg hover:bg-surface-subtle border border-transparent hover:border-hairline transition-colors cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-ink py-1.5 px-3 rounded-full hover:bg-surface-subtle border border-transparent hover:border-hairline transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to website</span>
@@ -437,7 +437,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="button"
                   onClick={navigateToHome}
-                  className="w-full py-3 px-4 rounded-lg bg-surface-subtle hover:bg-hairline text-ink border border-hairline text-sm font-medium transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full py-3 px-4 rounded-full bg-surface-subtle hover:bg-hairline text-ink border border-hairline text-sm font-medium transition-colors cursor-pointer min-h-[44px]"
                 >
                   About Nivaro
                 </button>
@@ -446,7 +446,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <>
             {/* Existing Customer (Log In) vs New Customer (Create Account) Switcher */}
             {step === 'phone' && (
-              <div className="mb-6 grid grid-cols-2 p-1 rounded-lg bg-surface-subtle border border-hairline" role="tablist" aria-label="Account mode">
+              <div className="mb-6 grid grid-cols-2 p-1 rounded-full bg-surface-subtle border border-hairline" role="tablist" aria-label="Account mode">
                 <button
                   type="button"
                   role="tab"
@@ -457,7 +457,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setSuccessMsg(null);
                     setNotRegistered(false);
                   }}
-                  className={`py-2.5 px-4 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`py-2.5 px-4 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
                     authMode === 'login'
                       ? 'bg-surface-elevated text-ink shadow-subtle'
                       : 'text-ink-secondary hover:text-ink'
@@ -475,7 +475,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setSuccessMsg(null);
                     setNotRegistered(false);
                   }}
-                  className={`py-2.5 px-4 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`py-2.5 px-4 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
                     authMode === 'signup'
                       ? 'bg-surface-elevated text-ink shadow-subtle'
                       : 'text-ink-secondary hover:text-ink'
@@ -540,7 +540,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <label htmlFor="signup-fullname" className="block text-xs font-semibold text-ink mb-2">
                         Full name <span className="text-status-error-text">*</span>
                       </label>
-                      <div className="rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
+                      <div className="rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                         <input
                           id="signup-fullname"
                           type="text"
@@ -561,7 +561,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <label htmlFor="signup-email" className="block text-xs font-semibold text-ink mb-2">
                         Email address <span className="text-xs font-normal text-ink-secondary">(Optional)</span>
                       </label>
-                      <div className="rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
+                      <div className="rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                         <input
                           id="signup-email"
                           type="email"
@@ -585,7 +585,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </label>
                   
                   {/* Pill-shaped, fully rounded input field */}
-                  <div className="relative rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
+                  <div className="relative rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                     <div className="flex items-center gap-1.5 pr-3 text-ink font-semibold text-sm select-none shrink-0">
                       <Phone className="w-3.5 h-3.5 text-brand" />
                       <span>+91</span>
@@ -669,7 +669,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </label>
                   
                   {/* Pill-shaped rounded OTP input */}
-                  <div className="rounded-lg border-2 border-hairline bg-surface-elevated px-5 py-3 flex items-center justify-center focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
+                  <div className="rounded-full border-2 border-hairline bg-surface-elevated px-5 py-3 flex items-center justify-center focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                     <input
                       id="otp-input"
                       ref={otpInputRef}
@@ -717,7 +717,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <span>Checking code</span>
                     </>
                   ) : (
-                    <span>Log in</span>
+                    <span>{authMode === 'signup' ? 'Create account' : 'Log in'}</span>
                   )}
                 </button>
               </form>
@@ -740,7 +740,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <label htmlFor="recovery-email-input" className="block text-xs font-semibold text-ink mb-2">
                       Registered email address
                     </label>
-                    <div className="relative rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
+                    <div className="relative rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                       <input
                         id="recovery-email-input"
                         type="email"

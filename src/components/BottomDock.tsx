@@ -10,7 +10,7 @@ interface BottomDockProps {
 }
 
 const itemClass =
-  'w-[64px] sm:w-[76px] h-14 rounded-2xl flex flex-col items-center justify-center gap-1 text-sm font-medium leading-none cursor-pointer transition-colors hover:bg-surface-subtle';
+  'w-[52px] min-[360px]:w-[64px] sm:w-[76px] h-14 rounded-2xl flex flex-col items-center justify-center gap-1 text-xs min-[360px]:text-sm font-medium leading-none cursor-pointer transition-colors hover:bg-surface-subtle';
 
 export const BottomDock: React.FC<BottomDockProps> = ({
   active,
@@ -37,7 +37,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
       <button
         type="button"
         onClick={onBook}
-        className="mx-1 h-14 px-4 sm:px-6 rounded-full bg-primary text-on-primary text-base font-semibold inline-flex items-center gap-1.5 hover:bg-primary-hover transition-colors cursor-pointer"
+        className="mx-0.5 min-[360px]:mx-1 h-14 px-3 min-[360px]:px-4 sm:px-6 rounded-full bg-primary text-on-primary text-base font-semibold inline-flex items-center gap-1.5 hover:bg-primary-hover transition-colors cursor-pointer"
       >
         <Plus className="w-5 h-5 -ml-1" aria-hidden="true" />
         Book

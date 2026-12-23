@@ -7,6 +7,7 @@ import {
 } from './supabase';
 import { AdminProfile } from '../types';
 import { bffFetch } from '../lib/bffClient';
+import { hasRecoveryParam } from '../lib/recovery';
 import {
   isMsg91Available,
   retryMsg91Otp,
@@ -91,11 +92,7 @@ class AuthService {
     // Check if initial URL indicates an incoming password recovery session
     const hasInitialRecoveryParam = typeof window !== 'undefined' && (
       window.location.pathname.includes('reset-password') ||
-      window.location.search.includes('code=') || 
-      window.location.search.includes('type=recovery') || 
-      window.location.hash.includes('type=recovery') ||
-      window.location.search.includes('error=') ||
-      window.location.hash.includes('error=') ||
+      hasRecoveryParam(window.location.search, window.location.hash) ||
       this.isRecoverySession()
     );
     if (hasInitialRecoveryParam) {
@@ -131,9 +128,7 @@ class AuthService {
           // If recovery was flagged or recovery URL params exist, hold recovery mode and do not auto-login to dashboard.
           const isUrlRecovery = 
             window.location.pathname.includes('reset-password') ||
-            window.location.search.includes('code=') || 
-            window.location.search.includes('type=recovery') || 
-            window.location.hash.includes('type=recovery') ||
+            hasRecoveryParam(window.location.search, window.location.hash) ||
             this.isRecoverySession();
 
           if (this.isPasswordRecoveryActive || (event === 'SIGNED_IN' && isUrlRecovery)) {

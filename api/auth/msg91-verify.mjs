@@ -174,7 +174,13 @@ export async function findCustomerByPhone(admin, e164Phone) {
 
 async function handlePhoneStatus(req, res) {
   if (!supabaseAdmin) {
-    return sendJson(res, 503, { error: 'Account lookup is not configured.' });
+    // Server keys are set for Production only, so preview links cannot look up accounts.
+    return sendJson(res, 503, {
+      error:
+        process.env.VERCEL_ENV === 'preview'
+          ? 'Login is switched off on this preview link. Log in at local-handy-man.vercel.app.'
+          : 'Account lookup is not configured.',
+    });
   }
   if (IS_PRODUCTION && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
     return sendJson(res, 503, { error: 'Login is temporarily unavailable. Please try again in a few minutes.' });

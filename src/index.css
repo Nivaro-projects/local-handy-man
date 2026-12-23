@@ -448,3 +448,8 @@ html.dark .nv-logo {
   border-radius: 10px;
   background: #FFFFFF;
 }
+
+/* The browser's own clear button in search fields is blue; keep it neutral. */
+input[type='search']::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
