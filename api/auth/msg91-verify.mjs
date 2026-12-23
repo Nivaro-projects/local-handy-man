@@ -259,6 +259,10 @@ export default async function handler(req, res) {
     });
     msg91Json = await resp.json().catch(() => null);
     if (!resp.ok || !msg91Json || msg91Json.type !== 'success') {
+      // Log MSG91's reason (never the token or key) so failed logins are diagnosable.
+      console.warn(
+        `[msg91-verify] MSG91 rejected access token: HTTP ${resp.status} code=${String(msg91Json?.code ?? '')} message=${String(msg91Json?.message ?? '').slice(0, 80)}`
+      );
       return sendJson(res, 401, {
         error: msg91Json?.message || 'OTP token could not be verified.',
       });
