@@ -45,6 +45,25 @@ await check('A count over the budget is limited; within budget is ok', async () 
   });
 });
 
+await check('A mis-pasted Upstash URL is a store error and its value is never logged', async () => {
+  const saved = process.env.UPSTASH_REDIS_REST_URL;
+  process.env.UPSTASH_REDIS_REST_URL = 'UPSTASH_REDIS_REST_URL="https://x.upstash.io"\nUPSTASH_REDIS_REST_TOKEN="SECRET123"';
+  const logged = [];
+  const origErr = console.error;
+  console.error = (...a) => logged.push(a.join(' '));
+  try {
+    await withFetch(async () => { throw new Error('should not fetch'); }, async () => {
+      assert.equal(await mod.checkRateLimitDetailed('ip:1.1.1.9'), 'error');
+      assert.equal(await mod.isTokenConsumed('tok-1'), true);
+    });
+  } finally {
+    console.error = origErr;
+    process.env.UPSTASH_REDIS_REST_URL = saved;
+  }
+  assert.ok(logged.length > 0);
+  assert.ok(logged.every((l) => !l.includes('SECRET123') && !l.includes('x.upstash.io')));
+});
+
 await check('findCustomerByPhone matches 10-digit and +91 stored forms', async () => {
   let seen;
   const admin = {

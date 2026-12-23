@@ -14,18 +14,38 @@ const IS_PRODUCTION = process.env.NODE_ENV === 'production' || process.env.VERCE
 const verifyAttempts = new Map();
 const consumedTokenHashes = new Map();
 
+/**
+ * Reads the Upstash REST settings. Returns { error } when a value is set but
+ * mis-pasted. Never logs the values: a mis-pasted URL can contain the token.
+ */
+function readUpstashEnv() {
+  const url = (process.env.UPSTASH_REDIS_REST_URL || '').trim();
+  const token = (process.env.UPSTASH_REDIS_REST_TOKEN || '').trim();
+  if (!url || !token) return null;
+  if (!/^https:\/\/[^\s"'=]+$/.test(url)) {
+    console.error('[msg91-verify] UPSTASH_REDIS_REST_URL is not a plain https:// URL (check for quotes, spaces or a pasted NAME= line).');
+    return { error: true };
+  }
+  if (/[\s"']/.test(token) || token.includes('UPSTASH_')) {
+    console.error('[msg91-verify] UPSTASH_REDIS_REST_TOKEN looks mis-pasted (quotes, spaces or a variable name).');
+    return { error: true };
+  }
+  return { url: url.replace(/\/$/, ''), token };
+}
+
 export async function isTokenConsumed(token) {
   const tokenHash = crypto.createHash('sha256').update(token).digest('hex');
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   if (upstashUrl && upstashToken) {
+    if (readUpstashEnv()?.error) return true; // Fail closed on mis-pasted settings
     try {
       const redisKey = `nivaro:otp:used:${tokenHash}`;
-      const resp = await fetch(`${upstashUrl.replace(/\/$/, '')}/pipeline`, {
+      const resp = await fetch(`${upstashUrl.trim().replace(/\/$/, '')}/pipeline`, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${upstashToken}`,
+          Authorization: `Bearer ${upstashToken.trim()}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify([['SET', redisKey, '1', 'NX', 'EX', String(TOKEN_REPLAY_TTL_SEC)]]),
@@ -62,12 +82,13 @@ export async function checkRateLimitDetailed(key) {
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
   if (upstashUrl && upstashToken) {
+    if (readUpstashEnv()?.error) return 'error';
     try {
       const redisKey = `nivaro:rl:${key}`;
-      const resp = await fetch(`${upstashUrl.replace(/\/$/, '')}/pipeline`, {
+      const resp = await fetch(`${upstashUrl.trim().replace(/\/$/, '')}/pipeline`, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${upstashToken}`,
+          Authorization: `Bearer ${upstashToken.trim()}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify([
@@ -87,7 +108,7 @@ export async function checkRateLimitDetailed(key) {
       const count = Number(result?.[0]?.result ?? 0);
       return count > 0 && count <= RATE_LIMIT_MAX_ATTEMPTS ? 'ok' : 'limited';
     } catch (err) {
-      console.error(`[msg91-verify] Upstash rate-limit request threw: ${(err && err.message) || 'unknown error'}`);
+      console.error(`[msg91-verify] Upstash rate-limit request threw: ${(err && err.name) || 'Error'}`);
       return 'error'; // Fail closed on Redis failure
     }
   }
