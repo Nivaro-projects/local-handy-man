@@ -566,15 +566,12 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
           <div>
             <h2 className="text-xl font-semibold text-ink">
-              Customer account session
+              You're signed out
             </h2>
-            <p className="text-xs text-ink font-semibold mt-1">
-              Please sign in to view your bookings
-            </p>
           </div>
 
           <p className="text-xs text-ink leading-relaxed">
-            You are currently signed out. Please return to the homepage and click &quot;Sign In&quot; to view your bookings and report problems.
+            Log in with your mobile number to see your bookings.
           </p>
 
           <button
@@ -582,8 +579,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             onClick={handleNavigateHome}
             className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4 text-white" />
-            <span>Return to homepage</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Go to home page</span>
           </button>
         </div>
       </div>
@@ -622,10 +619,10 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-semibold text-ink leading-tight">
-                  My account dashboard
+                  My account
                 </h1>
                 <p className="text-xs font-semibold text-ink">
-                   Ward Services &bull; Nivaro
+                   Nivaro
                 </p>
               </div>
             </div>
@@ -713,7 +710,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   : 'text-ink hover:text-ink'
               }`}
             >
-              Payment History ({customerPayments.length})
+              Payments ({customerPayments.length})
             </button>
             <button
               type="button"
@@ -735,7 +732,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   : 'text-ink hover:text-ink'
               }`}
             >
-              Report a Problem ({customerTickets.length})
+              Problems ({customerTickets.length})
             </button>
             <button
               type="button"
@@ -756,14 +753,14 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-ink">
-                Active &amp; Past Service Bookings
+                Your bookings
               </h2>
               <button
                 type="button"
                 onClick={handleBookService}
                 className="text-xs font-semibold text-brand hover:text-brand hover:underline cursor-pointer"
               >
-                + Book another service
+                Book another repair
               </button>
             </div>
 
@@ -843,7 +840,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                         <div className="space-y-1">
                           <span className="text-ink font-semibold text-xs block">
-                            Locality &amp; Address
+                            Address
                           </span>
                           <div className="flex items-center gap-1.5 font-semibold text-ink">
                             <MapPin className="w-3.5 h-3.5 text-ink shrink-0" />
@@ -854,7 +851,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
                         <div className="space-y-1">
                           <span className="text-ink font-semibold text-xs block">
-                            Scheduled Date &amp; Time
+                            Visit
                           </span>
                           <div className="flex items-center gap-1.5 font-semibold text-ink">
                             <Calendar className="w-3.5 h-3.5 text-ink shrink-0" />
@@ -885,11 +882,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                             </div>
                             <div>
                               <p className="font-semibold text-ink text-sm">
-                                Assigned Technician: {resolvedTechName}
+                                Technician: {resolvedTechName}
                               </p>
                               {resolvedTechPhone && (
                                 <p className="text-ink font-medium">
-                                  Direct Contact: +91 {resolvedTechPhone}
+                                  Phone: +91 {resolvedTechPhone}
                                 </p>
                               )}
                             </div>
@@ -1453,7 +1450,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-ink">
-                  Invoices &amp; Payment History
+                  Invoices and payments
                 </h2>
                 <p className="text-xs text-ink">
                   Verified invoices for completed home services in .

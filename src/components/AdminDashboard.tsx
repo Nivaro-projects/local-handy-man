@@ -887,7 +887,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             <h2 className="text-2xl font-semibold text-ink mt-2">
               Admin sign in
             </h2>
-            <p className="text-xs text-ink-secondary">Authorized Operations &amp; Dispatch Console</p>
+            <p className="text-xs text-ink-secondary">Bookings, technicians and support</p>
           </div>
 
           {notification && (
@@ -1002,7 +1002,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               ) : (
                 <>
                   <Lock className="w-4 h-4" />
-                  <span>Sign in to dispatch console</span>
+                  <span>Log in</span>
                 </>
               )}
             </button>
@@ -1145,7 +1145,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   return (
     <div
-      className="min-h-screen bg-canvas text-ink p-3 sm:p-6 lg:p-8 selection:bg-primary selection:text-white"
+      className="min-h-screen bg-canvas text-ink p-3 sm:p-6 lg:p-8 selection:bg-primary selection:text-on-primary"
     >
       {adminUser?.isDemo && (
         <div className="max-w-[1440px] mx-auto bg-primary text-on-primary text-xs font-medium px-4 py-2.5 text-center rounded-full mb-4">

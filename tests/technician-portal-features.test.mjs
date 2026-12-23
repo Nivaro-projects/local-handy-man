@@ -30,7 +30,7 @@ console.log('  ✔ PASS: All 5 brand palette tokens and mobile overflow guards v
 // SUITE 2: LOGGED-OUT EXPERIENCE & REGISTRATION VALIDATION
 // =========================================================================
 console.log('\nSuite 2: Logged-Out Authentication & Registration Invariants');
-assert.ok(portalCode.includes('Technician Sign In'), 'Renders Technician Sign In header/tab');
+assert.ok(portalCode.includes('Technician log in'), 'Renders the technician log in header/tab');
 assert.ok(portalCode.includes('Join as Partner') || portalCode.includes('join as a partner'), 'Renders registration tab');
 assert.ok(portalCode.includes('fullName'), 'Registration includes full name input');
 assert.ok(portalCode.includes('phoneNumber'), 'Registration includes mobile input');

@@ -1,19 +1,18 @@
-/* Apple devices show Apple's own San Francisco. Its licence does not allow serving it to others, so
-   Windows and Android get Inter (SIL OFL 1.1, public/fonts/OFL.txt), the closest open design. */
+/* Anek Latin (SIL OFL 1.1, public/fonts/OFL.txt). Self-hosted; has a Telugu sibling for later. */
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Anek Latin';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('/fonts/inter-latin-ext-opsz.woff2') format('woff2');
+  font-weight: 100 800;
+  src: url('/fonts/anek-latin-latin-ext-wght-normal.woff2') format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113;
 }
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Anek Latin';
   font-style: normal;
   font-display: swap;
-  font-weight: 100 900;
-  src: url('/fonts/inter-latin-opsz.woff2') format('woff2');
+  font-weight: 100 800;
+  src: url('/fonts/anek-latin-latin-wght-normal.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
@@ -38,28 +37,28 @@
   --color-hairline: #D2D2D7;
   --color-green: #34C759;
   --color-green-text: #1F7A36;
-  --color-red: #FF3B30;
-  --color-red-text: #C81E1E;
+  --color-red: #1E407A;
+  --color-red-text: #1E407A;
   --color-warning: #E3C400;
   --color-warning-text: #7A6500;
   /* Quiet fills behind a status message, and the one destructive button */
   --color-green-soft: #EAF6ED;
   --color-warning-soft: #FAF5DC;
-  --color-red-soft: #FDEEED;
-  --color-danger: #C81E1E;
-  --color-danger-hover: #A81818;
+  --color-red-soft: #E8EEF8;
+  --color-danger: #1E407A;
+  --color-danger-hover: #15233F;
 
-  /* Link blue. Channels, so Tailwind alpha works. */
-  --brand-rgb: 0 102 204;
-  /* Primary buttons: the blue on apple.com */
-  --color-primary: #0071E3;
-  --color-primary-hover: #0068D1;
+  /* Nivaro accent: navy, as on the technicians' shirts. Channels, so Tailwind alpha works. */
+  --brand-rgb: 30 64 122;
+  /* Primary buttons */
+  --color-primary: #1D1D1F;
+  --color-primary-hover: #3A3A3C;
   --color-on-primary: #FFFFFF;
   /* Public site grounds */
-  --color-wash-approve: #EEF3FA;
-  --color-wash-electrical: #F5F5F7;
-  --color-wash-plumbing: #EBF4F9;
-  --color-band: #1D1D1F;
+  --color-wash-approve: #DCE5F2;
+  --color-wash-electrical: #E6E8EC;
+  --color-wash-plumbing: #D5E8F1;
+  --color-band: #15233F;
 
   /* Motion Tokens */
   --duration-fast: 150ms;
@@ -85,24 +84,24 @@ html.dark {
   --color-hairline: #3A3A3C;
   --color-green: #30D158;
   --color-green-text: #30D94A;
-  --color-red: #FF453A;
-  --color-red-text: #FF6961;
+  --color-red: #8FB2EE;
+  --color-red-text: #B4CBF2;
   --color-warning: #F2DC5D;
   --color-warning-text: #F2DC5D;
   --color-green-soft: #12261A;
   --color-warning-soft: #29250F;
-  --color-red-soft: #2E1614;
-  --color-danger: #C9302A;
-  --color-danger-hover: #B02722;
+  --color-red-soft: #14213A;
+  --color-danger: #3B5E9E;
+  --color-danger-hover: #2D4C85;
 
-  --brand-rgb: 41 151 255;
-  --color-primary: #0071E3;
-  --color-primary-hover: #0077ED;
-  --color-on-primary: #FFFFFF;
+  --brand-rgb: 143 178 238;
+  --color-primary: #F5F5F7;
+  --color-primary-hover: #D9D9DE;
+  --color-on-primary: #1D1D1F;
   --color-wash-approve: #121C2E;
   --color-wash-electrical: #171C21;
   --color-wash-plumbing: #0F2029;
-  --color-band: #1C1C1E;
+  --color-band: #14213A;
 }
 
 @layer base {
@@ -115,7 +114,7 @@ html.dark {
     padding: 0;
     background-color: var(--color-canvas);
     color: var(--color-ink);
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -124,7 +123,7 @@ html.dark {
   }
 
   h1, h2, h3, .font-display {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif;
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -245,7 +244,7 @@ html.dark {
   }
 
   /* Status accents: keep them vivid but tuned for dark surfaces */
-  .text-\[\#FF3B30\] { color: #FF6961; }
+  .text-\[\#1E407A\] { color: #B4CBF2; }
   .text-\[\#7A6500\] { color: #F2DC5D; }
   .text-\[\#34C759\] { color: #30D94A; }
   .text-\[\#0071E3\],
@@ -317,7 +316,7 @@ html.dark body {
 .nv-site h2,
 .nv-site h3,
 .nv-site h4 {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Anek Latin', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 .nv-site h1,
@@ -413,7 +412,7 @@ html.dark body {
 
 /* Hero ground takes the colour of the banner that is showing. */
 .nv-hero-title {
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  font-family: 'Anek Latin', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.05;
   letter-spacing: -0.03em;
 }

@@ -1062,10 +1062,10 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
               <div>
                 <h2 className="text-2xl font-semibold text-ink mt-1">
-                  {authTab === 'register' ? 'Join as Partner' : 'Technician Sign In'}
+                  {authTab === 'register' ? 'Join as a professional' : 'Technician log in'}
                 </h2>
                 <p className="text-xs font-medium text-ink mt-0.5">
-                  Chirala Electricians &amp; Plumbers Workspace
+                  For electricians and plumbers in Chirala
                 </p>
               </div>
             </div>
@@ -1587,7 +1587,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           </div>
 
           <p className="text-center text-xs text-ink font-medium mt-4">
-            Nivaro &bull; Home Services, Made Simple
+            Nivaro, Chirala
           </p>
 
         </div>
