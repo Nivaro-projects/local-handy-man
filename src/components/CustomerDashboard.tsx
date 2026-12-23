@@ -1036,7 +1036,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   ) : (
                     <input
                       type="text"
-                      placeholder="e.g. LH-2026-4821"
+                      placeholder="e.g. LH-2026-7K3QX9MD"
                       value={ticketBookingId}
                       onChange={(e) => setTicketBookingId(e.target.value)}
                       className="w-full px-3 py-2.5 rounded-lg border border-[#E0CEAF] text-xs sm:text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3]"
