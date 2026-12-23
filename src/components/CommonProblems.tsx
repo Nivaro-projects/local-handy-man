@@ -116,7 +116,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                 key={item.id}
                 type="button"
                 onClick={() => handleCardClick(item)}
-                className="group text-left p-6 rounded-[22px] border border-[#34C759]/20 bg-white hover:border-[#FF9500] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all duration-200 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FF9500] cursor-pointer min-h-[160px]"
+                className="group text-left p-6 rounded-[22px] border border-[#34C759]/20 bg-white hover:border-[#7A6500] hover:shadow-[0_4px_20px_rgba(0,0,0,0.06)] transition-all duration-200 flex flex-col justify-between focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7A6500] cursor-pointer min-h-[160px]"
                 title={`Click to request repair for ${item.title}`}
               >
                 <div>
@@ -124,19 +124,19 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                     <span 
                       className={`inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${
                         isElectrical 
-                          ? 'bg-[#FF9500]/10 text-[#1D1D1F] border-[#FF9500]/40' 
+                          ? 'bg-[#7A6500]/10 text-[#1D1D1F] border-[#7A6500]/40' 
                           : 'bg-[#34C759]/10 text-[#1D1D1F] border-[#34C759]/20'
                       }`}
                     >
                       {isElectrical ? (
-                        <Zap className="w-3.5 h-3.5 text-[#FF9500] shrink-0" aria-hidden="true" />
+                        <Zap className="w-3.5 h-3.5 text-[#7A6500] shrink-0" aria-hidden="true" />
                       ) : (
                         <Droplets className="w-3.5 h-3.5 text-[#34C759] shrink-0" aria-hidden="true" />
                       )}
                       <span>{item.categoryType}</span>
                     </span>
 
-                    <div className="w-8 h-8 rounded-full bg-[#34C759]/10 flex items-center justify-center text-[#1D1D1F] group-hover:bg-[#FF9500] group-hover:text-[#1D1D1F] transition-colors">
+                    <div className="w-8 h-8 rounded-full bg-[#34C759]/10 flex items-center justify-center text-[#1D1D1F] group-hover:bg-[#7A6500] group-hover:text-[#1D1D1F] transition-colors">
                       <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
                     </div>
                   </div>
@@ -146,7 +146,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
                       <Icon className="w-5 h-5 text-[#1D1D1F]" aria-hidden="true" />
                     </div>
                     <div>
-                      <h3 className="text-base font-semibold text-[#1D1D1F] group-hover:text-[#FF9500] transition-colors">
+                      <h3 className="text-base font-semibold text-[#1D1D1F] group-hover:text-[#7A6500] transition-colors">
                         {item.title}
                       </h3>
                     </div>
@@ -159,7 +159,7 @@ export const CommonProblems: React.FC<CommonProblemsProps> = ({ onSelectProblem 
 
                 <div className="pt-4 mt-4 border-t border-[#34C759]/20/60 flex items-center justify-between text-xs font-semibold text-[#1D1D1F]">
                   <span className="text-[#34C759]">Quick Select</span>
-                  <span className="text-[#1D1D1F] group-hover:text-[#FF9500] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
+                  <span className="text-[#1D1D1F] group-hover:text-[#7A6500] group-hover:translate-x-0.5 transition-transform flex items-center gap-1">
                     Pre-fill Form &rarr;
                   </span>
                 </div>

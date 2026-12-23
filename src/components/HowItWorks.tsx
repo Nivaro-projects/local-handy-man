@@ -1,110 +1,34 @@
 import React from 'react';
-import { ClipboardList, CalendarCheck2, Wrench, ArrowRight } from 'lucide-react';
-import { Tilt3D } from './ui';
+import { Tilt3D } from './ui/Tilt3D';
 
 const STEPS = [
-  {
-    number: '01',
-    title: 'Customer submits a service request',
-    description:
-      'Pick Electrical or Plumbing, describe the issue, and share your Chirala neighbourhood and street address.',
-    icon: ClipboardList,
-  },
-  {
-    number: '02',
-    title: 'Nivaro confirms the request',
-    description:
-      'Our local desk reviews your request and coordinates with an approved technician near your area.',
-    icon: CalendarCheck2,
-  },
-  {
-    number: '03',
-    title: 'Technician inspects the problem',
-    description:
-      'The assigned professional visits your home to inspect the fault before any work is quoted.',
-    icon: Wrench,
-  },
-  {
-    number: '04',
-    title: 'Technician provides a quote',
-    description:
-      'You receive a clear on-site estimate covering labour and any required replacement parts.',
-    icon: ClipboardList,
-  },
-  {
-    number: '05',
-    title: 'Customer approves the quote',
-    description:
-      'You review the quote and decide whether to proceed—no advance platform payment is required.',
-    icon: CalendarCheck2,
-  },
-  {
-    number: '06',
-    title: 'Work begins',
-    description:
-      'Once you approve, the technician completes the repair and you settle directly after the job is done.',
-    icon: Wrench,
-  },
+  { title: 'Tell us the problem', text: 'Log in, choose the repair and share your location.' },
+  { title: 'We send a technician', text: 'We call to agree the time and assign an approved technician.' },
+  { title: 'You see the quote', text: 'The technician checks the fault and tells you the cost of labour and parts.' },
+  { title: 'Approve, then pay after', text: 'Work starts only if you say yes. You pay the technician when it is done.' },
 ];
 
-export const HowItWorks: React.FC = () => {
-  return (
-    <section id="how-it-works" className="py-16 md:py-24 bg-canvas border-b border-hairline">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-
-          <div className="lg:col-span-5 lg:sticky lg:top-28">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-secondary mb-3">
-              How Nivaro Works
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink leading-tight mb-4">
-              From request to doorstep repair in six simple steps.
-            </h2>
-            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed mb-6">
-              Simple online scheduling backed by local coordination. You approve the on-site quote
-              before any repair begins.
-            </p>
-            <Tilt3D maxTilt={12} className="inline-block">
-              <a
-                href="/book"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-black text-white text-sm font-semibold min-h-[44px]"
-              >
-                <span>Start a Booking</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
+export const HowItWorks: React.FC = () => (
+  <section id="how-it-works" className="bg-band text-white">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
+      <Tilt3D maxTilt={7} className="max-w-3xl">
+      <h2 className="text-4xl md:text-6xl font-semibold leading-[1.05]">
+        Nobody starts work until you agree to the price.
+      </h2>
+      </Tilt3D>
+      <ol className="mt-12 md:mt-20 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+        {STEPS.map((step, i) => (
+          <li key={step.title}>
+            <Tilt3D maxTilt={12} perspective={800} className="h-full">
+            <div className="nv-3d h-full border-t border-white/30 pt-5 pb-2">
+            <span className="text-lg text-white/70 tabular-nums">{i + 1}</span>
+            <h3 className="nv-lift mt-3 text-2xl font-semibold leading-tight">{step.title}</h3>
+            <p className="mt-2 text-lg text-white/80 leading-snug max-w-xs">{step.text}</p>
+            </div>
             </Tilt3D>
-          </div>
-
-          <ol className="lg:col-span-7 space-y-3">
-            {STEPS.map((step) => {
-              const Icon = step.icon;
-              return (
-                <li key={step.number}>
-                  <Tilt3D maxTilt={6}>
-                    <div className="grid grid-cols-[auto,1fr,auto] items-start gap-5 p-6 rounded-2xl bg-surface border border-hairline shadow-subtle">
-                      <span className="text-2xl sm:text-3xl font-semibold tracking-tight text-ink-muted tabular-nums leading-none pt-1">
-                        {step.number}
-                      </span>
-                      <div>
-                        <h3 className="text-base sm:text-lg font-semibold text-ink mb-1.5">
-                          {step.title}
-                        </h3>
-                        <p className="text-sm text-ink-secondary leading-relaxed max-w-xl">
-                          {step.description}
-                        </p>
-                      </div>
-                      <div className="hidden sm:flex w-10 h-10 rounded-xl bg-canvas border border-hairline items-center justify-center text-cta shrink-0">
-                        <Icon className="w-4 h-4" aria-hidden="true" />
-                      </div>
-                    </div>
-                  </Tilt3D>
-                </li>
-              );
-            })}
-          </ol>
-
-        </div>
-      </div>
-    </section>
-  );
-};
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+);

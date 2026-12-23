@@ -8,6 +8,7 @@ import { MyBookingsPreview } from './components/MyBookingsPreview';
 import { TrustSupport } from './components/TrustSupport';
 import { TechnicianJoinSection } from './components/TechnicianJoinSection';
 import { Footer } from './components/Footer';
+import { BottomDock } from './components/BottomDock';
 import { NotFound } from './components/NotFound';
 import { CustomerAuthModal } from './components/CustomerAuthModal';
 import { LoginPage } from './components/LoginPage';
@@ -15,8 +16,10 @@ import { LegalPolicyModal, LegalPolicyTab } from './components/LegalPolicyModal'
 import { CookieBanner } from './components/CookieBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
-import { BookingFormData, Neighborhood, ServiceCategory } from './types';
+import { BookingFormData, ServiceCategory } from './types';
 import { authService } from './services/authService';
+import { customerService } from './services/customerService';
+import { isSupabaseConfigured } from './services/supabase';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 import { ThemeProvider } from './context/ThemeContext';
 import { PageSkeleton } from './components/ui/Skeleton';
@@ -275,23 +278,18 @@ export const AppContent: React.FC = () => {
     });
   };
 
-  const handleSelectLocation = (neighborhood?: Neighborhood | '', address?: string) => {
-    setFormData((prev) => ({
-      ...prev,
-      ...(neighborhood !== undefined ? { neighborhood } : {}),
-      ...(address ? { address } : {}),
-    }));
-  };
-
   const handleGoToBooking = (category?: ServiceCategory, problemDescription?: string) => {
     const params = new URLSearchParams();
     if (category) params.set('category', category);
     if (problemDescription) params.set('problem', problemDescription);
     const url = `/book${params.toString() ? `?${params.toString()}` : ''}`;
-    window.history.pushState({}, '', url);
-    setCurrentPath('/book');
+    // Booking needs an account. Signed-out customers log in or sign up first and come straight back.
+    const needsLogin = isSupabaseConfigured() && !customerService.getCurrentCustomer();
+    window.history.pushState({}, '', needsLogin ? `/login?next=${encodeURIComponent(url)}` : url);
+    if (needsLogin) setCustomerAuthMode('login');
+    setCurrentPath(needsLogin ? '/login' : '/book');
     setCurrentHash('');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleSelectServiceFromCatalog = (category: ServiceCategory, problemDescription?: string) => {
@@ -360,7 +358,7 @@ export const AppContent: React.FC = () => {
 
   if (isAcceptInvite) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-brand border-t-transparent" /></div>}>
         <AcceptInvitePage onBackToHome={handleGoHome} />
       </Suspense>
     );
@@ -400,6 +398,12 @@ export const AppContent: React.FC = () => {
             onOpenPolicy={setActivePolicyTab}
           />
         </Suspense>
+        <BottomDock
+          active="services"
+          onBook={() => handleGoToBooking()}
+          onOpenCustomerAuth={() => handleOpenCustomerLogin()}
+          onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
+        />
         <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
         <LegalPolicyModal
           isOpen={activePolicyTab !== null}
@@ -416,11 +420,11 @@ export const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink font-sans selection:bg-cta selection:text-white overflow-x-hidden">
+    <div className="nv-site min-h-screen flex flex-col bg-surface text-ink overflow-x-clip">
       {/* Skip to main content link for accessibility */}
       <a 
         href="#main-content" 
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-[#1D1D1F] focus:text-white focus:top-2 focus:left-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-primary focus:text-on-primary focus:top-2 focus:left-2"
       >
         Skip to main content
       </a>
@@ -447,13 +451,12 @@ export const AppContent: React.FC = () => {
       <main id="main-content" className="flex-grow">
         {/* Section 1: Hero */}
         <Hero
-          onSelectService={handleSelectService}
-          onSelectLocation={handleSelectLocation}
-          onOpenTechnician={handleOpenTechnician}
+          onSelectService={handleSelectServiceFromCatalog}
+          onStartBooking={() => handleGoToBooking()}
         />
 
         {/* Section 2: Our Services (Electrical & Plumbing only) */}
-        <Services onSelectService={handleSelectService} />
+        <Services onSelectService={handleSelectServiceFromCatalog} />
 
         {/* Section 3: How It Works */}
         <HowItWorks />
@@ -464,11 +467,11 @@ export const AppContent: React.FC = () => {
           onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
         />
 
-        {/* Section 6: Trust & Local Support */}
-        <TrustSupport />
-
-        {/* Section 7: Helping Customers & Technicians */}
+        {/* Section 5: About Nivaro and where we work */}
         <PlatformBenefits />
+
+        {/* Section 6: Help & FAQ */}
+        <TrustSupport />
 
         {/* Section 8: Dedicated Technician Join & Login Section */}
         <TechnicianJoinSection onOpenTechnician={handleOpenTechnician} />
@@ -479,6 +482,13 @@ export const AppContent: React.FC = () => {
         onOpenCustomerAuth={handleOpenCustomerLogin}
         onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
         onOpenPolicy={(tab) => setActivePolicyTab(tab)}
+      />
+
+      <BottomDock
+        active="home"
+        onBook={() => handleGoToBooking()}
+        onOpenCustomerAuth={() => handleOpenCustomerLogin()}
+        onOpenCustomerDashboard={() => setShowCustomerDashboard(true)}
       />
 
       {/* Customer Account Auth Modal (Login / Signup) */}

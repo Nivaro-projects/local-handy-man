@@ -1,131 +1,62 @@
 import React from 'react';
-import { Mail, Clock, MapPin } from 'lucide-react';
-import { Card } from './ui';
+import { Plus } from 'lucide-react';
+import { Tilt3D } from './ui/Tilt3D';
 
 const FAQS = [
   {
-    question: 'How does Nivaro work?',
+    question: 'What can I book today?',
     answer:
-      'Submit your request with your Chirala area, service category (Electrical, Plumbing, AC Repair, or Carpentry), and preferred time slot. An approved local professional visits to inspect the issue, provides a clear quote before starting, and you settle directly after the job is done.',
+      'Electrical and plumbing repairs at home in Chirala. AC repair and carpentry are coming later and cannot be booked yet.',
   },
   {
-    question: 'How do I book an electrician?',
+    question: 'How much will it cost?',
     answer:
-      'Select Electrical Repairs in the hero search bar or Services section, choose a common issue or describe your problem, pick your Chirala neighbourhood and date/time slot, and submit your request.',
+      'We cannot give a fixed price online, because it depends on the fault. The technician checks it at your home and tells you the cost of labour and parts. You decide after that.',
   },
   {
-    question: 'How do I book a plumber?',
-    answer:
-      'Select Plumbing Repairs in the hero search bar or Services section, choose your issue (such as a leaking tap, pipe joint, or drain clearing), confirm your address, and submit.',
+    question: 'When do I pay?',
+    answer: 'After the job is done, directly to the technician. Nivaro does not take any advance payment.',
   },
   {
-    question: 'Can I also book AC repair or carpentry services?',
+    question: 'Who comes to my home?',
     answer:
-      'Yes. Select AC Repair & Services or Carpentry Services in the hero search bar or Our Core Services section, review the covered subservices, and submit your preferred date and Chirala neighbourhood.',
+      'A local electrician or plumber who has registered with Nivaro and been approved by our team. You can see their name in your account once the visit is assigned.',
   },
   {
-    question: 'How does transparent pricing work?',
+    question: 'How do I cancel?',
     answer:
-      'There is no advance platform payment. The assigned professional inspects the problem on site and explains the labour and replacement-part quote before work begins. You pay only after approving the quote and completing the service.',
-  },
-  {
-    question: 'How can I cancel a booking?',
-    answer:
-      'You can cancel free of charge from your Customer Dashboard before a professional is dispatched, or contact support if your visit is already scheduled.',
-  },
-  {
-    question: 'How can I contact support?',
-    answer:
-      'Email us at contact@nivaro.in during operating hours (Daily, 8:00 AM to 7:30 PM) or raise a support ticket directly inside your Customer Dashboard for booking-specific help.',
+      'Raise a support ticket from your account, or email contact@nivaro.in with your booking number. Cancelling before the technician sets out is free.',
   },
 ];
 
-export const TrustSupport: React.FC = () => {
-  return (
-    <section id="help" className="py-16 md:py-24 bg-canvas border-b border-hairline">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
-
-          {/* Left: Heading & genuine support desk card */}
-          <div className="lg:col-span-5">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-secondary mb-3">
-              Help &amp; Support
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-3">
-              Questions? We&rsquo;ve got answers.
-            </h2>
-            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed mb-8">
-              Everything below reflects how bookings, quotes, and support actually work on Nivaro.
-            </p>
-
-            <Card surface="elevated" className="p-6 space-y-4">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-secondary">
-                Support Desk
-              </p>
-
-              <a
-                href="mailto:contact@nivaro.in"
-                className="flex items-center gap-2.5 text-base font-semibold text-ink hover:text-link transition-colors"
-              >
-                <Mail className="w-4 h-4 text-cta shrink-0" aria-hidden="true" />
-                <span>contact@nivaro.in</span>
-              </a>
-
-              <dl className="space-y-3 pt-2 border-t border-hairline text-xs sm:text-sm">
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2 text-ink-secondary">
-                    <Clock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Hours</span>
-                  </dt>
-                  <dd className="font-semibold text-ink text-right">
-                    Daily, 8:00 AM &ndash; 7:30 PM
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-4 border-t border-hairline/60 pt-3">
-                  <dt className="flex items-center gap-2 text-ink-secondary">
-                    <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>Service Area</span>
-                  </dt>
-                  <dd className="font-semibold text-ink text-right">
-                    Chirala, Andhra Pradesh
-                  </dd>
-                </div>
-              </dl>
-
-              <a
-                href="mailto:contact@nivaro.in"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-xl bg-ink text-surface font-semibold text-sm hover:opacity-90 transition-opacity min-h-[44px]"
-              >
-                Email Support Desk
-              </a>
-            </Card>
-          </div>
-
-          {/* Right: Accordion FAQ cards */}
-          <div className="lg:col-span-7 space-y-3">
-            {FAQS.map((faq) => (
-              <details
-                key={faq.question}
-                className="group rounded-2xl border border-hairline bg-surface-elevated px-5 sm:px-6 transition-colors"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 sm:py-5 text-left text-sm sm:text-base font-semibold text-ink [&::-webkit-details-marker]:hidden">
-                  <span>{faq.question}</span>
-                  <span
-                    aria-hidden="true"
-                    className="w-7 h-7 rounded-full bg-surface-subtle border border-hairline flex items-center justify-center text-ink shrink-0 transition-transform duration-fast group-open:rotate-45"
-                  >
-                    +
-                  </span>
-                </summary>
-                <p className="pb-5 pr-8 text-sm text-ink-secondary leading-relaxed">
-                  {faq.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-
-        </div>
+export const TrustSupport: React.FC = () => (
+  <section id="help" className="py-16 md:py-24 bg-surface border-t border-hairline">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16">
+      <Tilt3D maxTilt={8} className="lg:col-span-4">
+        <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight">Questions before you book</h2>
+        <p className="mt-4 text-lg text-ink-secondary leading-relaxed">
+          We answer every day from 8:00 AM to 7:30 PM.
+        </p>
+        <a
+          href="mailto:contact@nivaro.in"
+          className="mt-6 inline-flex items-center h-12 px-6 rounded-lg border border-hairline text-base font-semibold text-ink hover:border-ink transition-colors"
+        >
+          Email contact@nivaro.in
+        </a>
+      </Tilt3D>
+      <Tilt3D maxTilt={4} className="lg:col-span-8">
+      <div className="border-t border-hairline">
+        {FAQS.map((faq) => (
+          <details key={faq.question} className="group border-b border-hairline">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-medium text-ink [&::-webkit-details-marker]:hidden">
+              {faq.question}
+              <Plus className="w-6 h-6 shrink-0 transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
+            </summary>
+            <p className="pb-6 pr-10 text-lg text-ink-secondary leading-relaxed max-w-prose">{faq.answer}</p>
+          </details>
+        ))}
       </div>
-    </section>
-  );
-};
+      </Tilt3D>
+    </div>
+  </section>
+);

@@ -87,8 +87,10 @@ runTest('Coverage area strings and travel policy are absent from homepage and co
 // --------------------------------------------------------------------------
 console.log('\nSuite 2: Problem Selection & Auto-Population Configuration');
 
-runTest('BookingSection.tsx defines all required problem mappings and default texts', () => {
-  const bookingContent = fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
+runTest('The repair list defines all required problem texts', () => {
+  // The short booking form takes the problem from the repair the customer picked (Services.tsx).
+  const bookingContent = fs.readFileSync(path.resolve('src/components/Services.tsx'), 'utf-8') +
+    fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
 
   // Check required examples from prompt
   const requiredMappings = [
@@ -102,8 +104,8 @@ runTest('BookingSection.tsx defines all required problem mappings and default te
 
   for (const mapping of requiredMappings) {
     assert.ok(
-      bookingContent.includes(`defaultText: '${mapping.defaultText}'`),
-      `BookingSection must configure defaultText: "${mapping.defaultText}"`
+      bookingContent.includes(`'${mapping.defaultText}'`),
+      `Repair list must offer: "${mapping.defaultText}"`
     );
   }
 });

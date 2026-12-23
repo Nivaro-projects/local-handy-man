@@ -21,10 +21,20 @@ check('Tilt3D preserves desktop mouse handlers', () => {
 check('Tilt3D supports single-touch drag with multi-touch & scroll safety', () => {
   assert.ok(tilt.includes('onTouchStart={handleTouchStart}'));
   assert.ok(tilt.includes('onTouchMove={handleTouchMove}'));
-  assert.ok(tilt.includes('onTouchEnd={resetTilt}'));
-  assert.ok(tilt.includes('onTouchCancel={resetTilt}'));
+  assert.ok(tilt.includes('onTouchEnd={handleTouchEnd}'));
+  assert.ok(tilt.includes('onTouchCancel={handleTouchEnd}'));
   assert.ok(tilt.includes('e.touches.length !== 1'));
-  assert.ok(tilt.includes("touchAction: 'pan-y'"));
+  // 'pan-y' would block sideways swiping of the repair rows and pinch zoom.
+  assert.ok(tilt.includes("touchAction: 'manipulation'"));
+});
+check('Every home page section and the services page use Tilt3D', () => {
+  for (const file of [
+    'components/Hero', 'components/Services', 'components/HowItWorks', 'components/MyBookingsPreview',
+    'components/PlatformBenefits', 'components/TrustSupport', 'components/TechnicianJoinSection',
+    'components/Footer', 'pages/ServicesCatalogPage',
+  ]) {
+    assert.ok(read(`src/${file}.tsx`).includes('<Tilt3D'), `${file} has no 3D tilt`);
+  }
 });
 check('Tilt3D uses rAF throttling, transformOrigin, spring reset, and reduced motion', () => {
   assert.ok(tilt.includes('requestAnimationFrame'));
@@ -58,11 +68,10 @@ check('No blue backgrounds remain on Book Service CTAs', () => {
   }
 });
 
-check('Terracotta brand color (#E27D60) is applied to primary Book Service CTAs', () => {
-  assert.ok(navbar.includes('bg-[#E27D60]'));
-  assert.ok(techJoin.includes('bg-[#E27D60]'));
-  assert.ok(booking.includes('bg-[#E27D60]'));
-  assert.ok(catalog.includes('bg-[#E27D60]'));
+check('Primary CTAs use the theme primary colour', () => {
+  assert.ok(techJoin.includes('bg-primary'));
+  assert.ok(booking.includes('bg-primary'));
+  assert.ok(read('src/components/BottomDock.tsx').includes('bg-primary'));
 });
 
 const themeCtx = read('src/context/ThemeContext.tsx');

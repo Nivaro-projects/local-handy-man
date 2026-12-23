@@ -4,7 +4,6 @@ import {
   CheckCircle2, 
   AlertCircle, 
   Loader2, 
-  ShieldCheck,
   Phone
 } from 'lucide-react';
 import { authService, ConfirmationResult } from '../services/authService';
@@ -26,11 +25,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 }) => {
   // Minimal Profile landing step before showing the phone/OTP form
   const [showAuthForm, setShowAuthForm] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && window.location.search.includes('mode=signup')) {
-      return true;
-    }
-    return false;
+    const params = new URLSearchParams(window.location.search);
+    return params.get('mode') === 'signup' || (params.get('next') || '').startsWith('/book');
   });
+  // Sent here by Book now. They go straight back to the booking after this step.
+  const [isBooking] = useState<boolean>(() =>
+    (new URLSearchParams(window.location.search).get('next') || '').startsWith('/book')
+  );
 
   // Auth mode: 'login' (existing customers) | 'signup' (new customers)
   const [authMode, setAuthMode] = useState<'login' | 'signup'>(() => {
@@ -143,7 +144,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         });
         setStep('otp');
         setCooldownSeconds(60);
-        setSuccessMsg(`Verification code dispatched to +91 ${clean}.`);
+        setSuccessMsg(`Code sent to +91 ${clean}.`);
       }
     };
     window.addEventListener('nivaro:msg91-failure', onMsg91Failure);
@@ -227,7 +228,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       setConfirmationResult(result);
       setStep('otp');
       setCooldownSeconds(60);
-      setSuccessMsg(`Verification code dispatched to +91 ${clean}.`);
+      setSuccessMsg(`Code sent to +91 ${clean}.`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to dispatch verification code.';
       setErrorMsg(msg);
@@ -262,7 +263,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
       const result = await authService.sendPhoneOtp(clean);
       setConfirmationResult(result);
       setCooldownSeconds(60);
-      setSuccessMsg(`A new code was dispatched to +91 ${clean}.`);
+      setSuccessMsg(`New code sent to +91 ${clean}.`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to resend verification code.';
       setErrorMsg(msg);
@@ -305,7 +306,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         authMode === 'signup' && customerEmail.trim() ? customerEmail.trim() : undefined
       );
 
-      setSuccessMsg('Phone verified successfully! Opening your account...');
+      setSuccessMsg('Number verified. Opening your account.');
 
       setTimeout(() => {
         setIsLoading(false);
@@ -345,7 +346,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         `If an account exists for ${email}, a secure password recovery link has been dispatched to your email address. Please click the link to reset your password.`
       );
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to send recovery email.';
+      const msg = err instanceof Error ? err.message : 'Failed to Send reset email.';
       setErrorMsg(msg);
     } finally {
       setIsSendingReset(false);
@@ -373,9 +374,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="auth-screen min-h-screen w-full bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans selection:bg-[#E27D60]/20 selection:text-[#2E2E2E]">
-      {/* Brand Palette: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Terracotta Orange #0071E3, Forest Green #34C759 (Legacy: #4A251D #E59838 #EEF3EF #DCE6E1) */}
-      <div className="w-full max-w-7xl bg-white rounded-3xl border border-[#1D1D1F]/20 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 min-h-[640px] lg:min-h-[720px]">
+    <div className="auth-screen min-h-screen w-full bg-canvas text-ink flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans selection:bg-brand/20 selection:text-ink">
+      <div className="w-full max-w-7xl bg-surface-elevated rounded-2xl border border-hairline shadow-hover overflow-hidden grid grid-cols-1 lg:grid-cols-2 min-h-[640px] lg:min-h-[720px]">
         
         {/* ========================================================================= */}
         {/* LEFT COLUMN: THE LOGIN FORM                                               */}
@@ -387,33 +387,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <button
               type="button"
               onClick={navigateToHome}
-              className="flex items-center gap-3 group text-left cursor-pointer focus:outline-none"
-              title="Return to Nivaro Homepage"
+              className="flex items-center text-left cursor-pointer focus:outline-none"
+              title="Return to Nivaro homepage"
             >
-              {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/30 flex items-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-transform group-hover:scale-105">
+              {/* Nivaro logo on its white backing */}
+              <div className="h-11 px-3.5 py-1.5 rounded-xl nv-logo-plate flex items-center shadow-subtle transition-transform">
                 <img
-                  src="/brand/nivaro-logo.png"
+                  src="/brand/nivaro-logo-horizontal.png"
                   alt="Nivaro"
                   className="h-7 w-auto object-contain"
-                  width={1024}
-                  height={342}
+                  width={643}
+                  height={160}
                 />
-              </div>
-              <div className="leading-tight">
-                <span className="font-semibold text-xs tracking-wider text-[#1D1D1F] uppercase block">
-                  
-                </span>
-                <span className="text-[10px] font-semibold text-[#1D1D1F]/80 uppercase tracking-wider block">
-                  Home Services, Made Simple
-                </span>
               </div>
             </button>
 
             <button
               type="button"
               onClick={navigateToHome}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:text-[#2E2E2E] py-1.5 px-3 rounded-full hover:bg-[#F5F5F7] border border-transparent hover:border-[#1D1D1F]/20 transition-all cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-ink py-1.5 px-3 rounded-lg hover:bg-surface-subtle border border-transparent hover:border-hairline transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Back to website</span>
@@ -426,10 +418,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {!showAuthForm && step === 'phone' ? (
               <div className="space-y-6">
                 <div>
-                  <h1 className="text-3xl sm:text-4xl font-semibold text-[#2E2E2E] tracking-tight">
+                  <h1 className="text-3xl sm:text-4xl font-semibold text-ink">
                     Profile
                   </h1>
-                  <p className="text-sm text-[#6E6E73] mt-2 leading-relaxed">
+                  <p className="text-sm text-ink-secondary mt-2 leading-relaxed">
                     Sign in or create an account to track your electrical and plumbing repairs.
                   </p>
                 </div>
@@ -437,7 +429,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAuthForm(true)}
-                  className="w-full py-4 px-6 rounded-full bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-sm sm:text-base shadow-sm transition-colors cursor-pointer min-h-[50px]"
+                  className="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm sm:text-base transition-colors cursor-pointer min-h-[50px]"
                 >
                   Log in or sign up
                 </button>
@@ -445,7 +437,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="button"
                   onClick={navigateToHome}
-                  className="w-full py-3 px-4 rounded-full bg-[#F5F5F7] hover:bg-[#EAEAEF] text-[#2E2E2E] border border-[#1D1D1F]/10 text-sm font-medium transition-colors cursor-pointer min-h-[44px]"
+                  className="w-full py-3 px-4 rounded-lg bg-surface-subtle hover:bg-hairline text-ink border border-hairline text-sm font-medium transition-colors cursor-pointer min-h-[44px]"
                 >
                   About Nivaro
                 </button>
@@ -454,7 +446,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             <>
             {/* Existing Customer (Log In) vs New Customer (Create Account) Switcher */}
             {step === 'phone' && (
-              <div className="mb-6 grid grid-cols-2 p-1 rounded-full bg-[#F5F5F7] border border-[#1D1D1F]/10" role="tablist" aria-label="Account mode">
+              <div className="mb-6 grid grid-cols-2 p-1 rounded-lg bg-surface-subtle border border-hairline" role="tablist" aria-label="Account mode">
                 <button
                   type="button"
                   role="tab"
@@ -465,13 +457,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setSuccessMsg(null);
                     setNotRegistered(false);
                   }}
-                  className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`py-2.5 px-4 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
                     authMode === 'login'
-                      ? 'bg-white text-[#1D1D1F] shadow-sm'
-                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                      ? 'bg-surface-elevated text-ink shadow-subtle'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
-                  Log In
+                  Log in
                 </button>
                 <button
                   type="button"
@@ -483,33 +475,35 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setSuccessMsg(null);
                     setNotRegistered(false);
                   }}
-                  className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                  className={`py-2.5 px-4 rounded-md text-sm font-semibold transition-colors cursor-pointer ${
                     authMode === 'signup'
-                      ? 'bg-white text-[#1D1D1F] shadow-sm'
-                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                      ? 'bg-surface-elevated text-ink shadow-subtle'
+                      : 'text-ink-secondary hover:text-ink'
                   }`}
                 >
-                  Create Account
+                  Create account
                 </button>
               </div>
             )}
             
             {/* Header Text */}
             <div className="mb-8">
-              <h1 className="text-3xl sm:text-4xl font-semibold text-[#2E2E2E] tracking-tight">
-                {authMode === 'signup' ? 'Create your account' : 'Welcome back!'}
+              <h1 className="text-3xl sm:text-4xl font-semibold text-ink">
+                {authMode === 'signup' ? 'Create your account' : isBooking ? 'Log in to book' : 'Log in'}
               </h1>
-              <p className="text-sm text-[#1D1D1F] font-medium mt-2 leading-relaxed">
+              <p className="text-sm text-ink font-medium mt-2 leading-relaxed">
                 {authMode === 'signup'
-                  ? 'Sign up as a new customer to book home repairs and track your requests.'
-                  : 'Log in with your mobile number to track your electrical and plumbing repairs.'}
+                  ? 'Your name and number go on every booking, so you only type them once.'
+                  : isBooking
+                  ? 'New here? Choose Create account. We bring you straight back to your booking.'
+                  : 'Use your mobile number to see and book your repairs.'}
               </p>
             </div>
 
             {/* Error Message Alert */}
             {errorMsg && (
-              <div role="alert" className="mb-5 p-3.5 rounded-2xl bg-[#FF3B30]/5 border border-[#FF3B30]/20 text-[#FF3B30] text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0 mt-0.5" />
+              <div role="alert" className="mb-5 p-3.5 rounded-2xl bg-status-error-soft border border-hairline text-status-error-text text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
+                <AlertCircle className="w-4 h-4 text-status-error-text shrink-0 mt-0.5" />
                 <span className="flex-1">
                   {errorMsg}
                   {notRegistered && step === 'phone' && (
@@ -520,7 +514,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         setErrorMsg(null);
                         setNotRegistered(false);
                       }}
-                      className="block mt-2 underline font-semibold text-[#0071E3] cursor-pointer"
+                      className="block mt-2 underline font-semibold text-brand cursor-pointer"
                     >
                       Create an account
                     </button>
@@ -531,8 +525,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
             {/* Success Message Alert */}
             {successMsg && (
-              <div role="status" className="mb-5 p-3.5 rounded-2xl bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 text-[#34C759] shrink-0" />
+              <div role="status" className="mb-5 p-3.5 rounded-2xl bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
+                <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0" />
                 <span className="flex-1">{successMsg}</span>
               </div>
             )}
@@ -543,10 +537,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 {authMode === 'signup' && (
                   <>
                     <div>
-                      <label htmlFor="signup-fullname" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
-                        Full Name <span className="text-[#FF3B30]">*</span>
+                      <label htmlFor="signup-fullname" className="block text-xs font-semibold text-ink mb-2">
+                        Full name <span className="text-status-error-text">*</span>
                       </label>
-                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                      <div className="rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                         <input
                           id="signup-fullname"
                           type="text"
@@ -558,16 +552,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           placeholder="e.g. Ramesh Varma"
                           required
                           disabled={isLoading}
-                          className="w-full bg-transparent text-sm font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none disabled:opacity-60"
+                          className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label htmlFor="signup-email" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
-                        Email Address <span className="text-[11px] font-normal normal-case text-[#6E6E73]">(Optional)</span>
+                      <label htmlFor="signup-email" className="block text-xs font-semibold text-ink mb-2">
+                        Email address <span className="text-xs font-normal text-ink-secondary">(Optional)</span>
                       </label>
-                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                      <div className="rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                         <input
                           id="signup-email"
                           type="email"
@@ -578,7 +572,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                           }}
                           placeholder="you@example.com"
                           disabled={isLoading}
-                          className="w-full bg-transparent text-sm font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none disabled:opacity-60"
+                          className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
                         />
                       </div>
                     </div>
@@ -586,14 +580,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 )}
 
                 <div>
-                  <label htmlFor="mobile-input" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
-                    10-Digit Mobile Number
+                  <label htmlFor="mobile-input" className="block text-xs font-semibold text-ink mb-2">
+                    Mobile number
                   </label>
                   
                   {/* Pill-shaped, fully rounded input field */}
-                  <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-                    <div className="flex items-center gap-1.5 pr-3 text-[#2E2E2E] font-semibold text-sm select-none shrink-0">
-                      <Phone className="w-3.5 h-3.5 text-[#0071E3]" />
+                  <div className="relative rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
+                    <div className="flex items-center gap-1.5 pr-3 text-ink font-semibold text-sm select-none shrink-0">
+                      <Phone className="w-3.5 h-3.5 text-brand" />
                       <span>+91</span>
                     </div>
                     <input
@@ -608,27 +602,26 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       autoFocus
                       required
                       disabled={isLoading}
-                      className="w-full bg-transparent text-sm font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none tracking-wide disabled:opacity-60"
+                      className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
                     />
                   </div>
-                  <p className="mt-2 text-[11px] text-[#1D1D1F] pl-3">
-                    We will send an authenticated 6-digit OTP via SMS.
+                  <p className="mt-2 text-xs text-ink pl-3">
+                    We send a 6-digit code by SMS.
                   </p>
                 </div>
 
-                {/* Primary CTA Button: Terracotta Orange #0071E3 with bold white text */}
                 <button
                   type="submit"
                   disabled={isLoading || cleanPhoneDigits(phone).length !== 10}
-                  className="w-full mt-2 py-4 px-6 rounded-full bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition-all duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full mt-2 py-4 px-6 rounded-full bg-primary hover:bg-primary-hover active:scale-[0.99] text-on-primary font-semibold text-sm sm:text-base transition-colors duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-white" />
-                      <span>Sending Login Code...</span>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Sending code</span>
                     </>
                   ) : (
-                    <span>{authMode === 'signup' ? 'Create Account & Send OTP' : 'Send Login Code (OTP)'}</span>
+                    <span>{authMode === 'signup' ? 'Create account' : 'Send code'}</span>
                   )}
                 </button>
 
@@ -641,9 +634,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setSuccessMsg(null);
                       setResetSentMsg(null);
                     }}
-                    className="text-xs text-[#2E2E2E] hover:underline font-semibold cursor-pointer"
+                    className="text-xs text-ink hover:underline font-semibold cursor-pointer"
                   >
-                    Forgot password or email account recovery?
+                    Lost access to your number?
                   </button>
                 </div>
               </form>
@@ -652,10 +645,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {/* STEP 2: VERIFY OTP PASSCODE */}
             {step === 'otp' && (
               <form onSubmit={handleVerifyOtp} className="space-y-4" noValidate>
-                <div className="rounded-2xl bg-[#F5F5F7] border border-[#1D1D1F]/20 p-3.5 flex items-center justify-between text-xs">
+                <div className="rounded-2xl bg-surface-subtle border border-hairline p-3.5 flex items-center justify-between text-xs">
                   <div>
-                    <span className="text-[#1D1D1F] block text-[10px] uppercase font-semibold">Code sent to:</span>
-                    <span className="font-semibold text-[#2E2E2E] text-sm">+91 {cleanPhoneDigits(phone)}</span>
+                    <span className="text-ink block text-xs font-semibold">Code sent to</span>
+                    <span className="font-semibold text-ink text-sm">+91 {cleanPhoneDigits(phone)}</span>
                   </div>
                   <button
                     type="button"
@@ -664,19 +657,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setOtpCode('');
                       setErrorMsg(null);
                     }}
-                    className="text-xs font-semibold text-[#0071E3] hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-brand hover:underline cursor-pointer"
                   >
-                    Change Number
+                    Change number
                   </button>
                 </div>
 
                 <div>
-                  <label htmlFor="otp-input" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
-                    6-Digit Verification Code
+                  <label htmlFor="otp-input" className="block text-xs font-semibold text-ink mb-2">
+                    6-Digit verification code
                   </label>
                   
                   {/* Pill-shaped rounded OTP input */}
-                  <div className="rounded-full border-2 border-[#1D1D1F]/25 bg-white px-5 py-3 flex items-center justify-center focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                  <div className="rounded-lg border-2 border-hairline bg-surface-elevated px-5 py-3 flex items-center justify-center focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                     <input
                       id="otp-input"
                       ref={otpInputRef}
@@ -690,14 +683,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       autoFocus
                       required
                       disabled={isLoading}
-                      className="w-full text-center tracking-[0.5em] text-2xl font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/40 focus:outline-none disabled:opacity-60"
+                      className="w-full text-center tracking-[0.5em] text-2xl font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
                     />
                   </div>
                 </div>
 
                 {/* Resend OTP info */}
                 <div className="flex items-center justify-between text-xs font-medium px-2">
-                  <span className="text-[#1D1D1F]">
+                  <span className="text-ink">
                     {cooldownSeconds > 0
                       ? `Resend available in ${cooldownSeconds}s`
                       : "Didn't receive the SMS?"}
@@ -706,9 +699,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     type="button"
                     onClick={handleResendOtp}
                     disabled={cooldownSeconds > 0 || isLoading}
-                    className="font-semibold text-[#0071E3] hover:underline disabled:text-[#D2D2D7] disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
+                    className="font-semibold text-brand hover:underline disabled:text-ink-muted disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
                   >
-                    Resend Code
+                    Resend code
                   </button>
                 </div>
 
@@ -716,15 +709,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="submit"
                   disabled={isLoading || otpCode.trim().length !== 6}
-                  className="w-full py-4 px-6 rounded-full bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition-all duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-hover active:scale-[0.99] text-on-primary font-semibold text-sm sm:text-base transition-colors duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isLoading ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-white" />
-                      <span>Verifying Passcode...</span>
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                      <span>Checking code</span>
                     </>
                   ) : (
-                    <span>Verify &amp; Log In</span>
+                    <span>Log in</span>
                   )}
                 </button>
               </form>
@@ -733,21 +726,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {/* STEP 3: FORGOT PASSWORD EMAIL RECOVERY */}
             {step === 'forgot' && (
               <form onSubmit={handleSendPasswordReset} className="space-y-4" noValidate>
-                <div className="rounded-2xl bg-[#F5F5F7] border border-[#1D1D1F]/20 p-3.5 text-xs text-[#1D1D1F] font-medium leading-relaxed">
-                  Enter your registered email address. We will dispatch a secure link to reset your customer account credentials.
+                <div className="rounded-2xl bg-surface-subtle border border-hairline p-3.5 text-xs text-ink font-medium leading-relaxed">
+                  Enter the email on your account and we send you a link to reset your password.
                 </div>
 
                 {resetSentMsg ? (
-                  <div role="status" className="p-4 rounded-2xl bg-[#34C759]/5 border border-[#34C759]/20 text-[#34C759] text-xs sm:text-sm font-semibold flex items-start gap-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-[#34C759] shrink-0 mt-0.5" />
+                  <div role="status" className="p-4 rounded-2xl bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-start gap-2.5">
+                    <CheckCircle2 className="w-5 h-5 text-status-success-text shrink-0 mt-0.5" />
                     <span className="leading-relaxed">{resetSentMsg}</span>
                   </div>
                 ) : (
                   <div>
-                    <label htmlFor="recovery-email-input" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
-                      Registered Email Address
+                    <label htmlFor="recovery-email-input" className="block text-xs font-semibold text-ink mb-2">
+                      Registered email address
                     </label>
-                    <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                    <div className="relative rounded-lg border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
                       <input
                         id="recovery-email-input"
                         type="email"
@@ -756,7 +749,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                         placeholder="customer@example.com"
                         autoFocus
                         required
-                        className="w-full bg-transparent text-sm font-semibold text-[#2E2E2E] placeholder-[#1D1D1F]/50 focus:outline-none tracking-wide"
+                        className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none"
                       />
                     </div>
                   </div>
@@ -766,15 +759,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <button
                     type="submit"
                     disabled={isSendingReset || !forgotEmail.trim()}
-                    className="w-full mt-2 py-4 px-6 rounded-full bg-[#0071E3] hover:bg-[#0077ED] active:scale-[0.99] text-white font-semibold text-sm sm:text-base shadow-sm transition-all duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full mt-2 py-4 px-6 rounded-full bg-primary hover:bg-primary-hover active:scale-[0.99] text-on-primary font-semibold text-sm sm:text-base transition-colors duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isSendingReset ? (
                       <>
-                        <Loader2 className="w-4 h-4 animate-spin text-white" />
-                        <span>Sending Recovery Link...</span>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        <span>Sending email</span>
                       </>
                     ) : (
-                      <span>Send Recovery Email</span>
+                      <span>Send reset email</span>
                     )}
                   </button>
                 )}
@@ -788,10 +781,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       setSuccessMsg(null);
                       setResetSentMsg(null);
                     }}
-                    className="text-xs text-[#2E2E2E] hover:underline font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                    className="text-xs text-ink hover:underline font-semibold cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Back to Mobile Login</span>
+                    <span>Back to mobile login</span>
                   </button>
                 </div>
               </form>
@@ -802,13 +795,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </main>
 
           {/* Bottom Link: Need a repair? Book a service */}
-          <div className="pt-6 border-t border-[#1D1D1F]/15 text-center">
-            <p className="text-xs sm:text-sm text-[#1D1D1F]">
+          <div className="pt-6 border-t border-hairline text-center">
+            <p className="text-xs sm:text-sm text-ink">
               Need a repair?{' '}
               <button
                 type="button"
                 onClick={navigateToBooking}
-                className="font-semibold text-[#0071E3] hover:text-[#0077ED] underline transition-colors cursor-pointer"
+                className="font-semibold text-brand hover:text-brand underline transition-colors cursor-pointer"
               >
                 Book a service
               </button>
@@ -820,75 +813,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         {/* ========================================================================= */}
         {/* RIGHT COLUMN: THE VISUAL SHOWCASE (Hidden on mobile/tablet, 50% on desktop) */}
         {/* ========================================================================= */}
-        <div className="hidden lg:flex flex-col justify-between p-6 xl:p-8 bg-white border-l border-[#1D1D1F]/15">
+        <div className="hidden lg:flex flex-col justify-between p-6 xl:p-8 bg-surface-elevated border-l border-hairline">
           
-          {/* Aesthetic Container with Warm Cream tint */}
-          <div className="w-full h-full rounded-3xl bg-[#F5F5F7] border border-[#1D1D1F]/20 p-8 xl:p-10 flex flex-col justify-between items-center relative overflow-hidden shadow-inner">
-            
-            {/* Top Badge: Approved Chirala Services */}
-            <div className="w-full flex justify-between items-center z-10">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-[#2E2E2E] text-xs font-semibold border border-[#1D1D1F]/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#34C759]" />
-                <span>Approved Chirala Technicians</span>
-              </span>
-
-              <span className="text-[11px] font-semibold text-[#34C759] uppercase tracking-wider bg-[#34C759]/10 px-2.5 py-1 rounded-full border border-[#34C759]/20">
-                Electrical &bull; Plumbing
-              </span>
-            </div>
-
-            {/* Main Visual: Welcoming Illustration & Floating Card */}
-            <div className="relative my-auto w-full max-w-md flex flex-col items-center justify-center py-4">
-              
-              {/* Illustration Frame */}
-              <div className="w-full max-h-[380px] rounded-2xl overflow-hidden shadow-md border-2 border-white relative group">
-                <img
-                  src="/handyman-showcase.png"
-                  alt="Friendly Nivaro technician ready for repairs in a tidy Chirala home"
-                  className="w-full h-full object-cover object-center transform transition-transform duration-500 group-hover:scale-102"
-                  width={560}
-                  height={420}
-                />
-              </div>
-
-              {/* Floating UI Card: On-site quote policy */}
-              <div className="absolute -bottom-4 right-2 sm:right-6 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 sm:p-4 border border-[#1D1D1F]/20 shadow-xl flex items-center gap-3.5 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <div className="w-10 h-10 rounded-xl bg-[#34C759]/10 border border-[#34C759]/25 flex items-center justify-center text-[#34C759] shrink-0">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <span className="font-semibold text-[#2E2E2E] text-sm sm:text-base leading-none block">
-                    On-site quote
-                  </span>
-                  <span className="text-[11px] font-semibold text-[#1D1D1F] uppercase tracking-wider block mt-0.5">
-                    Before work begins
-                  </span>
-                </div>
-              </div>
-
-            </div>
-
-            {/* Bottom Text: Centered Headline & Subtext */}
-            <div className="w-full text-center mt-6 pt-4 z-10">
-              <h2 className="text-xl xl:text-2xl font-semibold text-[#2E2E2E] tracking-tight">
-                Reliable repairs at your doorstep.
+          <figure className="h-full flex flex-col justify-center">
+            <img
+              src="/handyman-showcase.png"
+              alt="Nivaro technician with tools in a tidy home"
+              className="w-full rounded-2xl object-cover"
+              width={560}
+              height={420}
+            />
+            <figcaption className="mt-8">
+              <h2 className="text-2xl xl:text-3xl font-semibold text-ink leading-tight">
+                You see the price before any work starts
               </h2>
-              <p className="text-xs xl:text-sm text-[#1D1D1F] font-medium mt-1.5 max-w-sm mx-auto leading-relaxed">
-                Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony.
+              <p className="mt-2 text-lg text-ink-secondary">
+                Electricians and plumbers for homes in and around Chirala
               </p>
-            </div>
-
-          </div>
-
+            </figcaption>
+          </figure>
         </div>
 
       </div>
     </div>
   );
 };
-
-
-
-
-
-

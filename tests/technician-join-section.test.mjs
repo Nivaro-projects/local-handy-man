@@ -19,12 +19,12 @@ const joinCode = fs.readFileSync(technicianJoinPath, 'utf8');
 // Test 2: Required Title & Placement Copy
 console.log('Test 2: Verify Exact Heading and Chirala Neighborhood Copy...');
 assert.ok(
-  joinCode.includes('For Electricians &amp; Plumbers in Chirala') ||
+  joinCode.includes('For electricians and plumbers in Chirala') ||
   joinCode.includes('For Electricians & Plumbers'),
   'Must include exact heading "For Electricians & Plumbers"'
 );
 
-const expectedCopy = 'Are you a skilled electrician or plumber? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.';
+const expectedCopy = 'Are you a skilled electrician or plumber? Join our local network to receive service requests in and around Chirala.';
 assert.ok(
   joinCode.includes(expectedCopy),
   `Must include exact copy: "${expectedCopy}"`
@@ -42,8 +42,8 @@ assert.ok(
   'Must utilize semantic text-ink for primary text'
 );
 assert.ok(
-  joinCode.includes('bg-[#E27D60]'),
-  'Must utilize Nivaro brand Terracotta (bg-[#E27D60]) for the primary CTA button'
+  joinCode.includes('bg-primary') && !joinCode.includes('#E27D60'),
+  'Must use the primary theme colour for the primary CTA button, not terracotta'
 );
 assert.ok(
   joinCode.includes('border-hairline'),
@@ -53,9 +53,9 @@ console.log('✔ Test 3 Passed: Apple HIG semantic theme tokens verified');
 
 // Test 4: Button 1 & Button 2 CTAs and routing
 console.log('Test 4: Verify Both CTAs (Professional Login & Join as a Professional)...');
-assert.ok(joinCode.includes('Professional Login'), 'Button 1 must read "Professional Login"');
+assert.ok(joinCode.includes('Professional login'), 'Button 1 must read "Professional Login"');
 assert.ok(
-  joinCode.includes('Join as a Professional'),
+  joinCode.includes('Join as a professional'),
   'Button 2 must read "Join as a Professional"'
 );
 assert.ok(joinCode.includes('/technician'), 'Button 1 must link to /technician');

@@ -9,11 +9,11 @@
 
 ## Coverage
 
-Current dispatch neighbourhoods: Paparajuthota, Perala, Kothapeta, Srinivas Colony, Vadarevu.
+Current service area: homes within 10 km of the centre of Chirala, Andhra Pradesh.
 
 ## Booking
 
-- [Book a service](https://nivaro.in/#booking): choose electrical or plumbing, pick a date and neighbourhood, then confirm contact details.
+- [Book a service](https://nivaro.in/book): log in or sign up, choose electrical or plumbing, and share your location. The team calls to agree the time.
 - Phone: 
 - Email: contact@nivaro.in
 - Standard hours: Monday to Sunday, 8:00 AM to 7:30 PM

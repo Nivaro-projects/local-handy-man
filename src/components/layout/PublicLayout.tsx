@@ -6,13 +6,13 @@ export const PublicLayout: React.FC = () => {
     <div className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#2D2A26]">
       <header className="border-b border-[#E7E2DA] bg-white px-6 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between">
-          <Link to="/" className="text-xl font-semibold tracking-tight text-[#C85A32]">
+          <Link to="/" className="text-xl font-semibold tracking-tight text-brand">
             Nivaro / CLR
           </Link>
           <nav className="flex items-center gap-6 text-sm font-medium">
-            <Link to="/services" className="hover:text-[#C85A32]">Services</Link>
-            <Link to="/technicians" className="hover:text-[#C85A32]">Technicians</Link>
-            <Link to="/book" className="hover:text-[#C85A32]">Book Now</Link>
+            <Link to="/services" className="hover:text-brand">Services</Link>
+            <Link to="/technicians" className="hover:text-brand">Technicians</Link>
+            <Link to="/book" className="hover:text-brand">Book Now</Link>
             <Link to="/login" className="px-3 py-1.5 rounded bg-[#2D2A26] text-white hover:bg-neutral-800">
               Sign In
             </Link>

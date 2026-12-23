@@ -1,5 +1,5 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
-import { AlertTriangle, RotateCcw, Home } from 'lucide-react';
+import { RotateCcw, Home } from 'lucide-react';
 
 interface Props {
   children: ReactNode;
@@ -37,46 +37,41 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-surface-elevated rounded-2xl border border-hairline shadow-hover p-8 text-center">
             
-            {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-sm flex items-center justify-center mx-auto mb-5 w-fit">
+            {/* Nivaro logo on its white backing */}
+            <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-subtle flex items-center justify-center mx-auto mb-5 w-fit">
               <img
-                src="/brand/nivaro-logo.png"
+                src="/brand/nivaro-logo-horizontal.png"
                 alt="Nivaro"
                 className="h-9 w-auto object-contain"
-                width={1024}
-                height={342}
+                width={643}
+                height={160}
               />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FF3B30]/5 text-[#FF3B30] text-xs font-semibold mb-3 border border-[#FF3B30]/20">
-              <AlertTriangle className="w-3.5 h-3.5 text-[#FF3B30]" aria-hidden="true" />
-              <span>Unexpected Issue</span>
-            </div>
-
-            <h1 className="text-2xl font-semibold text-[#1D1D1F] mb-2">
-              Something Needs Repair!
+            <h1 className="text-2xl font-semibold text-ink mb-2">
+              This page stopped working
             </h1>
 
-            <p className="text-sm text-[#6E6E73] mb-6 leading-relaxed">
-              We encountered an unexpected glitch while rendering the page. Don't worry, your data is safe.
+            <p className="text-sm text-ink-secondary mb-6 leading-relaxed">
+              Reload to try again. Bookings you already sent are saved.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FF9500] hover:bg-[#E08600] text-[#1D1D1F] font-semibold text-sm shadow-subtle transition-all cursor-pointer min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors cursor-pointer min-h-[44px]"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                <span>Reload Page</span>
+                <span>Reload</span>
               </button>
               <button
                 type="button"
                 onClick={this.handleGoHome}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-status-success/10 hover:bg-status-success/20 text-ink border border-status-success/25 font-semibold text-sm transition-all cursor-pointer min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-ink border border-hairline hover:bg-surface-subtle font-semibold text-sm transition-colors cursor-pointer min-h-[44px]"
               >
-                <Home className="w-4 h-4 text-[#34C759]" aria-hidden="true" />
-                <span>Back to Homepage</span>
+                <Home className="w-4 h-4 text-ink-secondary" aria-hidden="true" />
+                <span>Go to home page</span>
               </button>
             </div>
 
@@ -88,9 +83,3 @@ export class ErrorBoundary extends Component<Props, State> {
     return this.props.children;
   }
 }
-
-
-
-
-
-
