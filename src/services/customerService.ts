@@ -273,7 +273,7 @@ class CustomerService {
     const authUser = authService.loginDemoCustomer();
     return this.handleAuthenticatedSession(
       authUser.uid,
-      '9491242781',
+      '9876543210',
       ' Resident (Demo Sandbox)',
       'customer.demo@clrservices.local'
     );
@@ -284,6 +284,8 @@ class CustomerService {
    */
   public async logout(): Promise<void> {
     this.currentCustomerId = null;
+    // Don't leave a customer's name, phone and email on a shared device.
+    if (isSupabaseConfigured()) this.customers = this.customers.filter((c) => c.id.includes('demo'));
     try {
       await authService.logout();
     } catch (e) {

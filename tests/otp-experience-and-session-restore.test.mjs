@@ -81,7 +81,7 @@ const mockCustomer = {
   id: mockCustomerId,
   displayId: 'CUS-00001',
   fullName: 'Lakshmi Narayana',
-  phoneNumber: '9491242781',
+  phoneNumber: '9000000001',
   email: 'lakshmi@example.com',
   authProvider: 'supabase-auth',
   isDemo: false,
@@ -161,8 +161,8 @@ const throttledAuth = new ThrottledAuthService();
 
 // Trigger two simultaneous calls
 let parallelError = null;
-const req1 = throttledAuth.sendPhoneOtp('9491242781');
-const req2 = throttledAuth.sendPhoneOtp('9491242781').catch((err) => {
+const req1 = throttledAuth.sendPhoneOtp('9000000001');
+const req2 = throttledAuth.sendPhoneOtp('9000000001').catch((err) => {
   parallelError = err;
 });
 
@@ -175,7 +175,7 @@ assert(
 // Verify 60s resend cooldown triggers immediately after dispatch
 let cooldownError = null;
 try {
-  await throttledAuth.sendPhoneOtp('9491242781');
+  await throttledAuth.sendPhoneOtp('9000000001');
 } catch (err) {
   cooldownError = err;
 }
@@ -200,10 +200,10 @@ function normalizePastedPhone(raw) {
   return digits.slice(0, 10);
 }
 
-assert(normalizePastedPhone('+91 94912 42781') === '9491242781', 'Normalizes "+91 94912 42781" to 10 digits');
-assert(normalizePastedPhone('919491242781') === '9491242781', 'Normalizes "919491242781" (leading 91) to 10 digits');
-assert(normalizePastedPhone('09491242781') === '9491242781', 'Normalizes "09491242781" (leading 0) to 10 digits');
-assert(normalizePastedPhone('9491242781') === '9491242781', 'Normalizes plain 10 digits accurately');
+assert(normalizePastedPhone('+91 90000 00001') === '9000000001', 'Normalizes "+91 90000 00001" to 10 digits');
+assert(normalizePastedPhone('919000000001') === '9000000001', 'Normalizes "919000000001" (leading 91) to 10 digits');
+assert(normalizePastedPhone('09000000001') === '9000000001', 'Normalizes "09000000001" (leading 0) to 10 digits');
+assert(normalizePastedPhone('9000000001') === '9000000001', 'Normalizes plain 10 digits accurately');
 
 // -------------------------------------------------------------------------
 // TEST GROUP 4: Clear Error Diagnostic for Supabase SMS Provider

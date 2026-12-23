@@ -128,14 +128,14 @@ async function runTests() {
 
   // TEST 2.1: Code 123456 is rejected in production
   assertThrows(
-    () => verifyOtpLogic({ code: '123456', isDemoMode: false, confirmationIsDemo: true, targetPhone: '+919491242781' }),
+    () => verifyOtpLogic({ code: '123456', isDemoMode: false, confirmationIsDemo: true, targetPhone: '+919000000001' }),
     'Universal test codes are rejected in production',
     'OTP 123456 in production throws security error'
   );
 
   // TEST 2.2: Code 123456 cannot authenticate a live Supabase confirmation session
   assertThrows(
-    () => verifyOtpLogic({ code: '123456', isDemoMode: true, confirmationIsDemo: false, targetPhone: '+919491242781' }),
+    () => verifyOtpLogic({ code: '123456', isDemoMode: true, confirmationIsDemo: false, targetPhone: '+919000000001' }),
     'Universal test codes cannot authenticate real user sessions',
     'OTP 123456 against real confirmation session throws security error'
   );
@@ -145,7 +145,7 @@ async function runTests() {
     code: '123456',
     isDemoMode: true,
     confirmationIsDemo: true,
-    targetPhone: '+919491242781',
+    targetPhone: '+919000000001',
   });
   assert(
     demoResult.isDemo === true && demoResult.id.includes('demo'),

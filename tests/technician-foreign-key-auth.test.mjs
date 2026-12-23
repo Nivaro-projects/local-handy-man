@@ -136,7 +136,7 @@ async function runTests() {
   const dbAuthUsers = new Set(['user-uuid-1', 'user-uuid-2']);
   const dbTechnicians = [
     { id: 'tech-1', auth_user_id: 'user-uuid-1', phone: '9848012345', email: 'tech1@clrservices.in', status: 'Approved' },
-    { id: 'tech-2', auth_user_id: null, phone: '9491242781', email: 'tech2@clrservices.in', status: 'Pending Approval' }
+    { id: 'tech-2', auth_user_id: null, phone: '9000000001', email: 'tech2@clrservices.in', status: 'Pending Approval' }
   ];
 
   const simulateTechnicianLogin = (inputEmailOrPhone, inputPassword, authUsers, technicians) => {

@@ -145,7 +145,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
     const clean = cleanPhoneDigits(phone);
     if (!/^[6-9]\d{9}$/.test(clean)) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9491242781).');
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).');
       return;
     }
 
@@ -373,7 +373,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Satya Sarma"
+                  placeholder="e.g. Ravi Kumar"
                   className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#E27D60] focus:ring-1 focus:ring-[#E27D60]"
                 />
                 
@@ -428,7 +428,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                       : digits.slice(0, 10);
                     setPhone(normalized);
                   }}
-                  placeholder="9491242781"
+                  placeholder="9876543210"
                   maxLength={10}
                   required
                   autoFocus

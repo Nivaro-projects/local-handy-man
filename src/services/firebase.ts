@@ -13,8 +13,8 @@ const firebaseConfig = {
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "local-handyman.firebaseapp.com",
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "local-handyman",
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "local-handyman.appspot.com",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "949124278100",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:949124278100:web:localhandyman"
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "987654321000",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:987654321000:web:localhandyman"
 };
 
 export const isFirebaseConfigured = (): boolean => {

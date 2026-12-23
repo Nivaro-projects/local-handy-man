@@ -39,7 +39,7 @@ with sync_playwright() as p:
             id: 'CUST-DEMO-1001',
             displayId: 'CUST-DEMO-1001',
             fullName: 'K. Satyanarayana',
-            phoneNumber: '9491242781',
+            phoneNumber: '9000000001',
             email: 'satya@example.com',
             createdAt: new Date().toISOString()
         };
@@ -64,7 +64,7 @@ with sync_playwright() as p:
             id: 'TECH-1001',
             displayId: 'TECH-1001',
             fullName: 'Ramesh Varma',
-            phoneNumber: '9491242781',
+            phoneNumber: '9000000001',
             serviceCategory: 'Electrical Repairs',
             neighborhood: 'Paparajuthota',
             status: 'Approved',

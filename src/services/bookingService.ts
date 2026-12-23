@@ -162,6 +162,15 @@ class BookingService {
   }
 
   /**
+   * Drops bookings cached in this browser (names, phones, addresses). The database
+   * keeps them. Commission records exist only in this browser, so they stay.
+   */
+  public clearCachedBookings(): void {
+    this.bookings = [];
+    this.notifyListeners();
+  }
+
+  /**
    * Reset store back to zero
    */
   public resetToZero(): void {
@@ -864,8 +873,8 @@ class BookingService {
     const demo1: BookingRecord = {
       id: 'LH-2026-1011',
       customerId: demoCustomerId,
-      fullName: 'Satya Sarma (Demo Resident)',
-      phoneNumber: '9491242781',
+      fullName: 'Demo Resident',
+      phoneNumber: '9876543210',
       serviceCategory: 'Electrical Repairs',
       neighborhood: 'Perala',
       address: 'H.No 4-12, Near Gandhi Statue, Perala',
@@ -896,7 +905,7 @@ class BookingService {
       id: 'LH-2026-1012',
       customerId: demoCustomerId,
       fullName: 'K. Venkat Rao (Demo Resident)',
-      phoneNumber: '9491242781',
+      phoneNumber: '9876543210',
       serviceCategory: 'Plumbing Repairs',
       neighborhood: 'Paparajuthota',
       address: 'Plot 18, Ward 6, Paparajuthota',
@@ -924,7 +933,7 @@ class BookingService {
       id: 'LH-2026-1013',
       customerId: demoCustomerId,
       fullName: 'Suresh Varma (Demo Resident)',
-      phoneNumber: '9491242781',
+      phoneNumber: '9876543210',
       serviceCategory: 'Electrical Repairs',
       neighborhood: 'Kothapeta',
       address: 'H.No 12-4, Near Clock Tower, Kothapeta',
@@ -951,7 +960,7 @@ class BookingService {
       id: 'LH-2026-1014',
       customerId: demoCustomerId,
       fullName: 'Lakshmi Devi (Demo Resident)',
-      phoneNumber: '9491242781',
+      phoneNumber: '9876543210',
       serviceCategory: 'Plumbing Repairs',
       neighborhood: 'Srinivas Colony',
       address: 'Plot 7, Street 3, Srinivas Colony',

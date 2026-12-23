@@ -84,7 +84,7 @@ async function runSecurityTestSuite() {
       const profile = {
         id: uid,
         fullName: fullName || 'Resident',
-        phoneNumber: phoneNumber || '9491242781',
+        phoneNumber: phoneNumber || '9000000001',
         createdAt: new Date().toISOString(),
         authProvider: 'firebase-phone-otp'
       };
@@ -195,14 +195,14 @@ async function runSecurityTestSuite() {
   const UID_ALICE = 'firebase_uid_alice_101';
   const UID_BOB = 'firebase_uid_bob_102';
 
-  const aliceProfile = custService.handleAuthenticatedSession(UID_ALICE, '9491242781', 'Alice');
+  const aliceProfile = custService.handleAuthenticatedSession(UID_ALICE, '9000000001', 'Alice');
   const bobProfile = custService.handleAuthenticatedSession(UID_BOB, '9876543210', 'Bob');
 
   // Alice books an electrical repair
   const aliceBooking = bookService.createBooking({
     customerId: UID_ALICE,
     fullName: 'Alice',
-    phoneNumber: '9491242781',
+    phoneNumber: '9000000001',
     serviceCategory: 'Electrician',
     neighborhood: 'Paparajuthota',
     address: 'Near Ramalayam, Paparajuthota',
@@ -214,7 +214,7 @@ async function runSecurityTestSuite() {
   });
 
   // Alice creates a support ticket
-  suppService.createTicket(UID_ALICE, aliceBooking.id, 'Alice', '9491242781', 'Work Quality', 'Need inspection of extra wiring');
+  suppService.createTicket(UID_ALICE, aliceBooking.id, 'Alice', '9000000001', 'Work Quality', 'Need inspection of extra wiring');
 
   // Bob books a plumbing repair
   const bobBooking = bookService.createBooking({
@@ -371,14 +371,14 @@ async function runSecurityTestSuite() {
 
   // TEST 5.1: Valid Indian phone formats properly to E.164
   assert(
-    formatToE164('9491242781') === '+919491242781',
-    'Valid 10-digit phone 9491242781 formats to +919491242781'
+    formatToE164('9000000001') === '+919000000001',
+    'Valid 10-digit phone 9000000001 formats to +919000000001'
   );
 
   // TEST 5.2: Phone with spaces and prefix formats properly
   assert(
-    formatToE164('+91 94912 42781') === '+919491242781',
-    'Formatted phone +91 94912 42781 cleans to +919491242781'
+    formatToE164('+91 90000 00001') === '+919000000001',
+    'Formatted phone +91 90000 00001 cleans to +919000000001'
   );
 
   // TEST 5.3: Invalid phone numbers throw error

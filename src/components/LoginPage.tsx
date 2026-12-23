@@ -191,7 +191,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
     const clean = cleanPhoneDigits(phone);
     if (!/^[6-9]\d{9}$/.test(clean)) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9491242781).');
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).');
       return;
     }
 

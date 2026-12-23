@@ -234,7 +234,7 @@ async function runBookingPersistenceTests() {
   const validUserUuid = 'a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d';
   const bookingData = {
     fullName: 'Lakshmi Prasad',
-    phoneNumber: '9491242781',
+    phoneNumber: '9000000001',
     serviceCategory: 'Electrical Repairs',
     neighborhood: 'Perala',
     address: 'Near Ramalayam, Perala',
