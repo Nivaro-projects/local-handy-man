@@ -1,4 +1,5 @@
 import type { PaymentRecord, PaymentMethod, PaymentStatus } from '../types';
+import { makeReferenceId } from '../lib/referenceId';
 
 export type PaymentChangeListener = (payments: PaymentRecord[]) => void;
 
@@ -159,7 +160,7 @@ class PaymentService {
       throw new Error(`A verified payment record (${existing.id}) already exists for booking ${data.bookingId}. Duplicate payment rejected.`);
     }
 
-    const uniqueId = `PAY-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const uniqueId = makeReferenceId('PAY');
     const nowIso = new Date().toISOString();
 
     const record: PaymentRecord = {

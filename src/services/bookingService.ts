@@ -13,6 +13,7 @@ import {
 } from '../types';
 import { paymentService } from './paymentService';
 import { supabase, isSupabaseConfigured } from './supabase';
+import { makeReferenceId } from '../lib/referenceId';
 
 const isValidUuid = (id: unknown): boolean =>
   typeof id === 'string' &&
@@ -201,8 +202,7 @@ class BookingService {
       );
     }
 
-    const uniqueNum = Math.floor(1000 + Math.random() * 9000);
-    const referenceId = `LH-2026-${uniqueNum}`;
+    const referenceId = makeReferenceId('LH');
     const nowIso = new Date().toISOString();
 
     const targetCustomerId = customerId || data.customerId;
@@ -716,7 +716,7 @@ class BookingService {
 
     if (!existingComm) {
       const commRecord: CommissionRecord = {
-        id: `COMM-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+        id: makeReferenceId('COMM'),
         bookingId: item.id,
         technicianId: item.assignedTechnicianId || 'UNASSIGNED',
         customerBill: calc.customerBill,
