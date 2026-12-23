@@ -63,7 +63,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     key: 'plumbing',
     title: 'Tap dripping? Pipe leaking?',
     text: 'Book a plumber for a visit at home.',
-    ground: '#3A3A3C',
+    ground: '#2B78AD',
     wash: 'var(--color-wash-plumbing)',
     category: 'Plumbing Repairs',
     props: [
