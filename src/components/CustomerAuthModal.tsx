@@ -36,6 +36,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [rateLimitInfo, setRateLimitInfo] = useState<VerificationRateLimitInfo>(() => authService.getRateLimitInfo());
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
+  // 'login' for numbers that already have an account, 'signup' for new ones
+  const [intent, setIntent] = useState<'login' | 'signup'>('login');
   
   // UI states
   const [isLoading, setIsLoading] = useState(false);
@@ -155,6 +157,23 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     setIsLoading(true);
 
     try {
+      let registered: boolean;
+      try {
+        registered = await authService.checkPhoneRegistered(clean);
+      } catch (checkErr: unknown) {
+        setErrorMsg(
+          checkErr instanceof Error && checkErr.message
+            ? checkErr.message
+            : 'Could not check your number right now. Please try again.'
+        );
+        return;
+      }
+      if (!registered && fullName.trim().length < 2) {
+        setErrorMsg('This number is not registered with Nivaro. Enter your full name to create an account and book a service.');
+        return;
+      }
+      setIntent(registered ? 'login' : 'signup');
+
       const result = await authService.sendPhoneOtp(clean);
       setConfirmationResult(result);
       setStep('otp');
@@ -214,14 +233,19 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
     try {
       // Verify OTP through AuthService
-      const authUser = await authService.verifyOtp(confirmationResult, cleanOtp);
+      const cleanEmail = customerEmail.trim() || undefined;
+      const authUser = await authService.verifyOtp(confirmationResult, cleanOtp, {
+        intent,
+        fullName: intent === 'signup' ? fullName.trim() : undefined,
+        email: intent === 'signup' ? cleanEmail : undefined,
+      });
+      const serverCustomer = authService.lastVerifiedCustomer;
 
       // Establish customer profile bound to stable Provider UID
-      const cleanEmail = customerEmail.trim() || undefined;
       customerService.handleAuthenticatedSession(
         authUser.uid,
         authUser.phoneNumber || cleanPhoneDigits(phone),
-        fullName.trim() || undefined,
+        serverCustomer?.full_name || fullName.trim() || undefined,
         cleanEmail
       );
 

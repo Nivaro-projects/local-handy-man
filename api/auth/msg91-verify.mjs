@@ -52,7 +52,12 @@ export async function isTokenConsumed(token) {
   return false;
 }
 
-export async function checkRateLimit(key) {
+/**
+ * Returns 'ok', 'limited' (over the attempt budget) or 'error' (the shared
+ * store could not be reached or rejected our credentials). Callers must fail
+ * closed on 'error' but must not report it to users as "too many attempts".
+ */
+export async function checkRateLimitDetailed(key) {
   const upstashUrl = process.env.UPSTASH_REDIS_REST_URL;
   const upstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
 
@@ -70,25 +75,93 @@ export async function checkRateLimit(key) {
           ['EXPIRE', redisKey, String(RATE_LIMIT_WINDOW_SEC)],
         ]),
       });
-      if (!resp.ok) return false; // Fail closed on Redis error
+      if (!resp.ok) {
+        console.error(`[msg91-verify] Upstash rate-limit request failed with HTTP ${resp.status}`);
+        return 'error'; // Fail closed on Redis error
+      }
       const result = await resp.json();
+      if (result?.[0]?.error) {
+        console.error(`[msg91-verify] Upstash rate-limit command error: ${String(result[0].error).slice(0, 120)}`);
+        return 'error';
+      }
       const count = Number(result?.[0]?.result ?? 0);
-      return count > 0 && count <= RATE_LIMIT_MAX_ATTEMPTS;
-    } catch {
-      return false; // Fail closed on Redis failure
+      return count > 0 && count <= RATE_LIMIT_MAX_ATTEMPTS ? 'ok' : 'limited';
+    } catch (err) {
+      console.error(`[msg91-verify] Upstash rate-limit request threw: ${(err && err.message) || 'unknown error'}`);
+      return 'error'; // Fail closed on Redis failure
     }
   }
 
   if (IS_PRODUCTION) {
-    return false; // Fail closed in production when Upstash Redis is absent
+    return 'error'; // Fail closed in production when Upstash Redis is absent
   }
 
   const now = Date.now();
   const recent = (verifyAttempts.get(key) || []).filter((ts) => now - ts < RATE_LIMIT_WINDOW_MS);
-  if (recent.length >= RATE_LIMIT_MAX_ATTEMPTS) return false;
+  if (recent.length >= RATE_LIMIT_MAX_ATTEMPTS) return 'limited';
   recent.push(now);
   verifyAttempts.set(key, recent);
+  return 'ok';
+}
+
+export async function checkRateLimit(key) {
+  return (await checkRateLimitDetailed(key)) === 'ok';
+}
+
+async function enforceRateLimits(res, keys) {
+  const results = await Promise.all(keys.map((k) => checkRateLimitDetailed(k)));
+  if (results.includes('error')) {
+    sendJson(res, 503, {
+      error: 'Login is temporarily unavailable. Please try again in a few minutes.',
+      code: 'RATE_LIMIT_STORE_UNAVAILABLE',
+    });
+    return false;
+  }
+  if (results.includes('limited')) {
+    sendJson(res, 429, { error: 'Too many verification attempts. Please wait a few minutes and try again.' });
+    return false;
+  }
   return true;
+}
+
+function clientIpOf(req) {
+  return String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+}
+
+/**
+ * Finds the Nivaro customer row for a verified +91 phone. Rows may store the
+ * number as 10 digits or in +91 form, so both are matched.
+ */
+export async function findCustomerByPhone(admin, e164Phone) {
+  const last10 = e164Phone.slice(-10);
+  const { data, error } = await admin
+    .from('customers')
+    .select('id, display_id, full_name')
+    .in('phone', [last10, e164Phone, `91${last10}`])
+    .limit(1);
+  if (error) throw new Error('customer lookup failed');
+  return data?.[0] || null;
+}
+
+async function handlePhoneStatus(req, res) {
+  if (!supabaseAdmin) {
+    return sendJson(res, 503, { error: 'Account lookup is not configured.' });
+  }
+  if (IS_PRODUCTION && (!process.env.UPSTASH_REDIS_REST_URL || !process.env.UPSTASH_REDIS_REST_TOKEN)) {
+    return sendJson(res, 503, { error: 'Login is temporarily unavailable. Please try again in a few minutes.' });
+  }
+  const body = readJsonBody(req);
+  const phone = normalizeIndianPhone(body?.phone);
+  if (!phone) {
+    return sendJson(res, 400, { error: 'Enter a valid 10-digit Indian mobile number.' });
+  }
+  if (!(await enforceRateLimits(res, [`status-ip:${clientIpOf(req)}`]))) return;
+  try {
+    const customer = await findCustomerByPhone(supabaseAdmin, phone);
+    return sendJson(res, 200, { registered: Boolean(customer) });
+  } catch {
+    return sendJson(res, 500, { error: 'Could not check this number right now. Please try again.' });
+  }
 }
 
 function normalizeIndianPhone(raw) {
@@ -101,6 +174,10 @@ function normalizeIndianPhone(raw) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return methodNotAllowed(res, ['POST']);
+  }
+
+  if (req.query?.action === 'phone-status') {
+    return handlePhoneStatus(req, res);
   }
 
   const msg91AuthKey = process.env.MSG91_AUTH_KEY;
@@ -130,14 +207,16 @@ export default async function handler(req, res) {
     return sendJson(res, 400, { error: 'Valid verification token and 10-digit Indian mobile number are required.' });
   }
 
-  const clientIp = String(req.headers?.['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
-  const [ipAllowed, phoneAllowed] = await Promise.all([
-    checkRateLimit(`ip:${clientIp}`),
-    checkRateLimit(`phone:${requestedPhone}`),
-  ]);
-  if (!ipAllowed || !phoneAllowed) {
-    return sendJson(res, 429, { error: 'Too many verification attempts. Please wait a few minutes and try again.' });
+  const intent = body?.intent === 'login' || body?.intent === 'signup' ? body.intent : null;
+  const signupName = typeof body?.fullName === 'string' ? body.fullName.trim().slice(0, 80) : '';
+  const signupEmailRaw = typeof body?.email === 'string' ? body.email.trim().slice(0, 254) : '';
+  const signupEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signupEmailRaw) ? signupEmailRaw : null;
+  if (intent === 'signup' && signupName.length < 2) {
+    return sendJson(res, 400, { error: 'Please enter your full name (at least 2 characters) to create an account.' });
   }
+
+  const clientIp = clientIpOf(req);
+  if (!(await enforceRateLimits(res, [`ip:${clientIp}`, `phone:${requestedPhone}`]))) return;
 
   if (await isTokenConsumed(accessToken)) {
     return sendJson(res, 401, { error: 'This OTP verification token has already been used. Please request a new OTP.' });
@@ -172,6 +251,22 @@ export default async function handler(req, res) {
   );
   if (!verifiedPhone || verifiedPhone !== requestedPhone) {
     return sendJson(res, 403, { error: 'Verified phone number does not match requested number.' });
+  }
+
+  // Customer login is only for numbers that already have a Nivaro account.
+  let existingCustomer = null;
+  if (intent) {
+    try {
+      existingCustomer = await findCustomerByPhone(supabaseAdmin, requestedPhone);
+    } catch {
+      return sendJson(res, 500, { error: 'Could not check your account right now. Please try again.' });
+    }
+    if (intent === 'login' && !existingCustomer) {
+      return sendJson(res, 404, {
+        error: 'No Nivaro account uses this number. Please create an account to book a service.',
+        code: 'NOT_REGISTERED',
+      });
+    }
   }
 
   try {
@@ -242,6 +337,37 @@ export default async function handler(req, res) {
       return sendJson(res, 500, { error: 'Failed to establish authenticated session.' });
     }
 
+    // New customer: create the customers row on the server so account creation
+    // never depends on a silent client-side insert.
+    let customer = existingCustomer;
+    if (intent === 'signup' && !existingCustomer) {
+      const { data: inserted, error: insertErr } = await supabaseAdmin
+        .from('customers')
+        .insert({
+          id: sessionData.user.id,
+          full_name: signupName,
+          phone: requestedPhone.slice(-10),
+          email: signupEmail,
+        })
+        .select('id, display_id, full_name')
+        .single();
+      if (insertErr) {
+        // The row may already exist under this auth user (for example a retry).
+        const { data: again } = await supabaseAdmin
+          .from('customers')
+          .select('id, display_id, full_name')
+          .eq('id', sessionData.user.id)
+          .maybeSingle();
+        if (!again) {
+          console.error(`[msg91-verify] customer insert failed: ${insertErr.code || ''} ${String(insertErr.message || '').slice(0, 120)}`);
+          return sendJson(res, 500, { error: 'Your number was verified but the account could not be created. Please try again.' });
+        }
+        customer = again;
+      } else {
+        customer = inserted;
+      }
+    }
+
     return sendJson(res, 200, {
       access_token: sessionData.session.access_token,
       refresh_token: sessionData.session.refresh_token,
@@ -249,6 +375,10 @@ export default async function handler(req, res) {
         id: sessionData.user.id,
         phone: requestedPhone,
       },
+      customer: customer
+        ? { id: customer.id, display_id: customer.display_id, full_name: customer.full_name }
+        : null,
+      already_registered: intent === 'signup' && Boolean(existingCustomer),
     });
   } catch {
     return sendJson(res, 500, { error: 'Authentication session creation failed.' });

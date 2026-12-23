@@ -18,6 +18,10 @@
       "destination": "/api/commissions?action=collect&id=:id"
     },
     {
+      "source": "/api/auth/phone-status",
+      "destination": "/api/auth/msg91-verify?action=phone-status"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }

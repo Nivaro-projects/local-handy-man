@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+const read = (rel) => fs.readFileSync(path.resolve(rel), 'utf8');
+let passed = 0;
+const check = async (name, fn) => {
+  await fn();
+  passed++;
+  console.log(`  PASS: ${name}`);
+};
+
+console.log('Registered-only customer login, signup and rate-limit store tests\n');
+
+process.env.UPSTASH_REDIS_REST_URL = 'https://upstash.test';
+process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
+const mod = await import(pathToFileURL(path.resolve('api/auth/msg91-verify.mjs')).href);
+const realFetch = globalThis.fetch;
+const withFetch = async (impl, fn) => {
+  globalThis.fetch = impl;
+  try { await fn(); } finally { globalThis.fetch = realFetch; }
+};
+const json = (status, body) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
+
+await check('Upstash HTTP failure is reported as a store error, not a rate limit', async () => {
+  await withFetch(async () => json(401, { error: 'Unauthorized' }), async () => {
+    assert.equal(await mod.checkRateLimitDetailed('ip:1.1.1.1'), 'error');
+  });
+});
+
+await check('Upstash command error (e.g. read-only token) is a store error', async () => {
+  await withFetch(async () => json(200, [{ error: 'NOPERM this user has no permissions to run the incr command' }, { result: 1 }]), async () => {
+    assert.equal(await mod.checkRateLimitDetailed('ip:1.1.1.2'), 'error');
+  });
+});
+
+await check('A count over the budget is limited; within budget is ok', async () => {
+  await withFetch(async () => json(200, [{ result: 11 }, { result: 1 }]), async () => {
+    assert.equal(await mod.checkRateLimitDetailed('ip:1.1.1.3'), 'limited');
+  });
+  await withFetch(async () => json(200, [{ result: 3 }, { result: 1 }]), async () => {
+    assert.equal(await mod.checkRateLimitDetailed('ip:1.1.1.4'), 'ok');
+    assert.equal(await mod.checkRateLimit('ip:1.1.1.4'), true);
+  });
+});
+
+await check('findCustomerByPhone matches 10-digit and +91 stored forms', async () => {
+  let seen;
+  const admin = {
+    from(table) {
+      assert.equal(table, 'customers');
+      return {
+        select() { return this; },
+        in(col, values) { assert.equal(col, 'phone'); seen = values; return this; },
+        limit() { return Promise.resolve({ data: [{ id: 'u1', display_id: 'NC-1', full_name: 'Ravi' }], error: null }); },
+      };
+    },
+  };
+  const found = await mod.findCustomerByPhone(admin, '+919491242781');
+  assert.deepEqual(seen, ['9491242781', '+919491242781', '919491242781']);
+  assert.equal(found.full_name, 'Ravi');
+});
+
+const server = read('api/auth/msg91-verify.mjs');
+await check('Server refuses login for unregistered numbers and creates the row on signup', async () => {
+  assert.ok(server.includes("code: 'NOT_REGISTERED'"));
+  assert.ok(server.includes("req.query?.action === 'phone-status'"));
+  assert.ok(server.includes("code: 'RATE_LIMIT_STORE_UNAVAILABLE'"));
+  assert.ok(server.includes(".from('customers')"));
+  assert.ok(server.includes('.insert('));
+});
+
+const vercel = JSON.parse(read('vercel.json'));
+await check('phone-status is routed into the existing function (no new Vercel function)', async () => {
+  const rw = (vercel.rewrites || []).find((r) => r.source === '/api/auth/phone-status');
+  assert.ok(rw, 'rewrite missing');
+  assert.equal(rw.destination, '/api/auth/msg91-verify?action=phone-status');
+  assert.ok(!fs.existsSync(path.resolve('api/auth/phone-status.mjs')));
+});
+
+for (const file of ['src/components/LoginPage.tsx', 'src/components/CustomerAuthModal.tsx']) {
+  const src = read(file);
+  await check(`${file} checks registration before sending an OTP`, async () => {
+    const checkIdx = src.indexOf('authService.checkPhoneRegistered(');
+    const sendIdx = src.indexOf('authService.sendPhoneOtp(');
+    assert.ok(checkIdx > -1 && sendIdx > -1 && checkIdx < sendIdx);
+    assert.ok(src.includes('intent'));
+  });
+}
+
+const customerService = read('src/services/customerService.ts');
+await check('Client no longer inserts customer rows on login', async () => {
+  assert.ok(!/from\('customers'\)[\s\S]{0,200}\.insert\(/.test(customerService));
+  assert.ok(customerService.includes('syncFromDatabase'));
+});
+
+const hero = read('src/components/Hero.tsx');
+await check('Hero search bar no longer has area or service dropdowns', async () => {
+  assert.ok(!hero.includes('hero-location-select'));
+  assert.ok(!hero.includes('hero-service-select'));
+  assert.ok(hero.includes('hero-service-search'));
+});
+
+console.log(`\n${passed} checks passed.`);

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { MapPin, LocateFixed, Search, ArrowRight, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { Search, ArrowRight, ChevronLeft, ChevronRight, CheckCircle2 } from 'lucide-react';
 import { Neighborhood, ServiceCategory } from '../types';
 import { Tilt3D } from './ui';
 
@@ -37,28 +37,11 @@ interface HeroProps {
   onOpenTechnician?: (tab: 'login' | 'register') => void;
 }
 
-const CHIRALA_AREAS: Neighborhood[] = [
-  'Paparajuthota',
-  'Perala',
-  'Kothapeta',
-  'Srinivas Colony',
-  'Vadarevu',
-];
-
-const SERVICE_OPTIONS: { label: string; category: ServiceCategory; description: string }[] = [
-  { label: 'Electrical Repairs', category: 'Electrical Repairs', description: 'Electrical problem' },
-  { label: 'Plumbing Repairs', category: 'Plumbing Repairs', description: 'Plumbing problem' },
-];
 
 export const Hero: React.FC<HeroProps> = ({
   onSelectService,
-  onSelectLocation,
 }) => {
-  const [selectedArea, setSelectedArea] = useState<Neighborhood | ''>('');
-  const [selectedTrade, setSelectedTrade] = useState<ServiceCategory>('Electrical Repairs');
   const [searchQuery, setSearchQuery] = useState('');
-  const [detectStatus, setDetectStatus] = useState<'idle' | 'locating' | 'ready' | 'error'>('idle');
-  const [detectedLabel, setDetectedLabel] = useState('');
   const [slideIdx, setSlideIdx] = useState(0);
   const [carouselPaused, setCarouselPaused] = useState(false);
 
@@ -92,60 +75,8 @@ export const Hero: React.FC<HeroProps> = ({
       )
     : [];
 
-  const handleDetectLocation = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setDetectStatus('error');
-      return;
-    }
-    setDetectStatus('locating');
-    let settled = false;
-    const timeoutGuard = window.setTimeout(() => {
-      if (!settled) {
-        settled = true;
-        setDetectStatus('error');
-      }
-    }, 8500);
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timeoutGuard);
-        try {
-          const { latitude, longitude } = pos.coords;
-          const res = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=en&lat=${latitude}&lon=${longitude}`
-          );
-          if (!res.ok) throw new Error('Geocoding unavailable');
-          const data = (await res.json()) as { display_name?: string };
-          const addr = data.display_name || '';
-          const matchedArea = CHIRALA_AREAS.find((a) =>
-            addr.toLowerCase().includes(a.toLowerCase())
-          );
-          if (matchedArea) setSelectedArea(matchedArea);
-          setDetectedLabel(addr ? addr.split(',').slice(0, 2).join(', ') : 'Location detected');
-          setDetectStatus('ready');
-          onSelectLocation?.(matchedArea, addr || undefined);
-        } catch {
-          setDetectStatus('error');
-        }
-      },
-      () => {
-        if (settled) return;
-        settled = true;
-        window.clearTimeout(timeoutGuard);
-        setDetectStatus('error');
-      },
-      { timeout: 8000 }
-    );
-  };
-
   const handleStartBooking = (e: React.FormEvent) => {
     e.preventDefault();
-    const matched = SERVICE_OPTIONS.find((s) => s.category === selectedTrade) || SERVICE_OPTIONS[0];
-    onSelectService?.(matched.category, matched.description);
-    if (selectedArea) {
-      onSelectLocation?.(selectedArea);
-    }
     const bookingSection = document.getElementById('booking');
     if (bookingSection) {
       bookingSection.scrollIntoView({ behavior: 'smooth' });
@@ -219,7 +150,6 @@ export const Hero: React.FC<HeroProps> = ({
                             <button
                               type="button"
                               onClick={() => {
-                                setSelectedTrade(item.category);
                                 setSearchQuery('');
                                 onSelectService?.(item.category, item.description);
                                 const el = document.getElementById('booking');
@@ -245,61 +175,7 @@ export const Hero: React.FC<HeroProps> = ({
                 )}
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-[1fr,1fr,auto] gap-2 items-center">
-                {/* Location selector + detect */}
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-subtle border border-hairline/70 min-h-[46px]">
-                  <MapPin className="w-4 h-4 text-cta shrink-0" aria-hidden="true" />
-                  <label htmlFor="hero-location-select" className="sr-only">
-                    Select Chirala area
-                  </label>
-                  <select
-                    id="hero-location-select"
-                    value={selectedArea}
-                    onChange={(e) => {
-                      const val = e.target.value as Neighborhood | '';
-                      setSelectedArea(val);
-                      if (val) onSelectLocation?.(val);
-                    }}
-                    className="w-full bg-transparent text-xs sm:text-sm font-medium text-ink focus:outline-none cursor-pointer"
-                  >
-                    <option value="">Select Chirala area</option>
-                    {CHIRALA_AREAS.map((area) => (
-                      <option key={area} value={area}>
-                        {area}
-                      </option>
-                    ))}
-                  </select>
-                  <button
-                    type="button"
-                    onClick={handleDetectLocation}
-                    title="Detect current location"
-                    aria-label="Detect current location"
-                    className="p-1.5 rounded-lg text-ink-secondary hover:text-cta hover:bg-surface transition-colors shrink-0 cursor-pointer"
-                  >
-                    <LocateFixed className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-
-                {/* Service selector */}
-                <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-surface-subtle border border-hairline/70 min-h-[46px]">
-                  <Search className="w-4 h-4 text-ink-secondary shrink-0" aria-hidden="true" />
-                  <label htmlFor="hero-service-select" className="sr-only">
-                    Choose service category
-                  </label>
-                  <select
-                    id="hero-service-select"
-                    value={selectedTrade}
-                    onChange={(e) => setSelectedTrade(e.target.value as ServiceCategory)}
-                    className="w-full bg-transparent text-xs sm:text-sm font-medium text-ink focus:outline-none cursor-pointer"
-                  >
-                    {SERVICE_OPTIONS.map((opt) => (
-                      <option key={opt.category} value={opt.category}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
+              <div className="flex justify-end">
                 {/* Primary CTA */}
                 <Tilt3D maxTilt={10}>
                   <button
@@ -312,13 +188,6 @@ export const Hero: React.FC<HeroProps> = ({
                 </Tilt3D>
               </div>
 
-              {detectStatus !== 'idle' && (
-                <p className="mt-2 px-2 text-[11px] text-ink-secondary" aria-live="polite">
-                  {detectStatus === 'locating' && 'Detecting your location…'}
-                  {detectStatus === 'ready' && `Location noted: ${detectedLabel}. Confirm exact street in the booking form below.`}
-                  {detectStatus === 'error' && 'Could not detect GPS location. Please select your Chirala area above.'}
-                </p>
-              )}
             </form>
 
             {/* Secondary link */}

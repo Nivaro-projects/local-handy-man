@@ -160,6 +160,7 @@ class CustomerService {
       this.customers[existingIndex] = updated;
       this.currentCustomerId = uid;
       this.notifyListeners();
+      this.syncFromDatabase(uid);
       return updated;
     }
 
@@ -180,49 +181,51 @@ class CustomerService {
     this.currentCustomerId = uid;
     this.notifyListeners();
 
-    // Query or synchronize display_id from Supabase customers table if configured
-    if (typeof window !== 'undefined' && isSupabaseConfigured() && !uid.includes('demo')) {
-      (async () => {
-        try {
-          const { data, error } = await supabase
-            .from('customers')
-            .select('display_id')
-            .eq('id', uid)
-            .maybeSingle();
-
-          if (!error && data?.display_id) {
-            const idx = this.customers.findIndex((c) => c.id === uid);
-            if (idx !== -1 && this.customers[idx].displayId !== data.display_id) {
-              this.customers[idx].displayId = data.display_id;
-              this.notifyListeners();
-            }
-          } else if (!error && !data) {
-            const { data: insData } = await supabase
-              .from('customers')
-              .insert({
-                id: uid,
-                full_name: newCustomer.fullName,
-                phone: newCustomer.phoneNumber,
-                email: newCustomer.email || null,
-              })
-              .select('display_id')
-              .single();
-
-            if (insData?.display_id) {
-              const idx = this.customers.findIndex((c) => c.id === uid);
-              if (idx !== -1) {
-                this.customers[idx].displayId = insData.display_id;
-                this.notifyListeners();
-              }
-            }
-          }
-        } catch {
-          // Non-blocking sync error
-        }
-      })();
-    }
+    this.syncFromDatabase(uid);
 
     return newCustomer;
+  }
+
+  /**
+   * Pulls the authoritative display ID, name and email from the customers
+   * table. The row itself is created by the server during signup
+   * (api/auth/msg91-verify), never here, so a login can't create an account.
+   */
+  private syncFromDatabase(uid: string): void {
+    if (typeof window === 'undefined' || !isSupabaseConfigured() || uid.includes('demo')) return;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('customers')
+          .select('display_id, full_name, email')
+          .eq('id', uid)
+          .maybeSingle();
+        if (error) {
+          console.warn('Customer profile sync failed:', error.message);
+          return;
+        }
+        if (!data) return;
+        const idx = this.customers.findIndex((c) => c.id === uid);
+        if (idx === -1) return;
+        const current = this.customers[idx];
+        const next = {
+          ...current,
+          displayId: data.display_id || current.displayId,
+          fullName: data.full_name || current.fullName,
+          email: data.email || current.email,
+        };
+        if (
+          next.displayId !== current.displayId ||
+          next.fullName !== current.fullName ||
+          next.email !== current.email
+        ) {
+          this.customers[idx] = next;
+          this.notifyListeners();
+        }
+      } catch (err) {
+        console.warn('Customer profile sync failed:', err);
+      }
+    })();
   }
 
   /**
