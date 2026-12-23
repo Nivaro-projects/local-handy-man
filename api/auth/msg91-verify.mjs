@@ -150,8 +150,11 @@ function clientIpOf(req) {
 }
 
 /**
- * Finds the Nivaro customer row for a verified +91 phone. Rows may store the
- * number as 10 digits or in +91 form, so both are matched.
+ * Finds the Nivaro customer account that OTP login on this phone would open.
+ *
+ * customers.phone alone is not proof of ownership: it can be typed by the user,
+ * and an email account (such as an administrator) can carry the same number. A
+ * row therefore only counts when its own auth user has this phone confirmed.
  */
 export async function findCustomerByPhone(admin, e164Phone) {
   const last10 = e164Phone.slice(-10);
@@ -159,9 +162,14 @@ export async function findCustomerByPhone(admin, e164Phone) {
     .from('customers')
     .select('id, display_id, full_name')
     .in('phone', [last10, e164Phone, `91${last10}`])
-    .limit(1);
+    .limit(20);
   if (error) throw new Error('customer lookup failed');
-  return data?.[0] || null;
+  for (const row of data || []) {
+    const { data: found, error: userErr } = await admin.auth.admin.getUserById(row.id);
+    if (userErr) throw new Error('customer account lookup failed');
+    if (found?.user?.phone && normalizeIndianPhone(found.user.phone) === e164Phone) return row;
+  }
+  return null;
 }
 
 async function handlePhoneStatus(req, res) {
@@ -333,11 +341,17 @@ export default async function handler(req, res) {
     // Ensure user has an internal email only for generateLink session minting if absent.
     const linkEmail = userEmail || `${requestedPhone.replace('+', '')}@phone.nivaro.internal`;
     if (!userEmail) {
-      await supabaseAdmin.auth.admin.updateUserById(userId, {
+      const { error: linkEmailErr } = await supabaseAdmin.auth.admin.updateUserById(userId, {
         email: linkEmail,
         email_confirm: true,
         phone_confirm: true,
       });
+      if (linkEmailErr) {
+        // Someone else already holds this internal address. Continuing would sign the
+        // caller in to that other account, so stop here.
+        console.error(`[msg91-verify] internal email could not be attached: ${linkEmailErr.code || linkEmailErr.status || 'error'}`);
+        return sendJson(res, 500, { error: 'Failed to create authenticated session.' });
+      }
     }
 
     const { data: linkData, error: linkErr } = await supabaseAdmin.auth.admin.generateLink({
@@ -345,7 +359,8 @@ export default async function handler(req, res) {
       email: linkEmail,
     });
     const emailOtp = linkData?.properties?.email_otp;
-    if (linkErr || !emailOtp) {
+    // The session must belong to the auth user that owns the verified phone.
+    if (linkErr || !emailOtp || linkData?.user?.id !== userId) {
       return sendJson(res, 500, { error: 'Failed to create authenticated session.' });
     }
 
@@ -358,7 +373,7 @@ export default async function handler(req, res) {
       type: 'email',
     });
 
-    if (verifyErr || !sessionData?.session) {
+    if (verifyErr || !sessionData?.session || sessionData.user?.id !== userId) {
       return sendJson(res, 500, { error: 'Failed to establish authenticated session.' });
     }
 

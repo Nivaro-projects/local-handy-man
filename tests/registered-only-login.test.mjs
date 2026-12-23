@@ -64,21 +64,30 @@ await check('A mis-pasted Upstash URL is a store error and its value is never lo
   assert.ok(logged.every((l) => !l.includes('SECRET123') && !l.includes('x.upstash.io')));
 });
 
+const fakeAdmin = (rows, phones) => ({
+  auth: { admin: { getUserById: async (id) => ({ data: { user: { id, phone: phones[id] || '' } }, error: null }) } },
+  from(table) {
+    assert.equal(table, 'customers');
+    return {
+      select() { return this; },
+      in(col, values) { assert.equal(col, 'phone'); fakeAdmin.seen = values; return this; },
+      limit() { return Promise.resolve({ data: rows, error: null }); },
+    };
+  },
+});
+
 await check('findCustomerByPhone matches 10-digit and +91 stored forms', async () => {
-  let seen;
-  const admin = {
-    from(table) {
-      assert.equal(table, 'customers');
-      return {
-        select() { return this; },
-        in(col, values) { assert.equal(col, 'phone'); seen = values; return this; },
-        limit() { return Promise.resolve({ data: [{ id: 'u1', display_id: 'NC-1', full_name: 'Ravi' }], error: null }); },
-      };
-    },
-  };
-  const found = await mod.findCustomerByPhone(admin, '+919491242781');
-  assert.deepEqual(seen, ['9491242781', '+919491242781', '919491242781']);
+  const admin = fakeAdmin([{ id: 'u1', display_id: 'NC-1', full_name: 'Ravi' }], { u1: '919000000001' });
+  const found = await mod.findCustomerByPhone(admin, '+919000000001');
+  assert.deepEqual(fakeAdmin.seen, ['9000000001', '+919000000001', '919000000001']);
   assert.equal(found.full_name, 'Ravi');
+});
+
+await check('A phone typed into someone else\'s row (or an email/admin account) does not count as registered', async () => {
+  const rows = [{ id: 'email-user', display_id: 'NC-1', full_name: 'Admin' }, { id: 'phone-user', display_id: 'NC-2', full_name: 'Ravi' }];
+  assert.equal(await mod.findCustomerByPhone(fakeAdmin([rows[0]], {}), '+919000000001'), null);
+  const found = await mod.findCustomerByPhone(fakeAdmin(rows, { 'phone-user': '919000000001' }), '+919000000001');
+  assert.equal(found.id, 'phone-user');
 });
 
 const server = read('api/auth/msg91-verify.mjs');
@@ -111,12 +120,12 @@ for (const file of ['src/components/LoginPage.tsx', 'src/components/CustomerAuth
 const customerService = read('src/services/customerService.ts');
 await check('Client no longer inserts customer rows on login', async () => {
   assert.ok(!/from\('customers'\)[\s\S]{0,200}\.insert\(/.test(customerService));
-  assert.ok(customerService.includes('syncFromDatabase'));
+  assert.ok(customerService.includes('syncCustomerRow'));
 });
 
 await check('A remembered browser id alone does not sign a customer in', async () => {
   assert.ok(customerService.includes("if (this.currentCustomerId && !this.currentCustomerId.includes('demo')) {"));
-  assert.ok(customerService.includes('No customers row'));
+  assert.ok(customerService.includes('No row means'));
 });
 
 const authSvc = read('src/services/authService.ts');
