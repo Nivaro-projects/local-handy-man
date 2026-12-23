@@ -198,7 +198,7 @@ class BookingService {
 
     if (this.simulateFailure) {
       throw new Error(
-        'Simulated network error: Unable to reach dispatch service. Please check your connection or call us directly at .'
+        'Simulated network error: Unable to reach dispatch service. Please check your connection and try again.'
       );
     }
 
