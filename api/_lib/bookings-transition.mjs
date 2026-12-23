@@ -1,4 +1,5 @@
 ﻿import {
+  insertLogRow,
   isActiveAdmin,
   methodNotAllowed,
   readJsonBody,
@@ -64,7 +65,12 @@ export function parseTransitionInput(body) {
   };
 }
 
-export function computeTransitionUpdate(booking, input) {
+// Same rules as the check_booking_update trigger. The service-role key used here
+// bypasses that trigger, so the route has to enforce them itself.
+const CUSTOMER_CANCELLABLE = new Set(['New', 'Contacted']);
+const ASSIGNABLE = new Set(['New', 'Contacted', 'Assigned', 'Accepted']);
+
+export function computeTransitionUpdate(booking, input, { isAdmin = false } = {}) {
   const nextVersion = input.expectedVersion + 1;
 
   if (booking.version !== input.expectedVersion) {
@@ -73,6 +79,9 @@ export function computeTransitionUpdate(booking, input) {
 
   switch (input.action) {
     case 'assign':
+      if (!ASSIGNABLE.has(booking.status)) {
+        return { error: `Cannot assign a technician to a booking in status "${booking.status}".` };
+      }
       return {
         update: {
           status: 'Assigned',
@@ -104,6 +113,9 @@ export function computeTransitionUpdate(booking, input) {
       if (booking.status === 'Completed' || booking.status === 'Cancelled') {
         return { error: `Cannot cancel booking in status "${booking.status}".` };
       }
+      if (!isAdmin && (!CUSTOMER_CANCELLABLE.has(booking.status) || booking.assigned_technician_id)) {
+        return { error: 'This booking already has a technician. Please contact support to cancel it.' };
+      }
       return {
         update: { status: 'Cancelled', version: nextVersion },
         note: `Booking cancelled${input.reason ? `: "${input.reason}"` : '.'}`,
@@ -114,8 +126,8 @@ export function computeTransitionUpdate(booking, input) {
       }
       return {
         update: {
+          // bookings has no feedback column; the text is kept in the booking_events reason below.
           service_rating: input.rating,
-          service_feedback: input.feedback || null,
           version: nextVersion,
         },
         note: `Customer rated ${input.rating} stars${input.feedback ? `: "${input.feedback}"` : '.'}`,
@@ -166,6 +178,23 @@ export default async function handler(req, res) {
     if ((input.action === 'cancel' || input.action === 'rate') && !isAdmin && booking.customer_id !== user.id) {
       return sendJson(res, 403, { error: 'You can only modify your own booking.' });
     }
+    if (input.action === 'assign') {
+      // Look the technician up instead of trusting the client: only an approved
+      // technician can be assigned, and the display ID comes from the database.
+      const { data: tech, error: techError } = await supabaseAdmin
+        .from('technicians')
+        .select('id, display_id, status')
+        .eq('id', input.technicianId)
+        .maybeSingle();
+      if (techError) {
+        console.error('booking assign technician lookup failed:', techError);
+        return sendJson(res, 500, { error: 'Could not load technician.' });
+      }
+      if (!tech || tech.status !== 'Approved') {
+        return sendJson(res, 400, { error: 'Only an approved technician can be assigned.' });
+      }
+      input.technicianDisplayId = tech.display_id ?? null;
+    }
     if ((input.action === 'start' || input.action === 'unable_to_attend') && !isAdmin) {
       const { data: tech } = await supabaseAdmin
         .from('technicians')
@@ -178,7 +207,7 @@ export default async function handler(req, res) {
       }
     }
 
-    const computed = computeTransitionUpdate(booking, input);
+    const computed = computeTransitionUpdate(booking, input, { isAdmin });
     if (computed.conflict) {
       return sendJson(res, 409, { error: computed.error });
     }
@@ -208,7 +237,9 @@ export default async function handler(req, res) {
         ? 'customer'
         : 'technician';
 
-    await supabaseAdmin.from('booking_events').insert({
+    // The status trigger also logs a row, but as 'system' with no actor (service role);
+    // this one records who actually did it and why.
+    await insertLogRow('booking_events', {
       booking_id: bookingId,
       actor_id: user.id,
       actor_role: actorRole,
@@ -216,16 +247,16 @@ export default async function handler(req, res) {
       to_status: updated.status,
       booking_version: updated.version,
       reason: computed.note,
-    }).catch((err) => console.error('booking_events insert failed:', err));
+    });
 
-    await supabaseAdmin.from('audit_log').insert({
+    await insertLogRow('audit_log', {
       actor_id: user.id,
       action: `BOOKING_${input.action.toUpperCase()}`,
       entity_name: 'bookings',
       entity_id: bookingId,
       before_state: { status: booking.status, version: booking.version },
       after_state: { status: updated.status, version: updated.version },
-    }).catch((err) => console.error('booking audit_log insert failed:', err));
+    });
 
     return sendJson(res, 200, { booking: updated });
   } catch (error) {

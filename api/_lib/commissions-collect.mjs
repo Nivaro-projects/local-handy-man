@@ -1,4 +1,5 @@
 ﻿import {
+  insertLogRow,
   methodNotAllowed,
   requireAdmin,
   sendJson,
@@ -43,13 +44,13 @@ export default async function handler(req, res) {
       return sendJson(res, 404, { error: 'Commission record not found.' });
     }
 
-    await supabaseAdmin.from('audit_log').insert({
+    await insertLogRow('audit_log', {
       actor_id: admin.id,
       action: 'COLLECT_COMMISSION',
       entity_name: 'commission_ledger',
       entity_id: commissionId,
       after_state: { status: 'Collected' },
-    }).catch((err) => console.error('commission audit failed:', err));
+    });
 
     return sendJson(res, 200, { commission: data });
   } catch (error) {
