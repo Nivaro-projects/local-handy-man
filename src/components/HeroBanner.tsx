@@ -41,7 +41,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     key: 'electrical',
     title: 'Switch sparking? Power tripping?',
     text: 'Book an electrician for a visit at home.',
-    ground: '#2C2C2E',
+    ground: '#1E407A',
     wash: 'var(--color-wash-electrical)',
     category: 'Electrical Repairs',
     props: [
