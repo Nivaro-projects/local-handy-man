@@ -95,6 +95,16 @@ await check('Client no longer inserts customer rows on login', async () => {
   assert.ok(customerService.includes('syncFromDatabase'));
 });
 
+await check('A remembered browser id alone does not sign a customer in', async () => {
+  assert.ok(customerService.includes("if (this.currentCustomerId && !this.currentCustomerId.includes('demo')) {"));
+  assert.ok(customerService.includes('No customers row'));
+});
+
+const authSvc = read('src/services/authService.ts');
+await check('Customer OTP can only complete through the server check', async () => {
+  assert.ok(authSvc.includes("if (customerOptions && targetConfirmation.provider !== 'msg91' && !targetConfirmation.isDemo)"));
+});
+
 const hero = read('src/components/Hero.tsx');
 await check('Hero search bar no longer has area or service dropdowns', async () => {
   assert.ok(!hero.includes('hero-location-select'));

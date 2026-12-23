@@ -44,10 +44,18 @@ class CustomerService {
 
   constructor() {
     this.loadFromStorage();
-    // Listen to Supabase Auth state changes to keep customer session cryptographically synchronized
+    // A customer is only signed in when Supabase has a live session for them.
+    // The id remembered in the browser is not trusted on its own; the auth
+    // subscription below restores it once the session is confirmed.
+    if (this.currentCustomerId && !this.currentCustomerId.includes('demo')) {
+      this.currentCustomerId = null;
+    }
     authService.subscribe((authUser) => {
       if (authUser) {
         this.handleAuthenticatedSession(authUser.uid, authUser.phoneNumber || undefined);
+      } else if (this.currentCustomerId && !this.currentCustomerId.includes('demo')) {
+        this.currentCustomerId = null;
+        this.notifyListeners();
       }
     });
   }
@@ -204,7 +212,14 @@ class CustomerService {
           console.warn('Customer profile sync failed:', error.message);
           return;
         }
-        if (!data) return;
+        if (!data) {
+          // No customers row: this sign-in is not a Nivaro customer account
+          // (for example a technician). Don't show a customer session.
+          this.customers = this.customers.filter((c) => c.id !== uid);
+          if (this.currentCustomerId === uid) this.currentCustomerId = null;
+          this.notifyListeners();
+          return;
+        }
         const idx = this.customers.findIndex((c) => c.id === uid);
         if (idx === -1) return;
         const current = this.customers[idx];

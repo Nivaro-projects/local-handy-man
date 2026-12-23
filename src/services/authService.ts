@@ -442,6 +442,13 @@ class AuthService {
       throw new Error('Please enter a valid 6-digit verification code.');
     }
 
+    // Customer login and signup must be checked against the customers table
+    // on the server. The direct Supabase OTP path can't do that, so it is not
+    // allowed for customers.
+    if (customerOptions && targetConfirmation.provider !== 'msg91' && !targetConfirmation.isDemo) {
+      throw new Error('Login is temporarily unavailable. Please refresh the page and try again.');
+    }
+
     if (targetConfirmation.provider === 'msg91') {
       try {
         const { accessToken } = await verifyMsg91Otp(cleanCode, targetConfirmation.reqId);
