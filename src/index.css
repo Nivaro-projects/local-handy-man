@@ -105,6 +105,10 @@ html.dark {
 }
 
 @layer base {
+  /* Checkboxes, radios, sliders and text selection use the site's own black and white, not the browser's blue */
+  :root { accent-color: var(--color-ink); }
+  ::selection { background: var(--color-ink); color: var(--color-canvas); }
+
   html, body {
     overflow-x: hidden;
     scroll-behavior: smooth;
