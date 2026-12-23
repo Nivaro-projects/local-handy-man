@@ -30,7 +30,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     key: 'approve',
     title: 'You approve the price before any work starts',
     text: 'The technician checks the fault first, then gives you a quote.',
-    ground: '#DCE5F2',
+    ground: '#F5F5F7',
     wash: 'var(--color-wash-approve)',
     light: true,
     props: [
@@ -41,7 +41,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     key: 'electrical',
     title: 'Switch sparking? Power tripping?',
     text: 'Book an electrician for a visit at home.',
-    ground: '#1E407A',
+    ground: '#2C2C2E',
     wash: 'var(--color-wash-electrical)',
     category: 'Electrical Repairs',
     props: [
@@ -63,7 +63,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     key: 'plumbing',
     title: 'Tap dripping? Pipe leaking?',
     text: 'Book a plumber for a visit at home.',
-    ground: '#2B78AD',
+    ground: '#3A3A3C',
     wash: 'var(--color-wash-plumbing)',
     category: 'Plumbing Repairs',
     props: [

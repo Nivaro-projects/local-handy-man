@@ -2134,8 +2134,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         </span>
                       )}
                       {job.status === 'Assigned' && (
-                        <span className="text-xs font-semibold bg-sky-50 text-sky-900 border border-sky-200 px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-sky-700" />
+                        <span className="text-xs font-semibold bg-surface-subtle text-ink border border-hairline px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
+                          <Calendar className="w-3.5 h-3.5 text-ink-secondary" />
                           <span>Assigned</span>
                         </span>
                       )}

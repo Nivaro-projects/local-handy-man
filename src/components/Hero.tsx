@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Check, ShieldCheck } from 'lucide-react';
 import { ServiceCategory } from '../types';
 import { HERO_SLIDES, HeroBanner } from './HeroBanner';
-import { ServiceSearch } from './ServiceSearch';
 import { Tilt3D } from './ui/Tilt3D';
 
 interface HeroProps {
@@ -36,11 +35,10 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onStartBooking }) =
               Approved technicians. You see the price before work starts, and pay after the job.
             </p>
             <div className="mt-7 max-w-md">
-              <ServiceSearch id="hero-service-search" />
               <button
                 type="button"
                 onClick={onStartBooking}
-                className="mt-4 h-12 px-7 rounded-full bg-primary text-on-primary text-[17px] font-medium hover:bg-primary-hover transition-colors cursor-pointer"
+                className="h-12 px-7 rounded-full bg-primary text-on-primary text-[17px] font-medium hover:bg-primary-hover transition-colors cursor-pointer"
               >
                 Book a repair
               </button>

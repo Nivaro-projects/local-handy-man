@@ -137,7 +137,7 @@ const hero = read('src/components/Hero.tsx');
 await check('Hero search bar no longer has area or service dropdowns', async () => {
   assert.ok(!hero.includes('hero-location-select'));
   assert.ok(!hero.includes('hero-service-select'));
-  assert.ok(hero.includes('hero-service-search'));
+  assert.ok(!hero.includes('hero-service-search'), 'Hero has no search box; the header keeps it');
 });
 
 console.log(`\n${passed} checks passed.`);
