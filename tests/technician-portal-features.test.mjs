@@ -18,25 +18,10 @@ const serviceCode = fs.readFileSync(techServicePath, 'utf8');
 // SUITE 1: BRAND PALETTE & COLOR TOKENS
 // =========================================================================
 console.log('Suite 1: Brand & Design Palette Verification');
-assert.ok(
-  portalCode.includes('#4A4A4A') || portalCode.includes('#4A251D') || portalCode.includes('#2E2E2E'),
-  'Must use Charcoal Grey (#4A4A4A or #4A251D) for typography, header, and primary styling'
-);
+assert.ok(!/#[0-9A-Fa-f]{6}|emerald-|stone-/.test(portalCode), 'Colours must come from the shared tokens');
 assert.ok(
   portalCode.includes('border-brand') && !/#E27D60|#E59838/i.test(portalCode),
   'Must use the brand accent for highlights, not terracotta or amber'
-);
-assert.ok(
-  portalCode.includes('#2D4F1E') || portalCode.includes('#5F7D6B'),
-  'Must use Forest Green (#2D4F1E or #5F7D6B) for success badges, border highlights, and secondary actions'
-);
-assert.ok(
-  portalCode.includes('#F5E6CC') || portalCode.includes('#FDF6E4') || portalCode.includes('#FAF3E7'),
-  'Must use Warm Cream (#F5E6CC or #FDF6E4) for card containers and badges'
-);
-assert.ok(
-  portalCode.includes('#F5E6CC') || portalCode.includes('#EEF3EF') || portalCode.includes('#FAF3E7'),
-  'Must use Warm Cream / Soft tint for dashboard background'
 );
 assert.ok(portalCode.includes('overflow-x-hidden'), 'Must include overflow-x-hidden to prevent mobile horizontal scroll');
 console.log('  ✔ PASS: All 5 brand palette tokens and mobile overflow guards verified');
@@ -46,7 +31,7 @@ console.log('  ✔ PASS: All 5 brand palette tokens and mobile overflow guards v
 // =========================================================================
 console.log('\nSuite 2: Logged-Out Authentication & Registration Invariants');
 assert.ok(portalCode.includes('Technician Sign In'), 'Renders Technician Sign In header/tab');
-assert.ok(portalCode.includes('Join as Partner') || portalCode.includes('Join as a Partner'), 'Renders registration tab');
+assert.ok(portalCode.includes('Join as Partner') || portalCode.includes('join as a partner'), 'Renders registration tab');
 assert.ok(portalCode.includes('fullName'), 'Registration includes full name input');
 assert.ok(portalCode.includes('phoneNumber'), 'Registration includes mobile input');
 assert.ok(portalCode.includes('serviceCategory'), 'Registration includes service specialization');
@@ -89,7 +74,7 @@ assert.ok(portalCode.includes('upcomingJobs.length'), 'Upcoming count dynamicall
 assert.ok(portalCode.includes('completedTodayJobs.length'), 'Completed Today count dynamically calculated from real records');
 assert.ok(portalCode.includes('awaitingPartsJobs.length'), 'Awaiting Parts / Review count dynamically calculated from real records');
 assert.ok(portalCode.includes('bookingsQueryError'), 'Tracks database query failure');
-assert.ok(portalCode.includes('Retry Query'), 'Displays clear error banner with Retry Query button on database failure');
+assert.ok(portalCode.includes('Retry query'), 'Displays clear error banner with Retry Query button on database failure');
 console.log('  ✔ PASS: All 4 statistic cards and database query error banner verified');
 
 // =========================================================================
@@ -102,11 +87,11 @@ assert.ok(portalCode.includes('handleUpdateJobStatus'), 'Defines authorized stat
 assert.ok(portalCode.includes('assignedTechnicianId !== currentTech.id'), 'Enforces authorization check preventing modifying other technicians jobs');
 assert.ok(portalCode.includes('updatingJobId'), 'Tracks updating job id to prevent duplicate submissions');
 assert.ok(portalCode.includes('.from(\'bookings\')'), 'Queries and updates Supabase bookings table');
-assert.ok(portalCode.includes('Mark Completed'), 'Supports In Progress -> Completed workflow with bill amount');
+assert.ok(portalCode.includes('Mark completed'), 'Supports In Progress -> Completed workflow with bill amount');
 assert.ok(portalCode.includes('Unable to Attend'), 'Supports Unable to Attend action releasing job to dispatch queue');
 assert.ok(portalCode.includes('getJobServiceTitle'), 'Provides getJobServiceTitle helper for human-readable service titles');
 assert.ok(portalCode.includes('job.status === \'New\''), 'Supports New status badge and actions');
-assert.ok(portalCode.includes('Start Work (Arrived)'), 'Supports New/Assigned/Accepted -> In Progress workflow transition');
+assert.ok(portalCode.includes('Start work (arrived)'), 'Supports New/Assigned/Accepted -> In Progress workflow transition');
 console.log('  ✔ PASS: Job details, status workflows, Supabase updates, and authorization guards verified');
 
 // =========================================================================

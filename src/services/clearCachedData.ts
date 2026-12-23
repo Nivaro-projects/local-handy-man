@@ -1,3 +1,4 @@
+import { clearPlace } from '../lib/location';
 import { bookingService } from './bookingService';
 import { isSupabaseConfigured } from './supabase';
 import { technicianService } from './technicianService';
@@ -8,6 +9,7 @@ import { technicianService } from './technicianService';
  * without one (local demo) the browser copy is the only copy, so it is kept.
  */
 export function clearCachedCustomerData(): void {
+  clearPlace();
   if (!isSupabaseConfigured()) return;
   bookingService.clearCachedBookings();
   technicianService.resetToZero();

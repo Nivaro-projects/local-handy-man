@@ -376,8 +376,8 @@ async function runTechnicianWorkflowTests() {
 
   // TEST 6.2: Categorized metric strip rendering total, pending, approved, rejected
   assert(
-    adminDashboardSource.includes('Total Registered') &&
-    adminDashboardSource.includes('Pending Approvals') &&
+    adminDashboardSource.includes('Total registered') &&
+    adminDashboardSource.includes('Pending approvals') &&
     (adminDashboardSource.includes('Approved &amp; Active') || adminDashboardSource.includes('Approved & Active')) &&
     adminDashboardSource.includes('Rejected'),
     'AdminDashboard renders 4 categorized KPI cards representing actual Supabase statuses'
@@ -386,13 +386,13 @@ async function runTechnicianWorkflowTests() {
   // TEST 6.3: Error state banner with retry button prevents misleading fake zero
   assert(
     adminDashboardSource.includes('techsQueryError') &&
-    adminDashboardSource.includes('Retry Supabase Query'),
+    adminDashboardSource.includes('Try again'),
     'AdminDashboard displays error banner with Retry button when Supabase query fails'
   );
 
   // TEST 6.4: Clean empty state when total technicians is 0
   assert(
-    adminDashboardSource.includes('0 Technicians Registered') &&
+    adminDashboardSource.includes('0 technicians registered') &&
     adminDashboardSource.includes('totalTechsCount === 0'),
     'AdminDashboard renders clean 0 Technicians Registered state when database is empty'
   );

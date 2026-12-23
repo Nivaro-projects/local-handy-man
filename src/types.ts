@@ -1,16 +1,13 @@
 export type ServiceCategory = string;
 
-export type Neighborhood =
-  | 'Paparajuthota'
-  | 'Perala'
-  | 'Kothapeta'
-  | 'Srinivas Colony'
-  | 'Vadarevu';
+/** Area name. Customers' comes from their detected location, so it is not a fixed list. */
+export type Neighborhood = string;
 
 export type TimeSlot =
   | 'Morning (8:00 AM – 12:00 PM)'
   | 'Afternoon (12:00 PM – 4:00 PM)'
-  | 'Evening (4:00 PM – 7:30 PM)';
+  | 'Evening (4:00 PM – 7:30 PM)'
+  | 'We will call you';
 
 export type BookingStatus =
   | 'New'

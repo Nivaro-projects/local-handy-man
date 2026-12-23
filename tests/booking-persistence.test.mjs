@@ -117,7 +117,8 @@ async function runBookingPersistenceTests() {
   // 1.5: BookingSection passes customer displayId and customerId to bookingService
   assert(
     bookingSectionSource.includes('createBooking') &&
-    bookingSectionSource.includes('currentCust'),
+    bookingSectionSource.includes('customer.id') &&
+    bookingSectionSource.includes('customer.displayId'),
     'BookingSection.tsx binds customer profile info when creating booking'
   );
 

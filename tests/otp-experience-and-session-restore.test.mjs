@@ -303,15 +303,15 @@ assert(
 
 // 5. Check editable phone number / change number button
 assert(
-  loginPageCode.includes('Change Number'),
+  loginPageCode.includes('Change number'),
   'LoginPage provides "Change Number" button on OTP entry screen'
 );
 assert(
-  customerAuthModalCode.includes('Edit Number'),
+  customerAuthModalCode.includes('Edit number'),
   'CustomerAuthModal provides "Edit Number" button on OTP entry screen'
 );
 assert(
-  techPortalCode.includes('Edit Number') && techPortalCode.includes('Edit Details'),
+  techPortalCode.includes('Edit number') && techPortalCode.includes('Edit details'),
   'TechnicianPortal provides "Edit Number" and "Edit Details" on OTP entry screens'
 );
 

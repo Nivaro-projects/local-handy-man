@@ -27,26 +27,26 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
         <div className="rounded-3xl border bg-surface border-hairline p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
             <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight">
-              For Electricians &amp; Plumbers in Chirala
+              For electricians and plumbers in Chirala
             </h2>
             <p className="mt-3 text-lg text-ink-secondary leading-relaxed">
-              Are you a skilled electrician or plumber? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.
+              Are you a skilled electrician or plumber? Join our local network to receive service requests in and around Chirala.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <a
               href="/technician?tab=register"
               onClick={(e) => handleNavigate(e, 'register')}
-              className="inline-flex items-center justify-center h-12 px-6 rounded-lg bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors"
+              className="inline-flex items-center justify-center h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors"
             >
-              Join as a Professional
+              Join as a professional
             </a>
             <a
               href="/technician"
               onClick={(e) => handleNavigate(e, 'login')}
               className="inline-flex items-center justify-center h-12 px-6 rounded-lg border border-hairline text-ink text-base font-semibold hover:border-ink transition-colors"
             >
-              Professional Login
+              Professional login
             </a>
           </div>
         </div>

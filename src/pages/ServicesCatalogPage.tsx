@@ -22,7 +22,7 @@ const FAQS = [
   {
     question: 'Which areas does Nivaro cover?',
     answer:
-      'We currently dispatch electricians and plumbers across Paparajuthota, Perala, Kothapeta, Srinivas Colony and Vadarevu. If your street is just outside these neighbourhoods, email us to confirm before booking.',
+      'Homes within 10 km of the centre of Chirala. Share your location on the booking page and it tells you straight away if we can come.',
   },
   {
     question: 'How is the price of a repair decided?',
@@ -32,12 +32,12 @@ const FAQS = [
   {
     question: 'Who are the technicians on Nivaro?',
     answer:
-      'Technicians are local electricians and plumbers who register on Nivaro and are reviewed and approved by our team before they can take bookings. Each job is handled by an approved technician for your neighbourhood.',
+      'Technicians are local electricians and plumbers who register on Nivaro and are reviewed and approved by our team before they can take bookings. Each job is handled by an approved local technician.',
   },
   {
     question: 'How do I book an electrician or plumber?',
     answer:
-      'Choose the electrical or plumbing category, pick your preferred date and neighbourhood, and confirm your contact details. We assign an approved local technician who inspects the problem and shares a quote before starting the repair.',
+      'Log in or create an account, choose an electrician or plumber, and share your location. We call you to agree the time. The technician inspects the problem and shares a quote before starting the repair.',
   },
 ];
 

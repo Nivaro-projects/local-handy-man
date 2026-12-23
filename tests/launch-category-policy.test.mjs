@@ -15,6 +15,6 @@ assert.ok(bookingServiceSrc.includes("data.serviceCategory !== 'Electrical Repai
 assert.ok(!bookingSectionSrc.includes('<option value="AC Repair & Services">'), 'BookingSection must not offer AC Repair as bookable option');
 assert.ok(!bookingSectionSrc.includes('<option value="Carpentry Services">'), 'BookingSection must not offer Carpentry as bookable option');
 assert.ok(appSrc.includes("category !== 'Electrical Repairs' && category !== 'Plumbing Repairs'"), 'App.tsx handleSelectService must reject non-active categories');
-assert.ok(servicesSrc.includes('Coming Soon'), 'Services.tsx must mark future categories as Coming Soon');
+assert.ok(/coming soon/i.test(servicesSrc), 'Services.tsx must mark future categories as Coming Soon');
 
 console.log('ALL LAUNCH CATEGORY POLICY CHECKS PASSED');

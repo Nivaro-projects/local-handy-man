@@ -37,7 +37,7 @@ export const BottomDock: React.FC<BottomDockProps> = ({
       <button
         type="button"
         onClick={onBook}
-        className="mx-1 h-14 px-4 sm:px-6 rounded-2xl bg-primary text-on-primary text-base font-semibold inline-flex items-center gap-1.5 hover:bg-primary-hover transition-colors cursor-pointer"
+        className="mx-1 h-14 px-4 sm:px-6 rounded-full bg-primary text-on-primary text-base font-semibold inline-flex items-center gap-1.5 hover:bg-primary-hover transition-colors cursor-pointer"
       >
         <Plus className="w-5 h-5 -ml-1" aria-hidden="true" />
         Book

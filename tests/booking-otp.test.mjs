@@ -124,7 +124,7 @@ async function runTests() {
   );
 
   assert(
-    customerDashboardSource.includes('<span>Book a Service</span>'),
+    customerDashboardSource.includes('<span>Book a service</span>'),
     'CustomerDashboard.tsx contains exact empty state button: "Book a Service"'
   );
 

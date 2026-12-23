@@ -36,21 +36,18 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
     <aside 
       role="region"
       aria-label="Cookie and Privacy Consent Banner"
-      className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-5 bg-white text-[#1D1D1F] border-t border-black/[0.06] shadow-lg"
+      className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-5 bg-surface-elevated text-ink border-t border-hairline shadow-hover"
     >
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
         
         {/* Banner Content */}
         <div className="flex items-start sm:items-center gap-3.5 text-left w-full md:w-auto">
-          <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center text-[#1D1D1F] font-semibold text-xs shrink-0 mt-0.5 sm:mt-0">
-            CP
-          </div>
           <div>
-            <p className="text-sm font-semibold text-[#1D1D1F] leading-relaxed">
-              We use strictly necessary cookies only: a Supabase Auth session cookie that keeps you signed in, and a flag that remembers this choice.
+            <p className="text-sm font-semibold text-ink leading-relaxed">
+              We only store what keeps you signed in and remembers this choice.
             </p>
-            <p className="text-xs text-[#86868B] mt-0.5">
-              No analytics, advertising or cross-site trackers are loaded &mdash; before or after you accept.
+            <p className="text-xs text-ink-secondary mt-0.5">
+              No advertising or tracking cookies.
             </p>
           </div>
         </div>
@@ -60,7 +57,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
           <button
             type="button"
             onClick={() => onOpenPolicy('cookies')}
-            className="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-[#86868B] hover:text-[#1D1D1F] hover:bg-[#F5F5F7] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] cursor-pointer"
+            className="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
           >
             Cookie details
           </button>
@@ -68,7 +65,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
           <button
             type="button"
             onClick={handleAccept}
-            className="px-5 py-2.5 rounded-lg bg-[#0071E3] text-white border border-[#0071E3] shadow-sm font-semibold text-xs sm:text-sm hover:bg-[#0077ED] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
+            className="px-5 py-2.5 rounded-full bg-primary text-on-primary border border-hairline font-semibold text-xs sm:text-sm hover:bg-primary-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
           >
             Accept
           </button>
@@ -78,9 +75,3 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
     </aside>
   );
 };
-
-
-
-
-
-

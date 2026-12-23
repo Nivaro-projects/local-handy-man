@@ -77,7 +77,10 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                   <div>
                     <p className="text-lg font-medium text-ink">{booking.serviceCategory}</p>
                     <p className="text-base text-ink-secondary">
-                      {booking.preferredDate}, {booking.timeSlot.split(' ')[0]}, {booking.neighborhood}
+                      {booking.timeSlot === 'We will call you'
+                        ? 'We will call to agree the time'
+                        : `${booking.preferredDate}, ${booking.timeSlot.split(' ')[0]}`}
+                      , {booking.neighborhood}
                     </p>
                     {booking.assignedTechnicianName && (
                       <p className="text-base text-ink-secondary">
@@ -108,7 +111,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
             {customer ? (
               <a
                 href="/book"
-                className="inline-flex items-center justify-center h-12 px-6 rounded-lg bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors shrink-0"
+                className="inline-flex items-center justify-center h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors shrink-0"
               >
                 Book now
               </a>
@@ -116,7 +119,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCustomerAuth}
-                className="h-12 px-6 rounded-lg bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+                className="h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
               >
                 Log in
               </button>

@@ -69,6 +69,9 @@ export const Tilt3D: React.FC<Tilt3DProps> = ({
     (x: number, y: number) =>
       schedule((layer) => {
         layer.dataset.tilting = 'true';
+        // Layers inside can slide at their own depth (see .nv-layer).
+        layer.style.setProperty('--tilt-x', x.toFixed(3));
+        layer.style.setProperty('--tilt-y', y.toFixed(3));
         Object.assign(layer.style, {
           transition: FOLLOW,
           transformOrigin: '50% 50%',
@@ -82,6 +85,8 @@ export const Tilt3D: React.FC<Tilt3DProps> = ({
     isPointerActiveRef.current = false;
     schedule((layer) => {
       delete layer.dataset.tilting;
+      layer.style.setProperty('--tilt-x', '0');
+      layer.style.setProperty('--tilt-y', '0');
       Object.assign(layer.style, { transition: SPRING_BACK, transform: 'rotateX(0deg) rotateY(0deg)' });
     });
   }, [schedule]);

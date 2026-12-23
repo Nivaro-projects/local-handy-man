@@ -101,11 +101,9 @@ async function runLoginTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 3: Brand Palette & Pill-Shaped Input Styling${RESET}`);
 
-  // Charcoal Grey (#4A4A4A) or Deep Walnut Brown (#4A251D)
-  assert(
-    loginContent.includes('#4A4A4A') || loginContent.includes('#4A251D') || loginContent.includes('#2E2E2E'),
-    'LoginPage strictly uses official Charcoal Grey (#4A4A4A) or Deep Walnut Brown (#4A251D) for primary text and headings'
-  );
+  // Colours come from the shared tokens, so dark mode works everywhere
+  assert(!/#[0-9A-Fa-f]{6}/.test(loginContent), 'LoginPage has no hard-coded colours');
+  assert(!/\buppercase\b|tracking-wide/.test(loginContent), 'LoginPage has no shouting labels');
 
   // Primary CTA uses the theme token; the retired orange must not come back
   assert(
@@ -113,40 +111,19 @@ async function runLoginTests() {
     'LoginPage uses the primary theme colour for CTA buttons, not terracotta or amber'
   );
 
-  // Right-Side soft tint container (#EEF3EF, #FAF3E7, #F5E6CC)
-  assert(
-    loginContent.includes('#FAF3E7') || loginContent.includes('#F5E6CC') || loginContent.includes('#EEF3EF'),
-    'LoginPage uses brand soft tint for aesthetic right-side container'
-  );
-
-  // Pill-shaped rounded inputs with subtle borders
-  assert(
-    loginContent.includes('rounded-full') && (loginContent.includes('#DCE6E1') || loginContent.includes('#4A4A4A') || loginContent.includes('border-')),
-    'LoginPage features pill-shaped inputs with subtle borders'
-  );
-
   // =========================================================================
   // SUITE 4: LEFT COLUMN FORM SPECIFICATIONS & AUTHENTICATION
   // =========================================================================
   console.log(`\n${BOLD}Suite 4: Left Column Form Requirements & Copy Invariants${RESET}`);
 
-  assert(loginContent.includes('Welcome back!'), 'LoginPage features bold "Welcome back!" heading');
-  assert(
-    loginContent.includes('Log in with your mobile number to track your electrical and plumbing repairs.'),
-    'LoginPage features repair tracking subtext'
-  );
-  assert(
-    loginContent.includes('10-Digit Mobile Number'),
-    'LoginPage features "10-Digit Mobile Number" field label'
-  );
+  assert(loginContent.includes("'Log in to book'"), 'LoginPage explains why Book now opened it');
+  assert(loginContent.includes("(params.get('next') || '').startsWith('/book')"), 'Coming from Book now opens straight on the form');
+  assert(/htmlFor="mobile-input"[^>]*>\s*Mobile number/.test(loginContent), 'Mobile number field is labelled');
   assert(
     loginContent.includes('+91') && loginContent.includes('Enter your number'),
     'LoginPage features +91 country code prefix and "Enter your number" placeholder'
   );
-  assert(
-    loginContent.includes('Send Login Code (OTP)'),
-    'LoginPage features "Send Login Code (OTP)" primary button text'
-  );
+  assert(loginContent.includes("'Create account' : 'Send code'"), 'The button says what happens next');
   assert(
     !loginContent.includes('or continue with'),
     'LoginPage no longer shows the orphaned "or continue with" divider'
@@ -169,18 +146,8 @@ async function runLoginTests() {
     loginContent.includes('/handyman-showcase.png'),
     'Right column renders high-quality /handyman-showcase.png illustration'
   );
-  assert(
-    loginContent.includes('On-site quote') && loginContent.includes('Before work begins'),
-    'Right column features floating UI card stating the on-site quote policy'
-  );
-  assert(
-    loginContent.includes('Reliable repairs at your doorstep.'),
-    'Right column features exact heading: "Reliable repairs at your doorstep."'
-  );
-  assert(
-    loginContent.includes('Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony.'),
-    'Right column features exact subtext: "Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony."'
-  );
+  assert(loginContent.includes('You see the price before any work starts'), 'Right column states the quote policy');
+  assert(!/Paparajuthota|Kothapeta/.test(loginContent), 'No fixed list of areas');
 
   // =========================================================================
   // SUITE 6: QUICK DEMO LOGIN SERVICE INTEGRATION

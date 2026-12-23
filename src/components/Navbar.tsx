@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, User, Sun, Moon, Monitor, ChevronDown } from 'lucide-react';
+import { Menu, X, User, Sun, Moon, Monitor, LocateFixed, MapPin } from 'lucide-react';
 import { customerService } from '../services/customerService';
 import { CustomerProfile } from '../types';
 import { useTheme, ThemeMode } from '../context/ThemeContext';
-import { SERVICE_AREAS } from '../lib/seo';
+import { usePlace } from '../lib/location';
 import { ServiceSearch } from './ServiceSearch';
 
 interface NavbarProps {
@@ -11,17 +11,12 @@ interface NavbarProps {
   onOpenCustomerDashboard?: () => void;
 }
 
-const LOCALITY_STORAGE_KEY = 'nivaro_selected_locality';
-
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenCustomerAuth,
   onOpenCustomerDashboard,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedLocality, setSelectedLocality] = useState<string>(() => {
-    if (typeof window === 'undefined') return 'Paparajuthota';
-    return localStorage.getItem(LOCALITY_STORAGE_KEY) || 'Paparajuthota';
-  });
+  const { place, detecting, problem, detect } = usePlace();
   const [customer, setCustomer] = useState<CustomerProfile | null>(() => {
     return customerService.getCurrentCustomer();
   });
@@ -33,13 +28,6 @@ export const Navbar: React.FC<NavbarProps> = ({
     });
     return () => unsub();
   }, []);
-
-  const handleLocalityChange = (val: string) => {
-    setSelectedLocality(val);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(LOCALITY_STORAGE_KEY, val);
-    }
-  };
 
   const cycleTheme = () => {
     const order: ThemeMode[] = ['system', 'light', 'dark'];
@@ -69,35 +57,33 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   return (
     <header className="sticky top-0 z-40 bg-surface border-b border-hairline">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center gap-4 md:gap-8">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-20 flex items-center gap-4 md:gap-8">
         <a href="/" aria-label="Nivaro home" className="shrink-0">
           <img
-            src="/brand/nivaro-logo-horizontal.png"
+            src="/brand/nivaro-icon.png"
             alt="Nivaro"
-            width={643}
-            height={160}
-            className="nv-logo h-6 min-[375px]:h-8 md:h-11 w-auto"
+            width={192}
+            height={192}
+            className="nv-logo h-10 md:h-12 w-auto"
           />
         </a>
 
-        <div className="relative min-w-0 max-w-[11rem]">
-          <label htmlFor="navbar-locality-select" className="sr-only">
-            Your area
-          </label>
-          <select
-            id="navbar-locality-select"
-            value={selectedLocality}
-            onChange={(e) => handleLocalityChange(e.target.value)}
-            className="w-full h-11 pr-6 appearance-none bg-transparent text-base font-medium text-ink truncate cursor-pointer"
-          >
-            {SERVICE_AREAS.map((area) => (
-              <option key={area} value={area} className="bg-surface text-ink">
-                {area}
-              </option>
-            ))}
-          </select>
-          <ChevronDown className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-secondary" aria-hidden="true" />
-        </div>
+        <button
+          type="button"
+          onClick={() => void detect()}
+          disabled={detecting}
+          aria-label={place ? `Your location: ${place.label}. Update` : 'Use my current location'}
+          className="min-w-0 max-w-[13rem] h-11 inline-flex items-center gap-2 text-base font-medium text-ink cursor-pointer disabled:cursor-wait"
+        >
+          {place ? (
+            <MapPin className="w-5 h-5 text-brand shrink-0" aria-hidden="true" />
+          ) : (
+            <LocateFixed className={`w-5 h-5 text-brand shrink-0 ${detecting ? 'animate-spin' : ''}`} aria-hidden="true" />
+          )}
+          <span className="truncate" aria-live="polite">
+            {detecting ? 'Finding you' : place ? place.label : problem ? 'Location is off' : 'Set location'}
+          </span>
+        </button>
 
         <ServiceSearch id="navbar-service-search" className="hidden md:block flex-1 max-w-xl ml-auto" />
 
@@ -151,7 +137,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={handleProfileClick}
-              className="w-full mt-2 flex items-center justify-center h-12 px-4 rounded-lg text-base font-semibold text-on-primary bg-primary hover:bg-primary-hover transition-colors cursor-pointer"
+              className="w-full mt-2 flex items-center justify-center h-12 px-4 rounded-full text-base font-semibold text-on-primary bg-primary hover:bg-primary-hover transition-colors cursor-pointer"
             >
               {customer ? 'My account and bookings' : 'Log in or sign up'}
             </button>

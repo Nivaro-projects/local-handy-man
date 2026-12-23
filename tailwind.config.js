@@ -41,10 +41,15 @@ export default {
           'warning-text': 'var(--color-warning-text)',
           error: 'var(--color-red)',
           'error-text': 'var(--color-red-text)',
+          'success-soft': 'var(--color-green-soft)',
+          'warning-soft': 'var(--color-warning-soft)',
+          'error-soft': 'var(--color-red-soft)',
+          danger: 'var(--color-danger)',
+          'danger-hover': 'var(--color-danger-hover)',
         },
       },
       fontFamily: {
-        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
       borderRadius: {
         card: '14px',

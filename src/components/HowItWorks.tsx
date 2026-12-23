@@ -2,8 +2,8 @@ import React from 'react';
 import { Tilt3D } from './ui/Tilt3D';
 
 const STEPS = [
-  { title: 'Tell us the problem', text: 'Choose the repair, your area and a time that suits you.' },
-  { title: 'We send a technician', text: 'Our team confirms the visit and assigns an approved technician.' },
+  { title: 'Tell us the problem', text: 'Log in, choose the repair and share your location.' },
+  { title: 'We send a technician', text: 'We call to agree the time and assign an approved technician.' },
   { title: 'You see the quote', text: 'The technician checks the fault and tells you the cost of labour and parts.' },
   { title: 'Approve, then pay after', text: 'Work starts only if you say yes. You pay the technician when it is done.' },
 ];

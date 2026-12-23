@@ -15,13 +15,7 @@ export const SITE = {
   closes: '19:30',
 } as const;
 
-export const SERVICE_AREAS = [
-  'Paparajuthota',
-  'Perala',
-  'Kothapeta',
-  'Srinivas Colony',
-  'Vadarevu',
-] as const;
+export const SERVICE_AREAS = ['Chirala'] as const;
 
 const SERVICES = [
   {

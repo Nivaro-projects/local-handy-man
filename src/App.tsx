@@ -18,6 +18,8 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
 import { BookingFormData, ServiceCategory } from './types';
 import { authService } from './services/authService';
+import { customerService } from './services/customerService';
+import { isSupabaseConfigured } from './services/supabase';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 import { ThemeProvider } from './context/ThemeContext';
 import { PageSkeleton } from './components/ui/Skeleton';
@@ -281,8 +283,11 @@ export const AppContent: React.FC = () => {
     if (category) params.set('category', category);
     if (problemDescription) params.set('problem', problemDescription);
     const url = `/book${params.toString() ? `?${params.toString()}` : ''}`;
-    window.history.pushState({}, '', url);
-    setCurrentPath('/book');
+    // Booking needs an account. Signed-out customers log in or sign up first and come straight back.
+    const needsLogin = isSupabaseConfigured() && !customerService.getCurrentCustomer();
+    window.history.pushState({}, '', needsLogin ? `/login?next=${encodeURIComponent(url)}` : url);
+    if (needsLogin) setCustomerAuthMode('login');
+    setCurrentPath(needsLogin ? '/login' : '/book');
     setCurrentHash('');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
@@ -353,7 +358,7 @@ export const AppContent: React.FC = () => {
 
   if (isAcceptInvite) {
     return (
-      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
+      <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-brand border-t-transparent" /></div>}>
         <AcceptInvitePage onBackToHome={handleGoHome} />
       </Suspense>
     );
@@ -419,7 +424,7 @@ export const AppContent: React.FC = () => {
       {/* Skip to main content link for accessibility */}
       <a 
         href="#main-content" 
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-[#1D1D1F] focus:text-white focus:top-2 focus:left-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-4 focus:bg-primary focus:text-on-primary focus:top-2 focus:left-2"
       >
         Skip to main content
       </a>

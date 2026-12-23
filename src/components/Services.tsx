@@ -118,7 +118,7 @@ const RepairRow: React.FC<{ row: (typeof ROWS)[number]; onBook: ServicesProps['o
                   loading="lazy"
                   className="w-full aspect-square object-cover rounded-2xl bg-surface-subtle"
                 />
-                <span className="nv-lift absolute right-3 -bottom-4 h-10 px-4 rounded-lg bg-surface border border-hairline text-base font-semibold text-ink inline-flex items-center group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary">
+                <span className="nv-lift absolute right-3 -bottom-4 h-10 px-4 rounded-full bg-surface border border-hairline text-base font-semibold text-ink inline-flex items-center group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary">
                   Book now
                 </span>
               </span>
@@ -155,7 +155,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
         ))}
 
         <div>
-          <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight mb-6 md:mb-8">Coming Soon</h2>
+          <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight mb-6 md:mb-8">Coming soon</h2>
           <ul className="grid sm:grid-cols-2 gap-4 md:gap-6">
             {COMING_SOON_SERVICES.map((svc) => (
               <li key={svc.key}>

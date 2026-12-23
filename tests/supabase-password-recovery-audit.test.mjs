@@ -165,7 +165,7 @@ async function runRecoveryAuditSuite() {
   assert(
     loginPageSrc.includes('handleSendPasswordReset') &&
     loginPageSrc.includes('authService.sendCustomerPasswordReset') &&
-    loginPageSrc.includes('Forgot password or email account recovery?'),
+    loginPageSrc.includes('Lost access to your number?'),
     'LoginPage.tsx features Forgot Password trigger and calls authService.sendCustomerPasswordReset'
   );
 

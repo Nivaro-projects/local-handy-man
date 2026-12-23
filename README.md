@@ -20,7 +20,7 @@ A modern, responsive, high-performance web application for **Nivaro**, connectin
   - Nivaro logo (`/brand/nivaro-logo-horizontal.png`, `/brand/nivaro-logo-full.png`) integrated in sticky header and footer with smooth back-to-top scroll.
   - Favicon and Apple Touch icons configured in `index.html`.
 - **Booking Flow & Success States**:
-  - Form validation for service categories,  neighborhoods, issue descriptions (&ge;10 chars), and future dates.
+  - Booking needs an account. The form asks only for the repair and the customer's detected location; the team agrees the visit time by phone.
   - Polished Success Banner with generated reference ID (e.g. `LH-2026-XXXX`) and dismissible toast notification.
 - **Error Handling & 404**:
   - Dedicated `NotFound` (404) page with brand logo, helpful messaging, and home navigation.
