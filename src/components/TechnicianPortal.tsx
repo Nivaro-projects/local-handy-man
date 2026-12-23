@@ -1049,14 +1049,14 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             
             {/* Header */}
             <div className="text-center space-y-2">
-              {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
+              {/* Nivaro logo on its white backing */}
+              <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
                 <img
-                  src="/brand/nivaro-logo.png"
+                  src="/brand/nivaro-logo-horizontal.png"
                   alt="Nivaro"
                   className="h-9 w-auto object-contain"
-                  width={1024}
-                  height={342}
+                  width={643}
+                  height={160}
                 />
               </div>
 
@@ -1811,14 +1811,14 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           
           {/* Logo & Technician Greeting */}
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-white/20 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center shrink-0">
+            {/* Nivaro logo on its white backing */}
+            <div className="h-11 px-3.5 py-1.5 rounded-xl nv-logo-plate shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center shrink-0">
               <img
-                src="/brand/nivaro-logo.png"
+                src="/brand/nivaro-logo-horizontal.png"
                 alt="Nivaro"
                 className="h-7 w-auto object-contain"
-                width={1024}
-                height={342}
+                width={643}
+                height={160}
               />
             </div>
             <div>

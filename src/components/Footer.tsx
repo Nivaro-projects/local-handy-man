@@ -29,12 +29,12 @@ export const Footer: React.FC<FooterProps> = ({
     <footer className="bg-surface-subtle text-ink">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-32">
         <img
-          src="/brand/nivaro-wordmark.png"
-          alt="Nivaro"
-          width={887}
-          height={158}
+          src="/brand/nivaro-logo-full.png"
+          alt="Nivaro. Your Home. Our Hands."
+          width={726}
+          height={542}
           loading="lazy"
-          className="h-7 w-auto invert dark:invert-0 mix-blend-multiply dark:mix-blend-screen"
+          className="nv-logo h-32 md:h-36 w-auto"
         />
         <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
           <Tilt3D maxTilt={10} perspective={700}>

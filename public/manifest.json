@@ -8,18 +8,18 @@
   "theme_color": "#FFFFFF",
   "icons": [
     {
-      "src": "/brand/nivaro-icon-512.png",
+      "src": "/brand/nivaro-icon-app-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "/brand/apple-touch-icon.png",
+      "src": "/brand/nivaro-icon-touch-180.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "/brand/favicon-32x32.png",
+      "src": "/brand/nivaro-icon-32.png",
       "sizes": "32x32",
       "type": "image/png"
     }

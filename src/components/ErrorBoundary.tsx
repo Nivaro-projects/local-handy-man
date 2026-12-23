@@ -37,14 +37,14 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="min-h-screen bg-canvas flex items-center justify-center p-4">
           <div className="max-w-md w-full bg-surface-elevated rounded-2xl border border-hairline shadow-hover p-8 text-center">
             
-            {/* Official Nivaro Wordmark on Dark Backing */}
-            <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-sm flex items-center justify-center mx-auto mb-5 w-fit">
+            {/* Nivaro logo on its white backing */}
+            <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-sm flex items-center justify-center mx-auto mb-5 w-fit">
               <img
-                src="/brand/nivaro-logo.png"
+                src="/brand/nivaro-logo-horizontal.png"
                 alt="Nivaro"
                 className="h-9 w-auto object-contain"
-                width={1024}
-                height={342}
+                width={643}
+                height={160}
               />
             </div>
 

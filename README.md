@@ -17,7 +17,7 @@ A modern, responsive, high-performance web application for **Nivaro**, connectin
   - Smooth mobile navigation drawer with touch targets &ge; 44px.
   - Clickable phone links (`tel:`) and email (`mailto:contact@nivaro.in`).
 - **Complete Branding & Assets**:
-  - Official emblem logo (`/logo.png`) integrated in sticky header and footer with smooth back-to-top scroll.
+  - Nivaro logo (`/brand/nivaro-logo-horizontal.png`, `/brand/nivaro-logo-full.png`) integrated in sticky header and footer with smooth back-to-top scroll.
   - Favicon and Apple Touch icons configured in `index.html`.
 - **Booking Flow & Success States**:
   - Form validation for service categories,  neighborhoods, issue descriptions (&ge;10 chars), and future dates.

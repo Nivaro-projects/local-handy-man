@@ -714,13 +714,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       >
         <div className="w-full max-w-md bg-white/80 backdrop-blur-2xl rounded-[28px] border border-white/80 shadow-[0_24px_70px_rgba(0,0,0,0.08)] p-7 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="h-12 px-4 py-2 rounded-2xl bg-[#1C1C1E] flex items-center justify-center mx-auto w-fit">
+            <div className="h-12 px-4 py-2 rounded-2xl nv-logo-plate flex items-center justify-center mx-auto w-fit">
               <img
-                src="/brand/nivaro-logo.png"
+                src="/brand/nivaro-logo-horizontal.png"
                 alt="Nivaro"
                 className="h-7 w-auto object-contain"
-                width={1024}
-                height={342}
+                width={643}
+                height={160}
               />
             </div>
             <h2 className="text-2xl font-semibold text-[#1D1D1F] mt-2 tracking-[-0.03em]">
@@ -882,13 +882,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       >
         <div className="w-full max-w-md bg-white/80 backdrop-blur-2xl rounded-[28px] border border-white/80 shadow-[0_24px_70px_rgba(0,0,0,0.08)] p-7 sm:p-10 space-y-6">
           <div className="text-center space-y-2">
-            <div className="h-12 px-4 py-2 rounded-2xl bg-[#1C1C1E] flex items-center justify-center mx-auto w-fit">
+            <div className="h-12 px-4 py-2 rounded-2xl nv-logo-plate flex items-center justify-center mx-auto w-fit">
               <img
-                src="/brand/nivaro-logo.png"
+                src="/brand/nivaro-logo-horizontal.png"
                 alt="Nivaro"
                 className="h-7 w-auto object-contain"
-                width={1024}
-                height={342}
+                width={643}
+                height={160}
               />
             </div>
             <h2 className="text-2xl font-semibold text-[#1D1D1F] mt-2 tracking-[-0.03em]">
@@ -1150,13 +1150,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         <aside className="w-full lg:w-64 shrink-0 bg-white rounded-[26px] p-5 shadow-[0_8px_30px_rgba(0,0,0,0.03)] border border-black/[0.04] flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 px-2 mb-7">
-              <div className="h-9 px-2.5 rounded-xl bg-[#1C1C1E] flex items-center justify-center shrink-0">
+              <div className="h-9 px-1.5 rounded-xl nv-logo-plate flex items-center justify-center shrink-0">
                 <img
-                  src="/brand/nivaro-logo.png"
-                  alt="Nivaro"
-                  className="h-5 w-auto object-contain"
-                  width={1024}
-                  height={342}
+                  src="/brand/nivaro-icon.png"
+                  alt=""
+                  className="h-6 w-auto object-contain"
+                  width={192}
+                  height={192}
                 />
               </div>
               <div>

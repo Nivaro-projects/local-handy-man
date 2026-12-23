@@ -9,8 +9,8 @@ export const SITE = {
   phoneDisplay: '',
   email: 'contact@nivaro.in',
   country: 'IN',
-  logoPath: '/brand/nivaro-logo.png',
-  iconPath: '/brand/nivaro-icon-512.png',
+  logoPath: '/brand/nivaro-logo-share.jpg',
+  iconPath: '/brand/nivaro-icon-app-512.png',
   opens: '08:00',
   closes: '19:30',
 } as const;

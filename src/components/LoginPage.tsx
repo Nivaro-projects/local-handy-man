@@ -390,14 +390,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               className="flex items-center gap-3 group text-left cursor-pointer focus:outline-none"
               title="Return to Nivaro Homepage"
             >
-              {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-11 px-3.5 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/30 flex items-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-transform group-hover:scale-105">
+              {/* Nivaro logo on its white backing */}
+              <div className="h-11 px-3.5 py-1.5 rounded-xl nv-logo-plate flex items-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-transform group-hover:scale-105">
                 <img
-                  src="/brand/nivaro-logo.png"
+                  src="/brand/nivaro-logo-horizontal.png"
                   alt="Nivaro"
                   className="h-7 w-auto object-contain"
-                  width={1024}
-                  height={342}
+                  width={643}
+                  height={160}
                 />
               </div>
               <div className="leading-tight">

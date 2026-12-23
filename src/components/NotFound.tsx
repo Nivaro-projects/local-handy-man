@@ -21,14 +21,14 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
     <main className="min-h-screen bg-[#F5F5F7] flex flex-col items-center justify-center p-4 text-center">
       <div className="max-w-lg w-full bg-[#F5F5F7] rounded-xl border border-[#E0CEAF] p-8 sm:p-12">
         
-        {/* Official Nivaro Wordmark on Dark Backing */}
-        <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-sm flex items-center justify-center mx-auto mb-6 w-fit">
+        {/* Nivaro logo on its white backing */}
+        <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-sm flex items-center justify-center mx-auto mb-6 w-fit">
           <img
-            src="/brand/nivaro-logo.png"
+            src="/brand/nivaro-logo-horizontal.png"
             alt="Nivaro"
             className="h-9 w-auto object-contain"
-            width={1024}
-            height={342}
+            width={643}
+            height={160}
           />
         </div>
 

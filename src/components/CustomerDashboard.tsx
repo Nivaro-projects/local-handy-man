@@ -552,14 +552,14 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     return (
       <div className="min-h-screen bg-[#F5F5F7] text-[#2E2E2E] flex flex-col justify-center items-center px-4 py-12 font-sans">
         <div className="w-full max-w-md bg-white rounded-2xl border border-[#1D1D1F]/20 shadow-md p-8 text-center space-y-5">
-          {/* Official Nivaro Wordmark on Dark Backing */}
-          <div className="h-14 px-5 py-2.5 rounded-2xl bg-black border border-[#1D1D1F]/30 shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
+          {/* Nivaro logo on its white backing */}
+          <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-[0_2px_10px_rgba(0,0,0,0.03)] flex items-center justify-center mx-auto w-fit">
             <img
-              src="/brand/nivaro-logo.png"
+              src="/brand/nivaro-logo-horizontal.png"
               alt="Nivaro"
               className="h-9 w-auto object-contain"
-              width={1024}
-              height={342}
+              width={643}
+              height={160}
             />
           </div>
 
@@ -606,15 +606,18 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             </button>
 
             <div className="flex items-center gap-3">
-              {/* Official Nivaro Wordmark on Dark Backing */}
-              <div className="h-10 px-3.5 py-1.5 rounded-xl bg-black border border-[#1D1D1F]/25 flex items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] shrink-0">
-                <img
-                  src="/brand/nivaro-logo.png"
-                  alt="Nivaro"
-                  className="h-6 w-auto object-contain"
-                  width={1024}
-                  height={342}
-                />
+              {/* Nivaro logo on its white backing */}
+              <div className="h-10 px-2 sm:px-3.5 py-1.5 rounded-xl nv-logo-plate flex items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.03)] shrink-0">
+                <picture>
+                  <source media="(max-width: 639px)" srcSet="/brand/nivaro-icon.png" width={192} height={192} />
+                  <img
+                    src="/brand/nivaro-logo-horizontal.png"
+                    alt="Nivaro"
+                    className="h-6 w-auto object-contain"
+                    width={643}
+                    height={160}
+                  />
+                </picture>
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-semibold text-[#2E2E2E] leading-tight">

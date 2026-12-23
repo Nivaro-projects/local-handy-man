@@ -41,3 +41,14 @@ for (const f of files.filter((f) => /\.(tsx?|css|html|json|js)$/.test(f))) {
   assert.ok(!hit, `${f} brings back orange: ${hit?.[0]}`);
 }
 console.log('PASS: no terracotta or orange in the code');
+
+// Only the founder's own logo files (24 December 2026) may be shown.
+for (const f of files) {
+  if (!/\.(tsx?|css|html|json)$/.test(f)) continue;
+  const code = read(f);
+  assert.ok(!/nivaro-wordmark|nivaro-logo\.png/.test(code), `${f} brings back the old logo`);
+  for (const [url] of code.matchAll(/\/brand\/[\w-]+\.\w+/g)) {
+    assert.ok(fs.existsSync(path.join('public', url)), `${f} points at missing logo ${url}`);
+  }
+}
+console.log('PASS: every logo is the current one and exists');

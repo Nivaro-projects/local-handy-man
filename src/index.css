@@ -375,3 +375,15 @@ html.dark body {
 .nv-row > * {
   scroll-snap-align: start;
 }
+
+/* The logo is dark green, so on dark screens it needs a white backing to stay readable. */
+.nv-logo-plate {
+  background: #FFFFFF;
+  border: 1px solid rgb(29 29 31 / 0.14);
+}
+html.dark .nv-logo {
+  box-sizing: content-box;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: #FFFFFF;
+}

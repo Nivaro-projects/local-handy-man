@@ -72,11 +72,11 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center gap-4 md:gap-8">
         <a href="/" aria-label="Nivaro home" className="shrink-0">
           <img
-            src="/brand/nivaro-wordmark.png"
+            src="/brand/nivaro-logo-horizontal.png"
             alt="Nivaro"
-            width={887}
-            height={158}
-            className="h-[22px] md:h-7 w-auto invert dark:invert-0 mix-blend-multiply dark:mix-blend-screen"
+            width={643}
+            height={160}
+            className="nv-logo h-6 min-[375px]:h-8 md:h-11 w-auto"
           />
         </a>
 
