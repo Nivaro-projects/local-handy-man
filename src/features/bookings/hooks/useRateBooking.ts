@@ -13,10 +13,10 @@ export function useRateBooking() {
 
   return useMutation({
     mutationFn: async ({ bookingId, rating, reviewText, expectedVersion }: RateBookingPayload) => {
-      return bffFetch(`/bookings/${bookingId}/rate`, {
+      return bffFetch(`/bookings/${encodeURIComponent(bookingId)}/transition`, {
         method: 'POST',
         idempotencyKey: crypto.randomUUID(),
-        body: { rating, reviewText, expectedVersion },
+        body: { action: 'rate', rating, feedback: reviewText, expectedVersion },
       });
     },
     onSuccess: (_, variables) => {

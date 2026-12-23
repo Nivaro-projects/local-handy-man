@@ -12,10 +12,10 @@ export function useCancelBooking() {
 
   return useMutation({
     mutationFn: async ({ bookingId, reason, expectedVersion }: CancelBookingPayload) => {
-      return bffFetch(`/bookings/${bookingId}/cancel`, {
+      return bffFetch(`/bookings/${encodeURIComponent(bookingId)}/transition`, {
         method: 'POST',
         idempotencyKey: crypto.randomUUID(),
-        body: { reason, expectedVersion },
+        body: { action: 'cancel', reason, expectedVersion },
       });
     },
     onSuccess: (_, variables) => {
