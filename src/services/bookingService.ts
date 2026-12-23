@@ -403,37 +403,72 @@ class BookingService {
   }
 
   /**
-   * Advance or change the status of a booking
+   * Writes a booking change to Supabase and waits for the result.
+   *
+   * Throws when the database returns an error, and also when no row changed:
+   * row-level security rejects an update by matching zero rows, without an error,
+   * so a missing row count is the only sign that the change was not saved.
+   * Does nothing when Supabase is not configured (local demo mode).
    */
-  public updateBookingStatus(
-    id: string, 
-    newStatus: BookingStatus, 
-    note?: string,
-    _requesterUid?: string
-  ): BookingRecord | null {
-    const item = this.bookings.find((b) => b.id === id);
-    if (!item) return null;
+  private async persistBookingUpdate(
+    bookingId: string,
+    patch: Record<string, unknown>,
+    scope?: { column: string; value: string }
+  ): Promise<void> {
+    if (!isSupabaseConfigured()) return;
 
-    item.status = newStatus;
-    item.statusHistory.push({
-      status: newStatus,
-      timestamp: new Date().toISOString(),
-      note: note || `Status transitioned to ${newStatus}`,
-    });
-
-    if (isSupabaseConfigured()) {
-      supabase
-        .from('bookings')
-        .update({ status: newStatus })
-        .eq('id', id)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase updateBookingStatus note:', error.message);
-        });
+    let query = supabase.from('bookings').update(patch).eq('id', bookingId);
+    if (scope) {
+      query = query.eq(scope.column, scope.value);
     }
+    const { data, error } = await query.select('id');
 
+    if (error) {
+      throw new Error(`Could not save booking ${bookingId}: ${error.message}`);
+    }
+    if (!data || data.length === 0) {
+      throw new Error(
+        `Booking ${bookingId} was not saved. It may not exist, or this account is not allowed to change it.`
+      );
+    }
+  }
+
+  /**
+   * Applies a confirmed change to the local copy of a booking and notifies screens.
+   * Returns null when this browser has no local copy (the database is still updated).
+   */
+  private applyLocalChange(
+    bookingId: string,
+    mutate: (item: BookingRecord) => void
+  ): BookingRecord | null {
+    const item = this.bookings.find((b) => b.id === bookingId);
+    if (!item) return null;
+    mutate(item);
     const updated = { ...item };
     this.notifyListeners();
     return updated;
+  }
+
+  /**
+   * Advance or change the status of a booking.
+   * Saves to the database first; the local copy changes only after the save succeeds.
+   */
+  public async updateBookingStatus(
+    id: string,
+    newStatus: BookingStatus,
+    note?: string,
+    _requesterUid?: string
+  ): Promise<BookingRecord | null> {
+    await this.persistBookingUpdate(id, { status: newStatus });
+
+    return this.applyLocalChange(id, (item) => {
+      item.status = newStatus;
+      item.statusHistory.push({
+        status: newStatus,
+        timestamp: new Date().toISOString(),
+        note: note || `Status transitioned to ${newStatus}`,
+      });
+    });
   }
 
   /**
@@ -462,179 +497,141 @@ class BookingService {
       );
     }
 
-    const nowIso = new Date().toISOString();
-    item.status = 'Cancelled';
-    item.statusHistory.push({
-      status: 'Cancelled',
-      timestamp: nowIso,
-      note: reason ? `Customer cancelled: "${reason}"` : 'Customer cancelled booking request.',
+    await this.persistBookingUpdate(
+      bookingId,
+      { status: 'Cancelled' },
+      { column: 'customer_id', value: requesterUid }
+    );
+
+    return this.applyLocalChange(bookingId, (b) => {
+      b.status = 'Cancelled';
+      b.statusHistory.push({
+        status: 'Cancelled',
+        timestamp: new Date().toISOString(),
+        note: reason ? `Customer cancelled: "${reason}"` : 'Customer cancelled booking request.',
+      });
     });
-
-    if (isSupabaseConfigured()) {
-      const { error } = await supabase
-        .from('bookings')
-        .update({ status: 'Cancelled' })
-        .eq('id', bookingId)
-        .eq('customer_id', requesterUid);
-
-      if (error) {
-        console.warn('Supabase cancelBooking note:', error.message);
-      }
-    }
-
-    const updated = { ...item };
-    this.notifyListeners();
-    return updated;
   }
 
   /**
    * Admin assigns a technician to a booking
    */
-  public assignTechnician(
-    bookingId: string, 
-    technicianId: string, 
+  public async assignTechnician(
+    bookingId: string,
+    technicianId: string,
     technicianName: string,
     technicianPhone?: string,
     _adminUid?: string,
     technicianDisplayId?: string
-  ): BookingRecord | null {
-    const item = this.bookings.find((b) => b.id === bookingId);
-    if (!item) return null;
-
-    const nowIso = new Date().toISOString();
-    item.status = 'Assigned';
-    item.assignedTechnicianId = technicianId;
-    item.assignedTechnicianName = technicianName;
-    item.assignedTechnicianDisplayId = technicianDisplayId;
-    if (technicianPhone) {
-      item.assignedTechnicianPhone = technicianPhone;
+  ): Promise<BookingRecord | null> {
+    if (isSupabaseConfigured()) {
+      if (!_adminUid) {
+        throw new Error('401 Unauthorized: Sign in as an administrator to assign technicians.');
+      }
+      if (!isValidUuid(technicianId)) {
+        throw new Error(
+          `Technician ${technicianDisplayId || technicianId} has no database record, so the job cannot be assigned to them.`
+        );
+      }
     }
-    item.assignedAt = nowIso;
-    item.statusHistory.push({
+
+    await this.persistBookingUpdate(bookingId, {
       status: 'Assigned',
-      timestamp: nowIso,
-      note: `Job assigned to technician ${technicianName} (ID: ${technicianDisplayId || technicianId})`,
+      assigned_technician_id: technicianId,
+      assigned_technician_display_id: technicianDisplayId || null,
     });
 
-    if (isSupabaseConfigured() && _adminUid) {
-      const dbTechId = isValidUuid(technicianId) ? technicianId : null;
-      supabase
-        .from('bookings')
-        .update({
-          status: 'Assigned',
-          assigned_technician_id: dbTechId,
-          assigned_technician_display_id: technicianDisplayId || null,
-        })
-        .eq('id', bookingId)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase assignTechnician note:', error.message);
-        });
-    }
+    return this.applyLocalChange(bookingId, (item) => {
+      const nowIso = new Date().toISOString();
+      item.status = 'Assigned';
+      item.assignedTechnicianId = technicianId;
+      item.assignedTechnicianName = technicianName;
+      item.assignedTechnicianDisplayId = technicianDisplayId;
+      if (technicianPhone) {
+        item.assignedTechnicianPhone = technicianPhone;
+      }
+      item.assignedAt = nowIso;
+      item.statusHistory.push({
+        status: 'Assigned',
+        timestamp: nowIso,
+        note: `Job assigned to technician ${technicianName} (ID: ${technicianDisplayId || technicianId})`,
+      });
+    });
+  }
 
-    const updated = { ...item };
-    this.notifyListeners();
-    return updated;
+  /**
+   * Scope for technician writes: only the technician assigned to the booking may change it.
+   */
+  private technicianScope(technicianId?: string): { column: string; value: string } | undefined {
+    return technicianId ? { column: 'assigned_technician_id', value: technicianId } : undefined;
   }
 
   /**
    * Technician accepts an assigned job
    */
-  public acceptJob(bookingId: string): BookingRecord | null {
-    const item = this.bookings.find((b) => b.id === bookingId);
-    if (!item) return null;
+  public async acceptJob(bookingId: string, technicianId?: string): Promise<BookingRecord | null> {
+    await this.persistBookingUpdate(bookingId, { status: 'Accepted' }, this.technicianScope(technicianId));
 
-    const nowIso = new Date().toISOString();
-    item.status = 'Accepted';
-    item.acceptedAt = nowIso;
-    item.statusHistory.push({
-      status: 'Accepted',
-      timestamp: nowIso,
-      note: `Technician ${item.assignedTechnicianName || ''} accepted the assignment.`,
+    return this.applyLocalChange(bookingId, (item) => {
+      const nowIso = new Date().toISOString();
+      item.status = 'Accepted';
+      item.acceptedAt = nowIso;
+      item.statusHistory.push({
+        status: 'Accepted',
+        timestamp: nowIso,
+        note: `Technician ${item.assignedTechnicianName || ''} accepted the assignment.`,
+      });
     });
-
-    if (isSupabaseConfigured()) {
-      supabase
-        .from('bookings')
-        .update({ status: 'Accepted' })
-        .eq('id', bookingId)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase acceptJob note:', error.message);
-        });
-    }
-
-    const updated = { ...item };
-    this.notifyListeners();
-    return updated;
   }
 
   /**
    * Technician reports unable to attend
    */
-  public reportUnableToAttend(bookingId: string, reason: string): BookingRecord | null {
-    const item = this.bookings.find((b) => b.id === bookingId);
-    if (!item) return null;
+  public async reportUnableToAttend(
+    bookingId: string,
+    reason: string,
+    technicianId?: string
+  ): Promise<BookingRecord | null> {
+    await this.persistBookingUpdate(
+      bookingId,
+      {
+        status: 'Contacted',
+        assigned_technician_id: null,
+        assigned_technician_display_id: null,
+      },
+      this.technicianScope(technicianId)
+    );
 
-    const nowIso = new Date().toISOString();
-    item.status = 'Contacted';
-    item.unableToAttendReason = reason;
-    const prevTechName = item.assignedTechnicianName;
-    item.assignedTechnicianId = undefined;
-    item.assignedTechnicianName = undefined;
-
-    item.statusHistory.push({
-      status: 'Contacted',
-      timestamp: nowIso,
-      note: `Technician ${prevTechName || ''} reported unable to attend: "${reason}". Returned to dispatch queue.`,
+    return this.applyLocalChange(bookingId, (item) => {
+      const prevTechName = item.assignedTechnicianName;
+      item.status = 'Contacted';
+      item.unableToAttendReason = reason;
+      item.assignedTechnicianId = undefined;
+      item.assignedTechnicianName = undefined;
+      item.statusHistory.push({
+        status: 'Contacted',
+        timestamp: new Date().toISOString(),
+        note: `Technician ${prevTechName || ''} reported unable to attend: "${reason}". Returned to dispatch queue.`,
+      });
     });
-
-    if (isSupabaseConfigured()) {
-      supabase
-        .from('bookings')
-        .update({
-          status: 'Contacted',
-          assigned_technician_id: null,
-          assigned_technician_display_id: null,
-        })
-        .eq('id', bookingId)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase reportUnableToAttend note:', error.message);
-        });
-    }
-
-    const updated = { ...item };
-    this.notifyListeners();
-    return updated;
   }
 
   /**
    * Technician starts work on site
    */
-  public startWork(bookingId: string): BookingRecord | null {
-    const item = this.bookings.find((b) => b.id === bookingId);
-    if (!item) return null;
+  public async startWork(bookingId: string, technicianId?: string): Promise<BookingRecord | null> {
+    await this.persistBookingUpdate(bookingId, { status: 'In Progress' }, this.technicianScope(technicianId));
 
-    const nowIso = new Date().toISOString();
-    item.status = 'In Progress';
-    item.startedAt = nowIso;
-    item.statusHistory.push({
-      status: 'In Progress',
-      timestamp: nowIso,
-      note: 'Technician arrived on-site and commenced repair work.',
+    return this.applyLocalChange(bookingId, (item) => {
+      const nowIso = new Date().toISOString();
+      item.status = 'In Progress';
+      item.startedAt = nowIso;
+      item.statusHistory.push({
+        status: 'In Progress',
+        timestamp: nowIso,
+        note: 'Technician arrived on-site and commenced repair work.',
+      });
     });
-
-    if (isSupabaseConfigured()) {
-      supabase
-        .from('bookings')
-        .update({ status: 'In Progress' })
-        .eq('id', bookingId)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase startWork note:', error.message);
-        });
-    }
-
-    const updated = { ...item };
-    this.notifyListeners();
-    return updated;
   }
 
   // ===============================================================
@@ -679,11 +676,25 @@ class BookingService {
    * Initial status is 'Commission Due' (uncollected until settlement).
    * Prevents duplicate commission calculation if processed multiple times.
    */
-  public completeJob(
-    bookingId: string, 
+  public async completeJob(
+    bookingId: string,
     finalBillAmount: number,
-    paymentMethod: PaymentMethod = 'Cash on Completion'
-  ): BookingRecord | null {
+    paymentMethod: PaymentMethod = 'Cash on Completion',
+    technicianId?: string
+  ): Promise<BookingRecord | null> {
+    if (!Number.isFinite(finalBillAmount) || finalBillAmount <= 0) {
+      throw new Error('Enter the final bill amount in rupees before completing the job.');
+    }
+
+    await this.persistBookingUpdate(
+      bookingId,
+      {
+        status: 'Completed',
+        final_bill_amount: finalBillAmount,
+      },
+      this.technicianScope(technicianId)
+    );
+
     const item = this.bookings.find((b) => b.id === bookingId);
     if (!item) return null;
 
@@ -698,6 +709,8 @@ class BookingService {
     });
 
     // Commission Calculation (Idempotent: prevents duplicate commission entries)
+    // Note: commission records are still kept in this browser only. Moving them to the
+    // database is a separate change (it needs the commission_config migration applied).
     const existingComm = this.commissions.find((c) => c.bookingId === bookingId);
     const calc = this.calculateCommission(finalBillAmount);
 
@@ -739,19 +752,6 @@ class BookingService {
         // If payment already exists, avoid duplicate
         console.warn('Payment record note:', e);
       }
-    }
-
-    if (isSupabaseConfigured()) {
-      supabase
-        .from('bookings')
-        .update({
-          status: 'Completed',
-          final_bill_amount: finalBillAmount,
-        })
-        .eq('id', bookingId)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase completeJob note:', error.message);
-        });
     }
 
     const updated = { ...item };
@@ -996,38 +996,32 @@ class BookingService {
   /**
    * Update customer rating on completed booking
    */
-  public updateBookingRating(
-    id: string, 
-    rating: number, 
-    feedback?: string
-  ): BookingRecord | null {
-    const item = this.bookings.find((b) => b.id === id);
-    if (!item) return null;
-
-    item.serviceRating = rating;
-    if (feedback) {
-      item.statusHistory.push({
-        status: item.status,
-        timestamp: new Date().toISOString(),
-        note: `Customer rated ${rating} : "${feedback}"`,
-      });
+  public async updateBookingRating(
+    id: string,
+    rating: number,
+    feedback?: string,
+    customerId?: string
+  ): Promise<BookingRecord | null> {
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      throw new Error('Choose a rating from 1 to 5 stars.');
     }
 
-    if (isSupabaseConfigured()) {
-      supabase
-        .from('bookings')
-        .update({
-          service_rating: rating,
-        })
-        .eq('id', id)
-        .then(({ error }) => {
-          if (error) console.warn('Supabase rating update note:', error.message);
+    await this.persistBookingUpdate(
+      id,
+      { service_rating: rating },
+      customerId ? { column: 'customer_id', value: customerId } : undefined
+    );
+
+    return this.applyLocalChange(id, (item) => {
+      item.serviceRating = rating;
+      if (feedback) {
+        item.statusHistory.push({
+          status: item.status,
+          timestamp: new Date().toISOString(),
+          note: `Customer rated ${rating} : "${feedback}"`,
         });
-    }
-
-    const updated = { ...item };
-    this.notifyListeners();
-    return updated;
+      }
+    });
   }
 
   /**

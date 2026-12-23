@@ -357,21 +357,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setLoginError(null);
   };
 
-  const handleStatusChange = (id: string, newStatus: BookingStatus) => {
-    const updated = bookingService.updateBookingStatus(
-      id,
-      newStatus,
-      `Admin updated status to ${newStatus}`,
-      adminUser?.uid
-    );
-    if (updated) {
-      setNotification(`Booking #${id} updated to "${newStatus}"`);
-      setTimeout(() => setNotification(null), 4000);
-    }
+  const handleStatusChange = async (id: string, newStatus: BookingStatus) => {
     setOpenMenuId(null);
+    try {
+      await bookingService.updateBookingStatus(
+        id,
+        newStatus,
+        `Admin updated status to ${newStatus}`,
+        adminUser?.uid
+      );
+      setNotification(`Booking #${id} updated to "${newStatus}"`);
+    } catch (err: unknown) {
+      setNotification(`Not saved: ${(err as Error).message || `Could not update booking #${id}.`}`);
+    }
+    setTimeout(() => setNotification(null), 5000);
   };
 
-  const handleAssignTechnician = (bookingId: string) => {
+  const handleAssignTechnician = async (bookingId: string) => {
     const selectedTechId = assignSelections[bookingId];
     if (!selectedTechId) {
       alert('Please select an approved technician to assign.');
@@ -379,18 +381,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
     const tech = technicians.find((t) => t.id === selectedTechId);
     if (!tech) return;
-    const updated = bookingService.assignTechnician(
-      bookingId,
-      tech.id,
-      tech.fullName,
-      tech.phoneNumber,
-      adminUser?.uid,
-      tech.displayId
-    );
-    if (updated) {
+    try {
+      await bookingService.assignTechnician(
+        bookingId,
+        tech.id,
+        tech.fullName,
+        tech.phoneNumber,
+        adminUser?.uid,
+        tech.displayId
+      );
       setNotification(`Job ${bookingId} assigned to ${tech.fullName}.`);
-      setTimeout(() => setNotification(null), 4000);
+    } catch (err: unknown) {
+      setNotification(`Not saved: ${(err as Error).message || `Could not assign job ${bookingId}.`}`);
     }
+    setTimeout(() => setNotification(null), 5000);
   };
 
   const handleApproveTechnician = async (techId: string) => {

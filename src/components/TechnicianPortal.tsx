@@ -756,34 +756,19 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     setUpdatingJobId(bookingId);
 
     try {
-      if (isSupabaseConfigured() && currentTech.supabaseUid) {
-        const updatePayload: any = {
-          status: nextStatus,
-        };
-        if (nextStatus === 'Completed' && typeof billAmount === 'number') {
-          updatePayload.final_bill_amount = billAmount;
-        }
-
-        const { error } = await supabase
-          .from('bookings')
-          .update(updatePayload)
-          .eq('id', bookingId)
-          .eq('assigned_technician_id', currentTech.id);
-
-        if (error) {
-          throw new Error(error.message || `Failed to update job status in Supabase.`);
-        }
-      }
-
-      // Update in-memory / session store
+      // The booking service saves to the database first (scoped to this technician's
+      // assignment) and throws if the save fails, so no success is shown for an unsaved change.
       if (nextStatus === 'Accepted') {
-        bookingService.acceptJob(bookingId);
+        await bookingService.acceptJob(bookingId, currentTech.id);
       } else if (nextStatus === 'In Progress') {
-        bookingService.startWork(bookingId);
+        await bookingService.startWork(bookingId, currentTech.id);
       } else if (nextStatus === 'Completed') {
-        bookingService.completeJob(bookingId, billAmount || 350);
+        if (typeof billAmount !== 'number') {
+          throw new Error('Enter the final bill amount before completing the job.');
+        }
+        await bookingService.completeJob(bookingId, billAmount, undefined, currentTech.id);
       } else {
-        bookingService.updateBookingStatus(bookingId, nextStatus, note, currentTech.id);
+        await bookingService.updateBookingStatus(bookingId, nextStatus, note, currentTech.id);
       }
 
       await loadBookings();
@@ -799,13 +784,18 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   };
 
   const handleConfirmUnableToAttend = async () => {
-    if (!rejectingBookingId) return;
-    bookingService.reportUnableToAttend(rejectingBookingId, rejectReason);
-    setNotification(`Job ${rejectingBookingId} released back to dispatch queue: "${rejectReason}".`);
-    setRejectingBookingId(null);
-    setRejectReason('Scheduling conflict');
-    await loadBookings();
-    setTimeout(() => setNotification(null), 4000);
+    if (!rejectingBookingId || !currentTech) return;
+    try {
+      await bookingService.reportUnableToAttend(rejectingBookingId, rejectReason, currentTech.id);
+      setNotification(`Job ${rejectingBookingId} released back to dispatch queue: "${rejectReason}".`);
+      setRejectingBookingId(null);
+      setRejectReason('Scheduling conflict');
+      await loadBookings();
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Could not release the job.';
+      setNotification(`Failed to release job: ${msg}`);
+    }
+    setTimeout(() => setNotification(null), 5000);
   };
 
   const handleCompleteWithBill = async (e: React.FormEvent) => {

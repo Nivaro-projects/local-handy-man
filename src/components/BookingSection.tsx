@@ -565,15 +565,19 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
   };
 
-  const handleTransitionStatus = (nextStatus: BookingStatus) => {
+  const handleTransitionStatus = async (nextStatus: BookingStatus) => {
     if (!activeBooking) return;
-    const updated = bookingService.updateBookingStatus(
-      activeBooking.id,
-      nextStatus,
-      `Tester transitioned status to ${nextStatus}`
-    );
-    if (updated) {
-      setActiveBooking(updated);
+    try {
+      const updated = await bookingService.updateBookingStatus(
+        activeBooking.id,
+        nextStatus,
+        `Tester transitioned status to ${nextStatus}`
+      );
+      if (updated) {
+        setActiveBooking(updated);
+      }
+    } catch (err: unknown) {
+      setSubmissionError((err as Error).message || 'Could not change the booking status.');
     }
   };
 
@@ -746,7 +750,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   })}
                 </div>
 
-                {/* Simulated status transitions, kept out of the primary flow */}
+                {/* Simulated status transitions: local demo mode only, never shown to real customers */}
+                {!isSupabaseConfigured() && (
                 <details className="mt-4 pt-3 border-t border-black/[0.06]">
                   <summary className="cursor-pointer list-none text-[11px] font-semibold text-[#6E6E73] hover:text-[#1D1D1F]">
                     Demo: simulate booking status changes
@@ -779,6 +784,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     </button>
                   </div>
                 </details>
+                )}
               </div>
 
               {/* Data Summary Grid */}
