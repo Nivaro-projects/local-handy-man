@@ -65,7 +65,7 @@ export class ErrorBoundary extends Component<Props, State> {
               <button
                 type="button"
                 onClick={this.handleReload}
-                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#FF9500] hover:bg-[#E08600] text-[#1D1D1F] font-semibold text-sm shadow-subtle transition-all cursor-pointer min-h-[44px]"
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm shadow-subtle transition-all cursor-pointer min-h-[44px]"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
                 <span>Reload Page</span>

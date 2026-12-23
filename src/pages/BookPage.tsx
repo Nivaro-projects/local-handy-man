@@ -54,35 +54,40 @@ export const BookPage: React.FC<BookPageProps> = ({
   }, []);
 
   // Hydrate service selection from URL query parameters on direct navigation or return from login.
+  // Runs again on popstate, so a repair picked from the header search updates an open form.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const params = new URLSearchParams(window.location.search);
-    const rawCategory = params.get('category');
-    const rawProblem = params.get('problem');
-    const rawNeighborhood = params.get('neighborhood');
+    const hydrate = () => {
+      const params = new URLSearchParams(window.location.search);
+      const rawCategory = params.get('category');
+      const rawProblem = params.get('problem');
+      const rawNeighborhood = params.get('neighborhood');
 
-    const category =
-      rawCategory && VALID_CATEGORIES.includes(rawCategory as ServiceCategory)
-        ? (rawCategory as ServiceCategory)
-        : rawCategory === 'electrical'
-        ? 'Electrical Repairs'
-        : rawCategory === 'plumbing'
-        ? 'Plumbing Repairs'
-        : '';
+      const category =
+        rawCategory && VALID_CATEGORIES.includes(rawCategory as ServiceCategory)
+          ? (rawCategory as ServiceCategory)
+          : rawCategory === 'electrical'
+          ? 'Electrical Repairs'
+          : rawCategory === 'plumbing'
+          ? 'Plumbing Repairs'
+          : '';
 
-    const neighborhood =
-      rawNeighborhood && VALID_NEIGHBORHOODS.includes(rawNeighborhood as Neighborhood)
-        ? (rawNeighborhood as Neighborhood)
-        : '';
+      const neighborhood =
+        rawNeighborhood && VALID_NEIGHBORHOODS.includes(rawNeighborhood as Neighborhood)
+          ? (rawNeighborhood as Neighborhood)
+          : '';
 
-    if (category || rawProblem || neighborhood) {
-      setFormData((prev) => ({
-        ...prev,
-        serviceCategory: category || prev.serviceCategory,
-        description: rawProblem || prev.description,
-        neighborhood: neighborhood || prev.neighborhood,
-      }));
-    }
+      if (category || rawProblem || neighborhood) {
+        setFormData((prev) => ({
+          ...prev,
+          serviceCategory: category || prev.serviceCategory,
+          description: rawProblem || prev.description,
+          neighborhood: neighborhood || prev.neighborhood,
+        }));
+      }
+    };
+    hydrate();
+    window.addEventListener('popstate', hydrate);
+    return () => window.removeEventListener('popstate', hydrate);
   }, [setFormData]);
 
   // Pre-fill customer name/phone when signed in and fields are empty.
@@ -112,7 +117,7 @@ export const BookPage: React.FC<BookPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas text-ink font-sans overflow-x-hidden">
+    <div className="nv-site min-h-screen flex flex-col bg-canvas text-ink overflow-x-clip">
       <Navbar
         onOpenCustomerAuth={onOpenCustomerAuth}
         onOpenCustomerDashboard={onOpenCustomerDashboard}
@@ -120,34 +125,18 @@ export const BookPage: React.FC<BookPageProps> = ({
 
       <main id="main-content" className="flex-grow">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-2">
-          <nav aria-label="Breadcrumb" className="mb-4">
-            <ol className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink-secondary">
-              <li>
-                <a href="/" className="hover:text-ink transition-colors">
-                  Home
-                </a>
-              </li>
-              <li aria-hidden="true" className="text-ink-tertiary">
-                /
-              </li>
-              <li aria-current="page" className="text-ink">
-                Book a Service
-              </li>
-            </ol>
-          </nav>
-
-          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-ink">
-            Book an Electrical or Plumbing Repair
+          <h1 className="text-4xl md:text-5xl font-semibold text-ink leading-tight">
+            Book a repair visit
           </h1>
-          <p className="mt-2 text-sm sm:text-base text-ink-secondary max-w-2xl">
-            Submit your repair request online. Approved local electricians and plumbers inspect the
-            issue on site and share a clear quote before starting work.
+          <p className="mt-2 text-lg text-ink-secondary max-w-2xl leading-relaxed">
+            Tell us the problem and when to come. The technician checks it at your home and quotes before
+            starting. No advance payment.
           </p>
 
           {!configured && (
             <div
               role="alert"
-              className="mt-5 p-4 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-sm"
+              className="mt-5 p-4 rounded-xl border border-status-warning bg-surface text-ink text-sm"
             >
               <strong className="font-bold">Online booking is temporarily unavailable.</strong>{' '}
               The booking database is not configured in this environment. No request will be saved
@@ -156,17 +145,16 @@ export const BookPage: React.FC<BookPageProps> = ({
           )}
 
           {!customer && configured && (
-            <div className="mt-5 p-4 rounded-xl border border-hairline bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-ink-secondary">
+            <div className="mt-5 p-4 rounded-xl border border-hairline bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-base text-ink-secondary">
               <span>
-                Have a Nivaro account? Sign in to track this request in your customer dashboard and
-                return straight to your booking.
+                Log in to follow this visit from your account. You will come straight back here.
               </span>
               <a
                 href={buildLoginReturnUrl()}
                 onClick={handleSignInClick}
                 className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg bg-surface-elevated border border-hairline font-semibold text-ink hover:opacity-90 transition-opacity min-h-[40px]"
               >
-                Sign In &amp; Continue
+                Log in and continue
               </a>
             </div>
           )}

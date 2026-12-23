@@ -12,7 +12,7 @@ export const CustomerShell: React.FC = () => {
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-[#FDFBF7] text-[#2D2A26]">
       <aside className="w-full md:w-64 border-r border-[#E7E2DA] bg-white p-6">
-        <div className="font-semibold text-lg text-[#C85A32] mb-6">Customer Portal</div>
+        <div className="font-semibold text-lg text-brand mb-6">Customer Portal</div>
         <nav className="space-y-1">
           {navItems.map((item) => (
             <NavLink
@@ -20,7 +20,7 @@ export const CustomerShell: React.FC = () => {
               to={item.to}
               className={({ isActive }) =>
                 `block px-3 py-2 rounded text-sm font-medium transition-colors ${
-                  isActive ? 'bg-[#F2ECE4] text-[#C85A32]' : 'text-neutral-600 hover:bg-neutral-100'
+                  isActive ? 'bg-[#F2ECE4] text-brand' : 'text-neutral-600 hover:bg-neutral-100'
                 }`
               }
             >

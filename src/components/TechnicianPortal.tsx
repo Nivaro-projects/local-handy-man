@@ -59,7 +59,7 @@ const NEIGHBORHOODS: Neighborhood[] = [
   'Vadarevu',
 ];
 
-/* Nivaro Brand System: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Terracotta Orange #0071E3, Forest Green #34C759 (Legacy: #4A251D #E59838 #5F7D6B #FDF6E4 #EEF3EF #DCE6E1) */
+/* Nivaro Brand System: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Primary Blue #0071E3, Forest Green #34C759 (Legacy: #5F7D6B #FDF6E4 #EEF3EF #DCE6E1) */
 export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({ 
   onBackToHome,
   initialTab 
@@ -1343,7 +1343,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="button"
                       onClick={handleQuickDemoSession}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5F5F7] hover:bg-[#faeed0] text-[#2E2E2E] border border-[#E59838] font-semibold text-xs sm:text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px]"
+                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F5F5F7] hover:bg-[#faeed0] text-[#2E2E2E] border border-brand font-semibold text-xs sm:text-sm shadow-[0_2px_10px_rgba(0,0,0,0.03)] transition-colors cursor-pointer min-h-[46px]"
                     >
                       <Sparkles className="w-4 h-4 text-[#0071E3]" />
                       <span>Quick Demo Technician Login</span>
@@ -1721,7 +1721,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             <span className={`inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full border mb-3 ${
               isRejected 
                 ? 'bg-[#FF3B30]/5 text-[#FF3B30] border-[#FF3B30]/30' 
-                : 'bg-[#F5F5F7] text-[#2E2E2E] border-[#E59838]'
+                : 'bg-[#F5F5F7] text-[#2E2E2E] border-brand'
             }`}>
               {isRejected ? <XCircle className="w-3.5 h-3.5 text-[#FF3B30]" /> : <Clock3 className="w-3.5 h-3.5 text-[#0071E3]" />}
               <span>{currentTech.status}</span>
@@ -1826,7 +1826,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 <h1 className="text-lg font-semibold text-white tracking-tight">
                   Hello, {currentTech.fullName}
                 </h1>
-                <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#F5F5F7] text-[#2E2E2E] px-2.5 py-0.5 rounded-full border border-[#E59838]/40">
+                <span className="text-[10px] font-semibold uppercase tracking-wider bg-[#F5F5F7] text-[#2E2E2E] px-2.5 py-0.5 rounded-full border border-brand/40">
                   {currentTech.serviceCategory}
                 </span>
               </div>
@@ -1933,8 +1933,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           {/* Card 1: In Progress */}
           <div 
             onClick={() => setActiveJobFilter('in_progress')}
-            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-[#E59838] ${
-              activeJobFilter === 'in_progress' ? 'border-[#E59838] ring-1 ring-[#0071E3]' : 'border-[#1D1D1F]/20'
+            className={`bg-white p-4 sm:p-5 rounded-2xl border transition-all cursor-pointer shadow-[0_2px_10px_rgba(0,0,0,0.03)] hover:border-brand ${
+              activeJobFilter === 'in_progress' ? 'border-brand ring-1 ring-[#0071E3]' : 'border-[#1D1D1F]/20'
             }`}
           >
             <span className="text-xs font-semibold text-[#1D1D1F] uppercase tracking-wider block mb-1">
@@ -1945,7 +1945,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                 {inProgressJobs.length}
               </span>
               <div className="w-8 h-8 rounded-lg bg-[#F5F5F7] flex items-center justify-center text-[#0071E3]">
-                <Play className="w-4 h-4 fill-[#E59838]" />
+                <Play className="w-4 h-4 fill-brand" />
               </div>
             </div>
             <span className="text-[11px] text-[#1D1D1F] mt-1.5 block font-medium">
@@ -2128,8 +2128,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
                       {/* Status Badges */}
                       {job.status === 'New' && (
-                        <span className="text-xs font-semibold uppercase bg-[#FF9500]/5 text-[#FF9500] border border-[#FF9500]/30 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-[#FF9500]" />
+                        <span className="text-xs font-semibold uppercase bg-[#7A6500]/5 text-[#7A6500] border border-[#7A6500]/30 px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                          <Clock className="w-3.5 h-3.5 text-[#7A6500]" />
                           <span>New</span>
                         </span>
                       )}
@@ -2140,7 +2140,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                         </span>
                       )}
                       {job.status === 'Accepted' && (
-                        <span className="text-xs font-semibold uppercase bg-[#F5F5F7] text-[#2E2E2E] border border-[#E59838] px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
+                        <span className="text-xs font-semibold uppercase bg-[#F5F5F7] text-[#2E2E2E] border border-brand px-2.5 py-0.5 rounded-full flex items-center gap-1.5">
                           <Clock className="w-3.5 h-3.5 text-[#0071E3]" />
                           <span>Accepted</span>
                         </span>

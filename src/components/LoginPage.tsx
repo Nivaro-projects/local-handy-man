@@ -373,8 +373,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   };
 
   return (
-    <div className="auth-screen min-h-screen w-full bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans selection:bg-[#E27D60]/20 selection:text-[#2E2E2E]">
-      {/* Brand Palette: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Terracotta Orange #0071E3, Forest Green #34C759 (Legacy: #4A251D #E59838 #EEF3EF #DCE6E1) */}
+    <div className="auth-screen min-h-screen w-full bg-[#F5F5F7] text-[#2E2E2E] flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans selection:bg-brand/20 selection:text-[#2E2E2E]">
+      {/* Brand Palette: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Primary Blue #0071E3, Forest Green #34C759 (Legacy: #EEF3EF #DCE6E1) */}
       <div className="w-full max-w-7xl bg-white rounded-3xl border border-[#1D1D1F]/20 shadow-xl overflow-hidden grid grid-cols-1 lg:grid-cols-2 min-h-[640px] lg:min-h-[720px]">
         
         {/* ========================================================================= */}
@@ -437,7 +437,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAuthForm(true)}
-                  className="w-full py-4 px-6 rounded-full bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-sm sm:text-base shadow-sm transition-colors cursor-pointer min-h-[50px]"
+                  className="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm sm:text-base shadow-sm transition-colors cursor-pointer min-h-[50px]"
                 >
                   Log in or sign up
                 </button>
@@ -546,7 +546,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <label htmlFor="signup-fullname" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
                         Full Name <span className="text-[#FF3B30]">*</span>
                       </label>
-                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                         <input
                           id="signup-fullname"
                           type="text"
@@ -567,7 +567,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                       <label htmlFor="signup-email" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
                         Email Address <span className="text-[11px] font-normal normal-case text-[#6E6E73]">(Optional)</span>
                       </label>
-                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                      <div className="rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                         <input
                           id="signup-email"
                           type="email"
@@ -591,7 +591,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </label>
                   
                   {/* Pill-shaped, fully rounded input field */}
-                  <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                  <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <div className="flex items-center gap-1.5 pr-3 text-[#2E2E2E] font-semibold text-sm select-none shrink-0">
                       <Phone className="w-3.5 h-3.5 text-[#0071E3]" />
                       <span>+91</span>
@@ -616,7 +616,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </p>
                 </div>
 
-                {/* Primary CTA Button: Terracotta Orange #0071E3 with bold white text */}
+                {/* Primary CTA Button: Primary Blue #0071E3 with bold white text */}
                 <button
                   type="submit"
                   disabled={isLoading || cleanPhoneDigits(phone).length !== 10}
@@ -676,7 +676,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   </label>
                   
                   {/* Pill-shaped rounded OTP input */}
-                  <div className="rounded-full border-2 border-[#1D1D1F]/25 bg-white px-5 py-3 flex items-center justify-center focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                  <div className="rounded-full border-2 border-[#1D1D1F]/25 bg-white px-5 py-3 flex items-center justify-center focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                     <input
                       id="otp-input"
                       ref={otpInputRef}
@@ -747,7 +747,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <label htmlFor="recovery-email-input" className="block text-xs font-semibold uppercase tracking-wider text-[#2E2E2E] mb-2">
                       Registered Email Address
                     </label>
-                    <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-[#E27D60] focus-within:ring-2 focus-within:ring-[#E27D60]/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+                    <div className="relative rounded-full border border-[#1D1D1F]/25 bg-white px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-all shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
                       <input
                         id="recovery-email-input"
                         type="email"

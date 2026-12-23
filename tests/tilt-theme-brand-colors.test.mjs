@@ -58,11 +58,10 @@ check('No blue backgrounds remain on Book Service CTAs', () => {
   }
 });
 
-check('Terracotta brand color (#E27D60) is applied to primary Book Service CTAs', () => {
-  assert.ok(navbar.includes('bg-[#E27D60]'));
-  assert.ok(techJoin.includes('bg-[#E27D60]'));
-  assert.ok(booking.includes('bg-[#E27D60]'));
-  assert.ok(catalog.includes('bg-[#E27D60]'));
+check('Primary CTAs use the theme primary colour', () => {
+  assert.ok(techJoin.includes('bg-primary'));
+  assert.ok(booking.includes('bg-primary'));
+  assert.ok(read('src/components/BottomDock.tsx').includes('bg-primary'));
 });
 
 const themeCtx = read('src/context/ThemeContext.tsx');

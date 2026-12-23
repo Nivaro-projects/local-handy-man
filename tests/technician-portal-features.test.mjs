@@ -23,8 +23,8 @@ assert.ok(
   'Must use Charcoal Grey (#4A4A4A or #4A251D) for typography, header, and primary styling'
 );
 assert.ok(
-  portalCode.includes('#E27D60') || portalCode.includes('#E59838'),
-  'Must use Terracotta Orange (#E27D60 or #E59838) for CTAs, highlights, and accent states'
+  portalCode.includes('border-brand') && !/#E27D60|#E59838/i.test(portalCode),
+  'Must use the brand accent for highlights, not terracotta or amber'
 );
 assert.ok(
   portalCode.includes('#2D4F1E') || portalCode.includes('#5F7D6B'),

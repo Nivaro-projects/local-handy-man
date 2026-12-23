@@ -39,13 +39,13 @@ export const SupabaseStatusBanner: React.FC = () => {
 
   return (
     <div 
-      className="fixed top-0 left-0 right-0 z-50 bg-[#FF9500]/5 border-b border-[#FF9500]/20 px-4 py-2 sm:py-3 animate-in slide-in-from-top-2 duration-300"
+      className="fixed top-0 left-0 right-0 z-50 bg-[#7A6500]/5 border-b border-[#7A6500]/20 px-4 py-2 sm:py-3 animate-in slide-in-from-top-2 duration-300"
       role="status"
       aria-live="polite"
     >
       <div className="max-w-7xl mx-auto">
         <div className="flex items-start justify-between gap-4">
-          <div className="flex-1 space-y-1.5 text-xs sm:text-sm text-[#FF9500]">
+          <div className="flex-1 space-y-1.5 text-xs sm:text-sm text-[#7A6500]">
             {messages}
             {!status.isConfigured && (
               <div className="flex items-center gap-2 mt-1">
@@ -54,7 +54,7 @@ export const SupabaseStatusBanner: React.FC = () => {
                   href="https://supabase.com/docs/guides/getting-started" 
                   target="_blank" 
                   rel="noopener noreferrer"
-                  className="text-[#FF9500] underline hover:text-[#FF9500] font-medium"
+                  className="text-[#7A6500] underline hover:text-[#7A6500] font-medium"
                 >
                   Learn how to configure Supabase
                 </a>
@@ -64,7 +64,7 @@ export const SupabaseStatusBanner: React.FC = () => {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('dismiss-supabase-banner'))}
-            className="flex-shrink-0 p-1.5 text-[#FF9500] hover:text-[#FF9500] hover:bg-[#FF9500]/10 rounded-lg transition-colors"
+            className="flex-shrink-0 p-1.5 text-[#7A6500] hover:text-[#7A6500] hover:bg-[#7A6500]/10 rounded-lg transition-colors"
             aria-label="Dismiss Supabase status banner"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">

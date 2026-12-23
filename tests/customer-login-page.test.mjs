@@ -5,7 +5,7 @@
  * 1. Split-screen 50/50 responsive layout (desktop split, mobile centered single column).
  * 2. Visual & Theming adherence to brand palette:
  *    - Primary text & headings: Deep Walnut Brown (#4A251D).
- *    - Primary CTA button: Amber Glow (#E59838) with dark text.
+ *    - Primary CTA button: theme primary (ink), never the retired terracotta/amber.
  *    - Right-side background: Soft Sage Green tint (#EEF3EF).
  *    - Input fields: Pill-shaped, fully rounded borders with subtle gray/sage (#DCE6E1).
  * 3. Left column form elements:
@@ -107,10 +107,10 @@ async function runLoginTests() {
     'LoginPage strictly uses official Charcoal Grey (#4A4A4A) or Deep Walnut Brown (#4A251D) for primary text and headings'
   );
 
-  // Terracotta Orange CTA Button (#E27D60) or Amber Glow (#E59838)
+  // Primary CTA uses the theme token; the retired orange must not come back
   assert(
-    loginContent.includes('#E27D60') || loginContent.includes('#E59838'),
-    'LoginPage strictly uses Terracotta Orange (#E27D60) or Amber Glow (#E59838) for primary CTA buttons'
+    loginContent.includes('bg-primary') && !/#E27D60|#E59838/i.test(loginContent),
+    'LoginPage uses the primary theme colour for CTA buttons, not terracotta or amber'
   );
 
   // Right-Side soft tint container (#EEF3EF, #FAF3E7, #F5E6CC)

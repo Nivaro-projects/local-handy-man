@@ -1,3 +1,21 @@
+/* Anek Latin (SIL OFL 1.1, public/fonts/OFL.txt). Self-hosted; has a Telugu sibling for later. */
+@font-face {
+  font-family: 'Anek Latin';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/anek-latin-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C0, U+2113;
+}
+@font-face {
+  font-family: 'Anek Latin';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 800;
+  src: url('/fonts/anek-latin-latin-wght-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -21,8 +39,22 @@
   --color-green-text: #1F7A36;
   --color-red: #FF3B30;
   --color-red-text: #C81E1E;
-  --color-orange: #FF9500;
-  --color-orange-text: #A64B00;
+  --color-warning: #E3C400;
+  --color-warning-text: #7A6500;
+
+  /* Nivaro accent: the green of the N mark. Channels, so Tailwind alpha works. */
+  --brand-rgb: 17 94 51;
+  /* Primary buttons */
+  --color-primary: #1D1D1F;
+  --color-primary-hover: #3A3A3C;
+  --color-on-primary: #FFFFFF;
+  /* Public site grounds */
+  --color-wash-approve: #DCEBDD;
+  --color-wash-electrical: #E4E9EE;
+  --color-wash-plumbing: #D5E8F1;
+  --color-tile-electrical: #EAF2EA;
+  --color-tile-plumbing: #E5F0F5;
+  --color-band: #0E4A2A;
 
   /* Motion Tokens */
   --duration-fast: 150ms;
@@ -50,8 +82,19 @@ html.dark {
   --color-green-text: #30D94A;
   --color-red: #FF453A;
   --color-red-text: #FF6961;
-  --color-orange: #FF9F0A;
-  --color-orange-text: #FFB340;
+  --color-warning: #F2DC5D;
+  --color-warning-text: #F2DC5D;
+
+  --brand-rgb: 110 201 142;
+  --color-primary: #F5F5F7;
+  --color-primary-hover: #D9D9DE;
+  --color-on-primary: #1D1D1F;
+  --color-wash-approve: #12251A;
+  --color-wash-electrical: #171C21;
+  --color-wash-plumbing: #0F2029;
+  --color-tile-electrical: #1B261E;
+  --color-tile-plumbing: #17242B;
+  --color-band: #0C3A22;
 }
 
 @layer base {
@@ -90,22 +133,6 @@ html.dark {
     outline: 2px solid var(--color-cta);
     outline-offset: 2px;
     box-shadow: 0 0 0 2px var(--color-surface), 0 0 0 5px var(--color-cta);
-  }
-
-  /* Replace blue focus ring inside the Hero search bar with subtle terracotta feedback */
-  form[aria-label="Quick location and service search"] input:focus,
-  form[aria-label="Quick location and service search"] input:focus-visible,
-  form[aria-label="Quick location and service search"] select:focus,
-  form[aria-label="Quick location and service search"] button:focus {
-    outline: none;
-    box-shadow: none;
-  }
-
-  form[aria-label="Quick location and service search"] select:focus-visible,
-  form[aria-label="Quick location and service search"] button:focus-visible {
-    outline: 2px solid #E27D60;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 4px rgba(226, 125, 96, 0.2);
   }
 }
 
@@ -221,7 +248,7 @@ html.dark {
 
   /* Status accents: keep them vivid but tuned for dark surfaces */
   .text-\[\#FF3B30\] { color: #FF6961; }
-  .text-\[\#FF9500\] { color: #FFB340; }
+  .text-\[\#7A6500\] { color: #F2DC5D; }
   .text-\[\#34C759\] { color: #30D94A; }
   .text-\[\#0071E3\],
   .text-\[\#0066CC\] { color: #409CFF; }
@@ -266,7 +293,7 @@ html.dark body {
   }
 }
 
-/* Auth screens: replace global blue focus outline with subtle terracotta (#E27D60) */
+/* Auth screens: replace global blue focus outline with the brand accent */
 .auth-screen input:focus,
 .auth-screen input:focus-visible,
 .auth-screen textarea:focus,
@@ -278,7 +305,56 @@ html.dark body {
 .auth-screen select:focus-visible,
 .auth-screen button:focus-visible,
 .auth-screen a:focus-visible {
-  outline: 2px solid #E27D60;
+  outline: 2px solid rgb(var(--brand-rgb));
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(226, 125, 96, 0.2);
+  box-shadow: 0 0 0 4px rgb(var(--brand-rgb) / 0.2);
+}
+
+/* ==========================================================================
+   PUBLIC SITE (home, services, booking page). Scoped so login and the
+   dashboards keep their own typography.
+   ========================================================================== */
+.nv-site,
+.nv-site h1,
+.nv-site h2,
+.nv-site h3,
+.nv-site h4 {
+  font-family: 'Anek Latin', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.nv-site h1,
+.nv-site h2,
+.nv-site h3 {
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.nv-site a:focus-visible,
+.nv-site button:focus-visible,
+.nv-site summary:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+.nv-site input:focus-visible,
+.nv-site select:focus-visible {
+  box-shadow: none;
+}
+
+/* Hero ground takes the colour of the banner that is showing. */
+.nv-wash {
+  transition: background-color 900ms var(--ease-standard);
+}
+
+/* Horizontal rows: swipe on phones, no visible scrollbar. */
+.nv-row {
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+}
+.nv-row::-webkit-scrollbar {
+  display: none;
+}
+.nv-row > * {
+  scroll-snap-align: start;
 }
