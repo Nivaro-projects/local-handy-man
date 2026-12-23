@@ -264,14 +264,16 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   };
 
   // Submit Rating
-  const handleRateJob = (bookingId: string, ratingValue: number) => {
+  const handleRateJob = async (bookingId: string, ratingValue: number) => {
     const note = ratingNotes[bookingId] || '';
-    const updated = bookingService.updateBookingRating(bookingId, ratingValue, note);
-    if (updated) {
+    try {
+      await bookingService.updateBookingRating(bookingId, ratingValue, note, customer?.id);
       setNotification(`Thank you! Your ${ratingValue}-star rating has been recorded.`);
       setSubmittingRatingId(null);
-      setTimeout(() => setNotification(null), 4000);
+    } catch (err: unknown) {
+      setNotification(`Your rating was not saved: ${(err as Error).message || 'please try again.'}`);
     }
+    setTimeout(() => setNotification(null), 5000);
   };
 
   // Cancel Service Booking
