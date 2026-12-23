@@ -49,7 +49,7 @@ export interface BookingFormErrors {
 }
 
 export interface BookingRecord {
-  id: string; // e.g. LH-2026-4821
+  id: string; // e.g. LH-2026-7K3QX9MD (older bookings: LH-2026-4821)
   customerId?: string; // Verified customer UID
   customerDisplayId?: string; // e.g. CUS-00001
   fullName: string;

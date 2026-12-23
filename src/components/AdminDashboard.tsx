@@ -49,6 +49,7 @@ import {
   AdminProfile,
   CommissionConfig,
 } from '../types';
+import { clearCachedCustomerData } from '../services/clearCachedData';
 import { bookingService } from '../services/bookingService';
 import { technicianService } from '../services/technicianService';
 import { supportService } from '../services/supportService';
@@ -351,6 +352,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     } catch (e) {
       console.warn('Logout error:', e);
     }
+    clearCachedCustomerData();
     setAdminUser(null);
     setAdminEmail('');
     setPassword('');

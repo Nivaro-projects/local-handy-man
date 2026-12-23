@@ -106,3 +106,18 @@ export async function requireAdmin(req, res) {
 
   return user;
 }
+
+/**
+ * Inserts a log row (audit_log, booking_events) after the main write has already
+ * succeeded. A failure is logged and never thrown, so the caller still returns the
+ * saved result. supabase-js query builders have no .catch(), so `.insert().catch()`
+ * threw a TypeError and turned every successful write into a 500.
+ */
+export async function insertLogRow(table, row) {
+  try {
+    const { error } = await supabaseAdmin.from(table).insert(row);
+    if (error) console.error(`${table} insert failed:`, error);
+  } catch (err) {
+    console.error(`${table} insert failed:`, err);
+  }
+}

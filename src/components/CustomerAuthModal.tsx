@@ -36,6 +36,8 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [rateLimitInfo, setRateLimitInfo] = useState<VerificationRateLimitInfo>(() => authService.getRateLimitInfo());
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
+  // 'login' for numbers that already have an account, 'signup' for new ones
+  const [intent, setIntent] = useState<'login' | 'signup'>('login');
   
   // UI states
   const [isLoading, setIsLoading] = useState(false);
@@ -143,7 +145,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
     const clean = cleanPhoneDigits(phone);
     if (!/^[6-9]\d{9}$/.test(clean)) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9491242781).');
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).');
       return;
     }
 
@@ -155,6 +157,23 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
     setIsLoading(true);
 
     try {
+      let registered: boolean;
+      try {
+        registered = await authService.checkPhoneRegistered(clean);
+      } catch (checkErr: unknown) {
+        setErrorMsg(
+          checkErr instanceof Error && checkErr.message
+            ? checkErr.message
+            : 'Could not check your number right now. Please try again.'
+        );
+        return;
+      }
+      if (!registered && fullName.trim().length < 2) {
+        setErrorMsg('This number is not registered with Nivaro. Enter your full name to create an account and book a service.');
+        return;
+      }
+      setIntent(registered ? 'login' : 'signup');
+
       const result = await authService.sendPhoneOtp(clean);
       setConfirmationResult(result);
       setStep('otp');
@@ -214,14 +233,19 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
 
     try {
       // Verify OTP through AuthService
-      const authUser = await authService.verifyOtp(confirmationResult, cleanOtp);
+      const cleanEmail = customerEmail.trim() || undefined;
+      const authUser = await authService.verifyOtp(confirmationResult, cleanOtp, {
+        intent,
+        fullName: intent === 'signup' ? fullName.trim() : undefined,
+        email: intent === 'signup' ? cleanEmail : undefined,
+      });
+      const serverCustomer = authService.lastVerifiedCustomer;
 
       // Establish customer profile bound to stable Provider UID
-      const cleanEmail = customerEmail.trim() || undefined;
       customerService.handleAuthenticatedSession(
         authUser.uid,
         authUser.phoneNumber || cleanPhoneDigits(phone),
-        fullName.trim() || undefined,
+        serverCustomer?.full_name || fullName.trim() || undefined,
         cleanEmail
       );
 
@@ -349,7 +373,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Satya Sarma"
+                  placeholder="e.g. Ravi Kumar"
                   className="w-full px-4 py-2.5 pl-10 rounded-lg border border-[#E0CEAF] text-sm font-medium text-[#2E2E2E] bg-[#F5F5F7] focus:bg-[#FFFFFF] focus:outline-none focus:border-[#E27D60] focus:ring-1 focus:ring-[#E27D60]"
                 />
                 
@@ -404,7 +428,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
                       : digits.slice(0, 10);
                     setPhone(normalized);
                   }}
-                  placeholder="9491242781"
+                  placeholder="9876543210"
                   maxLength={10}
                   required
                   autoFocus

@@ -136,7 +136,7 @@ async function runTests() {
   // TEST 2.1: Customer books an electrician service
   const createdBooking = bookingService.createBooking({
     fullName: 'Venkat Rao',
-    phoneNumber: '9491242781',
+    phoneNumber: '9000000001',
     serviceCategory: 'Electrical Repairs',
     neighborhood: 'Perala',
     address: 'Main Bazaar, Perala',
@@ -223,7 +223,7 @@ async function runTests() {
   };
 
   assertThrows(
-    () => simulateSendOtp({ isConfigured: false, phone: '+919491242781' }),
+    () => simulateSendOtp({ isConfigured: false, phone: '+919000000001' }),
     'SMS verification service is currently unavailable',
     'Unconfigured auth provider rejects OTP request with user-friendly error without silent login'
   );
@@ -244,14 +244,14 @@ async function runTests() {
 
   // Invalid length
   assertThrows(
-    () => simulateVerifyOtp({ isConfigured: true, confirmation: { phone: '+919491242781' }, code: '1234', mockProviderCode: '852914' }),
+    () => simulateVerifyOtp({ isConfigured: true, confirmation: { phone: '+919000000001' }, code: '1234', mockProviderCode: '852914' }),
     'Please enter a valid 6-digit verification code.',
     'Non 6-digit OTP code is rejected immediately'
   );
 
   // 123456 rejected when provider sent 852914
   assertThrows(
-    () => simulateVerifyOtp({ isConfigured: true, confirmation: { phone: '+919491242781' }, code: '123456', mockProviderCode: '852914' }),
+    () => simulateVerifyOtp({ isConfigured: true, confirmation: { phone: '+919000000001' }, code: '123456', mockProviderCode: '852914' }),
     'Invalid or expired verification code',
     'Hardcoded code "123456" is strictly rejected by genuine provider verification'
   );
@@ -259,12 +259,12 @@ async function runTests() {
   // Provider code accepted
   const verified = simulateVerifyOtp({
     isConfigured: true,
-    confirmation: { phone: '+919491242781' },
+    confirmation: { phone: '+919000000001' },
     code: '852914',
     mockProviderCode: '852914',
   });
   assert(
-    verified.id === 'sb-usr-verified' && verified.phone === '+919491242781',
+    verified.id === 'sb-usr-verified' && verified.phone === '+919000000001',
     'Genuine SMS verification code sent by provider successfully authenticates user'
   );
 

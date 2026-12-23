@@ -48,6 +48,19 @@ export interface ConfirmationResult {
   confirm: (code: string) => Promise<{ user: AppAuthUser }>;
 }
 
+/** What the customer is doing when they verify an OTP. Technicians omit it. */
+export interface CustomerVerifyOptions {
+  intent: 'login' | 'signup';
+  fullName?: string;
+  email?: string;
+}
+
+export interface VerifiedCustomerInfo {
+  id: string;
+  display_id: string;
+  full_name: string;
+}
+
 const RESEND_COOLDOWN_SECONDS = 60;
 const MAX_ATTEMPTS_PER_WINDOW = 3;
 const LOCKOUT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
@@ -398,9 +411,25 @@ class AuthService {
    * Confirms verification code with strict provider verification.
    * Universal OTPs like '123456' or test bypasses are completely rejected.
    */
+  /** Last customer row returned by the server after an MSG91 verify, if any. */
+  public lastVerifiedCustomer: VerifiedCustomerInfo | null = null;
+
+  /**
+   * Asks the server whether a 10-digit mobile number already has a Nivaro
+   * customer account. Used before sending a login or signup OTP.
+   */
+  public async checkPhoneRegistered(phone10: string): Promise<boolean> {
+    const res = await bffFetch<{ registered: boolean }>('/auth/phone-status', {
+      method: 'POST',
+      body: { phone: phone10 },
+    });
+    return Boolean(res?.registered);
+  }
+
   public async verifyOtp(
     confirmationResult: ConfirmationResult | null,
-    verificationCode: string
+    verificationCode: string,
+    customerOptions?: CustomerVerifyOptions
   ): Promise<AppAuthUser> {
     const targetConfirmation = confirmationResult || this.activeConfirmation;
     const cleanCode = verificationCode.trim();
@@ -413,19 +442,38 @@ class AuthService {
       throw new Error('Please enter a valid 6-digit verification code.');
     }
 
+    // Customer login and signup must be checked against the customers table
+    // on the server. The direct Supabase OTP path can't do that, so it is not
+    // allowed for customers.
+    if (customerOptions && targetConfirmation.provider !== 'msg91' && !targetConfirmation.isDemo) {
+      throw new Error('Login is temporarily unavailable. Please refresh the page and try again.');
+    }
+
     if (targetConfirmation.provider === 'msg91') {
       try {
         const { accessToken } = await verifyMsg91Otp(cleanCode, targetConfirmation.reqId);
-        const sessionResp = await bffFetch<{ access_token: string; refresh_token: string }>(
+        const sessionResp = await bffFetch<{
+          access_token: string;
+          refresh_token: string;
+          customer?: VerifiedCustomerInfo | null;
+        }>(
           '/auth/msg91-verify',
           {
             method: 'POST',
             body: {
               accessToken,
               phone: targetConfirmation.phone,
+              ...(customerOptions
+                ? {
+                    intent: customerOptions.intent,
+                    fullName: customerOptions.fullName,
+                    email: customerOptions.email,
+                  }
+                : {}),
             },
           }
         );
+        this.lastVerifiedCustomer = sessionResp.customer ?? null;
 
         const { data, error } = await supabase.auth.setSession({
           access_token: sessionResp.access_token,

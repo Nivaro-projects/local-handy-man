@@ -1,4 +1,5 @@
 import {
+  insertLogRow,
   methodNotAllowed,
   readJsonBody,
   requireAdmin,
@@ -72,13 +73,13 @@ export default async function handler(req, res) {
       return sendJson(res, 500, { error: 'Could not update commission config.' });
     }
 
-    await supabaseAdmin.from('audit_log').insert({
+    await insertLogRow('audit_log', {
       actor_id: admin.id,
       action: 'UPDATE_COMMISSION_CONFIG',
       entity_name: 'commission_config',
       entity_id: '1',
       after_state: parsed.value,
-    }).catch((err) => console.error('commission_config audit failed:', err));
+    });
 
     return sendJson(res, 200, { config: data });
   }

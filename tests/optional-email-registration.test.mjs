@@ -59,7 +59,7 @@ class MockAuthService {
   async sendPhoneOtp(phone) {
     const clean = (phone || '').replace(/\D/g, '').slice(-10);
     if (!this.isValidIndianPhone(clean)) {
-      throw new Error('Please enter a valid 10-digit Indian mobile number (e.g. 9491242781).');
+      throw new Error('Please enter a valid 10-digit Indian mobile number (e.g. 9000000001).');
     }
     const code = '123456';
     this.otpStore.set(clean, code);
@@ -217,16 +217,16 @@ async function runTests() {
   console.log(`${BOLD}Suite 1: Customer Registration Flow${RESET}`);
 
   // 1.1: Customer registers without email
-  const custOtpRes1 = await auth.sendPhoneOtp('9491242781');
+  const custOtpRes1 = await auth.sendPhoneOtp('9000000001');
   const custUser1 = await auth.verifyOtp(custOtpRes1, '123456');
   const custProfile1 = custService.handleAuthenticatedSession(
     custUser1.uid,
     custUser1.phoneNumber,
-    'Satya Sarma',
+    'Ravi Kumar',
     undefined // No email provided
   );
 
-  assert(custProfile1.phoneNumber === '9491242781', 'Customer registered successfully with phone number');
+  assert(custProfile1.phoneNumber === '9000000001', 'Customer registered successfully with phone number');
   assert(custProfile1.email === undefined, 'Customer email is safely undefined when omitted');
   assert(custProfile1.id === custUser1.uid, 'Customer profile is cryptographically bound to auth user UID');
 

@@ -43,6 +43,7 @@ import { technicianService } from '../services/technicianService';
 import { bookingService } from '../services/bookingService';
 import { authService, ConfirmationResult } from '../services/authService';
 import { supabase, isSupabaseConfigured, isDemoModeAllowed } from '../services/supabase';
+import { clearCachedCustomerData } from '../services/clearCachedData';
 import { useTheme } from '../context/ThemeContext';
 
 interface TechnicianPortalProps {
@@ -595,7 +596,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
     const cleanPhone = regData.phoneNumber.replace(/\D/g, '').slice(-10);
     if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      errors.phoneNumber = 'Enter a valid 10-digit Indian mobile number (e.g. 9491242781).';
+      errors.phoneNumber = 'Enter a valid 10-digit Indian mobile number (e.g. 9876543210).';
     }
 
     if (regData.email && regData.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(regData.email.trim())) {
@@ -706,6 +707,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       console.warn('Error signing out from auth service:', e);
     }
     technicianService.logout();
+    clearCachedCustomerData();
     setCurrentTech(null);
     setLoginError(null);
     setTechBookings([]);
@@ -1393,7 +1395,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                           type="tel"
                           value={regData.phoneNumber}
                           onChange={(e) => setRegData({ ...regData, phoneNumber: e.target.value })}
-                          placeholder="e.g. 9491242781"
+                          placeholder="e.g. 9876543210"
                           maxLength={10}
                           className="w-full px-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759] transition-colors"
                           aria-describedby={regErrors.phoneNumber ? 'reg-phone-error' : undefined}
@@ -1664,7 +1666,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       type="text"
                       value={forgotEmailOrPhone}
                       onChange={(e) => setForgotEmailOrPhone(e.target.value)}
-                      placeholder="e.g. tech@nivaro.in or 9491242781"
+                      placeholder="e.g. tech@nivaro.in or 9876543210"
                       required
                       className="w-full px-4 py-2.5 rounded-xl border border-[#1D1D1F]/20 text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#34C759]"
                     />

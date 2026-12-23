@@ -41,6 +41,7 @@ import { bookingService } from '../services/bookingService';
 import { customerService } from '../services/customerService';
 import { getCustomerTickets, supportService } from '../services/supportService';
 import { technicianService } from '../services/technicianService';
+import { clearCachedCustomerData } from '../services/clearCachedData';
 import { paymentService } from '../services/paymentService';
 import { authService } from '../services/authService';
 
@@ -152,9 +153,6 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       try {
         const bList = bookingService.getBookingsForCustomer(customer.id, customer.id);
         setCustomerBookings(bList);
-        bookingService.fetchBookingsForCustomer(customer.id, customer.id).catch((err) => {
-          console.warn('Customer bookings remote sync note:', err);
-        });
       } catch (err) {
         console.error('Failed loading authorized bookings:', err);
         setCustomerBookings([]);
@@ -162,7 +160,12 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
       try {
         const tList = supportService.getTicketsForCustomer(customer.id, customer.id);
-        setCustomerTickets(tList);
+        // Tickets hydrated from the server stay; only add ones raised on this device.
+        setCustomerTickets((prev) => {
+          const own = prev.filter((t) => t.customerId === customer.id);
+          const known = new Set(own.map((t) => t.id));
+          return [...tList.filter((t) => !known.has(t.id)), ...own];
+        });
       } catch (err) {
         console.error('Failed loading authorized tickets:', err);
         setCustomerTickets([]);
@@ -195,11 +198,22 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     const unsubBookings = bookingService.subscribe(() => loadData());
     const unsubSupport = supportService.subscribe(() => loadData());
     const unsubPayments = paymentService.subscribe(() => loadData());
+    const unsubTechnicians = technicianService.subscribe(() => loadData());
+
+    // Fetch once per sign-in. These calls notify the subscribers above, so fetching
+    // from inside loadData would request the database again in an endless loop.
+    bookingService.fetchBookingsForCustomer(customer.id, customer.id).catch((err) => {
+      console.warn('Customer bookings remote sync note:', err);
+    });
+    technicianService.fetchFromSupabase().catch((err) => {
+      console.warn('Assigned technician sync note:', err);
+    });
 
     return () => {
       unsubBookings();
       unsubSupport();
       unsubPayments();
+      unsubTechnicians();
     };
   }, [customer?.id]);
 
@@ -235,6 +249,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
   const handleLogout = () => {
     customerService.logout();
+    clearCachedCustomerData();
     if (onBackToHome) {
       onBackToHome();
     } else {
@@ -773,10 +788,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {customerBookings.map((b) => {
-                  const resolvedTechPhone = b.assignedTechnicianPhone || 
-                    (b.assignedTechnicianId 
-                      ? technicianService.getAllTechnicians().find(t => t.id === b.assignedTechnicianId)?.phoneNumber 
-                      : undefined) || '9491242781';
+                  const assignedTech = b.assignedTechnicianId
+                    ? technicianService.getAllTechnicians().find((t) => t.id === b.assignedTechnicianId)
+                    : undefined;
+                  const resolvedTechPhone = b.assignedTechnicianPhone || assignedTech?.phoneNumber;
+                  const resolvedTechName = b.assignedTechnicianName || assignedTech?.fullName;
 
                   const isCompleted = b.status === 'Completed';
 
@@ -857,7 +873,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       </div>
 
                       {/* Assigned Technician Banner (If Assigned) */}
-                      {b.assignedTechnicianName && (
+                      {resolvedTechName && (
                         <div className="p-3.5 rounded-xl bg-[#F5F5F7] border border-[#0071E3]/50 flex flex-wrap items-center justify-between gap-3 text-xs">
                           <div className="flex items-center gap-3">
                             <div className="w-9 h-9 rounded-lg bg-[#F5F5F7] border border-[#E0CEAF] flex items-center justify-center text-[#2E2E2E] font-semibold shrink-0">
@@ -865,21 +881,25 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                             </div>
                             <div>
                               <p className="font-semibold text-[#2E2E2E] text-sm">
-                                Assigned Technician: {b.assignedTechnicianName}
+                                Assigned Technician: {resolvedTechName}
                               </p>
-                              <p className="text-[#1D1D1F] font-medium">
-                                Direct Contact: +91 {resolvedTechPhone}
-                              </p>
+                              {resolvedTechPhone && (
+                                <p className="text-[#1D1D1F] font-medium">
+                                  Direct Contact: +91 {resolvedTechPhone}
+                                </p>
+                              )}
                             </div>
                           </div>
 
-                          <a
-                            href={`tel:+91${resolvedTechPhone}`}
-                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-xs shadow-sm transition-colors"
-                          >
-                            <Phone className="w-3.5 h-3.5 text-[#2E2E2E]" />
-                            <span>Call Technician</span>
-                          </a>
+                          {resolvedTechPhone && (
+                            <a
+                              href={`tel:+91${resolvedTechPhone}`}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#E27D60] hover:bg-[#D46B4D] text-white font-semibold text-xs shadow-sm transition-colors"
+                            >
+                              <Phone className="w-3.5 h-3.5 text-[#2E2E2E]" />
+                              <span>Call Technician</span>
+                            </a>
+                          )}
                         </div>
                       )}
 
@@ -1036,7 +1056,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   ) : (
                     <input
                       type="text"
-                      placeholder="e.g. LH-2026-4821"
+                      placeholder="e.g. LH-2026-7K3QX9MD"
                       value={ticketBookingId}
                       onChange={(e) => setTicketBookingId(e.target.value)}
                       className="w-full px-3 py-2.5 rounded-lg border border-[#E0CEAF] text-xs sm:text-sm font-semibold text-[#2E2E2E] bg-[#F5F5F7] focus:bg-white focus:outline-none focus:border-[#0071E3]"

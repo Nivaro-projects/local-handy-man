@@ -44,10 +44,18 @@ class CustomerService {
 
   constructor() {
     this.loadFromStorage();
-    // Listen to Supabase Auth state changes to keep customer session cryptographically synchronized
+    // A customer is only signed in when Supabase has a live session for them.
+    // The id remembered in the browser is not trusted on its own; the auth
+    // subscription below restores it once the session is confirmed.
+    if (this.currentCustomerId && !this.currentCustomerId.includes('demo')) {
+      this.currentCustomerId = null;
+    }
     authService.subscribe((authUser) => {
       if (authUser) {
         this.handleAuthenticatedSession(authUser.uid, authUser.phoneNumber || undefined);
+      } else if (this.currentCustomerId && !this.currentCustomerId.includes('demo')) {
+        this.currentCustomerId = null;
+        this.notifyListeners();
       }
     });
   }
@@ -160,6 +168,7 @@ class CustomerService {
       this.customers[existingIndex] = updated;
       this.currentCustomerId = uid;
       this.notifyListeners();
+      this.syncWithDatabase(uid, fullName, email);
       return updated;
     }
 
@@ -180,49 +189,81 @@ class CustomerService {
     this.currentCustomerId = uid;
     this.notifyListeners();
 
-    // Query or synchronize display_id from Supabase customers table if configured
-    if (typeof window !== 'undefined' && isSupabaseConfigured() && !uid.includes('demo')) {
-      (async () => {
-        try {
-          const { data, error } = await supabase
-            .from('customers')
-            .select('display_id')
-            .eq('id', uid)
-            .maybeSingle();
-
-          if (!error && data?.display_id) {
-            const idx = this.customers.findIndex((c) => c.id === uid);
-            if (idx !== -1 && this.customers[idx].displayId !== data.display_id) {
-              this.customers[idx].displayId = data.display_id;
-              this.notifyListeners();
-            }
-          } else if (!error && !data) {
-            const { data: insData } = await supabase
-              .from('customers')
-              .insert({
-                id: uid,
-                full_name: newCustomer.fullName,
-                phone: newCustomer.phoneNumber,
-                email: newCustomer.email || null,
-              })
-              .select('display_id')
-              .single();
-
-            if (insData?.display_id) {
-              const idx = this.customers.findIndex((c) => c.id === uid);
-              if (idx !== -1) {
-                this.customers[idx].displayId = insData.display_id;
-                this.notifyListeners();
-              }
-            }
-          }
-        } catch {
-          // Non-blocking sync error
-        }
-      })();
-    }
+    this.syncWithDatabase(uid, fullName, email);
 
     return newCustomer;
+  }
+
+  /**
+   * Makes the customers row and this browser's copy agree after sign-in.
+   * The database is the source of truth across devices, so a returning customer on a
+   * new phone gets their saved name back instead of a "Resident" placeholder. A name
+   * or email typed at this sign-in is written to the database. Rows are never created here. Runs in the background;
+   * failures are logged, not swallowed.
+   */
+  private syncWithDatabase(uid: string, typedName?: string, typedEmail?: string): void {
+    if (typeof window === 'undefined' || !isSupabaseConfigured() || uid.includes('demo')) return;
+    void this.syncCustomerRow(uid, typedName?.trim() || undefined, typedEmail?.trim() || undefined);
+  }
+
+  /** The awaitable part of syncWithDatabase (public so tests can await it). */
+  public async syncCustomerRow(uid: string, typedName?: string, typedEmail?: string): Promise<void> {
+    try {
+      const { data: row, error } = await supabase
+        .from('customers')
+        .select('display_id, full_name, phone, email')
+        .eq('id', uid)
+        .maybeSingle();
+      if (error) {
+        console.error('Could not load customer profile:', error.message);
+        return;
+      }
+
+      const local = this.customers.find((c) => c.id === uid);
+      if (!local) return;
+
+      if (!row) {
+        // The server creates the row during signup (api/auth/msg91-verify), never the
+        // browser. No row means this sign-in is not a Nivaro customer account (for
+        // example a technician), so don't show a customer session.
+        this.customers = this.customers.filter((c) => c.id !== uid);
+        if (this.currentCustomerId === uid) this.currentCustomerId = null;
+        this.notifyListeners();
+        return;
+      }
+
+      const changes: Record<string, string> = {};
+      if (typedName && typedName !== row.full_name) changes.full_name = typedName;
+      if (typedEmail && typedEmail !== row.email) changes.email = typedEmail;
+      if (Object.keys(changes).length > 0) {
+        const { error: updateError } = await supabase.from('customers').update(changes).eq('id', uid);
+        if (updateError) console.error('Could not update customer profile:', updateError.message);
+      }
+
+      this.applyRow(uid, {
+        display_id: row.display_id,
+        full_name: typedName || row.full_name,
+        email: typedEmail || row.email,
+      });
+    } catch (err) {
+      console.error('Customer profile sync failed:', err);
+    }
+  }
+
+  private applyRow(uid: string, row: { display_id?: string | null; full_name?: string | null; email?: string | null }): void {
+    const idx = this.customers.findIndex((c) => c.id === uid);
+    if (idx === -1) return;
+    const current = this.customers[idx];
+    const next: CustomerProfile = {
+      ...current,
+      displayId: row.display_id || current.displayId,
+      fullName: row.full_name?.trim() || current.fullName,
+      email: row.email || current.email,
+    };
+    if (next.displayId !== current.displayId || next.fullName !== current.fullName || next.email !== current.email) {
+      this.customers[idx] = next;
+      this.notifyListeners();
+    }
   }
 
   /**
@@ -232,7 +273,7 @@ class CustomerService {
     const authUser = authService.loginDemoCustomer();
     return this.handleAuthenticatedSession(
       authUser.uid,
-      '9491242781',
+      '9876543210',
       ' Resident (Demo Sandbox)',
       'customer.demo@clrservices.local'
     );
@@ -243,6 +284,8 @@ class CustomerService {
    */
   public async logout(): Promise<void> {
     this.currentCustomerId = null;
+    // Don't leave a customer's name, phone and email on a shared device.
+    if (isSupabaseConfigured()) this.customers = this.customers.filter((c) => c.id.includes('demo'));
     try {
       await authService.logout();
     } catch (e) {

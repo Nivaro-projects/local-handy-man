@@ -56,6 +56,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [confirmationResult, setConfirmationResult] = useState<ConfirmationResult | null>(null);
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
+  // Set when a login was refused because the number has no Nivaro account
+  const [notRegistered, setNotRegistered] = useState(false);
 
   const otpInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<any>(null);
@@ -189,12 +191,38 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
     const clean = cleanPhoneDigits(phone);
     if (!/^[6-9]\d{9}$/.test(clean)) {
-      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9491242781).');
+      setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).');
       return;
     }
 
+    setNotRegistered(false);
     setIsLoading(true);
     try {
+      // Only registered customers get a login OTP; new numbers must create an account first.
+      let registered: boolean;
+      try {
+        registered = await authService.checkPhoneRegistered(clean);
+      } catch (checkErr: unknown) {
+        setErrorMsg(
+          checkErr instanceof Error && checkErr.message
+            ? checkErr.message
+            : 'Could not check your number right now. Please try again.'
+        );
+        return;
+      }
+
+      if (authMode === 'login' && !registered) {
+        setNotRegistered(true);
+        setErrorMsg('This number is not registered with Nivaro. Create an account to book a service.');
+        return;
+      }
+
+      if (authMode === 'signup' && registered) {
+        setAuthMode('login');
+        setSuccessMsg('This number already has a Nivaro account. Log in with it below.');
+        return;
+      }
+
       const result = await authService.sendPhoneOtp(clean);
       setConfirmationResult(result);
       setStep('otp');
@@ -260,12 +288,20 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
     setIsLoading(true);
     try {
-      const authUser = await authService.verifyOtp(confirmationResult, cleanOtp);
+      const authUser = await authService.verifyOtp(confirmationResult, cleanOtp, {
+        intent: authMode,
+        fullName: authMode === 'signup' ? fullName.trim() : undefined,
+        email: authMode === 'signup' && customerEmail.trim() ? customerEmail.trim() : undefined,
+      });
+      const serverCustomer = authService.lastVerifiedCustomer;
 
       customerService.handleAuthenticatedSession(
         authUser.uid,
         authUser.phoneNumber || cleanPhoneDigits(phone),
-        (authMode === 'signup' ? fullName.trim() : '') || authUser.displayName || undefined,
+        serverCustomer?.full_name ||
+          (authMode === 'signup' ? fullName.trim() : '') ||
+          authUser.displayName ||
+          undefined,
         authMode === 'signup' && customerEmail.trim() ? customerEmail.trim() : undefined
       );
 
@@ -427,6 +463,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setAuthMode('login');
                     setErrorMsg(null);
                     setSuccessMsg(null);
+                    setNotRegistered(false);
                   }}
                   className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     authMode === 'login'
@@ -444,6 +481,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     setAuthMode('signup');
                     setErrorMsg(null);
                     setSuccessMsg(null);
+                    setNotRegistered(false);
                   }}
                   className={`py-2.5 px-4 rounded-full text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
                     authMode === 'signup'
@@ -472,7 +510,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             {errorMsg && (
               <div role="alert" className="mb-5 p-3.5 rounded-2xl bg-[#FF3B30]/5 border border-[#FF3B30]/20 text-[#FF3B30] text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
                 <AlertCircle className="w-4 h-4 text-[#FF3B30] shrink-0 mt-0.5" />
-                <span className="flex-1">{errorMsg}</span>
+                <span className="flex-1">
+                  {errorMsg}
+                  {notRegistered && step === 'phone' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAuthMode('signup');
+                        setErrorMsg(null);
+                        setNotRegistered(false);
+                      }}
+                      className="block mt-2 underline font-semibold text-[#0071E3] cursor-pointer"
+                    >
+                      Create an account
+                    </button>
+                  )}
+                </span>
               </div>
             )}
 

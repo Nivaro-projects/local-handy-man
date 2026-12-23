@@ -86,7 +86,11 @@ test('computeTransitionUpdate handles optimistic lock conflict and valid transit
   assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 2 }, { action: 'start', expectedVersion: 1 }).conflict, true);
   assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 2 }, { action: 'start', expectedVersion: 2 }).update.version, 3);
   assert.ok(computeTransitionUpdate({ status: 'Completed', version: 3 }, { action: 'cancel', expectedVersion: 3 }).error);
-  assert.equal(computeTransitionUpdate({ status: 'Completed', version: 3 }, { action: 'rate', expectedVersion: 3, rating: 4, feedback: 'On time' }).update.service_feedback, 'On time');
+  const rated = computeTransitionUpdate({ status: 'Completed', version: 3 }, { action: 'rate', expectedVersion: 3, rating: 4, feedback: 'On time' });
+  assert.equal(rated.update.service_rating, 4);
+  assert.ok(!('service_feedback' in rated.update), 'bookings has no service_feedback column');
+  assert.ok(computeTransitionUpdate({ status: 'Assigned', version: 1, assigned_technician_id: 't1' }, { action: 'cancel', expectedVersion: 1 }).error, 'customer cannot cancel an assigned booking');
+  assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 1, assigned_technician_id: 't1' }, { action: 'cancel', expectedVersion: 1 }, { isAdmin: true }).update.status, 'Cancelled');
 });
 
 test('parseCompleteInput and calculateCommissionSplit validate bounds and splits', () => {

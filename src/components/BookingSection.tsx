@@ -353,7 +353,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     if (!formData.phoneNumber.trim()) {
       newErrors.phoneNumber = 'Please enter a 10-digit Indian mobile number.';
     } else if (!isValidIndianMobile(formData.phoneNumber)) {
-      newErrors.phoneNumber = 'Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9 (e.g. 9491242781 or ).';
+      newErrors.phoneNumber = 'Enter a valid 10-digit mobile number starting with 6, 7, 8, or 9 (e.g. 9876543210).';
     }
 
     // 3. Service Category
@@ -494,7 +494,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       const technicalFailure = /row-level security|permission denied|jwt|fetch|network/i.test(msg);
       setSubmissionError(
         technicalFailure
-          ? 'We could not save this request just now. Please try again, or call  and the desk will take the details by phone.'
+          ? 'We could not save this request just now. Please check your connection and try again in a minute.'
           : msg
       );
     } finally {
@@ -1051,7 +1051,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     id="phoneNumber"
                     name="phoneNumber"
                     autoComplete="tel"
-                    placeholder="e.g. 9491242781"
+                    placeholder="e.g. 9876543210"
                     value={formData.phoneNumber}
                     onChange={(e) => {
                       setFormData({ ...formData, phoneNumber: e.target.value });
