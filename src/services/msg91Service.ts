@@ -35,6 +35,8 @@ declare global {
 }
 
 const MSG91_TIMEOUT_MS = 20000;
+// MSG91 widget channel ids: SMS '11', Voice '4', Email '3', WhatsApp '12'.
+export const MSG91_RETRY_CHANNEL_SMS = '11';
 
 export function extractMsg91Message(payload: unknown, fallback: string): string {
   if (!payload) return fallback;
@@ -135,8 +137,10 @@ export function retryMsg91Otp(reqId?: string): Promise<{ reqId?: string; raw: un
     }, MSG91_TIMEOUT_MS);
 
     try {
+      // Our widget uses a custom configuration, so MSG91 requires an explicit
+      // channel ('11' = SMS). Passing null fails with "Channel not provided".
       window.retryOtp(
-        null,
+        MSG91_RETRY_CHANNEL_SMS,
         (data) => {
           if (settled) return;
           settled = true;
