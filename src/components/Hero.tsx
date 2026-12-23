@@ -3,6 +3,8 @@ import { ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { ServiceCategory } from '../types';
 import { COMING_SOON_SERVICES } from './Services';
 import { ServiceSearch } from './ServiceSearch';
+import { ComingSoonBadge } from './ComingSoonBadge';
+import { Tilt3D } from './ui/Tilt3D';
 
 interface HeroProps {
   /** Opens the booking form with this repair filled in. */
@@ -87,16 +89,21 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onStartBooking }) =
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-8">
         <div className="grid lg:grid-cols-12 gap-4 md:gap-6">
           {/* What do you need? */}
-          <div className="lg:col-span-5 rounded-3xl bg-surface p-5 sm:p-7 lg:p-8 flex flex-col">
+          {/* z-10: search results open over the banner. The panel itself does not tilt: a tilt
+              inside a tilt makes the browser drop taps on the inner tiles. */}
+          <div className="lg:col-span-5 relative z-10 rounded-3xl bg-surface p-5 sm:p-7 lg:p-8 flex flex-col">
+            <Tilt3D maxTilt={9}>
             <h1 className="text-[32px] sm:text-[40px] lg:text-[44px] font-semibold text-ink leading-[1.08]">
               Local electricians and plumbers, at your door in Chirala
             </h1>
+            </Tilt3D>
 
-            <ServiceSearch id="hero-service-search" className="mt-5 md:hidden" />
+            <ServiceSearch id="hero-service-search" className="relative z-10 mt-5 md:hidden" />
 
-            <ul className="mt-6 lg:mt-auto lg:pt-8 grid grid-cols-4 lg:grid-cols-2 gap-3 lg:gap-4">
+            <ul className="mt-6 lg:mt-auto lg:pt-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-x-3 gap-y-4 lg:gap-4">
               {BOOKABLE.map((item) => (
                 <li key={item.label}>
+                  <Tilt3D maxTilt={14} perspective={700}>
                   <button
                     type="button"
                     onClick={() => onSelectService(item.category, item.problem)}
@@ -107,27 +114,30 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onStartBooking }) =
                       alt=""
                       width={480}
                       height={480}
-                      className="w-full aspect-square lg:aspect-[5/3] object-cover rounded-xl lg:rounded-2xl"
+                      className="w-full aspect-[5/3] sm:aspect-square lg:aspect-[5/3] object-cover rounded-2xl"
                     />
-                    <span className="block mt-2 text-sm sm:text-lg font-medium text-ink leading-tight group-hover:underline underline-offset-4">
+                    <span className="block mt-2 text-base sm:text-lg font-medium text-ink leading-tight group-hover:underline underline-offset-4">
                       {item.label}
                     </span>
                   </button>
+                  </Tilt3D>
                 </li>
               ))}
               {COMING_SOON_SERVICES.map((svc) => (
                 <li key={svc.key}>
-                  <img
-                    src={svc.tile}
-                    alt=""
-                    width={480}
-                    height={480}
-                    className="w-full aspect-square lg:aspect-[5/3] object-cover rounded-xl lg:rounded-2xl grayscale opacity-60"
-                  />
-                  <span className="block mt-2 text-sm sm:text-lg font-medium text-ink-secondary leading-tight">
-                    {svc.title}
-                    <span className="block text-xs sm:text-sm font-normal">Coming soon</span>
-                  </span>
+                  <Tilt3D maxTilt={14} perspective={700}>
+                    <span className="nv-3d relative block">
+                      <img
+                        src={svc.tile}
+                        alt=""
+                        width={480}
+                        height={480}
+                        className="w-full aspect-[5/3] sm:aspect-square lg:aspect-[5/3] object-cover rounded-2xl"
+                      />
+                      <ComingSoonBadge className="absolute left-2 bottom-2" />
+                    </span>
+                    <span className="block mt-2 text-base sm:text-lg font-medium text-ink leading-tight">{svc.title}</span>
+                  </Tilt3D>
                 </li>
               ))}
             </ul>
@@ -135,6 +145,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onStartBooking }) =
 
           {/* Rotating banner and promises */}
           <div className="lg:col-span-7 flex flex-col gap-4 md:gap-6 min-w-0">
+            <Tilt3D maxTilt={6}>
             <div
               role="group"
               aria-roledescription="carousel"
@@ -193,8 +204,10 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onStartBooking }) =
                 </button>
               </div>
             </div>
+            </Tilt3D>
 
-            <ul className="flex-1 rounded-3xl bg-surface px-5 py-5 sm:px-8 grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-6 gap-y-3 content-center">
+            <Tilt3D maxTilt={6} className="flex-1">
+            <ul className="h-full rounded-3xl bg-surface px-5 py-5 sm:px-8 grid grid-cols-1 min-[420px]:grid-cols-2 gap-x-6 gap-y-3 content-center">
               {PROMISES.map((promise) => (
                 <li key={promise} className="flex items-start gap-2.5 text-base sm:text-lg text-ink leading-snug">
                   <Check className="w-5 h-5 mt-0.5 text-brand shrink-0" strokeWidth={2.5} aria-hidden="true" />
@@ -202,6 +215,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onStartBooking }) =
                 </li>
               ))}
             </ul>
+            </Tilt3D>
           </div>
         </div>
       </div>

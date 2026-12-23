@@ -1,6 +1,7 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
 import { Navbar } from '../components/Navbar';
+import { Tilt3D } from '../components/ui/Tilt3D';
 import { Services } from '../components/Services';
 import { HowItWorks } from '../components/HowItWorks';
 import { PlatformBenefits } from '../components/PlatformBenefits';
@@ -81,6 +82,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
       <main className="flex-grow">
         <section className="pt-10 md:pt-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <Tilt3D maxTilt={5} className="max-w-4xl">
             <h1 className="max-w-4xl text-4xl md:text-6xl font-semibold leading-[1.05]">
               Electrical and plumbing repairs, at home in Chirala
             </h1>
@@ -88,6 +90,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               There is no fixed price list, because the cost depends on the fault. The technician checks it
               first and quotes before starting. You pay after the job.
             </p>
+            </Tilt3D>
           </div>
         </section>
 
@@ -97,7 +100,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
 
         <section aria-labelledby="services-faq-heading" className="py-16 md:py-24 border-t border-hairline">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16">
-            <div className="lg:col-span-4">
+            <Tilt3D maxTilt={8} className="lg:col-span-4">
               <h2 id="services-faq-heading" className="text-[28px] md:text-4xl font-semibold leading-tight">
                 Common questions
               </h2>
@@ -107,8 +110,9 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               >
                 Email {SITE.email}
               </a>
-            </div>
-            <div className="lg:col-span-8 border-t border-hairline">
+            </Tilt3D>
+            <Tilt3D maxTilt={4} className="lg:col-span-8">
+            <div className="border-t border-hairline">
               {FAQS.map((faq) => (
                 <details key={faq.question} className="group border-b border-hairline">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-medium [&::-webkit-details-marker]:hidden">
@@ -119,6 +123,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                 </details>
               ))}
             </div>
+            </Tilt3D>
           </div>
         </section>
       </main>

@@ -32,10 +32,6 @@ export default {
         },
         'on-primary': 'var(--color-on-primary)',
         band: 'var(--color-band)',
-        tile: {
-          electrical: 'var(--color-tile-electrical)',
-          plumbing: 'var(--color-tile-plumbing)',
-        },
         link: 'var(--color-link)',
         hairline: 'var(--color-hairline)',
         status: {

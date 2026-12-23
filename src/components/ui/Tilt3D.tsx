@@ -1,22 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 interface Tilt3DProps {
   children: React.ReactNode;
   className?: string;
+  /** Degrees of lean when the pointer is at the very edge. Small for wide panels, larger for pictures. */
   maxTilt?: number;
   perspective?: number;
+  /** Off by default: a page holds many tilts, and each would listen to the motion sensor. */
   enableGyroscope?: boolean;
 }
-
-interface TiltState {
-  rx: number;
-  ry: number;
-  ox: number;
-  oy: number;
-  active: boolean;
-}
-
-const REST_STATE: TiltState = { rx: 0, ry: 0, ox: 50, oy: 50, active: false };
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
@@ -44,27 +36,67 @@ export async function requestTiltGyroscopePermission(): Promise<boolean> {
   return true;
 }
 
+const SPRING_BACK = 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)';
+const FOLLOW = 'transform 90ms ease-out';
+/** Browsers send fake mouse events after a tap. Without this gap a tapped card would stay tilted. */
+const GHOST_MOUSE_MS = 1000;
+
+/** Do not put one Tilt3D inside another: taps on the inner one can get lost while the outer leans. */
 export const Tilt3D: React.FC<Tilt3DProps> = ({
   children,
   className = '',
   maxTilt = 8,
   perspective = 1000,
-  enableGyroscope = true,
+  enableGyroscope = false,
 }) => {
-  const [tilt, setTilt] = useState<TiltState>(REST_STATE);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const isPointerActiveRef = useRef(false);
+  const lastTouchRef = useRef(-GHOST_MOUSE_MS);
+
+  // Styles are written straight to the element, so moving a finger never re-renders React.
+  const schedule = useCallback((write: (layer: HTMLDivElement) => void) => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = null;
+      if (layerRef.current) write(layerRef.current);
+    });
+  }, []);
+
+  /** x and y run from -1 (left, top) to 1 (right, bottom). */
+  const lean = useCallback(
+    (x: number, y: number) =>
+      schedule((layer) => {
+        layer.dataset.tilting = 'true';
+        Object.assign(layer.style, {
+          transition: FOLLOW,
+          transformOrigin: '50% 50%',
+          transform: `rotateX(${(-y * maxTilt).toFixed(2)}deg) rotateY(${(x * maxTilt).toFixed(2)}deg)`,
+        });
+      }),
+    [maxTilt, schedule]
+  );
+
+  const resetTilt = useCallback(() => {
+    isPointerActiveRef.current = false;
+    schedule((layer) => {
+      delete layer.dataset.tilting;
+      Object.assign(layer.style, { transition: SPRING_BACK, transform: 'rotateX(0deg) rotateY(0deg)' });
+    });
+  }, [schedule]);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => setReducedMotion(mq.matches);
+    const sync = () => {
+      setReducedMotion(mq.matches);
+      if (mq.matches) resetTilt();
+    };
     sync();
     mq.addEventListener('change', sync);
     return () => mq.removeEventListener('change', sync);
-  }, []);
+  }, [resetTilt]);
 
   // Optional DeviceOrientation fallback when hardware emits events without prompting.
   useEffect(() => {
@@ -77,26 +109,15 @@ export const Tilt3D: React.FC<Tilt3DProps> = ({
     const handleOrientation = (event: DeviceOrientationEvent) => {
       if (isPointerActiveRef.current) return;
       if (event.gamma === null && event.beta === null) return;
-      const gx = clamp((event.gamma ?? 0) / 30, -1, 1);
-      const gy = clamp(((event.beta ?? 45) - 45) / 30, -1, 1);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-      rafRef.current = requestAnimationFrame(() => {
-        setTilt({
-          rx: Number((-gy * maxTilt * 0.65).toFixed(2)),
-          ry: Number((gx * maxTilt * 0.65).toFixed(2)),
-          ox: Number((50 + gx * 25).toFixed(1)),
-          oy: Number((50 + gy * 25).toFixed(1)),
-          active: false,
-        });
-      });
+      lean(
+        clamp((event.gamma ?? 0) / 30, -1, 1) * 0.6,
+        clamp(((event.beta ?? 45) - 45) / 30, -1, 1) * 0.6
+      );
     };
 
     window.addEventListener('deviceorientation', handleOrientation, { passive: true });
-    return () => {
-      window.removeEventListener('deviceorientation', handleOrientation);
-      if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    };
-  }, [enableGyroscope, maxTilt, reducedMotion]);
+    return () => window.removeEventListener('deviceorientation', handleOrientation);
+  }, [enableGyroscope, lean, reducedMotion]);
 
   useEffect(() => {
     return () => {
@@ -104,84 +125,60 @@ export const Tilt3D: React.FC<Tilt3DProps> = ({
     };
   }, []);
 
-  const updateFromPoint = (clientX: number, clientY: number, el: HTMLDivElement) => {
+  const updateFromPoint = (clientX: number, clientY: number, target: EventTarget, el: HTMLDivElement) => {
     if (reducedMotion) return;
+    // Hold still while somebody is using a field.
+    if ((target as Element).closest?.('input, select, textarea')) {
+      if (isPointerActiveRef.current) resetTilt();
+      return;
+    }
     const rect = el.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const normX = clamp((clientX - rect.left) / rect.width, 0, 1);
-    const normY = clamp((clientY - rect.top) / rect.height, 0, 1);
-    const px = normX - 0.5;
-    const py = normY - 0.5;
-
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(() => {
-      setTilt({
-        rx: Number((-py * maxTilt).toFixed(2)),
-        ry: Number((px * maxTilt).toFixed(2)),
-        ox: Number((normX * 100).toFixed(1)),
-        oy: Number((normY * 100).toFixed(1)),
-        active: true,
-      });
-    });
-  };
-
-  const resetTilt = () => {
-    isPointerActiveRef.current = false;
-    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
-    setTilt(REST_STATE);
+    isPointerActiveRef.current = true;
+    lean(
+      clamp((clientX - rect.left) / rect.width, 0, 1) * 2 - 1,
+      clamp((clientY - rect.top) / rect.height, 0, 1) * 2 - 1
+    );
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    isPointerActiveRef.current = true;
-    updateFromPoint(e.clientX, e.clientY, e.currentTarget);
+    if (e.timeStamp - lastTouchRef.current < GHOST_MOUSE_MS) return;
+    updateFromPoint(e.clientX, e.clientY, e.target, e.currentTarget);
   };
 
   const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    lastTouchRef.current = e.timeStamp;
     if (e.touches.length !== 1) return;
-    isPointerActiveRef.current = true;
-    const touch = e.touches[0];
-    updateFromPoint(touch.clientX, touch.clientY, e.currentTarget);
+    updateFromPoint(e.touches[0].clientX, e.touches[0].clientY, e.target, e.currentTarget);
   };
 
   const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    // Allow normal pinch/multi-touch and vertical page scrolling without locking scroll.
+    // Two fingers means pinch zoom, so let go.
     if (e.touches.length !== 1) {
       resetTilt();
       return;
     }
-    const touch = e.touches[0];
-    updateFromPoint(touch.clientX, touch.clientY, e.currentTarget);
+    updateFromPoint(e.touches[0].clientX, e.touches[0].clientY, e.target, e.currentTarget);
   };
 
-  const transition = reducedMotion
-    ? 'none'
-    : tilt.active
-    ? 'transform 80ms ease-out'
-    : 'transform 450ms cubic-bezier(0.22, 1, 0.36, 1)';
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    lastTouchRef.current = e.timeStamp;
+    resetTilt();
+  };
 
   return (
     <div
-      ref={containerRef}
       className={className}
-      style={{ perspective: `${perspective}px`, touchAction: 'pan-y' }}
+      // 'manipulation' keeps page scroll, sideways card rows and pinch zoom working under the finger.
+      style={{ perspective: `${perspective}px`, touchAction: 'manipulation' }}
       onMouseMove={handleMouseMove}
       onMouseLeave={resetTilt}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
-      onTouchEnd={resetTilt}
-      onTouchCancel={resetTilt}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchEnd}
     >
-      <div
-        className="h-full w-full will-change-transform motion-reduce:transform-none motion-reduce:transition-none"
-        style={{
-          transform: reducedMotion
-            ? 'none'
-            : `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg) translateZ(0)`,
-          transformOrigin: `${tilt.ox}% ${tilt.oy}%`,
-          transformStyle: 'preserve-3d',
-          transition,
-        }}
-      >
+      <div ref={layerRef} className="nv-tilt h-full w-full">
         {children}
       </div>
     </div>

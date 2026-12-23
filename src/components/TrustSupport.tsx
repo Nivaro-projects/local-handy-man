@@ -1,5 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
+import { Tilt3D } from './ui/Tilt3D';
 
 const FAQS = [
   {
@@ -31,7 +32,7 @@ const FAQS = [
 export const TrustSupport: React.FC = () => (
   <section id="help" className="py-16 md:py-24 bg-surface border-t border-hairline">
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16">
-      <div className="lg:col-span-4">
+      <Tilt3D maxTilt={8} className="lg:col-span-4">
         <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight">Questions before you book</h2>
         <p className="mt-4 text-lg text-ink-secondary leading-relaxed">
           We answer every day from 8:00 AM to 7:30 PM.
@@ -42,8 +43,9 @@ export const TrustSupport: React.FC = () => (
         >
           Email contact@nivaro.in
         </a>
-      </div>
-      <div className="lg:col-span-8 border-t border-hairline">
+      </Tilt3D>
+      <Tilt3D maxTilt={4} className="lg:col-span-8">
+      <div className="border-t border-hairline">
         {FAQS.map((faq) => (
           <details key={faq.question} className="group border-b border-hairline">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-medium text-ink [&::-webkit-details-marker]:hidden">
@@ -54,6 +56,7 @@ export const TrustSupport: React.FC = () => (
           </details>
         ))}
       </div>
+      </Tilt3D>
     </div>
   </section>
 );

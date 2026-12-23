@@ -1,6 +1,8 @@
 import React, { useRef } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ServiceCategory } from '../types';
+import { ComingSoonBadge } from './ComingSoonBadge';
+import { Tilt3D } from './ui/Tilt3D';
 
 interface ServicesProps {
   onSelectService: (category: ServiceCategory, problemDescription?: string) => void;
@@ -95,17 +97,19 @@ const RepairRow: React.FC<{ row: (typeof ROWS)[number]; onBook: ServicesProps['o
 
       <ul
         ref={scroller}
-        className="nv-row flex lg:grid lg:grid-cols-4 gap-4 md:gap-6 overflow-x-auto lg:overflow-visible -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 scroll-px-4 sm:scroll-px-6 pb-1"
+        className="nv-row flex lg:grid lg:grid-cols-4 gap-4 md:gap-6 overflow-x-auto lg:overflow-visible -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 scroll-px-4 sm:scroll-px-6 py-4 -my-4"
       >
         {REPAIRS.filter((r) => r.category === row.category).map((item) => (
           <li key={item.key} className="w-[44vw] max-w-[220px] sm:w-60 sm:max-w-none lg:w-auto shrink-0">
+            <Tilt3D maxTilt={14} perspective={800}>
             <button
               type="button"
               onClick={() => onBook(item.category, item.problem)}
               aria-label={`Book now: ${item.label}`}
-              className="group block w-full text-left cursor-pointer"
+              // The invisible edge keeps the corners clickable while the card leans away.
+              className="nv-3d group relative block w-full text-left cursor-pointer before:absolute before:-inset-3"
             >
-              <span className="relative block">
+              <span className="nv-3d relative block">
                 <img
                   src={item.image}
                   alt=""
@@ -114,13 +118,14 @@ const RepairRow: React.FC<{ row: (typeof ROWS)[number]; onBook: ServicesProps['o
                   loading="lazy"
                   className="w-full aspect-square object-cover rounded-2xl bg-surface-subtle"
                 />
-                <span className="absolute right-3 -bottom-4 h-10 px-4 rounded-lg bg-surface border border-hairline text-base font-semibold text-ink inline-flex items-center group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary transition-colors">
+                <span className="nv-lift absolute right-3 -bottom-4 h-10 px-4 rounded-lg bg-surface border border-hairline text-base font-semibold text-ink inline-flex items-center group-hover:bg-primary group-hover:text-on-primary group-hover:border-primary">
                   Book now
                 </span>
               </span>
               <span className="block mt-7 text-lg font-medium text-ink leading-snug">{item.label}</span>
               <span className="block mt-0.5 text-base text-ink-secondary leading-snug">{item.detail}</span>
             </button>
+            </Tilt3D>
           </li>
         ))}
       </ul>
@@ -153,7 +158,9 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
           <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight mb-6 md:mb-8">Coming Soon</h2>
           <ul className="grid sm:grid-cols-2 gap-4 md:gap-6">
             {COMING_SOON_SERVICES.map((svc) => (
-              <li key={svc.key} className="relative rounded-3xl overflow-hidden bg-[#1D1D1F]">
+              <li key={svc.key}>
+                <Tilt3D maxTilt={9}>
+                <div className="relative rounded-3xl overflow-hidden bg-[#1D1D1F]">
                 <img
                   src={svc.image}
                   alt={svc.imageAlt}
@@ -163,9 +170,12 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
                   className="w-full h-64 md:h-96 object-cover"
                 />
                 <div className="absolute inset-x-0 bottom-0 pt-24 p-5 md:p-7 bg-gradient-to-t from-black/75 to-transparent text-white">
+                  <ComingSoonBadge className="mb-2.5" />
                   <h3 className="text-2xl md:text-3xl font-semibold leading-tight">{svc.title}</h3>
-                  <p className="mt-1 text-base text-white/85">{svc.detail}. Not open for booking yet.</p>
+                  <p className="mt-1 text-base text-white/85">{svc.detail}</p>
                 </div>
+                </div>
+                </Tilt3D>
               </li>
             ))}
           </ul>

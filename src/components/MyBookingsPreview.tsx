@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { customerService } from '../services/customerService';
 import { bookingService } from '../services/bookingService';
+import { Tilt3D } from './ui/Tilt3D';
 import { CustomerProfile, BookingRecord, BookingStatus } from '../types';
 
 interface MyBookingsPreviewProps {
@@ -69,6 +70,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 See all
               </button>
             </div>
+            <Tilt3D maxTilt={4}>
             <ul className="rounded-3xl bg-surface divide-y divide-hairline px-5 sm:px-8">
               {bookings.slice(0, 3).map((booking) => (
                 <li key={booking.id} className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -88,8 +90,10 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 </li>
               ))}
             </ul>
+            </Tilt3D>
           </>
         ) : (
+          <Tilt3D maxTilt={5}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
               <h2 className="text-2xl md:text-3xl font-semibold text-ink leading-tight">
@@ -118,6 +122,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
               </button>
             )}
           </div>
+          </Tilt3D>
         )}
       </div>
     </section>

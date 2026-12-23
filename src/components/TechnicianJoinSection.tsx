@@ -1,4 +1,5 @@
 import React from 'react';
+import { Tilt3D } from './ui/Tilt3D';
 
 interface TechnicianJoinSectionProps {
   onOpenTechnician?: (tab: 'login' | 'register') => void;
@@ -22,7 +23,8 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
   return (
     <section id="technicians" className="bg-surface pb-16 md:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-hairline p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <Tilt3D maxTilt={5}>
+        <div className="rounded-3xl border bg-surface border-hairline p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="max-w-2xl">
             <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight">
               For Electricians &amp; Plumbers in Chirala
@@ -48,6 +50,7 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
             </a>
           </div>
         </div>
+        </Tilt3D>
       </div>
     </section>
   );
