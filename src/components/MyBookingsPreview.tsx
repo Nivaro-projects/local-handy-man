@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { customerService } from '../services/customerService';
 import { bookingService } from '../services/bookingService';
 import { Tilt3D } from './ui/Tilt3D';
+import { visitText } from '../lib/visitTime';
 import { CustomerProfile, BookingRecord, BookingStatus } from '../types';
 
 interface MyBookingsPreviewProps {
@@ -84,10 +85,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                   <div>
                     <p className="text-lg font-medium text-ink">{booking.serviceCategory}</p>
                     <p className="text-base text-ink-secondary">
-                      {booking.timeSlot === 'We will call you'
-                        ? 'We will call to agree the time'
-                        : `${booking.preferredDate}, ${booking.timeSlot.split(' ')[0]}`}
-                      , {booking.neighborhood}
+                      {visitText(booking.preferredDate, booking.timeSlot)}, {booking.neighborhood}
                     </p>
                     {booking.assignedTechnicianName && (
                       <p className="text-base text-ink-secondary">

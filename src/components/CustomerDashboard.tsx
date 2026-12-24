@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AddressText } from './ui/AddressText';
+import { BookingProgress } from './BookingProgress';
 import { useTheme } from '../context/ThemeContext';
 import { PageSkeleton } from './ui/Skeleton';
 import { 
@@ -835,6 +836,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                           </span>
                         </div>
                       </div>
+
+                      <BookingProgress status={b.status} />
 
                       {/* Booking Details Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">

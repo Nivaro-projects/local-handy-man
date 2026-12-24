@@ -52,6 +52,7 @@ import {
 } from '../types';
 import { clearCachedCustomerData } from '../services/clearCachedData';
 import { bookingService } from '../services/bookingService';
+import { SOONEST, visitText } from '../lib/visitTime';
 import { technicianService } from '../services/technicianService';
 import { supportService } from '../services/supportService';
 import { authService, isSupabaseConfigured } from '../services/authService';
@@ -1765,8 +1766,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                         </div>
 
                         <div className="flex items-end justify-between mt-4">
-                          <span className="text-xs font-medium text-ink-secondary tabular-nums">
-                            {booking.preferredDate}
+                          <span
+                            className={`text-xs tabular-nums ${
+                              booking.timeSlot === SOONEST ? 'font-semibold text-ink' : 'font-medium text-ink-secondary'
+                            }`}
+                          >
+                            {visitText(booking.preferredDate, booking.timeSlot)}
                           </span>
                           <a
                             href={`tel:${booking.phoneNumber}`}
@@ -2025,7 +2030,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                           </td>
                           <td className="py-3.5 px-4 text-ink-secondary tabular-nums">
                             {b.preferredDate}
-                            <span className="block text-xs text-ink-secondary">
+                            <span className={`block text-xs ${b.timeSlot === SOONEST ? 'font-semibold text-ink' : 'text-ink-secondary'}`}>
                               {b.timeSlot}
                             </span>
                           </td>
