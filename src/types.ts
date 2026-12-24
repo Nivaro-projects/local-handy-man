@@ -7,6 +7,7 @@ export type TimeSlot =
   | 'Morning (8:00 AM – 12:00 PM)'
   | 'Afternoon (12:00 PM – 4:00 PM)'
   | 'Evening (4:00 PM – 7:30 PM)'
+  | 'As soon as possible'
   | 'We will call you';
 
 export type BookingStatus =

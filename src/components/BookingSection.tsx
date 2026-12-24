@@ -1,8 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, LocateFixed, MapPin } from 'lucide-react';
-import { BookingFormData, BookingRecord, CustomerProfile, ServiceCategory } from '../types';
+import { BookingFormData, BookingRecord, CustomerProfile, ServiceCategory, TimeSlot } from '../types';
 import { bookingService } from '../services/bookingService';
 import { isSupabaseConfigured } from '../services/supabase';
+import { SOONEST, visitDate, visitDays, visitText } from '../lib/visitTime';
 import { SERVICE_RADIUS_KM, isPrecise, isServed, locationMessage, mapsLink, usePlace } from '../lib/location';
 
 interface BookingSectionProps {
@@ -19,13 +20,11 @@ const TRADES: { category: ServiceCategory; name: string; problem: string; image:
   { category: 'Plumbing Repairs', name: 'Plumber', problem: 'Plumbing problem', image: '/images/home/tile-plumbing.webp' },
 ];
 
-/** The team agrees the time by phone, so nothing is asked here. */
-export const VISIT_DATE_PENDING = 'To be confirmed';
-export const VISIT_TIME_PENDING = 'We will call you';
-
 const isIndianMobile = (phone: string): boolean => /^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10));
 
 const errorText = 'mt-2 text-base text-status-error-text';
+const choice =
+  'relative flex flex-col justify-center border border-hairline text-ink cursor-pointer transition-colors hover:bg-surface-subtle has-[:checked]:border-ink has-[:checked]:bg-surface-subtle has-[:checked]:ring-1 has-[:checked]:ring-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink';
 const quietButton =
   'h-11 px-4 rounded-lg border border-hairline text-base font-semibold text-ink hover:bg-surface-subtle transition-colors cursor-pointer shrink-0';
 
@@ -40,12 +39,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [typedAddress, setTypedAddress] = useState('');
   const [phone, setPhone] = useState('');
   const [choosing, setChoosing] = useState(false);
-  const [error, setError] = useState<{ field: 'service' | 'place' | 'phone' | 'save'; text: string } | null>(null);
+  const [error, setError] = useState<{ field: 'service' | 'when' | 'place' | 'phone' | 'save'; text: string } | null>(null);
+  const [when, setWhen] = useState<'soonest' | 'later' | null>(null);
+  const [day, setDay] = useState('');
+  const [slot, setSlot] = useState<TimeSlot | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [booked, setBooked] = useState<BookingRecord | null>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
 
   const trade = TRADES.find((t) => t.category === formData.serviceCategory);
+  const days = visitDays(new Date());
+  const chosenDay = days.find((d) => d.date === day) ?? days[0];
   const outside = place !== null && !isServed(place);
   const pinned = place !== null && !outside && isPrecise(place);
   // A pin is enough on a phone. Without a good one somebody still has to find the door.
@@ -93,6 +97,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       setError({ field: 'service', text: 'Choose an electrician or a plumber.' });
       return;
     }
+    // Checked again now, because a slot can begin while the page is open.
+    const now = new Date();
+    const openDay = visitDays(now).find((d) => d.date === chosenDay.date);
+    if (!when || (when === 'later' && !openDay?.slots.some((s) => s.slot === slot))) {
+      setError({ field: 'when', text: when ? 'Choose a time for the visit.' : 'Choose when you want the visit.' });
+      return;
+    }
     if (outside) {
       setError({ field: 'place', text: `We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala for now.` });
       return;
@@ -124,8 +135,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           description: formData.description.trim() || trade.problem,
           neighborhood: place?.label || 'Chirala',
           address: pinned ? pin : typed,
-          preferredDate: VISIT_DATE_PENDING,
-          timeSlot: VISIT_TIME_PENDING,
+          preferredDate: when === 'soonest' ? visitDate(now) : chosenDay.date,
+          timeSlot: when === 'soonest' ? SOONEST : slot,
           serviceRating: 0,
         },
         customer.id,
@@ -150,6 +161,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const bookAnother = () => {
     setBooked(null);
     setTypedAddress('');
+    setWhen(null);
+    setDay('');
+    setSlot('');
     setFormData((prev) => ({ ...prev, serviceCategory: '', description: '' }));
   };
 
@@ -163,13 +177,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           Your request is in
         </h1>
         <p className="mt-3 text-lg text-ink-secondary leading-relaxed">
-          We will call {booked.phoneNumber} to agree the time. The technician then checks the problem at your
+          We will call {booked.phoneNumber} to confirm the visit. The technician then checks the problem at your
           home and gives you a price before starting.
         </p>
         <dl className="mt-8 border-t border-hairline">
           {[
             ['Reference', booked.id],
             ['Service', booked.description],
+            ['When', visitText(booked.preferredDate, booked.timeSlot)],
             ['Where', booked.neighborhood],
           ].map(([label, value]) => (
             <div key={label} className="flex justify-between gap-6 py-4 border-b border-hairline text-base">
@@ -227,6 +242,82 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           </div>
         )}
         {error?.field === 'service' && <p role="alert" className={errorText}>{error.text}</p>}
+
+        <fieldset className="mt-6 pt-6 border-t border-hairline">
+          <legend className="float-left mb-3 text-lg font-semibold text-ink">When should we come?</legend>
+          <div className="clear-both grid grid-cols-2 gap-3">
+            {(
+              [
+                ['soonest', 'As soon as possible', 'First free technician'],
+                ['later', 'Choose a time', 'Pick a day and time'],
+              ] as const
+            ).map(([value, title, note]) => (
+              <label key={value} className={`${choice} rounded-2xl p-4`}>
+                <input
+                  type="radio"
+                  name="visit-when"
+                  className="sr-only"
+                  checked={when === value}
+                  onChange={() => {
+                    setWhen(value);
+                    setError(null);
+                  }}
+                />
+                <span className="text-base font-semibold leading-snug">{title}</span>
+                <span className="mt-0.5 text-sm text-ink-secondary leading-snug">{note}</span>
+              </label>
+            ))}
+          </div>
+
+          {when === 'later' && (
+            <>
+              <div role="radiogroup" aria-label="Day" className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {days.map((d) => (
+                  <label key={d.date} className={`${choice} min-h-11 rounded-full px-3 text-center text-base font-medium`}>
+                    <input
+                      type="radio"
+                      name="visit-day"
+                      className="sr-only"
+                      checked={d.date === chosenDay.date}
+                      onChange={() => {
+                        setDay(d.date);
+                        setSlot('');
+                        setError(null);
+                      }}
+                    />
+                    {d.name}
+                  </label>
+                ))}
+              </div>
+              <div role="radiogroup" aria-label="Time" className="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {chosenDay.slots.map((s) => (
+                  <label key={s.slot} className={`${choice} min-h-12 rounded-2xl px-4 py-2`}>
+                    <input
+                      type="radio"
+                      name="visit-slot"
+                      className="sr-only"
+                      checked={slot === s.slot}
+                      onChange={() => {
+                        setSlot(s.slot);
+                        setError(null);
+                      }}
+                    />
+                    <span className="text-base font-medium leading-snug">{s.name}</span>
+                    <span className="text-sm text-ink-secondary">{s.hours}</span>
+                  </label>
+                ))}
+              </div>
+            </>
+          )}
+          {when && (
+            <p className="mt-3 text-sm text-ink-secondary">
+              {when === 'soonest'
+                ? 'We call you first. The visit depends on which technician is free.'
+                : 'This is your preferred time. We call you to confirm it.'}
+            </p>
+          )}
+          {error?.field === 'when' && <p role="alert" className={errorText}>{error.text}</p>}
+        </fieldset>
 
         <div className="mt-6 pt-6 border-t border-hairline">
           {place && !detecting ? (
@@ -319,7 +410,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         {error?.field === 'save' && <p role="alert" className={errorText}>{error.text}</p>}
 
         <p className="mt-4 text-sm text-ink-secondary leading-relaxed">
-          {accountPhone ? `We will call ${accountPhone} to agree the time. ` : ''}
+          {accountPhone ? `We will call ${accountPhone} to confirm the visit. ` : ''}
           You see the price before work starts, and pay after the job. By confirming, you agree that Nivaro
           shares your name, number and location with the technician for this visit.{' '}
           <button type="button" onClick={onOpenPrivacyPolicy} className="underline underline-offset-2 text-ink cursor-pointer">
