@@ -292,16 +292,16 @@ async function runPasswordResetTests() {
     'AdminDashboard.tsx renders dedicated "Reset Admin Password" screen in recovery mode'
   );
 
-  // TEST 5.4: AdminDashboard.tsx has new password and confirm password inputs
+  // TEST 5.4: One new password field. It can be shown to check it, so there is no second field to match.
   assert(
-    adminDashboardSrc.includes('id="new-password"') && adminDashboardSrc.includes('id="confirm-password"'),
-    'AdminDashboard.tsx contains both "new-password" and "confirm-password" inputs'
+    adminDashboardSrc.includes('id="new-password"') && !adminDashboardSrc.includes('confirm-password'),
+    'AdminDashboard.tsx has one "new-password" input and no confirm input'
   );
 
-  // TEST 5.5: Show/hide password toggles exist for both inputs
+  // TEST 5.5: The password can be shown, and the rule is checked before it is saved
   assert(
-    adminDashboardSrc.includes('showNewPassword') && adminDashboardSrc.includes('showConfirmPassword'),
-    'AdminDashboard.tsx provides show/hide visibility toggles for both password fields'
+    adminDashboardSrc.includes('showNewPassword') && adminDashboardSrc.includes('newPasswordProblem('),
+    'AdminDashboard.tsx has a show/hide toggle and checks the password rule'
   );
 
   // TEST 5.6: Zero hardcoded passwords or fake bypasses

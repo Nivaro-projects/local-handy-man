@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { HomeLogo } from './ui/HomeLogo';
 
 interface NotFoundProps {
   onGoHome?: () => void;
@@ -22,15 +23,7 @@ export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
       <div className="max-w-lg w-full bg-surface rounded-2xl border border-hairline p-8 sm:p-12">
         
         {/* Nivaro logo on its white backing */}
-        <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-subtle flex items-center justify-center mx-auto mb-6 w-fit">
-          <img
-            src="/brand/nivaro-logo-horizontal.png"
-            alt="Nivaro"
-            className="h-9 w-auto object-contain"
-            width={643}
-            height={160}
-          />
-        </div>
+        <HomeLogo className="h-14 px-5 rounded-2xl shadow-subtle mx-auto mb-6" imgClassName="h-9" />
 
         {/* Headline */}
         <h1 className="text-2xl sm:text-3xl font-semibold text-ink mb-3">

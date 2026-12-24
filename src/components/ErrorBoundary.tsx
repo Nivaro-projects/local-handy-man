@@ -1,5 +1,6 @@
 import { Component, ErrorInfo, ReactNode } from 'react';
 import { RotateCcw, Home } from 'lucide-react';
+import { HomeLogo } from './ui/HomeLogo';
 
 interface Props {
   children: ReactNode;
@@ -38,15 +39,7 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="max-w-md w-full bg-surface-elevated rounded-2xl border border-hairline shadow-hover p-8 text-center">
             
             {/* Nivaro logo on its white backing */}
-            <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-subtle flex items-center justify-center mx-auto mb-5 w-fit">
-              <img
-                src="/brand/nivaro-logo-horizontal.png"
-                alt="Nivaro"
-                className="h-9 w-auto object-contain"
-                width={643}
-                height={160}
-              />
-            </div>
+            <HomeLogo reload className="h-14 px-5 rounded-2xl shadow-subtle mx-auto mb-5" imgClassName="h-9" />
 
             <h1 className="text-2xl font-semibold text-ink mb-2">
               This page stopped working

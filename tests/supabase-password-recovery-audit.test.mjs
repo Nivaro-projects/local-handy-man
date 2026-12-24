@@ -191,10 +191,8 @@ async function runRecoveryAuditSuite() {
   );
 
   assert(
-    adminDashSrc.includes('cleanNew !== cleanConfirm') &&
-    techPortalSrc.includes('cleanNew !== cleanConfirm') &&
-    custDashSrc.includes('cleanNew !== cleanConfirm'),
-    'All three dashboards enforce password matching before dispatching updateUser'
+    [adminDashSrc, techPortalSrc, custDashSrc].every((src) => src.includes('newPasswordProblem(')),
+    'All three dashboards check the new password rule before dispatching updateUser'
   );
 
   console.log(`\n${BOLD}${GREEN}========================================================================${RESET}`);

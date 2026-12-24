@@ -387,7 +387,7 @@ async function runTests() {
   assert(!authServiceContent.includes('${cleanPhone}@clrservices.in'), 'Zero ${cleanPhone}@clrservices.in fake emails in authService.ts');
 
   // 4.2: Email fields labeled as "Email (optional)"
-  assert(portalContent.includes('Email (optional)'), 'TechnicianPortal labels email as "Email (optional)"');
+  assert(/Email <span[^>]*>\(optional\)<\/span>/.test(portalContent), 'TechnicianPortal labels email as "Email (optional)"');
   assert(custModalContent.includes('Email (optional)'), 'CustomerAuthModal labels email as "Email (optional)"');
 
   // 4.3: Database schema inspection: customers.email and technicians.email are nullable

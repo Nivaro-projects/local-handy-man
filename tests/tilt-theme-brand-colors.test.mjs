@@ -27,14 +27,27 @@ check('Tilt3D supports single-touch drag with multi-touch & scroll safety', () =
   // 'pan-y' would block sideways swiping of the repair rows and pinch zoom.
   assert.ok(tilt.includes("touchAction: 'manipulation'"));
 });
-check('Every home page section and the services page use Tilt3D', () => {
-  for (const file of [
-    'components/Hero', 'components/Services', 'components/HowItWorks', 'components/MyBookingsPreview',
-    'components/PlatformBenefits', 'components/TrustSupport', 'components/TechnicianJoinSection',
-    'components/Footer', 'pages/ServicesCatalogPage',
-  ]) {
+check('Only the banner, repair pictures, town text and footer lean', () => {
+  for (const file of ['components/Hero', 'components/Services', 'components/PlatformBenefits', 'components/Footer', 'pages/ServicesCatalogPage']) {
     assert.ok(read(`src/${file}.tsx`).includes('<Tilt3D'), `${file} has no 3D tilt`);
   }
+});
+check('The other home sections stay steady: bold text or buttons come forward instead', () => {
+  for (const file of ['HowItWorks', 'TrustSupport']) {
+    const src = read(`src/components/${file}.tsx`);
+    assert.ok(!src.includes('Tilt3D') && src.includes('<Pop3D') && src.includes('nv-pop'), file);
+  }
+  for (const file of ['MyBookingsPreview', 'TechnicianJoinSection']) {
+    const src = read(`src/components/${file}.tsx`);
+    assert.ok(!src.includes('Tilt3D') && src.includes('nv-push'), file);
+  }
+  assert.ok(read('src/components/PlatformBenefits.tsx').includes('nv-push'), 'Check my location is a 3D button');
+});
+check('The banner can be dragged, and a drag over Book now is not a click', () => {
+  const hero = read('src/components/HeroBanner.tsx');
+  assert.ok(hero.includes('onPointerMove={handlePointerMove}') && hero.includes('onPointerCancel={handlePointerEnd}'));
+  assert.ok(hero.includes('justDragged.current') && hero.includes('onClickCapture'));
+  assert.ok(hero.includes('Previous highlight') && hero.includes('Next highlight'));
 });
 check('Tilt3D uses rAF throttling, transformOrigin, spring reset, and reduced motion', () => {
   assert.ok(tilt.includes('requestAnimationFrame'));

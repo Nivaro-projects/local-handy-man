@@ -27,8 +27,7 @@ export const PlatformBenefits: React.FC = () => {
             approved by our team before getting a job.
           </p>
         </Tilt3D>
-        <Tilt3D maxTilt={8}>
-          <div className="rounded-3xl bg-canvas p-6 sm:p-8">
+        <div className="rounded-3xl bg-canvas p-6 sm:p-8">
             <MapPin className="w-8 h-8 text-brand" aria-hidden="true" />
             <p aria-live="polite" className="mt-4 text-2xl font-semibold text-ink leading-tight">{answer}</p>
             <p className="mt-2 text-lg text-ink-secondary">We cover homes up to {SERVICE_RADIUS_KM} km from the town centre.</p>
@@ -36,13 +35,12 @@ export const PlatformBenefits: React.FC = () => {
               type="button"
               onClick={() => void detect()}
               disabled={detecting}
-              className="mt-6 h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold inline-flex items-center gap-2 hover:bg-primary-hover transition-colors cursor-pointer disabled:opacity-60"
+              className="nv-push mt-7 h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold inline-flex items-center gap-2 hover:bg-primary-hover cursor-pointer disabled:opacity-60"
             >
               <LocateFixed className="w-5 h-5" aria-hidden="true" />
               {place ? 'Check again' : 'Check my location'}
             </button>
           </div>
-        </Tilt3D>
       </div>
     </section>
   );

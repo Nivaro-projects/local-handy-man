@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { customerService } from '../services/customerService';
 import { bookingService } from '../services/bookingService';
-import { Tilt3D } from './ui/Tilt3D';
 import { visitText } from '../lib/visitTime';
 import { CustomerProfile, BookingRecord, BookingStatus } from '../types';
 
@@ -78,7 +77,6 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 See all
               </button>
             </div>
-            <Tilt3D maxTilt={4}>
             <ul className="rounded-3xl bg-surface divide-y divide-hairline px-5 sm:px-8">
               {bookings.slice(0, 3).map((booking) => (
                 <li key={booking.id} className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -98,10 +96,8 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                 </li>
               ))}
             </ul>
-            </Tilt3D>
           </>
         ) : (
-          <Tilt3D maxTilt={5}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div>
               <h2 className="text-2xl md:text-3xl font-semibold text-ink leading-tight">
@@ -116,7 +112,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
             {customer ? (
               <a
                 href="/book"
-                className="inline-flex items-center justify-center h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors shrink-0"
+                className="nv-push inline-flex items-center justify-center h-12 px-7 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover shrink-0"
               >
                 Book now
               </a>
@@ -124,13 +120,12 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
               <button
                 type="button"
                 onClick={onOpenCustomerAuth}
-                className="h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+                className="nv-push h-12 px-8 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover cursor-pointer shrink-0"
               >
                 Log in
               </button>
             )}
           </div>
-          </Tilt3D>
         )}
       </div>
     </section>
