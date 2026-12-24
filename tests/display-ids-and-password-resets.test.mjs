@@ -274,8 +274,8 @@ async function runTests() {
 
   // 4. Password validation rules (min 6 chars)
   assert(
-    authServiceContent.includes('cleanPassword.length < 6') || authServiceContent.includes('password.length < 6'),
-    'authService enforces minimum 6 character password requirement'
+    authServiceContent.includes('cleanPassword.length < 8') || authServiceContent.includes('password.length < 8'),
+    'authService enforces minimum 8 character password requirement'
   );
 
   // =========================================================================

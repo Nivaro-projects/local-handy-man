@@ -363,8 +363,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     const cleanNew = newPassword.trim();
     const cleanConfirm = confirmPassword.trim();
 
-    if (!cleanNew || cleanNew.length < 6) {
-      setRecoveryError('Password must be at least 6 characters long.');
+    if (!cleanNew || cleanNew.length < 8) {
+      setRecoveryError('Password must be at least 8 characters long.');
       return;
     }
 
@@ -472,7 +472,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                     type={showNewPassword ? 'text' : 'password'}
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Enter at least 6 characters"
+                    placeholder="Enter at least 8 characters"
                     className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-hairline bg-surface-elevated text-ink placeholder-ink-muted focus:outline-none focus:ring-2 focus:ring-brand pr-10"
                     disabled={isUpdatingPassword}
                     autoFocus
@@ -513,7 +513,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               </div>
 
               <div className="text-xs text-ink space-y-1 pt-1">
-                <p>• Password must be at least 6 characters long.</p>
+                <p>• Password must be at least 8 characters long.</p>
                 <p>• Both passwords must match.</p>
               </div>
 

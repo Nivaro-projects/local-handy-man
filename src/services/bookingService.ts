@@ -238,7 +238,9 @@ class BookingService {
         });
 
       if (error) {
-        throw new Error(error.message || 'Failed to save booking to database.');
+        // Log the technical detail; show the user a generic message (no raw DB error).
+        console.error('Booking insert failed:', error);
+        throw new Error('We could not save your booking. Please try again.');
       }
     }
 
@@ -433,7 +435,8 @@ class BookingService {
     const { data, error } = await query.select('id');
 
     if (error) {
-      throw new Error(`Could not save booking ${bookingId}: ${error.message}`);
+      console.error(`Booking update failed for ${bookingId}:`, error);
+      throw new Error('We could not save this change. Please refresh and try again.');
     }
     if (!data || data.length === 0) {
       throw new Error(

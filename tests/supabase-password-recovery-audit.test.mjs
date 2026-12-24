@@ -186,8 +186,8 @@ async function runRecoveryAuditSuite() {
   );
 
   assert(
-    authServiceSrc.includes('cleanPassword.length < 6') || authServiceSrc.includes('password.length < 6'),
-    'Minimum password length of 6 characters is enforced across all roles'
+    authServiceSrc.includes('cleanPassword.length < 8') || authServiceSrc.includes('password.length < 8'),
+    'Minimum password length of 8 characters is enforced across all roles'
   );
 
   assert(

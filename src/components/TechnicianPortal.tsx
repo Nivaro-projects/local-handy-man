@@ -554,8 +554,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     const cleanNew = newPassword.trim();
     const cleanConfirm = confirmPassword.trim();
 
-    if (!cleanNew || cleanNew.length < 6) {
-      setRecoveryError('Password must be at least 6 characters long.');
+    if (!cleanNew || cleanNew.length < 8) {
+      setRecoveryError('Password must be at least 8 characters long.');
       return;
     }
 
@@ -611,8 +611,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       errors.neighborhood = 'Please select your primary locality.';
     }
 
-    if (!regPassword || regPassword.length < 6) {
-      errors.password = 'Password must be at least 6 characters.';
+    if (!regPassword || regPassword.length < 8) {
+      errors.password = 'Password must be at least 8 characters.';
     }
 
     setRegErrors(errors);
@@ -951,7 +951,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       setNewPassword(e.target.value);
                       if (recoveryError) setRecoveryError(null);
                     }}
-                    placeholder="Enter new password (min. 6 characters)"
+                    placeholder="Enter new password (min. 8 characters)"
                     required
                     autoComplete="new-password"
                     className="w-full px-4 py-2.5 pr-11 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
@@ -965,7 +965,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     {showNewPassword ? <EyeOff className="w-4 h-4 text-ink" /> : <Eye className="w-4 h-4 text-ink" />}
                   </button>
                 </div>
-                <p className="text-xs text-ink mt-1 font-medium">Must be at least 6 characters long.</p>
+                <p className="text-xs text-ink mt-1 font-medium">Must be at least 8 characters long.</p>
               </div>
 
               <div>

@@ -852,8 +852,8 @@ class AuthService {
    */
   public async updateRecoveryPassword(newPassword: string): Promise<{ success: boolean; role: 'admin' | 'technician' | 'customer' }> {
     const cleanPassword = newPassword.trim();
-    if (!cleanPassword || cleanPassword.length < 6) {
-      throw new Error('Password must be at least 6 characters long.');
+    if (!cleanPassword || cleanPassword.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
     }
 
     if (!isSupabaseConfigured()) {
@@ -930,8 +930,8 @@ class AuthService {
    */
   public async updateAdminPassword(newPassword: string): Promise<void> {
     const cleanPassword = newPassword.trim();
-    if (!cleanPassword || cleanPassword.length < 6) {
-      throw new Error('Password must be at least 6 characters long.');
+    if (!cleanPassword || cleanPassword.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
     }
 
     if (!isSupabaseConfigured()) {
@@ -1018,7 +1018,7 @@ class AuthService {
       const updatePayload: { password?: string; email?: string; data?: Record<string, any> } = {
         data: { role: 'technician' },
       };
-      if (password && password.length >= 6) {
+      if (password && password.length >= 8) {
         updatePayload.password = password.trim();
       }
       if (optionalEmail && optionalEmail.trim()) {
@@ -1042,8 +1042,8 @@ class AuthService {
    * Registers a technician with Supabase Auth via email credentials
    */
   public async registerTechnicianAuth(email: string, password: string): Promise<AppAuthUser> {
-    if (!email || !password || password.length < 6) {
-      throw new Error('Technician registration requires a valid email and password (minimum 6 characters).');
+    if (!email || !password || password.length < 8) {
+      throw new Error('Technician registration requires a valid email and password (minimum 8 characters).');
     }
 
     if (!isSupabaseConfigured()) {
@@ -1203,8 +1203,8 @@ class AuthService {
    */
   public async updateTechnicianPassword(newPassword: string): Promise<void> {
     const cleanPassword = newPassword.trim();
-    if (!cleanPassword || cleanPassword.length < 6) {
-      throw new Error('Password must be at least 6 characters long.');
+    if (!cleanPassword || cleanPassword.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
     }
 
     if (!isSupabaseConfigured()) {
@@ -1276,8 +1276,8 @@ class AuthService {
    */
   public async updateCustomerPassword(newPassword: string): Promise<void> {
     const cleanPassword = newPassword.trim();
-    if (!cleanPassword || cleanPassword.length < 6) {
-      throw new Error('Password must be at least 6 characters long.');
+    if (!cleanPassword || cleanPassword.length < 8) {
+      throw new Error('Password must be at least 8 characters long.');
     }
 
     if (!isSupabaseConfigured()) {
