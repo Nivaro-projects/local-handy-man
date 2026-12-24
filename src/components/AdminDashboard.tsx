@@ -308,8 +308,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setRecoverySuccess(null);
     const cleanNew = newPassword.trim();
     const cleanConfirm = confirmPassword.trim();
-    if (!cleanNew || cleanNew.length < 6) {
-      setRecoveryError('Password must be at least 6 characters long.');
+    if (!cleanNew || cleanNew.length < 8) {
+      setRecoveryError('Password must be at least 8 characters long.');
       return;
     }
     if (cleanNew !== cleanConfirm) {
@@ -777,7 +777,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                       setNewPassword(e.target.value);
                       if (recoveryError) setRecoveryError(null);
                     }}
-                    placeholder="Minimum 6 characters"
+                    placeholder="Minimum 8 characters"
                     required
                     autoComplete="new-password"
                     className="w-full px-4 py-3 pr-11 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
