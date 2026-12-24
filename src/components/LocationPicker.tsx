@@ -8,7 +8,7 @@ const DEFAULT_CENTER: L.LatLngExpression = [15.8246, 80.3521];
 // Inline pin so the bundler never has to resolve Leaflet's default marker images
 const pin = L.divIcon({
   className: '',
-  html: '<svg width="32" height="44" viewBox="0 0 24 24" fill="#1E407A" stroke="#1E407A" stroke-width="1.5" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5" fill="#fff" stroke="none"/></svg>',
+  html: '<svg width="32" height="44" viewBox="0 0 24 24" fill="#1D1D1F" stroke="#1D1D1F" stroke-width="1.5" aria-hidden="true"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5" fill="#fff" stroke="none"/></svg>',
   iconSize: [32, 44],
   iconAnchor: [16, 44],
 });
@@ -82,7 +82,7 @@ export const LocationPicker: React.FC<LocationPickerProps> = ({ onPick }) => {
           <button
             type="button"
             onClick={() => onPick(detected)}
-            className="rounded-lg border border-[#D2D2D7] px-3 py-1.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1E407A] cursor-pointer"
+            className="rounded-lg border border-[#D2D2D7] px-3 py-1.5 text-xs font-semibold text-[#1D1D1F] transition-colors hover:bg-[#1D1D1F] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] cursor-pointer"
           >
             Use this address
           </button>

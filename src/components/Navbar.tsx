@@ -120,6 +120,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
+      {/* Phones get their own row, so search is never hidden. */}
+      <div className="md:hidden px-4 sm:px-6 pb-3">
+        <ServiceSearch id="navbar-service-search-mobile" />
+      </div>
+
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (
         <div className="lg:hidden absolute inset-x-0 top-full bg-surface border-b border-hairline shadow-hover px-4 sm:px-6 pt-2 pb-6">

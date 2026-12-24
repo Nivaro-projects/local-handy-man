@@ -33,6 +33,13 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
     return () => unsubCustomer();
   }, []);
 
+  // Ask the database too: this browser may not have the bookings yet.
+  useEffect(() => {
+    if (customer?.id) {
+      bookingService.fetchBookingsForCustomer(customer.id, customer.id).catch(() => {});
+    }
+  }, [customer?.id]);
+
   useEffect(() => {
     const refresh = () => {
       const cur = customerService.getCurrentCustomer();

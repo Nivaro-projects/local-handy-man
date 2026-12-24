@@ -281,7 +281,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 value={typedAddress}
                 onChange={(e) => setTypedAddress(e.target.value)}
                 aria-invalid={error?.field === 'place'}
-                className="w-full h-12 px-4 rounded-lg border border-hairline bg-surface text-base text-ink focus:border-brand focus:outline-none"
+                className="w-full h-12 px-5 rounded-full border border-hairline bg-surface text-base text-ink focus:border-brand focus:outline-none"
               />
             </div>
           )}
@@ -302,7 +302,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
               aria-invalid={error?.field === 'phone'}
-              className="w-full h-12 px-4 rounded-lg border border-hairline bg-surface text-base text-ink focus:border-brand focus:outline-none"
+              className="w-full h-12 px-5 rounded-full border border-hairline bg-surface text-base text-ink focus:border-brand focus:outline-none"
             />
             {error?.field === 'phone' && <p role="alert" className={errorText}>{error.text}</p>}
           </div>

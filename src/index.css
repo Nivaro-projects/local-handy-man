@@ -30,35 +30,35 @@
   --color-ink-secondary: #6E6E73;
   --color-ink-tertiary: #6E6E73;
   --color-ink-muted: #86868B;
-  --color-cta: #0071E3;
-  --color-cta-hover: #0077ED;
-  --color-cta-active: #0068D1;
-  --color-link: #0066CC;
+  --color-cta: #1D1D1F;
+  --color-cta-hover: #3A3A3C;
+  --color-cta-active: #000000;
+  --color-link: #1D1D1F;
   --color-hairline: #D2D2D7;
   --color-green: #34C759;
   --color-green-text: #1F7A36;
-  --color-red: #1E407A;
-  --color-red-text: #1E407A;
+  --color-red: #1D1D1F;
+  --color-red-text: #1D1D1F;
   --color-warning: #E3C400;
   --color-warning-text: #7A6500;
   /* Quiet fills behind a status message, and the one destructive button */
   --color-green-soft: #EAF6ED;
   --color-warning-soft: #FAF5DC;
-  --color-red-soft: #E8EEF8;
-  --color-danger: #1E407A;
-  --color-danger-hover: #15233F;
+  --color-red-soft: #F5F5F7;
+  --color-danger: #1D1D1F;
+  --color-danger-hover: #3A3A3C;
 
   /* Nivaro accent: navy, as on the technicians' shirts. Channels, so Tailwind alpha works. */
-  --brand-rgb: 30 64 122;
+  --brand-rgb: 29 29 31;
   /* Primary buttons */
   --color-primary: #1D1D1F;
   --color-primary-hover: #3A3A3C;
   --color-on-primary: #FFFFFF;
   /* Public site grounds */
-  --color-wash-approve: #DCE5F2;
-  --color-wash-electrical: #E6E8EC;
-  --color-wash-plumbing: #D5E8F1;
-  --color-band: #15233F;
+  --color-wash-approve: #FFFFFF;
+  --color-wash-electrical: #FFFFFF;
+  --color-wash-plumbing: #FFFFFF;
+  --color-band: #1D1D1F;
 
   /* Motion Tokens */
   --duration-fast: 150ms;
@@ -77,34 +77,38 @@ html.dark {
   --color-ink-secondary: #AEAEB2;
   --color-ink-tertiary: #AEAEB2;
   --color-ink-muted: #8E8E93;
-  --color-cta: #0A84FF;
-  --color-cta-hover: #2396FF;
-  --color-cta-active: #006EE8;
-  --color-link: #409CFF;
+  --color-cta: #F5F5F7;
+  --color-cta-hover: #D9D9DE;
+  --color-cta-active: #FFFFFF;
+  --color-link: #F5F5F7;
   --color-hairline: #3A3A3C;
   --color-green: #30D158;
   --color-green-text: #30D94A;
-  --color-red: #8FB2EE;
-  --color-red-text: #B4CBF2;
+  --color-red: #F5F5F7;
+  --color-red-text: #F5F5F7;
   --color-warning: #F2DC5D;
   --color-warning-text: #F2DC5D;
   --color-green-soft: #12261A;
   --color-warning-soft: #29250F;
-  --color-red-soft: #14213A;
-  --color-danger: #3B5E9E;
-  --color-danger-hover: #2D4C85;
+  --color-red-soft: #2C2C2E;
+  --color-danger: #F5F5F7;
+  --color-danger-hover: #D9D9DE;
 
-  --brand-rgb: 143 178 238;
+  --brand-rgb: 245 245 247;
   --color-primary: #F5F5F7;
   --color-primary-hover: #D9D9DE;
   --color-on-primary: #1D1D1F;
-  --color-wash-approve: #121C2E;
-  --color-wash-electrical: #171C21;
-  --color-wash-plumbing: #0F2029;
-  --color-band: #14213A;
+  --color-wash-approve: #000000;
+  --color-wash-electrical: #000000;
+  --color-wash-plumbing: #000000;
+  --color-band: #1C1C1E;
 }
 
 @layer base {
+  /* Checkboxes, radios, sliders and text selection use the site's own black and white, not the browser's blue */
+  :root { accent-color: var(--color-ink); }
+  ::selection { background: var(--color-ink); color: var(--color-canvas); }
+
   html, body {
     overflow-x: hidden;
     scroll-behavior: smooth;
@@ -244,11 +248,11 @@ html.dark {
   }
 
   /* Status accents: keep them vivid but tuned for dark surfaces */
-  .text-\[\#1E407A\] { color: #B4CBF2; }
+  .text-\[\#1E407A\] { color: #F5F5F7; }
   .text-\[\#7A6500\] { color: #F2DC5D; }
   .text-\[\#34C759\] { color: #30D94A; }
   .text-\[\#0071E3\],
-  .text-\[\#0066CC\] { color: #409CFF; }
+  .text-\[\#0066CC\] { color: #F5F5F7; }
 
   /* Glassy / image backings stay dark */
   .bg-black\/5,
@@ -443,4 +447,9 @@ html.dark .nv-logo {
   padding: 6px 10px;
   border-radius: 10px;
   background: #FFFFFF;
+}
+
+/* The browser's own clear button in search fields is blue; keep it neutral. */
+input[type='search']::-webkit-search-cancel-button {
+  filter: grayscale(1);
 }

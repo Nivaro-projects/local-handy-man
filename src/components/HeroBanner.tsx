@@ -30,7 +30,7 @@ export const HERO_SLIDES: HeroSlide[] = [
     key: 'approve',
     title: 'You approve the price before any work starts',
     text: 'The technician checks the fault first, then gives you a quote.',
-    ground: '#DCE5F2',
+    ground: '#F5F5F7',
     wash: 'var(--color-wash-approve)',
     light: true,
     props: [

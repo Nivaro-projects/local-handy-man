@@ -36,12 +36,12 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
     <aside 
       role="region"
       aria-label="Cookie and Privacy Consent Banner"
-      className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-5 bg-surface-elevated text-ink border-t border-hairline shadow-hover"
+      className="fixed bottom-[88px] sm:bottom-[100px] left-3 right-3 mx-auto max-w-2xl z-50 p-4 rounded-3xl bg-surface-elevated text-ink border border-hairline shadow-hover"
     >
-      <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         
         {/* Banner Content */}
-        <div className="flex items-start sm:items-center gap-3.5 text-left w-full md:w-auto">
+        <div className="flex items-start sm:items-center gap-3.5 text-left w-full sm:w-auto">
           <div>
             <p className="text-sm font-semibold text-ink leading-relaxed">
               We only store what keeps you signed in and remembers this choice.
@@ -53,7 +53,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
         </div>
 
         {/* Banner Actions */}
-        <div className="flex items-center gap-3 w-full md:w-auto justify-end shrink-0">
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-end shrink-0">
           <button
             type="button"
             onClick={() => onOpenPolicy('cookies')}
