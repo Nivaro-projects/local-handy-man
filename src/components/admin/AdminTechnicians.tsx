@@ -24,11 +24,13 @@ interface AdminTechniciansProps {
   loading: boolean;
   loadError: string | null;
   onRetry: () => void;
+  /** Opens already narrowed to one person. */
+  initialSearch?: string;
 }
 
-export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians, loading, loadError, onRetry }) => {
+export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians, loading, loadError, onRetry, initialSearch = '' }) => {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(initialSearch);
   const [adding, setAdding] = useState(false);
   const [asking, setAsking] = useState<{ action: Exclude<Action, 'approve'>; tech: TechnicianRecord } | null>(null);
   const [reason, setReason] = useState('');

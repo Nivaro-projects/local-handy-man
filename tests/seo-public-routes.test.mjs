@@ -41,15 +41,17 @@ runTest('an unknown address is a real 404, and every app route still opens', () 
   const { rewrites } = JSON.parse(read('vercel.json'));
   assert.ok(!rewrites.some((r) => r.source.includes('(.*)') || r.source.includes('(?!')), 'no catch-all rewrite');
   const app = rewrites.find((r) => r.destination === '/index.html').source;
-  for (const route of ['admin', 'technician', 'customer', 'login', 'book', 'reset-password', 'accept-invite']) {
+  for (const route of ['technician', 'customer', 'login', 'book', 'reset-password', 'accept-invite']) {
     assert.ok(app.includes(route), `/${route} would be a 404`);
   }
   assert.ok(rewrites.some((r) => r.source === '/services'), '/services would be a 404');
+  assert.ok(!app.includes('admin'), '/admin must answer 404 like any unknown address');
 });
 
 runTest('robots.txt blocks every private shell and points at the sitemap', () => {
   const robots = read('public/robots.txt');
-  for (const route of ['/admin', '/app', '/tech', '/technician', '/customer', '/login', '/reset-password']) {
+  assert.ok(!robots.includes('admin'), 'robots.txt is public, so it must not name the admin page');
+  for (const route of ['/app', '/tech', '/technician', '/customer', '/login', '/reset-password']) {
     assert.ok(robots.includes(`Disallow: ${route}`), `robots.txt must disallow ${route}`);
   }
   assert.ok(robots.includes(`Sitemap: ${LIVE}/sitemap.xml`), 'robots.txt must reference the sitemap');
@@ -74,7 +76,7 @@ runTest('vercel.json sends X-Robots-Tag noindex for private paths', () => {
     entry.headers.some((header) => header.key === 'X-Robots-Tag' && header.value.includes('noindex'))
   );
   assert.ok(rule, 'vercel.json needs an X-Robots-Tag noindex rule');
-  for (const route of ['admin', 'app', 'tech', 'customer', 'login']) {
+  for (const route of ['app', 'tech', 'customer', 'login']) {
     assert.ok(rule.source.includes(route), `X-Robots-Tag rule must cover ${route}`);
   }
 });
