@@ -921,18 +921,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </nav>
 
             <div className="mt-7 pt-5 border-t border-hairline">
-              <div className="pl-3 mb-2 flex items-center justify-between">
-                <p className="text-xs font-semibold text-ink-secondary">Services</p>
-                <button
-                  type="button"
-                  onClick={() => setAddingService(true)}
-                  aria-label="Add a service"
-                  title="Add a service"
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-surface-subtle cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" strokeWidth={2} />
-                </button>
-              </div>
+              <p className="px-3 mb-2 text-xs font-semibold text-ink-secondary">Services</p>
               <div className="space-y-1">
                 {services.map((service) => {
                   const on = selectedCategory === service.name;
@@ -954,6 +943,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => setAddingService(true)}
+                  className="w-full min-h-[44px] flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-hairline text-sm text-left font-medium text-ink hover:bg-surface-subtle cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={2} />
+                  <span>Add a service</span>
+                </button>
                 {selectedCategory !== 'All' && (
                   <button
                     type="button"
