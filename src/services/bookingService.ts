@@ -1,3 +1,4 @@
+import { isOpenService } from './serviceCatalog';
 import { 
   BookingFormData, 
   BookingRecord, 
@@ -197,9 +198,9 @@ class BookingService {
     customerId?: string,
     customerDisplayId?: string
   ): Promise<BookingRecord> {
-    if (data.serviceCategory !== 'Electrical Repairs' && data.serviceCategory !== 'Plumbing Repairs') {
+    if (!isOpenService(data.serviceCategory)) {
       throw new Error(
-        `"${data.serviceCategory || 'Unknown'}" is not available for booking yet. Only Electrical Repairs and Plumbing Repairs are currently active.`
+        `${data.serviceCategory || 'This service'} is not open for booking right now. Choose another service.`
       );
     }
 

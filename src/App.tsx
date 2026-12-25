@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
+import { generalProblem, isOpenService } from './services/serviceCatalog';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { HowItWorks } from './components/HowItWorks';
@@ -250,11 +251,8 @@ export const AppContent: React.FC = () => {
   };
 
   const handleSelectService = (category: ServiceCategory, problemDescription?: string) => {
-    if (category !== 'Electrical Repairs' && category !== 'Plumbing Repairs') {
-      return;
-    }
-    const defaultDesc =
-      category === 'Electrical Repairs' ? 'Electrical problem' : 'Plumbing problem';
+    if (!isOpenService(category)) return;
+    const defaultDesc = generalProblem(category);
 
     setFormData((prev) => {
       const targetDesc = problemDescription || defaultDesc;

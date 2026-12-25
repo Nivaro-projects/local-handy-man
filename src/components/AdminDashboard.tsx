@@ -806,17 +806,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     const day = new Date();
     day.setDate(day.getDate() - (6 - i));
     const received = bookings.filter((b) => new Date(b.createdAt).toDateString() === day.toDateString());
-    const plumbing = received.filter((b) => b.serviceCategory.toLowerCase().includes('plumb')).length;
     return {
       key: day.toDateString(),
       name: day.toLocaleDateString('en-IN', { weekday: 'long' }),
       letter: day.toLocaleDateString('en-IN', { weekday: 'narrow' }),
-      plumbing,
-      electrical: received.length - plumbing,
+      count: received.length,
     };
   });
-  const weekTotal = week.reduce((sum, d) => sum + d.electrical + d.plumbing, 0);
-  const weekPeak = Math.max(1, ...week.map((d) => d.electrical + d.plumbing));
+  const weekTotal = week.reduce((sum, d) => sum + d.count, 0);
+  const weekPeak = Math.max(1, ...week.map((d) => d.count));
 
   return (
     <div
@@ -923,18 +921,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </nav>
 
             <div className="mt-7 pt-5 border-t border-hairline">
-              <div className="pl-3 mb-2 flex items-center justify-between">
-                <p className="text-xs font-semibold text-ink-secondary">Services</p>
-                <button
-                  type="button"
-                  onClick={() => setAddingService(true)}
-                  aria-label="Add a service"
-                  title="Add a service"
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-surface-subtle cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" strokeWidth={2} />
-                </button>
-              </div>
+              <p className="px-3 mb-2 text-xs font-semibold text-ink-secondary">Services</p>
               <div className="space-y-1">
                 {services.map((service) => {
                   const on = selectedCategory === service.name;
@@ -956,6 +943,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     </button>
                   );
                 })}
+                <button
+                  type="button"
+                  onClick={() => setAddingService(true)}
+                  className="w-full min-h-[44px] flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-hairline text-sm text-left font-medium text-ink hover:bg-surface-subtle cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={2} />
+                  <span>Add a service</span>
+                </button>
                 {selectedCategory !== 'All' && (
                   <button
                     type="button"
@@ -1166,33 +1161,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                       </h2>
                       <BarChart3 className="w-4 h-4 text-ink-secondary" strokeWidth={1.75} />
                     </div>
-
-                    <div className="flex items-center gap-4 mt-2 text-xs font-medium text-ink-secondary">
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-primary" />
-                        Electrical
-                      </span>
-                      <span className="inline-flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-ink-muted" />
-                        Plumbing
-                      </span>
-                    </div>
                   </div>
 
                   <ol className="mt-6 h-32 grid grid-cols-7 gap-2">
                     {week.map((day) => (
                       <li
                         key={day.key}
-                        aria-label={`${day.name}: ${day.electrical} electrical, ${day.plumbing} plumbing`}
-                        title={`${day.name}: ${day.electrical} electrical, ${day.plumbing} plumbing`}
+                        aria-label={`${day.name}: ${day.count} ${day.count === 1 ? 'request' : 'requests'}`}
+                        title={`${day.name}: ${day.count} ${day.count === 1 ? 'request' : 'requests'}`}
                         className="h-full flex flex-col items-center gap-1.5"
                       >
                         <span className="flex-1 w-full max-w-[22px] flex flex-col justify-end gap-0.5 border-b border-hairline">
-                          {day.plumbing > 0 && (
-                            <span className="block rounded-sm bg-ink-muted" style={{ height: `${(day.plumbing / weekPeak) * 100}%` }} />
-                          )}
-                          {day.electrical > 0 && (
-                            <span className="block rounded-sm bg-primary" style={{ height: `${(day.electrical / weekPeak) * 100}%` }} />
+                          {day.count > 0 && (
+                            <span className="block rounded-sm bg-primary" style={{ height: `${(day.count / weekPeak) * 100}%` }} />
                           )}
                         </span>
                         <span aria-hidden="true" className="text-xs text-ink-secondary">{day.letter}</span>

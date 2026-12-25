@@ -4,7 +4,7 @@ import { AuthNote, OutlineField } from '../auth/AuthFields';
 import { Popup } from '../ui/Popup';
 import { primaryButton } from './parts';
 
-/** The "+" beside the services. Saves to the database, which every screen reads. */
+/** The "+" below the services. Saves to the database, which every screen reads. */
 export const AddServicePopup: React.FC<{ open: boolean; onClose: () => void; onAdded: (name: string) => void }> = ({
   open, onClose, onAdded,
 }) => {

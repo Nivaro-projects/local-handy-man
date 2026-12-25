@@ -40,6 +40,20 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+export const isOpenService = (name: string) => services.some((s) => s.is_active && s.name === name);
+
+/** What the booking says until the customer picks something more exact. */
+export const generalProblem = (name: string) => name.replace(/ repairs?$/i, ' problem');
+
+const PICTURES: [RegExp, string][] = [
+  [/electric/i, '/images/home/tile-electrical.webp'],
+  [/plumb/i, '/images/home/tile-plumbing.webp'],
+  [/\bac\b|air condition/i, '/images/home/tile-ac.webp'],
+  [/carpent/i, '/images/home/tile-carpentry.webp'],
+];
+/** We only have pictures for some kinds of work. The rest show their name alone. */
+export const servicePicture = (name: string) => PICTURES.find(([kind]) => kind.test(name))?.[1];
+
 export const useServices = () => useSyncExternalStore(subscribe, () => services, () => services);
 
 export async function addService(name: string, description: string): Promise<void> {

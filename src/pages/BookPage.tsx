@@ -9,10 +9,9 @@ import { authService } from '../services/authService';
 import { customerService } from '../services/customerService';
 import { SeoInput, useSeo } from '../lib/seo';
 
-const CATEGORY_FROM_URL: Record<string, ServiceCategory> = {
-  'Electrical Repairs': 'Electrical Repairs',
+/** Short names used in older links. The form itself ignores a service that is not open. */
+const SHORT_NAMES: Record<string, ServiceCategory> = {
   electrical: 'Electrical Repairs',
-  'Plumbing Repairs': 'Plumbing Repairs',
   plumbing: 'Plumbing Repairs',
 };
 
@@ -65,7 +64,8 @@ export const BookPage: React.FC<BookPageProps> = ({
   useEffect(() => {
     const hydrate = () => {
       const params = new URLSearchParams(window.location.search);
-      const category = CATEGORY_FROM_URL[params.get('category') || ''];
+      const asked = (params.get('category') || '').slice(0, 60);
+      const category = SHORT_NAMES[asked] ?? asked;
       const problem = (params.get('problem') || '').slice(0, 200);
       if (!category && !problem) return;
       setFormData((prev) => ({
