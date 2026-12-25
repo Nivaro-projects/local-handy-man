@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { accountService, type AccountProfile, type AccountScope } from '../../services/accountService';
+import { newPasswordProblem } from '../../lib/newPassword';
 import { AuthNote, CodeField, OutlineField, SecretField } from '../auth/AuthFields';
 import { Popup } from '../ui/Popup';
 
@@ -71,7 +72,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ scope, onSaved
     { id: 'username', label: 'Username', value: profile.username },
     { id: 'phone', label: 'Phone number', value: formatPhone(profile.phone) },
     { id: 'email', label: 'Email', value: profile.email },
-    ...(profile.emailByLink ? [{ id: 'password' as const, label: 'Password', value: '••••••••' }] : []),
+    ...(profile.emailByLink || scope === 'technician' ? [{ id: 'password' as const, label: 'Password', value: '••••••••' }] : []),
   ];
 
   return (
@@ -138,7 +139,7 @@ const EditPopup: React.FC<EditPopupProps> = ({ field, scope, profile, onClose, o
   const [error, setError] = useState('');
 
   // A new number is checked with a code sent to it. A new email on an SMS account, with a code to its number.
-  const codeTo = field === 'phone' ? value : field === 'email' && !profile.emailByLink ? profile.phone : null;
+  const codeTo = field === 'phone' ? value : (field === 'email' || field === 'password') && !profile.emailByLink ? profile.phone : null;
   const needsCode = codeTo !== null;
 
   const sendCode = async () => {
@@ -147,6 +148,8 @@ const EditPopup: React.FC<EditPopupProps> = ({ field, scope, profile, onClose, o
     }
     if (field === 'phone' && value === profile.phone) throw new Error('This is already your number.');
     if (field === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())) throw new Error('Enter a full email address.');
+    const weak = field === 'password' && newPasswordProblem(value);
+    if (weak) throw new Error(weak);
     setSent({ to: codeTo!, reqId: await accountService.sendCode(codeTo!) });
     setCode('');
   };
@@ -183,6 +186,9 @@ const EditPopup: React.FC<EditPopupProps> = ({ field, scope, profile, onClose, o
         await accountService.requestEmailLink(value);
         return onDone(null, `We sent a link to ${value.trim()}. Your email changes after you open it. If a link also reaches your old email, open that one too.`);
       case 'password':
+        if (needsCode) {
+          return onDone(await accountService.changePasswordWithCode(value, code, sent?.reqId), 'Password changed.');
+        }
         await accountService.changePassword(profile.email, current, value);
         return onDone(null, 'Password changed.');
       case 'delete':
@@ -196,7 +202,7 @@ const EditPopup: React.FC<EditPopupProps> = ({ field, scope, profile, onClose, o
       : needsCode && !sent ? 'Send code'
         : field === 'email' && !needsCode ? 'Send link'
           : 'Save';
-  const blocked = busy || (field === 'delete' ? value !== 'DELETE' : !value.trim() && field !== 'username') || (field === 'password' && !current);
+  const blocked = busy || (field === 'delete' ? value !== 'DELETE' : !value.trim() && field !== 'username') || (field === 'password' && !needsCode && !current);
 
   return (
     <Popup open size="form" onClose={() => !busy && onClose()} title={TITLES[field]}>
@@ -214,14 +220,14 @@ const EditPopup: React.FC<EditPopupProps> = ({ field, scope, profile, onClose, o
             <p>We keep a record of finished jobs and payments without your details. Messages you sent to support also stay.</p>
           </div>
         )}
-        {field === 'password' && (
+        {field === 'password' && !needsCode && (
           <SecretField
             id="account-current-password" label="Current password" value={current} onChange={setCurrent}
             shown={shown === 'current'} onShownChange={(s) => setShown(s ? 'current' : null)}
             autoComplete="current-password" disabled={busy} autoFocus
           />
         )}
-        {field === 'password' ? (
+        {field === 'password' && !sent ? (
           <SecretField
             id="account-new-password" label="New password" value={value} onChange={setValue}
             shown={shown === 'next'} onShownChange={(s) => setShown(s ? 'next' : null)}
@@ -270,7 +276,7 @@ const EditPopup: React.FC<EditPopupProps> = ({ field, scope, profile, onClose, o
             <CodeField id="account-code" value={code} onChange={(v) => { setError(''); setCode(v); }} disabled={busy} invalid={!!error} describedBy={error ? 'account-error' : undefined} autoFocus />
             <div className="mt-2 flex justify-between gap-4 text-base font-medium">
               <button type="button" disabled={busy} onClick={() => { setSent(null); setError(''); }} className="min-h-[44px] underline underline-offset-4 decoration-hairline cursor-pointer">
-                {field === 'phone' ? 'Change number' : 'Change email'}
+                {field === 'phone' ? 'Change number' : field === 'email' ? 'Change email' : 'Change password'}
               </button>
               <button type="button" disabled={busy} onClick={() => void run(sendCode)} className="min-h-[44px] underline underline-offset-4 decoration-hairline cursor-pointer">
                 Send again

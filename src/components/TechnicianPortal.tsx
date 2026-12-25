@@ -1,31 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { AddressText } from './ui/AddressText';
-import { PageSkeleton } from './ui/Skeleton';
-import { 
-  Wrench, 
-  Phone, 
-  MapPin, 
-  Calendar, 
-  Clock, 
-  CheckCircle2, 
-  AlertCircle, 
-  ArrowLeft, 
-  LogOut, 
-  RefreshCw, 
-  MessageCircle, 
-  Clock3, 
-  XCircle, 
-  Play, 
-  KeyRound, 
-  X, 
-  ShieldAlert, 
-  Mail, 
-  Loader2,
-  Check,
-  Sun,
-  Monitor,
-  Moon
-} from 'lucide-react';
+import { CheckCircle2, KeyRound, X, ShieldAlert, Mail, Loader2 } from 'lucide-react';
 import { 
   BookingRecord, 
   BookingStatus,
@@ -38,14 +12,16 @@ import {
 import { technicianService } from '../services/technicianService';
 import { bookingService } from '../services/bookingService';
 import { AuthShell } from './auth/AuthShell';
+import { TechnicianHome } from './technician/TechnicianHome';
+import { TechnicianMenu } from './technician/TechnicianMenu';
+import { TechnicianWelcome } from './technician/TechnicianWelcome';
 import { LogoutDialog } from './account/LogoutDialog';
 import { AuthNote, CodeField, OutlineField, SecretField } from './auth/AuthFields';
-import { HomeLogo } from './ui/HomeLogo';
+import { navigateTo } from '../lib/navigate';
 import { newPasswordProblem } from '../lib/newPassword';
 import { authService, ConfirmationResult } from '../services/authService';
 import { supabase, isSupabaseConfigured, isDemoModeAllowed } from '../services/supabase';
 import { clearCachedCustomerData } from '../services/clearCachedData';
-import { useTheme } from '../context/ThemeContext';
 
 interface TechnicianPortalProps {
   onBackToHome?: () => void;
@@ -64,7 +40,6 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   onBackToHome,
   initialTab 
 }) => {
-  const { theme, setTheme } = useTheme();
   // Current logged in technician
   const [currentTech, setCurrentTech] = useState<TechnicianRecord | null>(() => {
     return technicianService.getCurrentTechnician();
@@ -163,17 +138,10 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   const [techBookings, setTechBookings] = useState<BookingRecord[]>([]);
   const [isLoadingBookings, setIsLoadingBookings] = useState(false);
   const [bookingsQueryError, setBookingsQueryError] = useState<string | null>(null);
-  const [activeJobFilter, setActiveJobFilter] = useState<'all' | 'in_progress' | 'upcoming' | 'completed'>('all');
-  const [updatingJobId, setUpdatingJobId] = useState<string | null>(null);
-  const [isUpdatingDuty, setIsUpdatingDuty] = useState(false);
   const [notification, setNotification] = useState<string | null>(null);
 
-  // Modals
-  const [selectedJobDetails, setSelectedJobDetails] = useState<BookingRecord | null>(null);
-  const [completingJob, setCompletingJob] = useState<BookingRecord | null>(null);
-  const [completionBillInput, setCompletionBillInput] = useState('');
-  const [rejectingBookingId, setRejectingBookingId] = useState<string | null>(null);
-  const [rejectReason, setRejectReason] = useState<string>('Scheduling conflict');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [justRegistered, setJustRegistered] = useState(false);
 
   // Sync current technician and subscribe to real-time technician changes
   useEffect(() => {
@@ -446,17 +414,6 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       return;
     }
 
-    const techRecord = technicianService.findByPhone(cleanPhone);
-    if (!techRecord) {
-      setLoginError(`Access denied: Mobile number +91 ${cleanPhone} is not registered as a technician. Please join as a partner first.`);
-      return;
-    }
-
-    if (techRecord.status !== 'Approved') {
-      setLoginError(`Access restricted: Your technician application is currently "${techRecord.status}". Only approved technicians can access the dispatch console.`);
-      return;
-    }
-
     setIsLoggingIn(true);
     try {
       const result = await authService.sendPhoneOtp(cleanPhone);
@@ -487,11 +444,12 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     try {
       const authUser = await authService.verifyOtp(techConfirmation, cleanCode);
       const cleanPhone = techOtpPhone.replace(/\D/g, '').slice(-10);
-      const tech = technicianService.handleAuthenticatedSession(authUser.uid, cleanPhone)
-        || technicianService.findByPhone(cleanPhone);
-
-      if (!tech || tech.status !== 'Approved') {
-        throw new Error('Access denied: Unauthorized technician application status.');
+      // Read from the database, so this also works on a phone that has never been used before.
+      // Accounts that are not approved only reach the waiting screen (VIEW 2).
+      const tech = await technicianService.syncTechnicianProfileOnLogin(authUser.uid, cleanPhone);
+      if (!tech) {
+        await authService.logout();
+        throw new Error('This number is not registered as a technician. Please join as a partner first.');
       }
 
       setCurrentTech(tech);
@@ -521,17 +479,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
     setIsSendingReset(true);
     try {
-      let emailToSend = input;
+      const emailToSend = input;
       if (!input.includes('@')) {
-        const cleanPhone = input.replace(/\D/g, '').slice(-10);
-        const tech = technicianService.findByPhone(cleanPhone);
-        if (!tech) {
-          throw new Error('Phone number not registered in technician database.');
-        }
-        if (!tech.email) {
-          throw new Error('This technician account was registered without an email. Please sign in directly using Phone OTP.');
-        }
-        emailToSend = tech.email;
+        throw new Error('A reset link needs an email address. To reset with your phone, log in with an SMS code, open the menu and choose Password.');
       }
 
       await authService.sendTechnicianPasswordReset(emailToSend);
@@ -679,8 +629,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       }, authUser.uid);
 
       setCurrentTech(tech);
-      setNotification('Application sent. We will review it.');
-      setTimeout(() => setNotification(null), 5000);
+      setJustRegistered(true);
       setRegStep('details');
       setRegOtpCode('');
       setRegPassword('');
@@ -704,170 +653,25 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       console.warn('Error signing out from auth service:', e);
     }
     technicianService.logout();
+    setMenuOpen(false);
+    setJustRegistered(false);
     clearCachedCustomerData();
     setCurrentTech(null);
     setLoginError(null);
     setTechBookings([]);
   };
 
-  // On Duty / Checked Out control with persistence to Supabase
+  // Saved in the database first. The dashboard shows any problem.
   const handleToggleDuty = async () => {
-    if (!currentTech || isUpdatingDuty) return;
-
-    const nextAvailability: TechnicianAvailability = 
-      currentTech.availability === 'Available' ? 'Offline' : 'Available';
-
-    setIsUpdatingDuty(true);
-    try {
-      const updated = await technicianService.setAvailabilityAsync(currentTech.id, nextAvailability);
-      setCurrentTech({ ...updated });
-      const statusLabel = nextAvailability === 'Available' ? 'On Duty' : 'Checked Out';
-      setNotification(`Duty status updated to "${statusLabel}".`);
-      setTimeout(() => setNotification(null), 3000);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to update duty status.';
-      setNotification(`Duty update failed: ${msg}`);
-      setTimeout(() => setNotification(null), 4000);
-    } finally {
-      setIsUpdatingDuty(false);
-    }
-  };
-
-  // Authorized Status Transitions on Jobs
-  const handleUpdateJobStatus = async (
-    bookingId: string, 
-    nextStatus: BookingStatus, 
-    billAmount?: number, 
-    note?: string
-  ) => {
     if (!currentTech) return;
-
-    const targetJob = techBookings.find((b) => b.id === bookingId);
-    if (!targetJob) return;
-
-    // Strict authorization guard: Verify technician is authorized for this job
-    if (targetJob.assignedTechnicianId && targetJob.assignedTechnicianId !== currentTech.id) {
-      setNotification('403 Forbidden: You are not authorized to modify jobs assigned to another technician.');
-      setTimeout(() => setNotification(null), 5000);
-      return;
-    }
-
-    setUpdatingJobId(bookingId);
-
-    try {
-      // The booking service saves to the database first (scoped to this technician's
-      // assignment) and throws if the save fails, so no success is shown for an unsaved change.
-      if (nextStatus === 'Accepted') {
-        await bookingService.acceptJob(bookingId, currentTech.id);
-      } else if (nextStatus === 'In Progress') {
-        await bookingService.startWork(bookingId, currentTech.id);
-      } else if (nextStatus === 'Completed') {
-        if (typeof billAmount !== 'number') {
-          throw new Error('Enter the final bill amount before completing the job.');
-        }
-        await bookingService.completeJob(bookingId, billAmount, undefined, currentTech.id);
-      } else {
-        await bookingService.updateBookingStatus(bookingId, nextStatus, note, currentTech.id);
-      }
-
-      await loadBookings();
-      setNotification(`Job ${bookingId} status transitioned to "${nextStatus}".`);
-      setTimeout(() => setNotification(null), 4000);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Status update failed.';
-      setNotification(`Failed to update status: ${msg}`);
-      setTimeout(() => setNotification(null), 5000);
-    } finally {
-      setUpdatingJobId(null);
-    }
-  };
-
-  const handleConfirmUnableToAttend = async () => {
-    if (!rejectingBookingId || !currentTech) return;
-    try {
-      await bookingService.reportUnableToAttend(rejectingBookingId, rejectReason, currentTech.id);
-      setNotification(`Job ${rejectingBookingId} released back to dispatch queue: "${rejectReason}".`);
-      setRejectingBookingId(null);
-      setRejectReason('Scheduling conflict');
-      await loadBookings();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Could not release the job.';
-      setNotification(`Failed to release job: ${msg}`);
-    }
-    setTimeout(() => setNotification(null), 5000);
-  };
-
-  const handleCompleteWithBill = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!completingJob) return;
-
-    const parsedBill = parseFloat(completionBillInput);
-    if (isNaN(parsedBill) || parsedBill <= 0) {
-      alert('Please enter a valid bill amount in Rupees (e.g. 450).');
-      return;
-    }
-
-    await handleUpdateJobStatus(completingJob.id, 'Completed', parsedBill);
-    setCompletingJob(null);
-    setCompletionBillInput('');
-    if (selectedJobDetails?.id === completingJob.id) {
-      setSelectedJobDetails(null);
-    }
+    const next: TechnicianAvailability = currentTech.availability === 'Available' ? 'Offline' : 'Available';
+    setCurrentTech({ ...(await technicianService.setAvailabilityAsync(currentTech.id, next)) });
   };
 
   const handleNavigateHome = () => {
-    if (onBackToHome) {
-      onBackToHome();
-    } else {
-      window.history.pushState({}, '', '/');
-      window.dispatchEvent(new PopStateEvent('popstate'));
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    if (onBackToHome) onBackToHome();
+    else navigateTo('/');
   };
-
-  // Helper to extract a clear, human-readable service title from job description or fallback to serviceCategory
-  const getJobServiceTitle = (job: BookingRecord): string => {
-    if (!job.description) return job.serviceCategory;
-    const cleanDesc = job.description.trim();
-    // Split on em-dash, en-dash, hyphen, colon, or newline
-    const firstSegment = cleanDesc.split(/[\n\r—–\-:]/)[0].trim();
-    if (firstSegment.length >= 3 && firstSegment.length <= 45) {
-      return firstSegment;
-    }
-    if (firstSegment.length > 45) {
-      return firstSegment.slice(0, 42) + '...';
-    }
-    return job.serviceCategory;
-  };
-
-  // Statistic calculations derived strictly from actual records
-  const inProgressJobs = techBookings.filter((b) => b.status === 'In Progress');
-  const upcomingJobs = techBookings.filter((b) => b.status === 'Assigned' || b.status === 'Accepted' || b.status === 'New');
-
-  const todayDateStr = new Date().toLocaleDateString('en-GB');
-  const todayIsoStr = new Date().toISOString().slice(0, 10);
-  const completedTodayJobs = techBookings.filter((b) => {
-    if (b.status !== 'Completed') return false;
-    const isTodayCompleted = b.completedAt && b.completedAt.startsWith(todayIsoStr);
-    const isTodayPreferred = b.preferredDate === todayDateStr;
-    return isTodayCompleted || isTodayPreferred;
-  });
-
-  const awaitingPartsJobs = techBookings.filter((b) => {
-    const hasPartReason = b.unableToAttendReason && b.unableToAttendReason.toLowerCase().includes('part');
-    const hasPartNote = b.statusHistory && b.statusHistory.some((h) => 
-      h.note && (h.note.toLowerCase().includes('part') || h.note.toLowerCase().includes('review'))
-    );
-    return Boolean(hasPartReason || hasPartNote);
-  });
-
-  // Filtered jobs according to active tab
-  const filteredJobs = techBookings.filter((job) => {
-    if (activeJobFilter === 'in_progress') return job.status === 'In Progress';
-    if (activeJobFilter === 'upcoming') return job.status === 'Assigned' || job.status === 'Accepted' || job.status === 'New';
-    if (activeJobFilter === 'completed') return job.status === 'Completed';
-    return true; // 'all'
-  });
 
   const submitClass =
     'nv-push w-full h-[54px] px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-lg font-semibold cursor-pointer flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed';
@@ -1419,925 +1223,52 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     );
   }
 
+  const accountMenu = (
+    <>
+      {logoutDialog}
+      <TechnicianMenu
+        open={menuOpen}
+        tech={currentTech}
+        onClose={() => setMenuOpen(false)}
+        onSaved={() => void technicianService.refreshCurrentTechnician()}
+        onLogout={() => setAskingLogout(true)}
+      />
+    </>
+  );
+
   // =========================================================================
-  // VIEW 2: PENDING APPROVAL GATE (For Unapproved or Rejected Technicians)
+  // VIEW 2: PENDING APPROVAL GATE (also refused and blocked accounts)
   // =========================================================================
   if (currentTech.status !== 'Approved') {
-    const isRejected = currentTech.status === 'Rejected';
-
     return (
-      <div className="min-h-screen bg-canvas text-ink flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans overflow-x-hidden">
-        {logoutDialog}
-        <div className="w-full max-w-lg bg-surface-elevated rounded-2xl border border-hairline shadow-subtle p-8 sm:p-10 space-y-6 text-center">
-          
-          <div className="w-16 h-16 rounded-xl bg-surface-subtle p-1.5 border border-hairline shadow-subtle flex items-center justify-center mx-auto">
-            {isRejected ? (
-              <XCircle className="w-8 h-8 text-status-error-text" />
-            ) : (
-              <Clock3 className="w-8 h-8 text-brand" />
-            )}
-          </div>
-
-          <div>
-            <span className={`inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border mb-3 ${
-              isRejected 
-                ? 'bg-status-error-soft text-status-error-text border-hairline' 
-                : 'bg-surface-subtle text-ink border-brand'
-            }`}>
-              {isRejected ? <XCircle className="w-3.5 h-3.5 text-status-error-text" /> : <Clock3 className="w-3.5 h-3.5 text-brand" />}
-              <span>{currentTech.status}</span>
-            </span>
-
-            <h2 className="text-xl sm:text-2xl font-semibold text-ink">
-              {isRejected ? 'Application Not Approved' : 'Account Pending Admin Approval'}
-            </h2>
-
-            <p className="text-xs sm:text-sm text-ink mt-2 leading-relaxed">
-              {isRejected ? (
-                <>Your application was reviewed and could not be approved at this time. Reason: {currentTech.rejectedReason || 'Verification check required.'}</>
-              ) : (
-                <>Your technician account is pending admin approval by Nivaro operations. Once approved by the admin, you will receive jobs in your dashboard.</>
-              )}
-            </p>
-          </div>
-
-          {/* Registered Details Summary */}
-          <div className="bg-surface-subtle p-4 rounded-xl border border-hairline text-xs text-left space-y-1.5">
-            <div className="flex justify-between">
-              <span className="text-ink">Technician name:</span>
-              <strong className="text-ink">{currentTech.fullName}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-ink">Registered category:</span>
-              <strong className="text-ink">{currentTech.serviceCategory}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-ink">Locality:</span>
-              <strong className="text-ink">{currentTech.neighborhood}</strong>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-ink">Technician ID:</span>
-              <strong className="text-ink">{currentTech.displayId || currentTech.id}</strong>
-            </div>
-          </div>
-
-          {/* Nivaro Operations Contact */}
-          <div className="p-3.5 rounded-xl bg-surface-subtle border border-hairline text-xs text-ink">
-            <span>Need prompt assistance? Contact Nivaro Operations directly at </span>
-            <a href="mailto:contact@nivaro.in" className="font-semibold text-ink hover:underline">
-              contact@nivaro.in
-            </a>
-          </div>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row gap-3 pt-2">
-            <button
-              type="button"
-              onClick={() => {
-                const refreshed = technicianService.getCurrentTechnician();
-                setCurrentTech(refreshed ? { ...refreshed } : null);
-                setNotification('Status refreshed.');
-                setTimeout(() => setNotification(null), 2000);
-              }}
-              className="flex-1 py-3 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-white" />
-              <span>Check approval status</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setAskingLogout(true)}
-              className="py-3 px-5 rounded-xl bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
-            >
-              <LogOut className="w-3.5 h-3.5 text-ink" />
-              <span>Sign out</span>
-            </button>
-          </div>
-
-        </div>
-      </div>
+      <>
+        <TechnicianWelcome
+          tech={currentTech}
+          justRegistered={justRegistered}
+          onCelebrated={() => setJustRegistered(false)}
+          onCheck={() => technicianService.refreshCurrentTechnician()}
+          onOpenMenu={() => setMenuOpen(true)}
+        />
+        {accountMenu}
+      </>
     );
   }
 
   // =========================================================================
-  // VIEW 3: APPROVED TECHNICIAN WORKSPACE DASHBOARD
+  // VIEW 3: APPROVED TECHNICIAN
   // =========================================================================
   return (
-    <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans overflow-x-hidden">
-      {logoutDialog}
-      
-      {/* Top Header */}
-      <header className="bg-primary text-on-primary border-b-2 border-hairline py-4 px-4 sm:px-8 sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          
-          {/* Logo & Technician Greeting */}
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <HomeLogo />
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-semibold text-white">
-                  Hello, {currentTech.fullName}
-                </h1>
-                <span className="text-xs font-semibold bg-surface-subtle text-ink px-2.5 py-0.5 rounded-lg border border-brand/40">
-                  {currentTech.serviceCategory}
-                </span>
-              </div>
-              <p className="text-xs text-on-primary mt-0.5 font-medium">
-                {currentTech.neighborhood} &bull; ID: {currentTech.displayId || currentTech.id}
-              </p>
-            </div>
-          </div>
-
-          {/* Right Header Controls: On Duty / Checked Out control & Logout */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-end">
-            
-            {/* On Duty / Checked Out Control (Persists to Supabase technicians.availability) */}
-            <button
-              type="button"
-              onClick={handleToggleDuty}
-              disabled={isUpdatingDuty}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors border cursor-pointer min-h-[40px] ${
-                currentTech.availability === 'Available'
-                  ? 'bg-status-success-soft text-status-success-text border-hairline'
-                  : 'bg-surface-subtle text-ink-secondary border-hairline hover:text-ink'
-              }`}
-              title="Click to toggle On Duty / Checked Out status"
-            >
-              {isUpdatingDuty ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <span className={`w-2.5 h-2.5 rounded-full ${
-                  currentTech.availability === 'Available' ? 'bg-status-success' : 'bg-ink-muted'
-                }`} />
-              )}
-              <span>{currentTech.availability === 'Available' ? 'On Duty' : 'Checked Out'}</span>
-            </button>
-
-            {/* Logout */}
-            <button
-              type="button"
-              onClick={() => setAskingLogout(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-elevated hover:bg-surface-elevated text-white text-xs font-semibold transition-colors cursor-pointer border border-hairline min-h-[40px]"
-            >
-              <LogOut className="w-3.5 h-3.5" />
-              <span>Sign out</span>
-            </button>
-
-            {/* Public Website */}
-            <button
-              type="button"
-              onClick={handleNavigateHome}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-ink text-xs font-semibold transition-colors cursor-pointer min-h-[40px]"
-            >
-              <ArrowLeft className="w-3.5 h-3.5 text-ink" />
-              <span>Website</span>
-            </button>
-
-          </div>
-
-        </div>
-      </header>
-
-      {/* Main Dashboard Container */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full space-y-6">
-        
-        {/* Notification Toast */}
-        {notification && (
-          <div role="status" className="p-3.5 rounded-xl bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-center justify-between gap-2.5 animate-in fade-in shadow-subtle">
-            <div className="flex items-center gap-2">
-              <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0" />
-              <span>{notification}</span>
-            </div>
-            <button 
-              type="button" 
-              onClick={() => setNotification(null)}
-              className="text-status-success-text hover:text-status-success-text p-1 cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-
-        {/* Database Query Error Banner */}
-        {bookingsQueryError && (
-          <div role="alert" className="p-4 rounded-xl bg-status-error-soft border border-hairline text-status-error-text text-xs sm:text-sm font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-subtle">
-            <div className="flex items-center gap-2.5">
-              <AlertCircle className="w-5 h-5 text-status-error-text shrink-0" />
-              <div>
-                <p className="font-semibold">Database error loading assigned jobs</p>
-                <p className="text-xs text-status-error-text font-normal mt-0.5">{bookingsQueryError}</p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={loadBookings}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg bg-status-danger hover:bg-status-danger-hover text-white font-semibold text-xs transition-colors cursor-pointer shrink-0"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-white" />
-              <span>Retry query</span>
-            </button>
-          </div>
-        )}
-
-        {/* 4 Top Statistic Cards (Calculated from Actual Records) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-          
-          {/* Card 1: In Progress */}
-          <div 
-            onClick={() => setActiveJobFilter('in_progress')}
-            className={`bg-surface-elevated p-4 sm:p-5 rounded-2xl border transition-colors cursor-pointer shadow-subtle hover:border-brand ${
-              activeJobFilter === 'in_progress' ? 'border-brand ring-1 ring-brand' : 'border-hairline'
-            }`}
-          >
-            <span className="text-xs font-semibold text-ink block mb-1">
-              In progress
-            </span>
-            <div className="flex items-baseline justify-between">
-              <span className="text-2xl sm:text-3xl font-semibold text-ink">
-                {inProgressJobs.length}
-              </span>
-              <div className="w-8 h-8 rounded-lg bg-surface-subtle flex items-center justify-center text-brand">
-                <Play className="w-4 h-4 fill-brand" />
-              </div>
-            </div>
-            <span className="text-xs text-ink mt-1.5 block font-medium">
-              Active repairs on-site
-            </span>
-          </div>
-
-          {/* Card 2: Upcoming Jobs */}
-          <div 
-            onClick={() => setActiveJobFilter('upcoming')}
-            className={`bg-surface-elevated p-4 sm:p-5 rounded-2xl border transition-colors cursor-pointer shadow-subtle hover:border-brand ${
-              activeJobFilter === 'upcoming' ? 'border-hairline ring-1 ring-brand' : 'border-hairline'
-            }`}
-          >
-            <span className="text-xs font-semibold text-ink block mb-1">
-              Upcoming jobs
-            </span>
-            <div className="flex items-baseline justify-between">
-              <span className="text-2xl sm:text-3xl font-semibold text-ink">
-                {upcomingJobs.length}
-              </span>
-              <div className="w-8 h-8 rounded-lg bg-surface-subtle flex items-center justify-center text-status-success-text">
-                <Clock className="w-4 h-4" />
-              </div>
-            </div>
-            <span className="text-xs text-ink mt-1.5 block font-medium">
-              Assigned &amp; accepted
-            </span>
-          </div>
-
-          {/* Card 3: Completed Today */}
-          <div 
-            onClick={() => setActiveJobFilter('completed')}
-            className={`bg-surface-elevated p-4 sm:p-5 rounded-2xl border transition-colors cursor-pointer shadow-subtle hover:border-brand ${
-              activeJobFilter === 'completed' ? 'border-hairline ring-1 ring-brand' : 'border-hairline'
-            }`}
-          >
-            <span className="text-xs font-semibold text-ink block mb-1">
-              Completed today
-            </span>
-            <div className="flex items-baseline justify-between">
-              <span className="text-2xl sm:text-3xl font-semibold text-ink">
-                {completedTodayJobs.length}
-              </span>
-              <div className="w-8 h-8 rounded-lg bg-status-success-soft flex items-center justify-center text-status-success-text">
-                <CheckCircle2 className="w-4 h-4 text-status-success-text" />
-              </div>
-            </div>
-            <span className="text-xs text-ink mt-1.5 block font-medium">
-              Finished &amp; billed today
-            </span>
-          </div>
-
-          {/* Card 4: Awaiting Parts / Review */}
-          <div 
-            className="bg-surface-elevated p-4 sm:p-5 rounded-2xl border border-hairline shadow-subtle"
-          >
-            <span className="text-xs font-semibold text-ink block mb-1">
-              Awaiting parts / review
-            </span>
-            <div className="flex items-baseline justify-between">
-              <span className="text-2xl sm:text-3xl font-semibold text-ink">
-                {awaitingPartsJobs.length}
-              </span>
-              <div className="w-8 h-8 rounded-lg bg-surface-subtle flex items-center justify-center text-ink">
-                <AlertCircle className="w-4 h-4 text-ink" />
-              </div>
-            </div>
-            <span className="text-xs text-ink mt-1.5 block font-medium">
-              Parts required or review
-            </span>
-          </div>
-
-        </div>
-
-        {/* Filter Navigation Tabs */}
-        <div className="flex flex-wrap rounded-xl bg-surface-elevated p-1 border border-hairline shadow-subtle gap-1">
-          <button
-            type="button"
-            onClick={() => setActiveJobFilter('all')}
-            className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-colors cursor-pointer flex items-center justify-center gap-2 ${
-              activeJobFilter === 'all'
-                ? 'bg-primary text-on-primary'
-                : 'text-ink hover:text-ink'
-            }`}
-          >
-            <span>All jobs</span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-              activeJobFilter === 'all' ? 'bg-primary text-ink' : 'bg-surface-subtle text-ink'
-            }`}>
-              {techBookings.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveJobFilter('in_progress')}
-            className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-colors cursor-pointer flex items-center justify-center gap-2 ${
-              activeJobFilter === 'in_progress'
-                ? 'bg-primary text-on-primary'
-                : 'text-ink hover:text-ink'
-            }`}
-          >
-            <span>In progress</span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-              activeJobFilter === 'in_progress' ? 'bg-primary text-ink' : 'bg-surface-subtle text-ink'
-            }`}>
-              {inProgressJobs.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveJobFilter('upcoming')}
-            className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-colors cursor-pointer flex items-center justify-center gap-2 ${
-              activeJobFilter === 'upcoming'
-                ? 'bg-primary text-on-primary'
-                : 'text-ink hover:text-ink'
-            }`}
-          >
-            <span>Upcoming jobs</span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-              activeJobFilter === 'upcoming' ? 'bg-primary text-ink' : 'bg-surface-subtle text-ink'
-            }`}>
-              {upcomingJobs.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setActiveJobFilter('completed')}
-            className={`flex-1 min-w-[120px] py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-colors cursor-pointer flex items-center justify-center gap-2 ${
-              activeJobFilter === 'completed'
-                ? 'bg-primary text-on-primary'
-                : 'text-ink hover:text-ink'
-            }`}
-          >
-            <span>Completed</span>
-            <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
-              activeJobFilter === 'completed' ? 'bg-primary text-ink' : 'bg-surface-subtle text-ink'
-            }`}>
-              {techBookings.filter((b) => b.status === 'Completed').length}
-            </span>
-          </button>
-        </div>
-
-        {/* Job List Cards */}
-        <div className="space-y-4">
-          {isLoadingBookings ? (
-            <div className="bg-surface-elevated rounded-2xl border border-hairline p-2">
-              <PageSkeleton variant="table" />
-            </div>
-          ) : filteredJobs.length === 0 ? (
-            <div className="bg-surface-elevated rounded-2xl border border-dashed border-hairline p-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-surface-subtle text-ink flex items-center justify-center mx-auto">
-                <Wrench className="w-6 h-6 text-status-success-text" />
-              </div>
-              <h3 className="text-base font-semibold text-ink">No jobs in this category</h3>
-              <p className="text-xs text-ink max-w-sm mx-auto">
-                {activeJobFilter === 'all'
-                  ? `When Nivaro dispatch operations assign an ${currentTech.serviceCategory.toLowerCase()} request to you, it will appear here.`
-                  : `There are currently 0 jobs filtered under "${activeJobFilter}". Select "All Jobs" to view your full history.`}
-              </p>
-            </div>
-          ) : (
-            filteredJobs.map((job) => {
-              const isUpdatingThisJob = updatingJobId === job.id;
-
-              return (
-                <div 
-                  key={job.id} 
-                  className="bg-surface-elevated rounded-2xl border border-hairline p-5 sm:p-6 shadow-subtle space-y-4 hover:border-brand transition-colors"
-                >
-                  {/* Card Header: Job ID, Status Badge & Quick Actions */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-hairline">
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="text-xs font-semibold text-ink bg-surface-subtle border border-hairline px-2.5 py-1 rounded-lg">
-                        {job.id}
-                      </span>
-
-                      {/* Status Badges */}
-                      {job.status === 'New' && (
-                        <span className="text-xs font-semibold bg-status-warning-soft text-status-warning-text border border-hairline px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-status-warning-text" />
-                          <span>New</span>
-                        </span>
-                      )}
-                      {job.status === 'Assigned' && (
-                        <span className="text-xs font-semibold bg-surface-subtle text-ink border border-hairline px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-ink-secondary" />
-                          <span>Assigned</span>
-                        </span>
-                      )}
-                      {job.status === 'Accepted' && (
-                        <span className="text-xs font-semibold bg-surface-subtle text-ink border border-brand px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-brand" />
-                          <span>Accepted</span>
-                        </span>
-                      )}
-                      {job.status === 'In Progress' && (
-                        <span className="text-xs font-semibold bg-brand/5 text-brand border border-hairline px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
-                          <Play className="w-3.5 h-3.5 text-brand fill-purple-700" />
-                          <span>In progress</span>
-                        </span>
-                      )}
-                      {job.status === 'Completed' && (
-                        <span className="text-xs font-semibold bg-status-success-soft text-status-success-text border border-hairline px-2.5 py-0.5 rounded-lg flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />
-                          <span>Completed</span>
-                        </span>
-                      )}
-                    </div>
-
-                    {/* Action Buttons: View Details & Update Status */}
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedJobDetails(job)}
-                        className="px-3.5 py-2 rounded-xl bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-semibold text-xs transition-colors cursor-pointer min-h-[38px]"
-                      >
-                        View details
-                      </button>
-
-                      {/* Status Action: New -> In Progress directly or Accept / Unable */}
-                      {job.status === 'New' && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={isUpdatingThisJob}
-                            onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                            className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px] disabled:opacity-50"
-                          >
-                            {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
-                            <span>Start work (arrived)</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isUpdatingThisJob}
-                            onClick={() => handleUpdateJobStatus(job.id, 'Accepted')}
-                            className="px-3 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px] disabled:opacity-50"
-                          >
-                            {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                            <span>Accept job</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isUpdatingThisJob}
-                            onClick={() => setRejectingBookingId(job.id)}
-                            className="px-3 py-2 rounded-xl bg-status-error-soft hover:bg-status-error-soft text-status-error-text border border-hairline font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px]"
-                          >
-                            <XCircle className="w-3.5 h-3.5 text-status-error-text" />
-                            <span>Unable to attend</span>
-                          </button>
-                        </>
-                      )}
-
-                      {/* Status Action: Assigned -> In Progress directly or Accept / Unable */}
-                      {job.status === 'Assigned' && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={isUpdatingThisJob}
-                            onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                            className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px] disabled:opacity-50"
-                          >
-                            {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
-                            <span>Start work (arrived)</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isUpdatingThisJob}
-                            onClick={() => handleUpdateJobStatus(job.id, 'Accepted')}
-                            className="px-3 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px] disabled:opacity-50"
-                          >
-                            {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
-                            <span>Accept job</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isUpdatingThisJob}
-                            onClick={() => setRejectingBookingId(job.id)}
-                            className="px-3 py-2 rounded-xl bg-status-error-soft hover:bg-status-error-soft text-status-error-text border border-hairline font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px]"
-                          >
-                            <XCircle className="w-3.5 h-3.5 text-status-error-text" />
-                            <span>Unable to attend</span>
-                          </button>
-                        </>
-                      )}
-
-                      {/* Status Action: Accepted -> In Progress */}
-                      {job.status === 'Accepted' && (
-                        <button
-                          type="button"
-                          disabled={isUpdatingThisJob}
-                          onClick={() => handleUpdateJobStatus(job.id, 'In Progress')}
-                          className="px-3.5 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px] disabled:opacity-50"
-                        >
-                          {isUpdatingThisJob ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Play className="w-3.5 h-3.5 fill-white text-white" />}
-                          <span>Start work (arrived)</span>
-                        </button>
-                      )}
-
-                      {/* Status Action: In Progress -> Complete Job */}
-                      {job.status === 'In Progress' && (
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setCompletingJob(job);
-                              setCompletionBillInput(job.finalBillAmount ? String(job.finalBillAmount) : '350');
-                            }}
-                            className="px-4 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-ink font-semibold text-xs cursor-pointer flex items-center gap-1.5 transition-colors min-h-[38px]"
-                          >
-                            <CheckCircle2 className="w-4 h-4 text-ink" />
-                            <span>Mark completed</span>
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Completed Badge Indicator */}
-                      {job.status === 'Completed' && (
-                        <span className="text-xs font-semibold text-ink bg-surface-subtle border border-hairline px-3 py-1.5 rounded-lg">
-                          Billed: ₹{job.finalBillAmount || 0}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Customer, Service Title, Locality & Schedule Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-                    <div>
-                      <span className="text-ink font-semibold block mb-1 text-xs">
-                        Service &amp; Customer
-                      </span>
-                      <h4 className="text-sm font-semibold text-ink block mb-0.5">
-                        {getJobServiceTitle(job)}
-                      </h4>
-                      <span className="text-xs font-semibold text-status-success-text block mb-0.5">
-                        {job.serviceCategory}
-                      </span>
-                      <span className="text-xs font-semibold text-ink block">
-                        Customer: {job.fullName}
-                      </span>
-                      <div className="flex items-center gap-2 mt-2">
-                        <a
-                          href={`tel:${job.phoneNumber}`}
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-surface-subtle hover:bg-hairline text-ink font-semibold text-xs border border-hairline transition-colors"
-                        >
-                          <Phone className="w-3.5 h-3.5 text-status-success-text" />
-                          <span>Call</span>
-                        </a>
-                        <a
-                          href={`https://wa.me/91${job.phoneNumber.replace(/\D/g, '').slice(-10)}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-status-success-soft hover:bg-status-success-soft text-status-success-text font-semibold text-xs transition-colors border border-hairline"
-                        >
-                          <MessageCircle className="w-3.5 h-3.5" />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-                    </div>
-
-                    <div>
-                      <span className="text-ink font-semibold block mb-1 text-xs">
-                        Chirala Address &amp; Locality
-                      </span>
-                      <span className="text-sm font-semibold text-ink flex items-center gap-1 mb-0.5">
-                        <MapPin className="w-3.5 h-3.5 text-status-success-text" />
-                        {job.neighborhood}
-                      </span>
-                      <span className="text-ink block font-medium">
-                        <AddressText address={job.address} />
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="text-ink font-semibold block mb-1 text-xs">
-                        Scheduled timing
-                      </span>
-                      <span className="text-sm font-semibold text-ink flex items-center gap-1 mb-0.5">
-                        <Calendar className="w-3.5 h-3.5 text-status-success-text" />
-                        {job.preferredDate}
-                      </span>
-                      <span className="text-ink block flex items-center gap-1 font-medium">
-                        <Clock className="w-3 h-3 text-ink" />
-                        {job.timeSlot}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Reported Issue Scope */}
-                  <div className="bg-surface-subtle p-3 rounded-xl border border-hairline text-xs">
-                    <span className="font-semibold text-ink block mb-0.5">Reported issue:</span>
-                    <p className="text-ink font-medium leading-relaxed">{job.description}</p>
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-        {/* SETTINGS SECTION: APPEARANCE */}
-        <div className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle overflow-hidden">
-          <div className="p-5 border-b border-hairline">
-            <h2 className="text-lg font-semibold text-ink">Settings</h2>
-            <p className="text-xs text-ink-secondary mt-0.5">
-              Manage your account preferences.
-            </p>
-          </div>
-          <div className="p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-ink">
-              Appearance
-            </h3>
-            <div className="inline-flex items-center gap-1 rounded-xl border border-hairline bg-surface-subtle">
-              {([
-                { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
-                { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
-                { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
-              ] as const).map((option) => {
-                const active = theme === option.id;
-                return (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setTheme(option.id)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs font-medium transition-colors ${
-                      active
-                        ? 'bg-primary text-on-primary'
-                        : 'text-ink-secondary hover:text-ink hover:bg-surface-subtle'
-                    }`}
-                  >
-                    {option.icon}
-                    <span>{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <p className="text-xs text-ink-secondary">
-              {theme === 'system'
-                ? 'Follows your device preference.'
-                : theme === 'dark'
-                ? 'Dark theme is active.'
-                : 'Light theme is active.'}
-            </p>
-          </div>
-        </div>
-
-      </main>
-
-      {/* VIEW DETAILS MODAL */}
-      {selectedJobDetails && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="bg-surface-elevated rounded-2xl border border-hairline max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-hover animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto">
-            
-            <div className="flex items-start justify-between border-b border-hairline pb-3">
-              <div>
-                <span className="text-xs font-semibold text-ink block">Job details</span>
-                <h3 className="text-lg font-semibold text-ink mt-0.5">
-                  {selectedJobDetails.id} &bull; {selectedJobDetails.serviceCategory}
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedJobDetails(null)}
-                className="p-1.5 rounded-lg text-ink hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-4 text-xs">
-              <div className="bg-surface-subtle p-4 rounded-xl border border-hairline space-y-2">
-                <div className="flex justify-between">
-                  <span className="text-ink">Current status:</span>
-                  <strong className="text-ink">{selectedJobDetails.status}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-ink">Customer name:</span>
-                  <strong className="text-ink">{selectedJobDetails.fullName}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-ink">Phone number:</span>
-                  <strong className="text-ink">+91 {selectedJobDetails.phoneNumber}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-ink">Locality:</span>
-                  <strong className="text-ink">{selectedJobDetails.neighborhood}</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-ink">Full address:</span>
-                  <span className="text-ink text-right font-medium max-w-[65%]"><AddressText address={selectedJobDetails.address} /></span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-ink">Scheduled:</span>
-                  <strong className="text-ink">{selectedJobDetails.preferredDate} ({selectedJobDetails.timeSlot})</strong>
-                </div>
-                {selectedJobDetails.finalBillAmount && (
-                  <div className="flex justify-between pt-1 border-t border-hairline">
-                    <span className="text-ink font-semibold">Final billed amount:</span>
-                    <strong className="text-status-success-text text-sm font-semibold">₹{selectedJobDetails.finalBillAmount}</strong>
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <span className="font-semibold text-ink block mb-1">Issue description:</span>
-                <p className="p-3 bg-surface-subtle rounded-xl text-ink font-medium leading-relaxed">
-                  {selectedJobDetails.description}
-                </p>
-              </div>
-
-              {/* Communication Links */}
-              <div className="flex items-center gap-3 pt-1">
-                <a
-                  href={`tel:${selectedJobDetails.phoneNumber}`}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-surface-subtle hover:bg-hairline text-ink font-semibold border border-hairline transition-colors"
-                >
-                  <Phone className="w-3.5 h-3.5 text-status-success-text" />
-                  <span>Call customer</span>
-                </a>
-                <a
-                  href={`https://wa.me/91${selectedJobDetails.phoneNumber.replace(/\D/g, '').slice(-10)}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-status-success-soft hover:bg-status-success-soft text-status-success-text font-semibold border border-hairline transition-colors"
-                >
-                  <MessageCircle className="w-3.5 h-3.5" />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
-            </div>
-
-            <div className="flex justify-end pt-3 border-t border-hairline">
-              <button
-                type="button"
-                onClick={() => setSelectedJobDetails(null)}
-                className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs cursor-pointer transition-colors"
-              >
-                Close details
-              </button>
-            </div>
-
-          </div>
-        </div>
-      )}
-
-      {/* COMPLETE JOB MODAL (WITH FINAL BILL AMOUNT) */}
-      {completingJob && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="bg-surface-elevated rounded-2xl border border-hairline max-w-md w-full p-6 sm:p-8 space-y-4 shadow-hover animate-in fade-in zoom-in-95">
-            
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-status-success-soft text-status-success-text border border-hairline flex items-center justify-center shrink-0">
-                <CheckCircle2 className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold text-ink">
-                  Complete Job {completingJob.id}
-                </h3>
-                <p className="text-xs text-ink">
-                  Enter the final bill collected from {completingJob.fullName}.
-                </p>
-              </div>
-            </div>
-
-            <form onSubmit={handleCompleteWithBill} className="space-y-4" noValidate>
-              <div>
-                <label className="block text-xs font-semibold text-ink mb-1.5">
-                  Final Bill Amount (₹) *
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-ink">₹</span>
-                  <input
-                    type="number"
-                    min="1"
-                    step="10"
-                    required
-                    value={completionBillInput}
-                    onChange={(e) => setCompletionBillInput(e.target.value)}
-                    placeholder="e.g. 350"
-                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
-                  />
-                </div>
-                <p className="text-xs text-ink mt-1 font-medium">
-                  Standard service benchmark: ₹250 – ₹600 depending on repair parts.
-                </p>
-              </div>
-
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-hairline">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCompletingJob(null);
-                    setCompletionBillInput('');
-                  }}
-                  className="px-4 py-2.5 rounded-xl bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-semibold text-xs cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={updatingJobId === completingJob.id}
-                  className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  {updatingJobId === completingJob.id ? (
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  ) : (
-                    <Check className="w-3.5 h-3.5 text-white" />
-                  )}
-                  <span>Confirm &amp; Complete Job</span>
-                </button>
-              </div>
-            </form>
-
-          </div>
-        </div>
-      )}
-
-      {/* UNABLE TO ATTEND MODAL */}
-      {rejectingBookingId && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="bg-surface-elevated rounded-2xl border border-hairline max-w-md w-full p-6 sm:p-8 space-y-4 shadow-hover animate-in fade-in zoom-in-95">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-status-error-soft text-status-error-text border border-hairline flex items-center justify-center shrink-0">
-                <AlertCircle className="w-5 h-5 text-status-error-text" />
-              </div>
-              <div>
-                <h3 className="text-base font-semibold text-ink">
-                  Unable to Attend Job {rejectingBookingId}
-                </h3>
-                <p className="text-xs text-ink">
-                  Select a reason so dispatch operations can reassign this customer.
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-ink mb-1.5">
-                Reason *
-              </label>
-              <select
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                className="w-full px-3 py-2.5 rounded-xl border border-hairline text-xs sm:text-sm font-medium text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
-              >
-                <option value="Scheduling conflict">Scheduling conflict / prior booking</option>
-                <option value="Customer unreachable">Customer unreachable / phone switched off</option>
-                <option value="Outside accessible area">Outside accessible area</option>
-                <option value="Specialized parts needed">Specialized parts or tools required</option>
-                <option value="Health emergency">Health / personal emergency</option>
-              </select>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-hairline">
-              <button
-                type="button"
-                onClick={() => setRejectingBookingId(null)}
-                className="px-4 py-2 rounded-xl bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-semibold text-xs cursor-pointer transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmUnableToAttend}
-                className="px-4 py-2 rounded-xl bg-status-danger hover:bg-status-danger-hover text-white font-semibold text-xs cursor-pointer transition-colors"
-              >
-                Confirm &amp; Release Job
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-    </div>
+    <>
+      <TechnicianHome
+        tech={currentTech}
+        jobs={techBookings}
+        loading={isLoadingBookings}
+        loadError={bookingsQueryError}
+        onReload={loadBookings}
+        onDuty={handleToggleDuty}
+        onOpenMenu={() => setMenuOpen(true)}
+      />
+      {accountMenu}
+    </>
   );
 };
-
-export default TechnicianPortal;

@@ -365,8 +365,9 @@ async function runTests() {
     'TechnicianPortal.tsx calls authService.updateTechnicianPassword'
   );
   assert(
-    techPortalContent.includes('{currentTech.displayId || currentTech.id}'),
-    'TechnicianPortal.tsx renders displayId in workspace header and pending review gate'
+    ['TechnicianMenu', 'TechnicianWelcome'].every((name) =>
+      fs.readFileSync(path.join(rootDir, 'src', 'components', 'technician', `${name}.tsx`), 'utf8').includes('tech.displayId || tech.id')),
+    'The account menu and the welcome screen show the technician ID'
   );
 
   // AdminDashboard.tsx

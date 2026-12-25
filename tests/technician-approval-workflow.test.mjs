@@ -349,7 +349,7 @@ async function runTechnicianWorkflowTests() {
   // TEST 5.1: Pending status renders pending approval gate
   assert(
     techPortalSource.includes('VIEW 2: PENDING APPROVAL GATE') &&
-    (techPortalSource.includes('Account Pending Admin Approval') || techPortalSource.includes('Application Pending Approval')),
+    techPortalSource.includes('<TechnicianWelcome'),
     'TechnicianPortal contains dedicated PENDING APPROVAL GATE blocking workspace access'
   );
 

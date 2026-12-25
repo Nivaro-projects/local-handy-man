@@ -121,6 +121,18 @@ await test('a phone number changes only with a code sent to that number, and the
   assert.equal((await change('9000000009', 'b')).code, 401);
 });
 
+await test('a phone technician sets a new password only with a code sent to their own number', async () => {
+  db.technicians.push({ auth_user_id: CUST, full_name: 'Tech', username: null, phone: '9000000001', email: null });
+  const set = (accessToken, password = 'long-enough-1') => call('POST', CUST, { scope: 'technician', action: 'password', password, accessToken });
+  assert.equal((await set('p1')).code, 403, 'code was for another number');
+  db.otpPhone = '919000000001';
+  assert.equal((await set('p2', 'short')).code, 400);
+  assert.equal(db.users[CUST].password, undefined);
+  assert.equal((await set('p3')).code, 200);
+  assert.equal(db.users[CUST].password, 'long-enough-1');
+  assert.equal((await call('POST', CUST, { scope: 'customer', action: 'password', password: 'long-enough-1', accessToken: 'p4' })).code, 400);
+});
+
 await test("another person's number is refused", async () => {
   db.otpPhone = '919000000002';
   const res = await call('POST', CUST, { scope: 'customer', action: 'phone', phone: '9000000002', accessToken: 'c' });

@@ -139,6 +139,22 @@ async function changeEmail(res, scopeName, scope, row, user, body) {
   return sendJson(res, 200, { profile: toProfile(data, user) });
 }
 
+/** For technicians who log in by phone. A code to their number also covers a forgotten password. */
+async function changePassword(res, row, user, body) {
+  if (realEmail(user)) return fail(res, 409, 'Change it with your current password.', 'USE_CURRENT');
+  const password = String(body.password || '').trim();
+  if (password.length < 8 || password.length > 72) return fail(res, 400, 'Use 8 to 72 characters.');
+  const otp = await verifiedPhoneFromToken(body.accessToken);
+  if (otp.error) return fail(res, otp.status, otp.error);
+  if (last10(otp.phone) !== last10(user.phone)) return fail(res, 403, 'The code was for a different number.');
+  const { error } = await supabaseAdmin.auth.admin.updateUserById(user.id, { password });
+  if (error) {
+    if (/weak|pwned|different/i.test(`${error.code} ${error.message}`)) return fail(res, 400, 'Choose a different, stronger password.');
+    throw error;
+  }
+  return sendJson(res, 200, { profile: toProfile(row, user) });
+}
+
 async function deleteCustomer(res, user, body) {
   if (body.confirm !== 'DELETE') return fail(res, 400, 'Type DELETE to confirm.');
   const { data, error } = await supabaseAdmin.rpc('erase_customer', { p_user: user.id });
@@ -180,6 +196,7 @@ export default async function handler(req, res) {
     if (req.method === 'PATCH') return await patchProfile(res, scope, row, user, body);
     if (body.action === 'phone') return await changePhone(res, scopeName, scope, row, user, body);
     if (body.action === 'email') return await changeEmail(res, scopeName, scope, row, user, body);
+    if (body.action === 'password' && scopeName === 'technician') return await changePassword(res, row, user, body);
     if (body.action === 'delete' && scopeName === 'customer') return await deleteCustomer(res, user, body);
     return fail(res, 400, 'Unknown action.');
   } catch (error) {

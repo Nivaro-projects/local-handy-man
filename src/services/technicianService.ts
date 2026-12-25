@@ -521,6 +521,18 @@ class TechnicianService {
     return null;
   }
 
+  /** Reads this technician's own row again. Throws when the database cannot be reached. */
+  public async refreshCurrentTechnician(): Promise<void> {
+    const id = this.currentTechnicianId;
+    if (!id || !isSupabaseConfigured()) return;
+    const { data, error } = await supabase.from('technicians').select('*').eq('id', id).maybeSingle();
+    if (error) throw new Error('We could not check your account just now.');
+    if (!data || this.currentTechnicianId !== id) return;
+    this.upsertLocalTechnician(this.mapDatabaseRowToRecord(data));
+    this.saveToStorage();
+    this.notifyListeners();
+  }
+
   public getCurrentTechnician(): TechnicianRecord | null {
     if (!this.currentTechnicianId) return null;
     return this.technicians.find((t) => t.id === this.currentTechnicianId) || null;

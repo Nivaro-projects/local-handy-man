@@ -67,6 +67,13 @@ export const accountService = {
     if (error) throw new Error(error.message);
   },
 
+  async changePasswordWithCode(next: string, code: string, reqId?: string) {
+    const problem = newPasswordProblem(next);
+    if (problem) throw new Error(problem);
+    const { accessToken } = await verifyMsg91Otp(code, reqId);
+    return post({ scope: 'technician', action: 'password', password: next, accessToken });
+  },
+
   deleteCustomer: () =>
     bffFetch<{ deleted: boolean }>('/account', {
       method: 'POST',

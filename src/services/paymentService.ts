@@ -1,5 +1,6 @@
 import type { PaymentRecord, PaymentMethod, PaymentStatus } from '../types';
 import { makeReferenceId } from '../lib/referenceId';
+import { supabase } from '../lib/supabase';
 
 export type PaymentChangeListener = (payments: PaymentRecord[]) => void;
 
@@ -117,6 +118,36 @@ class PaymentService {
     return this.payments
       .filter((p) => p.customerId === targetCustomerId)
       .map((p) => ({ ...p }));
+  }
+
+  /** Loads this customer's payments from the database. RLS returns only their own rows. */
+  public async fetchPaymentsForCustomer(customerId: string): Promise<void> {
+    const { data, error } = await supabase
+      .from('payments')
+      .select('*')
+      .eq('customer_id', customerId)
+      .order('created_at', { ascending: false });
+    if (error) throw new Error('We could not load your payments. Try again.');
+    this.payments = [
+      ...(data || []).map((row) => ({
+        id: row.id,
+        bookingId: row.booking_id,
+        customerId: row.customer_id,
+        technicianId: row.technician_id || undefined,
+        amount: Number(row.amount),
+        paymentMethod: row.payment_method,
+        paymentStatus: row.payment_status,
+        status: row.payment_status,
+        refundStatus: row.refund_status,
+        refundAmount: Number(row.refund_amount) || undefined,
+        createdAt: row.created_at,
+        paidAt: row.paid_at || undefined,
+        verifiedAt: row.verified_at || undefined,
+        notes: row.notes || undefined,
+      })),
+      ...this.payments.filter((p) => p.customerId !== customerId),
+    ];
+    this.notifyListeners();
   }
 
   /**

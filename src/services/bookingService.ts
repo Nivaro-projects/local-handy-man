@@ -360,7 +360,7 @@ class BookingService {
     try {
       const { data, error } = await supabase
         .from('bookings')
-        .select('*')
+        .select('*, technician:technicians(full_name, phone)')
         .eq('customer_id', targetCustomerId)
         .order('created_at', { ascending: false });
 
@@ -385,6 +385,8 @@ class BookingService {
           status: row.status as BookingStatus,
           assignedTechnicianId: row.assigned_technician_id || undefined,
           assignedTechnicianDisplayId: row.assigned_technician_display_id || undefined,
+          assignedTechnicianName: row.technician?.full_name || undefined,
+          assignedTechnicianPhone: row.technician?.phone || undefined,
           finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
           createdAt: row.created_at,
           statusHistory: [
