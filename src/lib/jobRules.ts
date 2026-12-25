@@ -25,6 +25,6 @@ export function commissionFor(bill: number, service: string, rules: CommissionRu
   const rule = rules.find((r) => r.service_name === service) ?? rules.find((r) => r.service_name === null);
   if (!rule) return null;
   return rule.config_type === 'percentage'
-    ? Math.round(bill * Number(rule.rate)) / 100
+    ? Math.round((bill * Number(rule.rate)) / 100)
     : Math.min(Number(rule.fixed_fee), bill);
 }

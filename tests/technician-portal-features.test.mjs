@@ -77,7 +77,7 @@ const rules = [
   { service_name: 'Plumbing Repairs', config_type: 'fixed', rate: 0, fixed_fee: 50 },
 ];
 assert.equal(commissionFor(350, 'Electrical Repairs', rules), 35);
-assert.equal(commissionFor(333.33, 'Electrical Repairs', rules), 33.33);
+assert.equal(commissionFor(333.33, 'Electrical Repairs', rules), 33, 'whole rupees, as the database saves it');
 assert.equal(commissionFor(350, 'Plumbing Repairs', rules), 50, 'a rate set for one service wins');
 assert.equal(commissionFor(30, 'Plumbing Repairs', rules), 30, 'never more than the bill');
 assert.equal(commissionFor(350, 'Electrical Repairs', []), null, 'no rule, no promise');
