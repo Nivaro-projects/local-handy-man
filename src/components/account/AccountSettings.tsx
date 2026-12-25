@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { ChevronRight, Loader2 } from 'lucide-react';
 import { accountService, type AccountProfile, type AccountScope } from '../../services/accountService';
+import { startOtpWidget } from '../../services/msg91Service';
 import { newPasswordProblem } from '../../lib/newPassword';
 import { AuthNote, CodeField, OutlineField, SecretField } from '../auth/AuthFields';
 import { Popup } from '../ui/Popup';
@@ -39,6 +40,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ scope, onSaved
       .catch((err) => setLoadError((err as Error).message || 'We could not load your details.'));
   }, [scope]);
   useEffect(load, [load]);
+  useEffect(startOtpWidget, []);
 
   const finish = (next: AccountProfile | null, message: string) => {
     if (next) {

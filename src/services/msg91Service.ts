@@ -27,6 +27,7 @@ declare global {
       failure?: (error: unknown) => void,
       reqId?: string
     ) => void;
+    __nivaroLoadOtp?: () => void;
     __nivaroMsg91?: {
       onSuccess?: (data: unknown) => void;
       onFailure?: (error: unknown) => void;
@@ -73,6 +74,11 @@ export function extractMsg91AccessToken(payload: unknown): string | undefined {
     return obj.accessToken || obj['access-token'] || (typeof obj.message === 'string' ? obj.message.trim() : undefined);
   }
   return undefined;
+}
+
+/** Loads MSG91's script once. Call it when a page that can send a code opens, before the person types a number. */
+export function startOtpWidget(): void {
+  window.__nivaroLoadOtp?.();
 }
 
 export function isMsg91Available(): boolean {

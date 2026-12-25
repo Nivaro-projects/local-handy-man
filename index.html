@@ -70,8 +70,16 @@ var configuration = {
 
 };
     </script>
+    <!-- MSG91's script adds a visitor tracker (cookie msg_traceIQ_id, then the phone number) unless it finds this tag. -->
+    <script type="application/json" data-msg91-traceiq>{}</script>
     <script type="text/javascript">
-(function loadOtpScript(urls) {
+// Only pages that send a code need MSG91. They call this through startOtpWidget() in msg91Service.ts.
+window.__nivaroLoadOtp = function loadOtpScript() {
+    const urls = [
+        'https://verify.msg91.com/otp-provider.js',
+        'https://verify.phone91.com/otp-provider.js'
+    ];
+    window.__nivaroLoadOtp = undefined;
     let i = 0;
     function attempt() {
         const s = document.createElement('script');
@@ -91,10 +99,9 @@ var configuration = {
         document.head.appendChild(s);
     }
     attempt();
-})([
-    'https://verify.msg91.com/otp-provider.js',
-    'https://verify.phone91.com/otp-provider.js'
-]);
+};
+// Straight to a page with a code: start now instead of waiting for the app.
+if (/^\/(login|technician)/.test(location.pathname)) window.__nivaroLoadOtp();
     </script>
   </body>
 </html>

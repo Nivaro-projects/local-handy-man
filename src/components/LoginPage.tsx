@@ -5,7 +5,7 @@ import { ConsentCheck, PolicyLink } from './ConsentCheck';
 import { AuthNote, CodeField, OutlineField } from './auth/AuthFields';
 import { authService, ConfirmationResult } from '../services/authService';
 import { customerService } from '../services/customerService';
-import { extractMsg91Message, extractMsg91ReqId } from '../services/msg91Service';
+import { extractMsg91Message, extractMsg91ReqId, startOtpWidget } from '../services/msg91Service';
 
 interface LoginPageProps {
   initialMode?: 'login' | 'signup';
@@ -60,6 +60,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const otpInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<any>(null);
+
+  useEffect(startOtpWidget, []);
 
   useEffect(() => {
     setAuthMode(initialMode);

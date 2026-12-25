@@ -20,6 +20,7 @@ import { LogoutDialog } from './account/LogoutDialog';
 import { AuthNote, CodeField, OutlineField, SecretField } from './auth/AuthFields';
 import { ConsentCheck, PolicyLink } from './ConsentCheck';
 import { navigateTo } from '../lib/navigate';
+import { startOtpWidget } from '../services/msg91Service';
 import { newPasswordProblem } from '../lib/newPassword';
 import { authService, ConfirmationResult } from '../services/authService';
 import { supabase, isSupabaseConfigured, isDemoModeAllowed } from '../services/supabase';
@@ -59,6 +60,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     if (initialTab) return initialTab;
     return 'login';
   });
+
+  useEffect(startOtpWidget, []);
 
   // Keep authTab in sync if initialTab or URL search changes
   useEffect(() => {
