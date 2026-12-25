@@ -4,6 +4,7 @@ import { BookingFormData, BookingRecord, CustomerProfile, ServiceCategory, TimeS
 import { bookingService } from '../services/bookingService';
 import { Service, generalProblem, servicePicture, useServices } from '../services/serviceCatalog';
 import { isSupabaseConfigured } from '../services/supabase';
+import { isSomeoneOnDuty, useSomeoneOnDuty } from '../services/technicianSupply';
 import { SOONEST, visitDate, visitDays, visitText } from '../lib/visitTime';
 import { SERVICE_RADIUS_KM, isPrecise, isServed, locationMessage, mapsLink, usePlace } from '../lib/location';
 import { ConsentCheck, PolicyLink } from './ConsentCheck';
@@ -50,7 +51,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [consent, setConsent] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState<{ field: 'service' | 'when' | 'place' | 'phone' | 'consent' | 'save'; text: string } | null>(null);
-  const [when, setWhen] = useState<'soonest' | 'later' | null>(null);
+  const [picked, setWhen] = useState<'soonest' | 'later' | null>(null);
   const [day, setDay] = useState('');
   const [slot, setSlot] = useState<TimeSlot | ''>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,6 +60,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   const trades = useServices().filter((s) => s.is_active).map(toTrade);
   const trade = trades.find((t) => t.category === formData.serviceCategory);
+  const [onDuty, setOnDuty] = useSomeoneOnDuty(trade?.category);
+  // "As soon as possible" needs somebody who can come. Changing the repair can take it away again.
+  const when = picked === 'soonest' && onDuty === false ? null : picked;
   const days = visitDays(new Date());
   const chosenDay = days.find((d) => d.date === day) ?? days[0];
   const outside = place !== null && !isServed(place);
@@ -139,8 +143,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       return;
     }
 
-    const pin = place ? `Location pin, accurate to ${Math.round(place.accuracy)} m: ${mapsLink(place)}` : '';
     setIsSubmitting(true);
+    // Asked again now, because the last technician can go off duty while the page is open.
+    if (when === 'soonest' && !(await isSomeoneOnDuty(trade.category))) {
+      setOnDuty(false);
+      setError({ field: 'when', text: 'No technician is on duty now. Choose a time for the visit.' });
+      setIsSubmitting(false);
+      return;
+    }
+
+    const pin = place ? `Location pin, accurate to ${Math.round(place.accuracy)} m: ${mapsLink(place)}` : '';
     try {
       const created = await bookingService.createBooking(
         {
@@ -270,15 +282,19 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <div className="clear-both grid grid-cols-2 gap-3">
             {(
               [
-                ['soonest', 'As soon as possible', 'First free technician'],
+                ['soonest', 'As soon as possible', onDuty === false ? 'No one is on duty now' : 'First free technician'],
                 ['later', 'Choose a time', 'Pick a day and time'],
               ] as const
             ).map(([value, title, note]) => (
-              <label key={value} className={`${choice} rounded-2xl p-4`}>
+              <label
+                key={value}
+                className={`${choice} rounded-2xl p-4 has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-surface-subtle has-[:disabled]:text-ink-secondary`}
+              >
                 <input
                   type="radio"
                   name="visit-when"
                   className="sr-only"
+                  disabled={value === 'soonest' && onDuty === false}
                   checked={when === value}
                   onChange={() => {
                     setWhen(value);
