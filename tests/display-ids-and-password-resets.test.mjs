@@ -379,12 +379,12 @@ async function runTests() {
     'AdminDashboard.tsx renders b.customerDisplayId in bookings table'
   );
   assert(
-    adminDashContent.includes('{t.displayId ? `${t.displayId} - ` : \'\'}{t.fullName}'),
-    'AdminDashboard.tsx renders technician displayId in dispatch assignment dropdown'
+    adminDashContent.includes('booking.assignedTechnicianDisplayId'),
+    'The bookings table can name the technician by ID when the name is missing'
   );
   assert(
-    adminDashContent.includes('{t.displayId || t.id}'),
-    'AdminDashboard.tsx renders displayId badge on pending cards and technician directory'
+    fs.readFileSync(path.join(rootDir, 'src', 'components', 'admin', 'AdminTechnicians.tsx'), 'utf8').includes('{t.displayId || t.id}'),
+    'The technicians list shows the technician ID'
   );
 
   console.log(`\n${BOLD}${GREEN}========================================================================${RESET}`);
