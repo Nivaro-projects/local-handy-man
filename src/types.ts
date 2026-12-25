@@ -16,6 +16,7 @@ export type BookingStatus =
   | 'Assigned'
   | 'Accepted'
   | 'In Progress'
+  | 'Awaiting Approval'
   | 'Completed'
   | 'Cancelled';
 

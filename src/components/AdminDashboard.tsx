@@ -478,7 +478,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const activeProcessBookings = useMemo(
     () =>
       filteredBookings
-        .filter((b) => ['New', 'Contacted', 'Assigned', 'Accepted', 'In Progress'].includes(b.status))
+        .filter((b) => ['New', 'Contacted', 'Assigned', 'Accepted', 'In Progress', 'Awaiting Approval'].includes(b.status))
         .slice(0, 2),
     [filteredBookings]
   );

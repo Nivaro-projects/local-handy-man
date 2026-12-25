@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Loader2, Menu, MessageCircle, Phone } from 'lucide-react';
-import type { BookingRecord, PaymentMethod, TechnicianRecord } from '../../types';
+import type { BookingRecord, TechnicianRecord } from '../../types';
 import { commissionFor, type CommissionRule } from '../../lib/jobRules';
 import { jobService, type JobMoney, type JobOffer } from '../../services/jobService';
 import { playSound } from '../../lib/uiSound';
@@ -15,7 +15,7 @@ const REASONS = ['I have another job at that time', 'I cannot reach the customer
 
 const rupees = (n: number) => `₹${n.toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 const errorText = (err: unknown) => (err instanceof Error ? err.message : 'That was not saved. Try again.');
-const isActive = (job: BookingRecord) => ['Assigned', 'Accepted', 'In Progress'].includes(job.status);
+const isActive = (job: BookingRecord) => ['Assigned', 'Accepted', 'In Progress', 'Awaiting Approval'].includes(job.status);
 const month = (at: string | Date) => new Date(at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'long', year: 'numeric' });
 
 function waited(since: string): string {
@@ -41,7 +41,7 @@ interface TechnicianHomeProps {
 export const TechnicianHome: React.FC<TechnicianHomeProps> = ({ tech, jobs, loading, loadError, onReload, onDuty, onOpenMenu }) => {
   const [offers, setOffers] = useState<JobOffer[] | null>(null);
   const [offersError, setOffersError] = useState('');
-  const [money, setMoney] = useState<{ jobs: JobMoney[]; rules: CommissionRule[] } | null>(null);
+  const [money, setMoney] = useState<{ jobs: JobMoney[]; rules: CommissionRule[]; paid: Set<string> } | null>(null);
   const [moneyError, setMoneyError] = useState('');
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
@@ -230,7 +230,24 @@ export const TechnicianHome: React.FC<TechnicianHomeProps> = ({ tech, jobs, load
                         <span className="block text-lg font-medium leading-snug break-words">{job.description}</span>
                         <span className="block text-base text-ink-secondary">{job.neighborhood}, booking {job.id}</span>
                       </span>
-                      <span className="text-lg font-semibold tabular-nums shrink-0">{job.finalBillAmount ? rupees(job.finalBillAmount) : 'No bill'}</span>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-lg font-semibold tabular-nums">{job.finalBillAmount ? rupees(job.finalBillAmount) : 'No bill'}</span>
+                        {money && jobService.isLive(tech) && (money.paid.has(job.id) ? (
+                          <span className="block text-base text-ink-secondary">Money received</span>
+                        ) : (
+                          <span className="mt-1 flex gap-2 justify-end" role="group" aria-label={`Money received for booking ${job.id}`}>
+                            {(['Cash on Completion', 'UPI'] as const).map((m) => (
+                              <button
+                                key={m} type="button" disabled={busy === job.id}
+                                onClick={() => void run(job.id, () => jobService.recordPayment(job.id, m), 'Payment saved.')}
+                                className="min-h-[44px] px-4 rounded-full border border-hairline text-base font-medium cursor-pointer hover:border-ink disabled:opacity-50"
+                              >
+                                Got {m === 'UPI' ? 'UPI' : 'cash'}
+                              </button>
+                            ))}
+                          </span>
+                        ))}
+                      </span>
                     </li>
                   ))}
                 </ul>
@@ -249,8 +266,8 @@ export const TechnicianHome: React.FC<TechnicianHomeProps> = ({ tech, jobs, load
           job={finishing}
           rules={money?.rules ?? []}
           onClose={() => setFinishing(null)}
-          onFinish={async (amount, method) => {
-            const problem = await run(finishing.id, () => jobService.complete(tech, finishing.id, amount, method), 'Job finished and saved.');
+          onFinish={async (amount) => {
+            const problem = await run(finishing.id, () => jobService.sendBill(tech, finishing.id, amount), 'Bill sent. The customer approves it on their phone.');
             if (!problem) setFinishing(null);
             return problem;
           }}
@@ -286,11 +303,14 @@ interface ActiveJobProps {
 
 const ActiveJob: React.FC<ActiveJobProps> = ({ job, busy, onStart, onFinish, onLeave }) => {
   const working = job.status === 'In Progress';
+  const waiting = job.status === 'Awaiting Approval';
   const phone = job.phoneNumber.replace(/\D/g, '').slice(-10);
   const contact = 'h-12 px-5 rounded-full border border-hairline text-lg font-medium inline-flex items-center gap-2 hover:border-ink';
   return (
     <li className="py-6 border-b border-hairline">
-      <p className="text-base font-semibold">{working ? 'You are working on this' : 'Go to this customer'}</p>
+      <p className="text-base font-semibold">
+        {waiting ? `Waiting for the customer to approve ${rupees(job.finalBillAmount ?? 0)}` : working ? 'You are working on this' : 'Go to this customer'}
+      </p>
       <h3 className="mt-1 text-2xl font-semibold leading-snug break-words">{job.description}</h3>
       <p className="mt-2 text-lg leading-snug break-words">
         {job.fullName}, <AddressText address={job.address} />
@@ -300,7 +320,7 @@ const ActiveJob: React.FC<ActiveJobProps> = ({ job, busy, onStart, onFinish, onL
         <a href={`tel:+91${phone}`} className={contact}><Phone className="w-5 h-5" aria-hidden="true" /> Call</a>
         <a href={`https://wa.me/91${phone}`} target="_blank" rel="noopener noreferrer" className={contact}><MessageCircle className="w-5 h-5" aria-hidden="true" /> WhatsApp</a>
       </div>
-      <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-1">
+      {!waiting && <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-x-6 gap-y-1">
         <button
           type="button"
           disabled={busy}
@@ -315,7 +335,7 @@ const ActiveJob: React.FC<ActiveJobProps> = ({ job, busy, onStart, onFinish, onL
             I cannot go
           </button>
         )}
-      </div>
+      </div>}
     </li>
   );
 };
@@ -361,12 +381,11 @@ interface FinishPopupProps {
   job: BookingRecord;
   rules: CommissionRule[];
   onClose: () => void;
-  onFinish: (amount: number, method: PaymentMethod) => Promise<string | null>;
+  onFinish: (amount: number) => Promise<string | null>;
 }
 
 const FinishPopup: React.FC<FinishPopupProps> = ({ job, rules, onClose, onFinish }) => {
   const [bill, setBill] = useState('');
-  const [method, setMethod] = useState<PaymentMethod | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const amount = Number(bill);
@@ -375,15 +394,14 @@ const FinishPopup: React.FC<FinishPopupProps> = ({ job, rules, onClose, onFinish
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (saving) return;
-    if (!(amount > 0 && amount <= 500_000)) return setError('Enter the amount the customer paid, in rupees.');
-    if (!method) return setError('Choose cash or UPI.');
+    if (!(amount > 0 && amount <= 500_000)) return setError('Enter the full bill in rupees.');
     setSaving(true);
-    setError((await onFinish(amount, method)) ?? '');
+    setError((await onFinish(amount)) ?? '');
     setSaving(false);
   };
 
   return (
-    <Popup open size="form" onClose={() => !saving && onClose()} title="What did the customer pay?" text="Enter the full amount, with parts.">
+    <Popup open size="form" onClose={() => !saving && onClose()} title="What is the bill?" text="Enter the full amount, with parts. The customer approves it on their phone before you take the money.">
       <form noValidate onSubmit={submit} className="mt-5 space-y-4">
         <div>
           <label htmlFor="job-bill" className="nv-label">Amount</label>
@@ -399,17 +417,6 @@ const FinishPopup: React.FC<FinishPopupProps> = ({ job, rules, onClose, onFinish
             />
           </OutlineField>
         </div>
-        <div role="radiogroup" aria-label="How they paid" className="grid grid-cols-2 gap-3">
-          {(['Cash on Completion', 'UPI'] as const).map((m) => (
-            <button
-              key={m} type="button" role="radio" aria-checked={method === m} disabled={saving}
-              onClick={() => { setError(''); setMethod(m); }}
-              className={`h-14 rounded-2xl border text-lg font-medium cursor-pointer ${method === m ? 'border-ink ring-1 ring-ink' : 'border-hairline'}`}
-            >
-              {m === 'UPI' ? 'UPI' : 'Cash'}
-            </button>
-          ))}
-        </div>
         {fee !== null && (
           <p className="text-lg leading-snug" aria-live="polite">You keep <strong className="font-semibold">{rupees(amount - fee)}</strong>. Nivaro's share is {rupees(fee)}.</p>
         )}
@@ -417,7 +424,7 @@ const FinishPopup: React.FC<FinishPopupProps> = ({ job, rules, onClose, onFinish
         <div className="grid grid-cols-2 gap-3 pt-1">
           <button type="button" disabled={saving} onClick={onClose} className={`${popupButton} border border-hairline font-medium hover:bg-surface-subtle`}>Cancel</button>
           <button type="submit" disabled={saving} className={`${popupButton} bg-primary hover:bg-primary-hover text-on-primary`}>
-            {saving && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />} Finish job
+            {saving && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />} Send bill
           </button>
         </div>
       </form>

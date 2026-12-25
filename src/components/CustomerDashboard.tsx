@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AddressText } from './ui/AddressText';
 import { BookingProgress } from './BookingProgress';
+import { BillApproval } from './BillApproval';
 import { useTheme } from '../context/ThemeContext';
 import { PageSkeleton } from './ui/Skeleton';
 import { 
@@ -63,6 +64,7 @@ const LATEST_STATUS: Partial<Record<BookingRecord['status'], string>> = {
   Assigned: 'Technician assigned',
   Accepted: 'Technician assigned',
   'In Progress': 'Work in progress',
+  'Awaiting Approval': 'Your bill is ready to approve',
   Completed: 'Last job completed',
   Cancelled: 'Last booking cancelled',
 };
@@ -685,6 +687,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       </div>
 
                       <BookingProgress status={b.status} />
+                      {b.status === 'Awaiting Approval' && <BillApproval booking={b} />}
 
                       {/* Booking Details Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 text-base">

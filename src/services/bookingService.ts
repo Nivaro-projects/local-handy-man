@@ -16,6 +16,7 @@ import {
 import { paymentService } from './paymentService';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { makeReferenceId } from '../lib/referenceId';
+import { jobError } from '../lib/jobRules';
 
 const isValidUuid = (id: unknown): boolean =>
   typeof id === 'string' &&
@@ -535,6 +536,27 @@ class BookingService {
         timestamp: new Date().toISOString(),
         note: reason ? `Customer cancelled: "${reason}"` : 'Customer cancelled booking request.',
       });
+    });
+  }
+
+  /** The customer approves exactly the bill they were shown. The database then completes the job and records the commission. */
+  public async approveBill(bookingId: string, amount: number): Promise<BookingRecord | null> {
+    const { error } = await supabase.rpc('approve_bill', { p_booking_id: bookingId, p_amount: amount });
+    if (error) throw new Error(jobError(error.message));
+    return this.applyLocalChange(bookingId, (b) => {
+      b.status = 'Completed';
+      b.statusHistory.push({ status: 'Completed', timestamp: new Date().toISOString(), note: `Customer approved the bill of ₹${amount}.` });
+    });
+  }
+
+  /** The customer questions the bill. The job goes back to the technician with the reason. */
+  public async disputeBill(bookingId: string, reason: string): Promise<BookingRecord | null> {
+    const { error } = await supabase.rpc('dispute_bill', { p_booking_id: bookingId, p_reason: reason.trim() });
+    if (error) throw new Error(jobError(error.message));
+    return this.applyLocalChange(bookingId, (b) => {
+      b.status = 'In Progress';
+      b.finalBillAmount = undefined;
+      b.statusHistory.push({ status: 'In Progress', timestamp: new Date().toISOString(), note: `Customer questioned the bill: "${reason.trim()}"` });
     });
   }
 

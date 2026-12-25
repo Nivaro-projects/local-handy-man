@@ -15,6 +15,7 @@ const STATUS_LABEL: Partial<Record<BookingStatus, string>> = {
   Assigned: 'Technician assigned',
   Accepted: 'Technician assigned',
   'In Progress': 'Work in progress',
+  'Awaiting Approval': 'Bill ready to approve',
 };
 
 export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({

@@ -57,7 +57,7 @@ console.log('\nSuite 3: Duty switch and job offers');
 assert.ok(homeCode.includes('role="switch"') && homeCode.includes('aria-checked={onShift}'), 'Duty is a real switch');
 assert.ok(portalCode.includes('await technicianService.setAvailabilityAsync'), 'Duty is saved before the switch moves');
 assert.ok(serviceCode.includes('.update({ availability })'), 'Duty is saved in the technicians table');
-for (const rpc of ['open_jobs', 'claim_job', 'release_job', 'complete_job']) {
+for (const rpc of ['open_jobs', 'claim_job', 'release_job', 'propose_bill', 'record_payment']) {
   assert.ok(jobCode.includes(`'${rpc}'`), `${rpc} is decided by the database, not the browser`);
 }
 assert.ok(!/customer_name|full_name|phone|address/.test(jobCode.match(/interface JobOffer \{[^}]*\}/)[0]), 'An offer never carries who or where the customer is');

@@ -11,8 +11,11 @@ const MESSAGES: Record<string, string> = {
   OFF_DUTY: 'Switch on duty before you accept a job.',
   NOT_APPROVED: 'Your account cannot accept jobs right now.',
   NOT_YOUR_JOB: 'This job is no longer yours. Refresh to see your current jobs.',
-  BAD_AMOUNT: 'Enter the amount the customer paid, in rupees.',
+  BAD_AMOUNT: 'Enter the full bill in rupees.',
   BAD_METHOD: 'Choose cash or UPI.',
+  BILL_CHANGED: 'This bill has changed. Refresh to see the latest amount.',
+  ALREADY_PAID: 'The money for this job is already recorded.',
+  BAD_REASON: 'Tell us in a few words what is wrong with the bill.',
 };
 
 export function jobError(message = ''): string {

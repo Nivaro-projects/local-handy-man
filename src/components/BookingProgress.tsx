@@ -11,6 +11,7 @@ const REACHED: Record<BookingStatus, number> = {
   Assigned: 1,
   Accepted: 1,
   'In Progress': 2,
+  'Awaiting Approval': 2,
   Completed: 3,
   Cancelled: -1,
 };
