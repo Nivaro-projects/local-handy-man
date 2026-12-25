@@ -41,6 +41,8 @@ import {
 import { bookingService } from '../services/bookingService';
 import { customerService } from '../services/customerService';
 import { getCustomerTickets, supportService } from '../services/supportService';
+import { ContactLink } from './ContactLink';
+import { ConsentCheck, PolicyLink } from './ConsentCheck';
 import { technicianService } from '../services/technicianService';
 import { clearCachedCustomerData } from '../services/clearCachedData';
 import { paymentService } from '../services/paymentService';
@@ -120,6 +122,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   const [ticketDescription, setTicketDescription] = useState<string>('');
   const [ticketError, setTicketError] = useState<string | null>(null);
   const [isSubmittingTicket, setIsSubmittingTicket] = useState<boolean>(false);
+  const [ticketConsent, setTicketConsent] = useState(false);
 
   // Recovery Flow State (Supabase Auth)
   const [isRecoveryMode, setIsRecoveryMode] = useState(() => {
@@ -359,6 +362,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
     if (!ticketDescription.trim() || ticketDescription.trim().length < 10) {
       setTicketError('Please provide a description of the issue (at least 10 characters).');
+      return;
+    }
+
+    if (!ticketConsent) {
+      setTicketError('Tick the box to let us use these details.');
       return;
     }
 
@@ -939,6 +947,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   />
                 </div>
 
+                <ConsentCheck id="ticket-consent" checked={ticketConsent} onChange={setTicketConsent} disabled={isSubmittingTicket}>
+                  Nivaro can use these details, and ask the technician about them, to solve this problem.{' '}
+                  <PolicyLink to="/privacy">Privacy policy</PolicyLink>
+                </ConsentCheck>
+
                 <button
                   type="submit"
                   disabled={isSubmittingTicket}
@@ -951,12 +964,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
               <div className="p-3 rounded-lg bg-surface-subtle border border-hairline text-base text-ink space-y-1">
                 <p className="font-semibold">Need help now?</p>
-                <p className="text-ink">
-                  Email us at{' '}
-                  <a href="mailto:contact@nivaro.in" className="font-semibold underline text-ink">
-                    contact@nivaro.in
-                  </a>.
-                </p>
+                <ContactLink className="font-semibold underline text-ink" />
               </div>
             </div>
 
@@ -1077,9 +1085,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
               >
                 Report a problem
               </button>
-              <a href="mailto:contact@nivaro.in" className="h-12 px-6 inline-flex items-center rounded-full border border-hairline text-lg font-medium hover:border-ink">
-                Email us
-              </a>
+              <ContactLink className="h-12 px-6 inline-flex items-center rounded-full border border-hairline text-lg font-medium hover:border-ink" />
             </div>
           </div>
         )}

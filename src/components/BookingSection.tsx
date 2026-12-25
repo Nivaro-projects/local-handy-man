@@ -6,13 +6,13 @@ import { Service, generalProblem, servicePicture, useServices } from '../service
 import { isSupabaseConfigured } from '../services/supabase';
 import { SOONEST, visitDate, visitDays, visitText } from '../lib/visitTime';
 import { SERVICE_RADIUS_KM, isPrecise, isServed, locationMessage, mapsLink, usePlace } from '../lib/location';
+import { ConsentCheck, PolicyLink } from './ConsentCheck';
 
 interface BookingSectionProps {
   formData: BookingFormData;
   setFormData: React.Dispatch<React.SetStateAction<BookingFormData>>;
   /** Booking needs an account, so the page only shows this once somebody is signed in. */
   customer: CustomerProfile;
-  onOpenPrivacyPolicy: () => void;
   onOpenBookings: () => void;
 }
 
@@ -42,14 +42,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   formData,
   setFormData,
   customer,
-  onOpenPrivacyPolicy,
   onOpenBookings,
 }) => {
   const { place, detecting, problem, detect } = usePlace();
   const [typedAddress, setTypedAddress] = useState('');
   const [phone, setPhone] = useState('');
+  const [consent, setConsent] = useState(false);
   const [choosing, setChoosing] = useState(false);
-  const [error, setError] = useState<{ field: 'service' | 'when' | 'place' | 'phone' | 'save'; text: string } | null>(null);
+  const [error, setError] = useState<{ field: 'service' | 'when' | 'place' | 'phone' | 'consent' | 'save'; text: string } | null>(null);
   const [when, setWhen] = useState<'soonest' | 'later' | null>(null);
   const [day, setDay] = useState('');
   const [slot, setSlot] = useState<TimeSlot | ''>('');
@@ -131,6 +131,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     const callOn = accountPhone || phone;
     if (!isIndianMobile(callOn)) {
       setError({ field: 'phone', text: 'Enter a 10-digit mobile number we can call.' });
+      return;
+    }
+
+    if (!consent) {
+      setError({ field: 'consent', text: 'Tick the box so we can send a technician to you.' });
       return;
     }
 
@@ -416,6 +421,22 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           </div>
         )}
 
+        <div className="mt-6 pt-6 border-t border-hairline">
+          <ConsentCheck
+            id="booking-consent"
+            checked={consent}
+            onChange={(on) => {
+              setConsent(on);
+              setError(null);
+            }}
+            disabled={isSubmitting}
+          >
+            I am 18 or older. Nivaro can share my name, number and location with the technician for this visit. I agree to
+            the <PolicyLink to="/terms">terms</PolicyLink> and <PolicyLink to="/privacy">privacy policy</PolicyLink>.
+          </ConsentCheck>
+          {error?.field === 'consent' && <p role="alert" className={errorText}>{error.text}</p>}
+        </div>
+
         <button
           type="submit"
           disabled={isSubmitting || detecting}
@@ -428,11 +449,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
         <p className="mt-4 text-sm text-ink-secondary leading-relaxed">
           {accountPhone ? `We will call ${accountPhone} to confirm the visit. ` : ''}
-          You see the price before work starts, and pay after the job. By confirming, you agree that Nivaro
-          shares your name, number and location with the technician for this visit.{' '}
-          <button type="button" onClick={onOpenPrivacyPolicy} className="underline underline-offset-2 text-ink cursor-pointer">
-            Privacy policy
-          </button>
+          You see the price before work starts, and pay after the job.
         </p>
       </form>
     </section>

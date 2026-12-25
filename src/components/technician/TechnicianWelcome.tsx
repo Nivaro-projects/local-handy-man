@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ContactLink } from '../ContactLink';
 import { Check, Loader2, Menu } from 'lucide-react';
 import type { TechnicianRecord } from '../../types';
 import { HomeLogo } from '../ui/HomeLogo';
@@ -93,9 +94,9 @@ export const TechnicianWelcome: React.FC<TechnicianWelcomeProps> = ({ tech, just
                     : 'Your details could not be confirmed.'}
               </p>
               <p>
-                If you think this is a mistake, write to{' '}
-                <a href="mailto:contact@nivaro.in" className="font-semibold underline underline-offset-4">contact@nivaro.in</a>
-                {' '}and include your ID, {tech.displayId || tech.id}.
+                If you think this is a mistake:{' '}
+                <ContactLink className="font-semibold underline underline-offset-4" />
+                {' '}and give your ID, {tech.displayId || tech.id}.
               </p>
             </div>
           )}

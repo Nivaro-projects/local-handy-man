@@ -1,18 +1,17 @@
 import React from 'react';
 import { customerService } from '../services/customerService';
-import { LegalPolicyTab } from './LegalPolicyModal';
+import { BUSINESS } from '../lib/seo';
+import { ContactLink } from './ContactLink';
 import { Tilt3D } from './ui/Tilt3D';
 
 interface FooterProps {
   onOpenCustomerAuth?: () => void;
   onOpenCustomerDashboard?: () => void;
-  onOpenPolicy?: (tab: LegalPolicyTab) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
   onOpenCustomerAuth,
   onOpenCustomerDashboard,
-  onOpenPolicy,
 }) => {
   const openAccount = () => {
     if (customerService.getCurrentCustomer() && onOpenCustomerDashboard) {
@@ -42,11 +41,12 @@ export const Footer: React.FC<FooterProps> = ({
           <Tilt3D maxTilt={10} perspective={700}>
             <h3 className="text-xl font-semibold mb-2">Company</h3>
             <ul>
-              <li><a href="/#benefits" className={linkClass}>About us</a></li>
+              <li><a href="/about" className={linkClass}>About us</a></li>
               <li><a href="/#how-it-works" className={linkClass}>How it works</a></li>
-              <li><button type="button" onClick={() => onOpenPolicy?.('terms')} className={linkClass}>Terms and conditions</button></li>
-              <li><button type="button" onClick={() => onOpenPolicy?.('privacy')} className={linkClass}>Privacy policy</button></li>
-              <li><button type="button" onClick={() => onOpenPolicy?.('refund')} className={linkClass}>Cancellation policy</button></li>
+              <li><a href="/terms" className={linkClass}>Terms and conditions</a></li>
+              <li><a href="/privacy" className={linkClass}>Privacy policy</a></li>
+              <li><a href="/refund" className={linkClass}>Cancellation and refunds</a></li>
+              <li><a href="/cookies" className={linkClass}>Cookies</a></li>
             </ul>
           </Tilt3D>
           <Tilt3D maxTilt={10} perspective={700}>
@@ -54,6 +54,7 @@ export const Footer: React.FC<FooterProps> = ({
             <ul>
               <li><a href="/book" className={linkClass}>Book a service</a></li>
               <li><a href="/services" className={linkClass}>All services</a></li>
+              <li><a href="/pricing" className={linkClass}>Pricing</a></li>
               <li><button type="button" onClick={openAccount} className={linkClass}>My account</button></li>
               <li><a href="/#help" className={linkClass}>Help</a></li>
             </ul>
@@ -68,14 +69,17 @@ export const Footer: React.FC<FooterProps> = ({
           <Tilt3D maxTilt={10} perspective={700} className="col-span-2 sm:col-span-1">
             <h3 className="text-xl font-semibold mb-2">Contact</h3>
             <ul>
-              <li><a href="mailto:contact@nivaro.in" className={linkClass}>contact@nivaro.in</a></li>
+              <li><ContactLink className={linkClass} /></li>
               <li className="py-1.5 text-base text-ink-secondary">Every day, 8:00 AM to 7:30 PM</li>
-              <li className="py-1.5 text-base text-ink-secondary">Chirala, Andhra Pradesh</li>
+              <li className="py-1.5 text-base text-ink-secondary">{BUSINESS.address || 'Chirala, Andhra Pradesh'}</li>
+              {BUSINESS.grievanceOfficer && (
+                <li className="py-1.5 text-base text-ink-secondary">Grievance officer: {BUSINESS.grievanceOfficer}</li>
+              )}
             </ul>
           </Tilt3D>
         </div>
         <p className="mt-12 pt-6 border-t border-hairline text-base text-ink-secondary">
-          © 2026 Nivaro. All rights reserved.
+          © 2026 {BUSINESS.legalName || 'Nivaro'}. All rights reserved.
         </p>
       </div>
     </footer>

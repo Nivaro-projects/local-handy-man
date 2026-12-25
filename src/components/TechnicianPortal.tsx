@@ -18,6 +18,7 @@ import { TechnicianMenu } from './technician/TechnicianMenu';
 import { TechnicianWelcome } from './technician/TechnicianWelcome';
 import { LogoutDialog } from './account/LogoutDialog';
 import { AuthNote, CodeField, OutlineField, SecretField } from './auth/AuthFields';
+import { ConsentCheck, PolicyLink } from './ConsentCheck';
 import { navigateTo } from '../lib/navigate';
 import { newPasswordProblem } from '../lib/newPassword';
 import { authService, ConfirmationResult } from '../services/authService';
@@ -134,6 +135,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   const [regConfirmation, setRegConfirmation] = useState<ConfirmationResult | null>(null);
   const [regOtpCooldown, setRegOtpCooldown] = useState<number>(0);
   const [regErrors, setRegErrors] = useState<Record<string, string>>({});
+  const [regConsent, setRegConsent] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
 
   // Dashboard & Job States
@@ -557,6 +559,10 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     const passwordProblem = newPasswordProblem(regPassword);
     if (passwordProblem) {
       errors.password = passwordProblem;
+    }
+
+    if (!regConsent) {
+      errors.general = 'Tick the box to join.';
     }
 
     setRegErrors(errors);
@@ -1066,6 +1072,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               autoComplete="new-password"
               invalid={!!regErrors.password}
             />
+
+            <ConsentCheck id="reg-consent" checked={regConsent} onChange={setRegConsent} disabled={isRegistering}>
+              I am 18 or older and agree to the <PolicyLink to="/terms">terms</PolicyLink> and{' '}
+              <PolicyLink to="/privacy">privacy policy</PolicyLink>.
+            </ConsentCheck>
 
             {Object.values(regErrors).some(Boolean) && (
               <AuthNote tone="error">{regErrors.general || 'Check the details above and try again.'}</AuthNote>

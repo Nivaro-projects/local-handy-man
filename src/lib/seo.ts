@@ -4,15 +4,23 @@ import { useEffect } from 'react';
 // and llms.txt: tests/seo-public-routes.test.mjs fails until all of them agree.
 export const SITE = {
   name: 'Nivaro',
-  legalName: 'Nivaro / CLR Services',
   url: 'https://local-handy-man.vercel.app',
-  email: 'contact@nivaro.in',
+  // Empty until there is an address that receives mail. nivaro.in has no mail server (checked 25 Dec 2026).
+  email: '' as string,
   country: 'IN',
   logoPath: '/brand/nivaro-logo-share.jpg',
   iconPath: '/brand/nivaro-icon-app-512.png',
   opens: '08:00',
   closes: '19:30',
 } as const;
+
+// Consumer law asks for these on the site. Only the founder and their guardian can supply them; never invent one.
+export const BUSINESS: { legalName: string; address: string; phone: string; grievanceOfficer: string } = {
+  legalName: '',
+  address: '',
+  phone: '',
+  grievanceOfficer: '',
+};
 
 export const SERVICE_AREAS = ['Chirala'] as const;
 
@@ -50,11 +58,10 @@ export function businessLd(): Record<string, unknown> {
     '@type': 'HomeAndConstructionBusiness',
     '@id': businessId,
     name: SITE.name,
-    alternateName: SITE.legalName,
     url: `${SITE.url}/`,
     logo: absolute(SITE.logoPath),
     image: absolute(SITE.logoPath),
-    email: SITE.email,
+    ...(SITE.email ? { email: SITE.email } : {}),
     description:
       'Nivaro connects households with approved local electricians and plumbers for electrical and plumbing repairs, with an on-site quote before work begins.',
     address: {
