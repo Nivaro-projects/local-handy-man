@@ -40,6 +40,17 @@ function getBearerToken(req) {
   return token.length > 0 ? token : null;
 }
 
+/** A client that acts as the caller. Row level security applies to everything it reads. */
+export function supabaseAsCaller(req) {
+  const anonKey = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY;
+  const token = getBearerToken(req);
+  if (!supabaseUrl || !anonKey || !token) return null;
+  return createClient(supabaseUrl, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+}
+
 /**
  * Verifies the caller's Supabase access token. Returns the auth user, or null
  * after sending a 401/500 response.

@@ -6,7 +6,7 @@ import {
   getSupabaseConfigStatus 
 } from './supabase';
 import { AdminProfile } from '../types';
-import { bffFetch } from '../lib/bffClient';
+import { BffError, bffFetch } from '../lib/bffClient';
 import { hasRecoveryParam } from '../lib/recovery';
 import {
   isMsg91Available,
@@ -91,7 +91,6 @@ class AuthService {
   constructor() {
     // Check if initial URL indicates an incoming password recovery session
     const hasInitialRecoveryParam = typeof window !== 'undefined' && (
-      window.location.pathname.includes('reset-password') ||
       hasRecoveryParam(window.location.search, window.location.hash) ||
       this.isRecoverySession()
     );
@@ -127,7 +126,6 @@ class AuthService {
           // In Supabase PKCE flow, code exchange triggers SIGNED_IN event.
           // If recovery was flagged or recovery URL params exist, hold recovery mode and do not auto-login to dashboard.
           const isUrlRecovery = 
-            window.location.pathname.includes('reset-password') ||
             hasRecoveryParam(window.location.search, window.location.hash) ||
             this.isRecoverySession();
 
@@ -552,18 +550,23 @@ class AuthService {
    * Verifies if a user has administrator privileges
    */
   public async isUserAdmin(user: AppAuthUser | SupabaseUser | null): Promise<boolean> {
-    if (!user) return false;
+    return (await this.checkAdmin(user)) === 'yes';
+  }
+
+  /** Asks the server. 'unknown' means it could not answer, which is not the same as no. */
+  public async checkAdmin(user: AppAuthUser | SupabaseUser | null): Promise<'yes' | 'no' | 'unknown'> {
+    if (!user) return 'no';
 
     // Sandboxed demo admin in local development has no real JWT.
     if ((user as any).isDemo && isDemoModeAllowed() && (user as any).role === 'admin') {
-      return true;
+      return 'yes';
     }
 
     try {
       const profile = await bffFetch<{ role: string }>('/me');
-      return profile.role === 'admin';
-    } catch {
-      return false;
+      return profile.role === 'admin' ? 'yes' : 'no';
+    } catch (err) {
+      return err instanceof BffError && err.status < 500 ? 'no' : 'unknown';
     }
   }
 
@@ -573,10 +576,12 @@ class AuthService {
   public async loginAdmin(emailOrId: string, password: string): Promise<AdminProfile> {
     const cleanEmail = emailOrId.trim();
     if (!cleanEmail || !password) {
-      throw new Error('Please provide both administrator email and password.');
+      throw new Error('Enter your email and password.');
     }
 
     const resolvedEmail = cleanEmail;
+    const noMatch = 'That email and password do not match.';
+    const noAnswer = 'We could not log you in just now. Check your internet and try again.';
 
     if (!isSupabaseConfigured()) {
       throw new Error(
@@ -590,13 +595,16 @@ class AuthService {
     });
 
     if (error || !data.user) {
-      throw new Error('Invalid administrator credentials. Access denied.');
+      if (error?.status === 429) throw new Error('Too many tries. Wait a few minutes and try again.');
+      if (error && (!error.status || error.status >= 500)) throw new Error(noAnswer);
+      throw new Error(noMatch);
     }
 
-    const isAdmin = await this.isUserAdmin(data.user);
-    if (!isAdmin) {
+    // The same words for a wrong password and for an account that is not an admin.
+    const answer = await this.checkAdmin(data.user);
+    if (answer !== 'yes') {
       await supabase.auth.signOut();
-      throw new Error('403 Forbidden: Access denied. This account does not possess administrator privileges.');
+      throw new Error(answer === 'no' ? noMatch : noAnswer);
     }
 
     const mapped = this.mapSupabaseUser(data.user);
@@ -652,7 +660,7 @@ class AuthService {
   public async sendAdminPasswordReset(adminEmail: string): Promise<void> {
     const resolvedEmail = adminEmail.trim();
     if (!resolvedEmail) {
-      throw new Error('Please enter the administrator email address.');
+      throw new Error('Enter your email address.');
     }
 
     if (!isSupabaseConfigured()) {

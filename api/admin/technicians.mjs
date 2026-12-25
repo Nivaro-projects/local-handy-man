@@ -1,3 +1,4 @@
+import { adminSearch } from '../_lib/adminSearch.mjs';
 import { insertLogRow, methodNotAllowed, readJsonBody, requireAdmin, sendJson, supabaseAdmin } from '../_lib/supabaseAdmin.mjs';
 
 /** A technician who stops working with us must not keep jobs nobody else can take. */
@@ -27,6 +28,10 @@ const ACTIONS = {
 };
 
 export default async function handler(req, res) {
+  // Shares this file because the hosting plan allows 12 functions. See the rewrite in vercel.json.
+  if (req.query?.action === 'search') {
+    return req.method === 'POST' ? adminSearch(req, res) : methodNotAllowed(res, ['POST']);
+  }
   if (!['POST', 'PATCH', 'DELETE'].includes(req.method)) return methodNotAllowed(res, ['POST', 'PATCH', 'DELETE']);
   const user = await requireAdmin(req, res);
   if (!user) return;

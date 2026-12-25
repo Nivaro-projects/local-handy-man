@@ -29,7 +29,7 @@ export const Hero: React.FC<HeroProps> = ({ onSelectService, onStartBooking }) =
           {/* z-10: search results open over the banner. */}
           <div className="lg:col-span-5 relative z-10 pt-2 lg:pt-0">
             <h1 className="nv-hero-title text-[40px] sm:text-[56px] lg:text-[64px] font-semibold text-ink">
-              Local electricians and plumbers, at your door in Chirala
+              Local services at your home door
             </h1>
             <p className="mt-5 text-lg sm:text-xl text-ink-secondary leading-relaxed max-w-md">
               Approved technicians. You see the price before work starts, and pay after the job.

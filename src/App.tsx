@@ -11,6 +11,7 @@ import { TechnicianJoinSection } from './components/TechnicianJoinSection';
 import { Footer } from './components/Footer';
 import { BottomDock } from './components/BottomDock';
 import { NotFound } from './components/NotFound';
+import { AdminGate } from './components/AdminGate';
 import { CookieBanner } from './components/CookieBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
@@ -28,12 +29,12 @@ import { OfflineBanner } from './components/ui/OfflineState';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
 
 // Lazy-load heavy components for better initial load performance
-const AdminDashboard = lazy(() => import('./components/AdminDashboard').then(m => ({ default: m.AdminDashboard })));
 const TechnicianPortal = lazy(() => import('./components/TechnicianPortal').then(m => ({ default: m.TechnicianPortal })));
 const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
 const ServicesCatalogPage = lazy(() => import('./pages/ServicesCatalogPage').then(m => ({ default: m.ServicesCatalogPage })));
 const BookPage = lazy(() => import('./pages/BookPage').then(m => ({ default: m.BookPage })));
 const LoginPage = lazy(() => import('./components/LoginPage').then(m => ({ default: m.LoginPage })));
+const EmailLoginPage = lazy(() => import('./components/EmailLoginPage').then(m => ({ default: m.EmailLoginPage })));
 const InfoPage = lazy(() => import('./pages/InfoPage').then(m => ({ default: m.InfoPage })));
 const AcceptInvitePage = lazy(() => import('./pages/AcceptInvitePage').then(m => ({ default: m.AcceptInvitePage })));
 
@@ -180,15 +181,11 @@ export const AppContent: React.FC = () => {
   // Determine if on accept-invite route
   const isAcceptInvite = currentPath === '/accept-invite' || currentPath === '/accept-invite/';
 
-  // Determine if on admin route
-  const isAdmin = 
-    currentPath === '/admin' || 
-    currentPath === '/admin/' || 
-    currentPath.startsWith('/admin') ||
-    currentPath === '/reset-password' ||
-    currentPath === '/admin/reset-password' ||
-    currentHash === '#admin' ||
-    (isRecoveryParam && !isTechnician && !isCustomer);
+  // A password reset link, whoever it belongs to
+  const isPasswordReset = currentPath === '/reset-password' || (isRecoveryParam && !isTechnician && !isCustomer);
+
+  // Determine if on admin route. AdminGate shows the not-found page to everyone but an admin.
+  const isAdmin = currentPath === '/admin' || currentPath.startsWith('/admin/') || isPasswordReset;
 
   // Determine if on valid homepage route
   const isHome = 
@@ -203,10 +200,8 @@ export const AppContent: React.FC = () => {
 
   // /services, /book and the info pages own their own metadata; private shells and 404 get route-specific titles + noindex.
   const routeSeo: SeoInput | null =
-    isServices || isBook || infoPath
+    isServices || isBook || infoPath || isAdmin
       ? null
-      : isAdmin
-      ? { ...PRIVATE_SEO, title: 'Admin Console | Nivaro', path: '/admin' }
       : isTechnician
       ? { ...PRIVATE_SEO, title: 'Technician Portal | Nivaro', path: '/technician' }
       : isCustomer
@@ -291,9 +286,7 @@ export const AppContent: React.FC = () => {
 
   if (isAdmin) {
     return (
-      <Suspense fallback={<PageSkeleton variant="dashboard" />}>
-        <AdminDashboard onBackToHome={handleGoHome} />
-      </Suspense>
+      <AdminGate recovery={isPasswordReset} onGoHome={handleGoHome} />
     );
   }
 
@@ -315,6 +308,14 @@ export const AppContent: React.FC = () => {
           onBackToHome={handleGoHome}
           onOpenBooking={() => handleGoToBooking()}
         />
+      </Suspense>
+    );
+  }
+
+  if (currentPath.replace(/\/$/, '') === '/login/email') {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+        <EmailLoginPage />
       </Suspense>
     );
   }

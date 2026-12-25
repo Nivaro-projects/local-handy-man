@@ -104,16 +104,17 @@ async function runTests() {
   console.log(`\n${BOLD}Suite 2: Admin Sign-In Availability Guardrails${RESET}`);
 
   const adminDashboardSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
+  const emailLoginSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'EmailLoginPage.tsx'), 'utf8');
 
   // TEST 2.1: AdminDashboard displays unavailability warning ONLY when unconfigured
   assert(
-    adminDashboardSrc.includes('!isSupabaseConfigured() &&'),
-    'AdminDashboard conditionally checks !isSupabaseConfigured() before displaying unavailable banner'
+    emailLoginSrc.includes('!isSupabaseConfigured() &&'),
+    'EmailLoginPage conditionally checks !isSupabaseConfigured() before displaying unavailable banner'
   );
 
   // TEST 2.2: Sign-in submit button requires valid Supabase configuration
   assert(
-    adminDashboardSrc.includes('disabled={isLoadingAuth || !isSupabaseConfigured()}'),
+    emailLoginSrc.includes('disabled={busy || !isSupabaseConfigured()}'),
     'Admin login button is disabled when Supabase is not configured and enabled when configured'
   );
 
@@ -514,7 +515,7 @@ async function runTests() {
 
   const appSrc = fs.readFileSync(path.join(rootDir, 'src', 'App.tsx'), 'utf8');
   assert(
-    appSrc.includes('if (isAdmin) {') && appSrc.includes('<AdminDashboard'),
+    appSrc.includes('if (isAdmin) {') && appSrc.includes('<AdminGate') && !appSrc.includes('<AdminDashboard'),
     'App.tsx strictly isolates AdminDashboard behind isAdmin condition'
   );
 

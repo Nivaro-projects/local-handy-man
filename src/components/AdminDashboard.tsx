@@ -4,17 +4,13 @@ import { useTheme } from '../context/ThemeContext';
 import {
   Phone,
   MapPin,
-  Search,
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
   RefreshCw,
   LogOut,
-  ShieldAlert,
   Users,
   X,
-  Mail,
-  KeyRound,
   Settings,
   DollarSign,
   Loader2,
@@ -51,10 +47,10 @@ import { technicianService } from '../services/technicianService';
 import { supportService } from '../services/supportService';
 import { AuthShell } from './auth/AuthShell';
 import { LogoutDialog } from './account/LogoutDialog';
-import { AuthNote, OutlineField, SecretField } from './auth/AuthFields';
+import { AuthNote, SecretField } from './auth/AuthFields';
 import { HomeLogo } from './ui/HomeLogo';
 import { newPasswordProblem } from '../lib/newPassword';
-import { authService, isSupabaseConfigured } from '../services/authService';
+import { authService, type AppAuthUser } from '../services/authService';
 import { accountService } from '../services/accountService';
 import { commissionService, type LedgerRow } from '../services/commissionService';
 import { loadServices, useServices } from '../services/serviceCatalog';
@@ -63,10 +59,14 @@ import { AddServicePopup } from './admin/AddServicePopup';
 import { AdminInvite } from './admin/AdminInvite';
 import { AdminMoney } from './admin/AdminMoney';
 import { AdminRates } from './admin/AdminRates';
+import { AdminSearch } from './admin/AdminSearch';
 import { AdminTechnicians } from './admin/AdminTechnicians';
-import { Panel } from './admin/parts';
+import { Panel, quietButton } from './admin/parts';
+import { PageSkeleton } from './ui/Skeleton';
 
 export interface AdminDashboardProps {
+  /** The admin AdminGate has checked with the server. Null only on the password reset screen. */
+  user: AppAuthUser | null;
   onBackToHome?: () => void;
 }
 
@@ -86,20 +86,8 @@ const WhoHasIt: React.FC<{ booking: BookingRecord }> = ({ booking }) => {
   );
 };
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHome }) => {
   const [adminUser, setAdminUser] = useState<AdminProfile | null>(null);
-
-  const [adminEmail, setAdminEmail] = useState<string>('');
-  const [password, setPassword] = useState<string>('');
-  const [showPassword, setShowPassword] = useState<boolean>(false);
-  const [loginError, setLoginError] = useState<string | null>(null);
-  const [isLoadingAuth, setIsLoadingAuth] = useState<boolean>(false);
-
-  const [showForgotModal, setShowForgotModal] = useState<boolean>(false);
-  const [forgotEmail, setForgotEmail] = useState<string>('');
-  const [forgotSuccess, setForgotSuccess] = useState<string | null>(null);
-  const [forgotError, setForgotError] = useState<string | null>(null);
-  const [isLoadingForgot, setIsLoadingForgot] = useState<boolean>(false);
 
   const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -133,7 +121,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>('All');
   const [selectedStatus, setSelectedStatus] = useState<string>('All');
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
+  // Set by the search: show one booking, or one technician, instead of the whole list.
+  const [openedBooking, setOpenedBooking] = useState('');
+  const [openedTechnician, setOpenedTechnician] = useState('');
 
   const [technicians, setTechnicians] = useState<TechnicianRecord[]>([]);
   const [isLoadingTechs, setIsLoadingTechs] = useState<boolean>(false);
@@ -149,7 +139,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [addingService, setAddingService] = useState(false);
   const [ledger, setLedger] = useState<LedgerRow[]>([]);
   const [ledgerError, setLedgerError] = useState('');
-  const [showSearch, setShowSearch] = useState<boolean>(false);
   const { theme, setTheme } = useTheme();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -165,26 +154,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   };
 
   useEffect(() => {
-    const unsubAuth = authService.subscribe(async (authUser) => {
-      if (authUser) {
-        if (authService.isRecoveryMode()) return;
-        const isAdmin = await authService.isUserAdmin(authUser);
-        if (isAdmin) {
-          setAdminUser({
-            uid: authUser.uid,
-            email: authUser.email || 'admin@nivaro.in',
-            displayName: authUser.displayName || 'Administrator',
-            role: 'admin',
-            tokenIssuedAt: new Date().toISOString(),
-          });
-        } else {
-          setAdminUser(null);
-        }
-      } else {
-        setAdminUser(null);
-      }
-    });
+    if (!user) return setAdminUser(null);
+    setAdminUser((prev) => ({
+      uid: user.uid,
+      email: user.email || '',
+      displayName: (prev?.uid === user.uid && prev.displayName) || user.displayName || 'Administrator',
+      role: 'admin',
+      tokenIssuedAt: new Date().toISOString(),
+      isDemo: user.isDemo,
+    }));
+  }, [user]);
 
+  // The reset screen is finished. End the emailed session, or this tab would keep reopening the reset screen.
+  const leaveReset = async () => {
+    authService.setRecoveryMode(false);
+    await authService.logout().catch(() => {});
+    window.location.assign(recoveryRole === 'technician' ? '/technician' : recoveryRole === 'customer' ? '/login' : '/login/email');
+  };
+
+  useEffect(() => {
     const unsubRecovery = authService.onPasswordRecovery((active) => {
       if (active) setIsRecoveryMode(true);
     });
@@ -203,7 +191,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     verifyRecoveryUrl();
 
     return () => {
-      unsubAuth();
       unsubRecovery();
     };
   }, []);
@@ -290,41 +277,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     };
   }, [adminUser?.uid]);
 
-  const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoginError(null);
-    setIsLoadingAuth(true);
-    try {
-      const profile = await authService.loginAdmin(adminEmail, password);
-      setAdminUser(profile);
-      setAdminEmail('');
-      setPassword('');
-      setNotification(`Welcome, ${profile.displayName}. Operations Console unlocked.`);
-      setTimeout(() => setNotification(null), 4000);
-    } catch (err: unknown) {
-      setLoginError(err instanceof Error ? err.message : 'Login failed. Access denied.');
-    } finally {
-      setIsLoadingAuth(false);
-    }
-  };
-
-  const handleForgotSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setForgotError(null);
-    setForgotSuccess(null);
-    setIsLoadingForgot(true);
-    try {
-      await authService.sendAdminPasswordReset(forgotEmail);
-      setForgotSuccess(
-        `A secure password reset email was sent to ${forgotEmail}. Open the link in your inbox to reset your credentials.`
-      );
-    } catch (err: unknown) {
-      setForgotError(err instanceof Error ? err.message : 'Failed to send password reset email.');
-    } finally {
-      setIsLoadingForgot(false);
-    }
-  };
-
   const handleResetPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setRecoveryError(null);
@@ -348,10 +300,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         'Password changed. Log in with the new one.'
       );
       setNewPassword('');
-      setTimeout(() => {
-        setIsRecoveryMode(false);
-        setRecoverySuccess(null);
-      }, 3500);
     } catch (err: unknown) {
       setRecoveryError(err instanceof Error ? err.message : 'Failed to update password.');
     } finally {
@@ -367,10 +315,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       console.warn('Logout error:', e);
     }
     clearCachedCustomerData();
-    setAdminUser(null);
-    setAdminEmail('');
-    setPassword('');
-    setLoginError(null);
+    // AdminGate sees the log out and opens the log in page.
   };
 
   const handleStatusChange = async (id: string, newStatus: BookingStatus) => {
@@ -458,22 +403,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const totalBilled = ledger.reduce((sum, r) => sum + r.customer_bill_amount, 0);
 
   const filteredBookings = useMemo(() => {
+    if (openedBooking) return bookings.filter((b) => b.id === openedBooking);
     return bookings.filter((b) => {
       if (selectedNeighborhood !== 'All' && b.neighborhood !== selectedNeighborhood) return false;
       if (selectedStatus !== 'All' && b.status !== selectedStatus) return false;
       if (selectedCategory !== 'All' && b.serviceCategory !== selectedCategory) return false;
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchId = b.id.toLowerCase().includes(q);
-        const matchName = b.fullName.toLowerCase().includes(q);
-        const matchPhone = b.phoneNumber.toLowerCase().includes(q);
-        const matchAddress = b.address.toLowerCase().includes(q);
-        const matchTech = (b.assignedTechnicianName || '').toLowerCase().includes(q);
-        if (!matchId && !matchName && !matchPhone && !matchAddress && !matchTech) return false;
-      }
       return true;
     });
-  }, [bookings, selectedNeighborhood, selectedStatus, selectedCategory, searchQuery]);
+  }, [bookings, selectedNeighborhood, selectedStatus, selectedCategory, openedBooking]);
 
   const activeProcessBookings = useMemo(
     () =>
@@ -550,13 +487,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   if (isRecoveryMode) {
     return (
-      <AuthShell scene="admin" reloadHome>
+      <AuthShell scene="customer" reloadHome>
         <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">
           {recoveryRole === 'technician'
             ? 'Reset Technician Password'
             : recoveryRole === 'customer'
             ? 'Reset Customer Password'
-            : 'Reset Admin Password'}
+            : recoveryRole === 'admin'
+            ? 'Reset Admin Password'
+            : 'Reset your password'}
         </h1>
         <p className="mt-3 text-lg text-ink-secondary leading-snug">Set a new password for your account.</p>
 
@@ -565,10 +504,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             <AuthNote tone="ok">{recoverySuccess}</AuthNote>
             <button
               type="button"
-              onClick={() => {
-                setIsRecoveryMode(false);
-                setRecoverySuccess(null);
-              }}
+              onClick={() => void leaveReset()}
               className={submitClass}
             >
               Go to log in
@@ -600,206 +536,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
         <button
           type="button"
-          onClick={() => {
-            setIsRecoveryMode(false);
-            setRecoveryError(null);
-            setRecoverySuccess(null);
-          }}
+          onClick={() => void leaveReset()}
           className={`${linkClass} mt-5`}
         >
-          Back to admin sign in
+          Back to log in
         </button>
       </AuthShell>
     );
   }
 
-  if (!adminUser) {
-    return (
-      <>
-        <AuthShell
-          scene="admin"
-          footer={
-            <button type="button" onClick={handleNavigateToHome} className={linkClass}>
-              Back to public website
-            </button>
-          }
-        >
-          <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">Admin log in</h1>
-          <p className="mt-3 text-lg text-ink-secondary leading-snug">For the Nivaro team only.</p>
-
-          {notification && <AuthNote tone="ok" className="mt-5">{notification}</AuthNote>}
-          {!isSupabaseConfigured() && (
-            <AuthNote tone="ok" className="mt-5">Administrator sign-in is temporarily unavailable.</AuthNote>
-          )}
-
-          <form onSubmit={handleLoginSubmit} className="mt-8 space-y-5" noValidate>
-            <div>
-              <label htmlFor="admin-email" className="nv-label">Administrator email</label>
-              <OutlineField>
-                <input
-                  id="admin-email"
-                  type="email"
-                  value={adminEmail}
-                  onChange={(e) => {
-                    setAdminEmail(e.target.value);
-                    if (loginError) setLoginError(null);
-                  }}
-                  placeholder="Your work email"
-                  required
-                  autoComplete="username"
-                  aria-invalid={!!loginError}
-                  aria-describedby={loginError ? 'admin-login-error' : undefined}
-                />
-              </OutlineField>
-            </div>
-
-            <SecretField
-              id="admin-password"
-              label="Password"
-              value={password}
-              onChange={(v) => {
-                setPassword(v);
-                if (loginError) setLoginError(null);
-              }}
-              shown={showPassword}
-              onShownChange={setShowPassword}
-              autoComplete="current-password"
-              placeholder="Your password"
-              invalid={!!loginError}
-              describedBy={loginError ? 'admin-login-error' : undefined}
-            />
-
-            {loginError && <AuthNote tone="error" id="admin-login-error">{loginError}</AuthNote>}
-
-            <button
-              type="submit"
-              disabled={isLoadingAuth || !isSupabaseConfigured()}
-              className={submitClass}
-            >
-              {isLoadingAuth && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
-              <span>{isLoadingAuth ? 'Logging in' : 'Log in'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowForgotModal(true);
-                setForgotEmail(adminEmail || '');
-                setForgotSuccess(null);
-                setForgotError(null);
-              }}
-              className={linkClass}
-            >
-              Forgot password?
-            </button>
-          </form>
-        </AuthShell>
-
-        {showForgotModal && (
-          <div className="fixed inset-0 bg-black/35 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-            <div className="bg-surface-elevated rounded-2xl border border-hairline max-w-md w-full p-6 sm:p-8 space-y-5 shadow-subtle">
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-surface-subtle flex items-center justify-center">
-                    <KeyRound className="w-5 h-5 text-ink" />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-semibold text-ink">
-                      Reset admin password
-                    </h3>
-                    <p className="text-base text-ink-secondary">Administrator credential recovery</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowForgotModal(false)}
-                  className="p-1.5 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-                  aria-label="Close modal"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {forgotError && (
-                <div
-                  role="alert"
-                  className="p-3 rounded-2xl bg-surface-subtle border border-hairline text-ink text-base font-medium flex items-center gap-2"
-                >
-                  <ShieldAlert className="w-4 h-4 shrink-0" />
-                  <span>{forgotError}</span>
-                </div>
-              )}
-
-              {forgotSuccess ? (
-                <div className="space-y-4">
-                  <div
-                    role="status"
-                    className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink text-base font-medium flex items-start gap-2.5"
-                  >
-                    <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{forgotSuccess}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowForgotModal(false)}
-                    className="w-full py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-base cursor-pointer"
-                  >
-                    Return to sign in
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
-                  <p className="text-base text-ink-secondary leading-relaxed">
-                    Enter your registered administrator email address. A password reset link will
-                    be sent directly to your inbox.
-                  </p>
-                  <div>
-                    <label className="block text-base font-semibold text-ink-secondary mb-1.5">
-                      Registered admin email
-                    </label>
-                    <div className="relative">
-                      <input
-                        type="email"
-                        value={forgotEmail}
-                        onChange={(e) => setForgotEmail(e.target.value)}
-                        placeholder="admin@nivaro.in"
-                        required
-                        className="w-full px-4 py-3 pl-10 rounded-full border border-hairline text-base text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary"
-                      />
-                      <Mail className="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2" />
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-end gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowForgotModal(false)}
-                      className="px-5 py-2.5 rounded-full bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-medium text-base cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={isLoadingForgot}
-                      className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-base flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
-                    >
-                      {isLoadingForgot ? (
-                        <>
-                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                          <span>Sending</span>
-                        </>
-                      ) : (
-                        <span>Send reset link</span>
-                      )}
-                    </button>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
-        )}
-      </>
-    );
-  }
+  if (!adminUser) return <PageSkeleton variant="dashboard" />;
 
   // Requests received on each of the last seven days, oldest first.
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -890,6 +636,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     key={item.id}
                     type="button"
                     onClick={() => {
+                      setOpenedBooking('');
+                      setOpenedTechnician('');
                       setAdminTab(
                         item.id as 'overview' | 'bookings' | 'technicians' | 'support' | 'financials' | 'settings'
                       );
@@ -931,6 +679,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                       type="button"
                       aria-pressed={on}
                       onClick={() => {
+                        setOpenedBooking('');
                         setSelectedCategory(on ? 'All' : service.name);
                         setAdminTab('bookings');
                       }}
@@ -1008,26 +757,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </div>
 
             <div className="flex items-center gap-2.5 flex-wrap">
-              {showSearch && (
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search ID, name, phone, area..."
-                  className="h-10 px-4 rounded-full bg-surface-elevated border border-hairline text-xs text-ink placeholder-ink-muted focus:outline-none focus:border-primary w-56 transition-colors"
-                  autoFocus
-                />
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowSearch((prev) => !prev)}
-                aria-label="Search records"
-                className="w-10 h-10 rounded-full bg-surface-elevated hover:bg-surface-subtle border border-hairline shadow-subtle flex items-center justify-center text-ink transition-colors cursor-pointer"
-              >
-                <Search className="w-4 h-4" strokeWidth={1.75} />
-              </button>
-
               <button
                 type="button"
                 onClick={handleManualRefresh}
@@ -1054,6 +783,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
             </div>
           </header>
+
+          <AdminSearch
+            onOpenBooking={(id) => {
+              setOpenedBooking(id);
+              setAdminTab('bookings');
+              void bookingService.fetchFromSupabase().catch(() => {});
+            }}
+            onOpenTechnician={(id) => {
+              setOpenedTechnician(id);
+              setAdminTab('technicians');
+              void technicianService.fetchFromSupabase().catch(() => {});
+            }}
+          />
 
           {notification && (
             <div
@@ -1545,6 +1287,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   </p>
                 </div>
 
+                {openedBooking ? (
+                  <button type="button" className={quietButton} onClick={() => setOpenedBooking('')}>Show all bookings</button>
+                ) : (
                 <div className="flex items-center gap-2 flex-wrap">
                   <select
                     value={selectedNeighborhood}
@@ -1581,13 +1326,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     {services.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
                   </select>
                 </div>
+                )}
               </div>
 
               {filteredBookings.length === 0 ? (
                 <div className="p-12 text-center">
                   <p className="text-sm font-medium text-ink">No matching bookings</p>
                   <p className="text-xs text-ink-secondary mt-1">
-                    Adjust your filters or search query to view records.
+                    Change the area, status or service above to see more.
                   </p>
                 </div>
               ) : (
@@ -1672,6 +1418,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
           {adminTab === 'technicians' && (
             <AdminTechnicians
+              key={openedTechnician}
+              initialSearch={openedTechnician}
               technicians={technicians}
               loading={isLoadingTechs}
               loadError={techsQueryError}
