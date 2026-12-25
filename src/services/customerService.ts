@@ -244,13 +244,20 @@ class CustomerService {
         display_id: row.display_id,
         full_name: typedName || row.full_name,
         email: typedEmail || row.email,
+        phone: row.phone,
       });
     } catch (err) {
       console.error('Customer profile sync failed:', err);
     }
   }
 
-  private applyRow(uid: string, row: { display_id?: string | null; full_name?: string | null; email?: string | null }): void {
+  /** Shows details just saved on the server without waiting for the next sign-in. */
+  public applySavedProfile(saved: { fullName: string; phone: string; email: string }): void {
+    if (!this.currentCustomerId) return;
+    this.applyRow(this.currentCustomerId, { full_name: saved.fullName, phone: saved.phone, email: saved.email });
+  }
+
+  private applyRow(uid: string, row: { display_id?: string | null; full_name?: string | null; phone?: string | null; email?: string | null }): void {
     const idx = this.customers.findIndex((c) => c.id === uid);
     if (idx === -1) return;
     const current = this.customers[idx];
@@ -259,8 +266,9 @@ class CustomerService {
       displayId: row.display_id || current.displayId,
       fullName: row.full_name?.trim() || current.fullName,
       email: row.email || current.email,
+      phoneNumber: row.phone?.replace(/\D/g, '').slice(-10) || current.phoneNumber,
     };
-    if (next.displayId !== current.displayId || next.fullName !== current.fullName || next.email !== current.email) {
+    if (next.phoneNumber !== current.phoneNumber || next.displayId !== current.displayId || next.fullName !== current.fullName || next.email !== current.email) {
       this.customers[idx] = next;
       this.notifyListeners();
     }

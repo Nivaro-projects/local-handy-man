@@ -49,8 +49,11 @@ import { newPasswordProblem } from '../lib/newPassword';
 import { AuthShell } from './auth/AuthShell';
 import { AuthNote, SecretField } from './auth/AuthFields';
 import { HomeLogo } from './ui/HomeLogo';
+import { AccountSettings } from './account/AccountSettings';
+import { LogoutDialog } from './account/LogoutDialog';
+import { HelpAnswers } from './TrustSupport';
 
-type AccountSection = 'bookings' | 'payments' | 'invoices' | 'support' | 'settings';
+type AccountSection = 'bookings' | 'payments' | 'invoices' | 'support' | 'help' | 'settings';
 
 const LATEST_STATUS: Partial<Record<BookingRecord['status'], string>> = {
   New: 'Request received',
@@ -103,6 +106,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   const [isLoadingPayments, setIsLoadingPayments] = useState<boolean>(false);
   const [paymentError, setPaymentError] = useState<string | null>(null);
   const [notification, setNotification] = useState<string | null>(null);
+  const [askingLogout, setAskingLogout] = useState(false);
 
   // Rating modal/inline state per booking: bookingId -> { rating, note }
   const [hoverRating, setHoverRating] = useState<Record<string, number>>({});
@@ -508,7 +512,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     { id: 'payments', label: 'Payments', detail: count(customerPayments.length, 'payment', 'payments'), icon: <CreditCard className="w-6 h-6" strokeWidth={1.6} /> },
     { id: 'invoices', label: 'Invoices', detail: count(customerInvoices.length, 'invoice', 'invoices'), icon: <Receipt className="w-6 h-6" strokeWidth={1.6} /> },
     { id: 'support', label: 'Report a problem', detail: count(customerTickets.length, 'report', 'reports'), icon: <ShieldAlert className="w-6 h-6" strokeWidth={1.6} /> },
-    { id: 'settings', label: 'Settings', detail: 'Light or dark screen', icon: <Settings className="w-6 h-6" strokeWidth={1.6} /> },
+    { id: 'help', label: 'Help', detail: 'Prices, payment and cancelling', icon: <HelpCircle className="w-6 h-6" strokeWidth={1.6} /> },
+    { id: 'settings', label: 'Settings', detail: 'Name, phone, email and screen', icon: <Settings className="w-6 h-6" strokeWidth={1.6} /> },
   ];
   const rowClass =
     'w-full min-h-[68px] px-4 py-3 flex items-center gap-4 text-left rounded-2xl transition-colors cursor-pointer hover:bg-surface-subtle';
@@ -528,13 +533,19 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
         </div>
       </header>
 
+      <LogoutDialog open={askingLogout} onCancel={() => setAskingLogout(false)} onLogout={handleLogout} />
+
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 lg:grid lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-14 lg:items-start">
         {/* Who you are, then everything in your account */}
         <aside className={`${sectionOpen ? 'hidden' : 'block'} lg:block lg:sticky lg:top-28`}>
-          <h1 className="px-4 text-[32px] leading-tight font-semibold break-words">{customer.fullName}</h1>
-          <p className="px-4 mt-1 text-lg text-ink-secondary">+91 {customer.phoneNumber}</p>
-          {customer.email && <p className="px-4 text-lg text-ink-secondary break-all">{customer.email}</p>}
-          <p className="px-4 mt-1 text-base text-ink-secondary">Customer ID {customer.displayId || customer.id}</p>
+          <h1 className="px-4 text-[32px] leading-tight font-semibold break-words">
+            {customer.fullName === 'Resident' ? 'Hi there' : `Hi, ${customer.fullName}`}
+          </h1>
+          <p className="px-4 mt-2 text-xl leading-snug">How are you today? Tell us what is not working at home.</p>
+          <p className="px-4 mt-3 text-base text-ink-secondary">
+            {customer.phoneNumber && <>+91 {customer.phoneNumber}<br /></>}
+            Customer ID {customer.displayId || customer.id}
+          </p>
 
           <nav aria-label="My account" className="mt-6 pt-3 border-t border-hairline">
             <ul>
@@ -555,18 +566,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   </button>
                 </li>
               ))}
-              <li>
-                <a href="/#help" className={rowClass}>
-                  <HelpCircle className="w-6 h-6" strokeWidth={1.6} />
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-lg font-medium leading-tight">Help</span>
-                    <span className="block text-base text-ink-secondary leading-snug">Prices, payment and cancelling</span>
-                  </span>
-                  <ChevronRight className="w-5 h-5 text-ink-secondary shrink-0" aria-hidden="true" />
-                </a>
-              </li>
             </ul>
-            <button type="button" onClick={handleLogout} className={`${rowClass} mt-3 border-t border-hairline rounded-t-none`}>
+            <button type="button" onClick={() => setAskingLogout(true)} className={`${rowClass} mt-3 border-t border-hairline rounded-t-none`}>
               <LogOut className="w-6 h-6" strokeWidth={1.6} />
               <span className="text-lg font-medium">Log out</span>
             </button>
@@ -1059,6 +1060,29 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
           </div>
         )}
 
+        {/* TAB: HELP */}
+        {activeTab === 'help' && (
+          <div>
+            <h2 className="text-2xl font-semibold text-ink">Help</h2>
+            <p className="mt-1 text-lg text-ink-secondary">We answer every day from 8:00 AM to 7:30 PM.</p>
+            <div className="mt-5 border-t border-hairline">
+              <HelpAnswers />
+            </div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setActiveTab('support')}
+                className="h-12 px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-lg font-semibold cursor-pointer"
+              >
+                Report a problem
+              </button>
+              <a href="mailto:contact@nivaro.in" className="h-12 px-6 inline-flex items-center rounded-full border border-hairline text-lg font-medium hover:border-ink">
+                Email us
+              </a>
+            </div>
+          </div>
+        )}
+
         {/* TAB: SETTINGS */}
         {activeTab === 'settings' && (
           <div className="space-y-4">
@@ -1067,6 +1091,12 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 Settings
               </h2>
             </div>
+
+            <AccountSettings
+              scope="customer"
+              onSaved={(saved) => customerService.applySavedProfile(saved)}
+              onDeleted={handleLogout}
+            />
 
             {/* Appearance */}
             <div className="bg-surface-elevated rounded-2xl border border-hairline overflow-hidden">
