@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import { BookingSection } from '../components/BookingSection';
 import { Footer } from '../components/Footer';
-import { LegalPolicyTab } from '../components/LegalPolicyModal';
 import { BookingFormData, CustomerProfile, ServiceCategory } from '../types';
 import { isSupabaseConfigured } from '../services/supabase';
 import { authService } from '../services/authService';
@@ -27,7 +26,6 @@ interface BookPageProps {
   setFormData: React.Dispatch<React.SetStateAction<BookingFormData>>;
   onOpenCustomerAuth: () => void;
   onOpenCustomerDashboard: () => void;
-  onOpenPolicy: (tab: LegalPolicyTab) => void;
 }
 
 export const BookPage: React.FC<BookPageProps> = ({
@@ -35,7 +33,6 @@ export const BookPage: React.FC<BookPageProps> = ({
   setFormData,
   onOpenCustomerAuth,
   onOpenCustomerDashboard,
-  onOpenPolicy,
 }) => {
   useSeo(BOOK_SEO);
 
@@ -95,7 +92,6 @@ export const BookPage: React.FC<BookPageProps> = ({
             formData={formData}
             setFormData={setFormData}
             customer={customer}
-            onOpenPrivacyPolicy={() => onOpenPolicy('privacy')}
             onOpenBookings={onOpenCustomerDashboard}
           />
         ) : (
@@ -110,7 +106,6 @@ export const BookPage: React.FC<BookPageProps> = ({
       <Footer
         onOpenCustomerAuth={onOpenCustomerAuth}
         onOpenCustomerDashboard={onOpenCustomerDashboard}
-        onOpenPolicy={onOpenPolicy}
       />
     </div>
   );

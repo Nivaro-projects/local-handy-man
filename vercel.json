@@ -32,6 +32,10 @@
     {
       "source": "/services",
       "destination": "/services.html"
+    },
+    {
+      "source": "/:page(about|contact|pricing|privacy|terms|refund|cookies)",
+      "destination": "/:page.html"
     }
   ],
   "headers": [

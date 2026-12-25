@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { AuthShell } from './auth/AuthShell';
+import { ConsentCheck, PolicyLink } from './ConsentCheck';
 import { AuthNote, CodeField, OutlineField } from './auth/AuthFields';
 import { authService, ConfirmationResult } from '../services/authService';
 import { customerService } from '../services/customerService';
@@ -55,6 +56,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   const [cooldownSeconds, setCooldownSeconds] = useState<number>(0);
   // Set when a login was refused because the number has no Nivaro account
   const [notRegistered, setNotRegistered] = useState(false);
+  const [consent, setConsent] = useState(false);
 
   const otpInputRef = useRef<HTMLInputElement>(null);
   const timerRef = useRef<any>(null);
@@ -189,6 +191,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     const clean = cleanPhoneDigits(phone);
     if (!/^[6-9]\d{9}$/.test(clean)) {
       setErrorMsg('Please enter a valid 10-digit Indian mobile number (e.g. 9876543210).');
+      return;
+    }
+
+    if (authMode === 'signup' && !consent) {
+      setErrorMsg('Tick the box to create an account.');
       return;
     }
 
@@ -527,6 +534,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({
             </OutlineField>
             <p id="mobile-hint" className="nv-hint">We send a 6-digit code by SMS.</p>
           </div>
+
+          {authMode === 'signup' && (
+            <ConsentCheck
+              id="signup-consent"
+              checked={consent}
+              onChange={(on) => {
+                setConsent(on);
+                setErrorMsg(null);
+              }}
+              disabled={isLoading}
+            >
+              I am 18 or older and agree to the <PolicyLink to="/terms">terms</PolicyLink> and{' '}
+              <PolicyLink to="/privacy">privacy policy</PolicyLink>.
+            </ConsentCheck>
+          )}
 
           {successMsg && <AuthNote tone="ok">{successMsg}</AuthNote>}
           {errorMsg && <AuthNote tone="error">{errorMsg}</AuthNote>}

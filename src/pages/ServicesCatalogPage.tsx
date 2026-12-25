@@ -6,11 +6,10 @@ import { Services } from '../components/Services';
 import { HowItWorks } from '../components/HowItWorks';
 import { PlatformBenefits } from '../components/PlatformBenefits';
 import { Footer } from '../components/Footer';
-import { LegalPolicyTab } from '../components/LegalPolicyModal';
+import { ContactLink } from '../components/ContactLink';
 import { ServiceCategory } from '../types';
 import { SERVICES_META } from '../lib/pageMeta';
 import {
-  SITE,
   SeoInput,
   breadcrumbLd,
   businessLd,
@@ -59,14 +58,12 @@ interface ServicesCatalogPageProps {
   onSelectService: (category: ServiceCategory, problemDescription?: string) => void;
   onOpenCustomerAuth: (mode?: 'login' | 'signup') => void;
   onOpenCustomerDashboard: () => void;
-  onOpenPolicy: (tab: LegalPolicyTab) => void;
 }
 
 export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
   onSelectService,
   onOpenCustomerAuth,
   onOpenCustomerDashboard,
-  onOpenPolicy,
 }) => {
   useSeo(CATALOG_SEO);
 
@@ -102,12 +99,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
               <h2 id="services-faq-heading" className="text-[28px] md:text-4xl font-semibold leading-tight">
                 Common questions
               </h2>
-              <a
-                href={`mailto:${SITE.email}`}
-                className="mt-6 inline-flex items-center h-12 px-6 rounded-lg border border-hairline text-base font-semibold hover:border-ink transition-colors"
-              >
-                Email {SITE.email}
-              </a>
+              <ContactLink className="mt-6 inline-flex items-center h-12 px-6 rounded-lg border border-hairline text-base font-semibold hover:border-ink transition-colors" />
             </Tilt3D>
             <Tilt3D maxTilt={4} className="lg:col-span-8">
             <div className="border-t border-hairline">
@@ -129,7 +121,6 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
       <Footer
         onOpenCustomerAuth={onOpenCustomerAuth}
         onOpenCustomerDashboard={onOpenCustomerDashboard}
-        onOpenPolicy={onOpenPolicy}
       />
     </div>
   );

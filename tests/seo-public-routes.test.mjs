@@ -58,7 +58,14 @@ runTest('robots.txt blocks every private shell and points at the sitemap', () =>
 runTest('sitemap.xml lists only the public marketing URLs', () => {
   const sitemap = read('public/sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepStrictEqual(locs, [`${LIVE}/`, `${LIVE}/services`]);
+  const info = ['about', 'contact', 'pricing', 'privacy', 'terms', 'refund', 'cookies'];
+  assert.deepStrictEqual(locs, [`${LIVE}/`, `${LIVE}/services`, ...info.map((p) => `${LIVE}/${p}`)]);
+  const rule = JSON.parse(read('vercel.json')).rewrites.find((r) => r.destination === '/:page.html');
+  const meta = read('src/lib/pageMeta.ts');
+  for (const p of info) {
+    assert.ok(rule.source.includes(p), `/${p} would be a 404`);
+    assert.ok(meta.includes(`'/${p}': [`), `/${p} has no title`);
+  }
 });
 
 runTest('vercel.json sends X-Robots-Tag noindex for private paths', () => {

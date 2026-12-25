@@ -14,7 +14,7 @@ Current service area: homes within 10 km of the centre of Chirala, Andhra Prades
 ## Booking
 
 - [Book a service](https://local-handy-man.vercel.app/book): log in or sign up, choose electrical or plumbing, and share your location. The team calls to agree the time.
-- Email: contact@nivaro.in
+- [Pricing](https://local-handy-man.vercel.app/pricing), [about](https://local-handy-man.vercel.app/about), [contact](https://local-handy-man.vercel.app/contact), [cancellation and refunds](https://local-handy-man.vercel.app/refund)
 - Standard hours: Monday to Sunday, 8:00 AM to 7:30 PM
 
 ## Notes

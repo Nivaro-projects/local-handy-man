@@ -23,7 +23,23 @@ export const NOT_FOUND_META: PageMeta = {
   noindex: true,
 };
 
-export const STATIC_PAGES: PageMeta[] = [SERVICES_META, NOT_FOUND_META];
+const INFO = {
+  '/about': ['About Nivaro', 'Nivaro is a new local service that brings an approved electrician or plumber to homes in and around Chirala, Andhra Pradesh.'],
+  '/contact': ['Contact Nivaro', 'How to reach Nivaro about a booking, a complaint or your data. We answer every day from 8:00 AM to 7:30 PM.'],
+  '/pricing': ['Pricing | Nivaro', 'Booking is free. The technician checks the fault, tells you the cost of labour and parts, and you pay after the job.'],
+  '/privacy': ['Privacy policy | Nivaro', 'What Nivaro collects, why, who sees it, and how you delete it.'],
+  '/terms': ['Terms and conditions | Nivaro', 'The rules for using Nivaro to book an electrician or plumber in Chirala.'],
+  '/refund': ['Cancellation and refunds | Nivaro', 'Cancelling a Nivaro booking is free, and you pay nothing before the job is done.'],
+  '/cookies': ['Cookies and storage | Nivaro', 'What the Nivaro website saves in your browser, and how to remove it.'],
+} as const;
+
+export type InfoPath = keyof typeof INFO;
+
+export const INFO_META = Object.fromEntries(
+  Object.entries(INFO).map(([path, [title, description]]) => [path, { path, title, description }]),
+) as Record<InfoPath, PageMeta>;
+
+export const STATIC_PAGES: PageMeta[] = [SERVICES_META, ...Object.values(INFO_META), NOT_FOUND_META];
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 

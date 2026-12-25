@@ -1,11 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { LegalPolicyTab } from './LegalPolicyModal';
 
-interface CookieBannerProps {
-  onOpenPolicy: (tab: LegalPolicyTab) => void;
-}
-
-export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
+export const CookieBanner: React.FC = () => {
   const [isVisible, setIsVisible] = useState<boolean>(false);
 
   useEffect(() => {
@@ -35,7 +30,7 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
   return (
     <aside 
       role="region"
-      aria-label="Cookie and Privacy Consent Banner"
+      aria-label="Cookie note"
       className="fixed bottom-[88px] sm:bottom-[100px] left-3 right-3 mx-auto max-w-2xl z-50 p-4 rounded-3xl bg-surface-elevated text-ink border border-hairline shadow-hover"
     >
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
@@ -54,20 +49,19 @@ export const CookieBanner: React.FC<CookieBannerProps> = ({ onOpenPolicy }) => {
 
         {/* Banner Actions */}
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end shrink-0">
-          <button
-            type="button"
-            onClick={() => onOpenPolicy('cookies')}
+          <a
+            href="/cookies"
             className="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand cursor-pointer"
           >
             Cookie details
-          </button>
+          </a>
 
           <button
             type="button"
             onClick={handleAccept}
             className="px-5 py-2.5 rounded-full bg-primary text-on-primary border border-hairline font-semibold text-xs sm:text-sm hover:bg-primary-hover transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-white cursor-pointer"
           >
-            Accept
+            OK
           </button>
         </div>
 

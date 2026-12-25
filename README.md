@@ -15,7 +15,7 @@ A modern, responsive, high-performance web application for **Nivaro**, connectin
 - **Responsive & Mobile-First**:
   - `overflow-x: hidden` enforced on `html`, `body`, and `#root` with 0 horizontal scroll at 320px, 375px, 768px, and 1280px.
   - Smooth mobile navigation drawer with touch targets &ge; 44px.
-  - Clickable phone links (`tel:`) and email (`mailto:contact@nivaro.in`).
+  - Clickable phone links (`tel:`).
 - **Complete Branding & Assets**:
   - Nivaro logo (`/brand/nivaro-logo-horizontal.png`, `/brand/nivaro-logo-full.png`) integrated in sticky header and footer with smooth back-to-top scroll.
   - Favicon and Apple Touch icons configured in `index.html`.

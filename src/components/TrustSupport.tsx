@@ -1,5 +1,6 @@
 import React from 'react';
 import { Plus } from 'lucide-react';
+import { ContactLink } from './ContactLink';
 import { Pop3D, PopWords } from './ui/Pop3D';
 
 const FAQS = [
@@ -25,7 +26,7 @@ const FAQS = [
   {
     question: 'How do I cancel?',
     answer:
-      'Raise a support ticket from your account, or email contact@nivaro.in with your booking number. Cancelling before the technician sets out is free.',
+      'Open the booking in your account and press Cancel. If a technician has already taken the job, report it from your account instead. Cancelling is free.',
   },
 ];
 
@@ -52,12 +53,7 @@ export const TrustSupport: React.FC = () => (
         <p className="mt-4 text-lg text-ink-secondary leading-relaxed">
           We answer every day from 8:00 AM to 7:30 PM.
         </p>
-        <a
-          href="mailto:contact@nivaro.in"
-          className="mt-6 inline-flex items-center h-12 px-6 rounded-lg border border-hairline text-base font-semibold text-ink hover:border-ink transition-colors"
-        >
-          Email contact@nivaro.in
-        </a>
+        <ContactLink className="mt-6 inline-flex items-center h-12 px-6 rounded-lg border border-hairline text-base font-semibold text-ink hover:border-ink transition-colors" />
       </div>
       <div className="lg:col-span-8 border-t border-hairline">
         <HelpAnswers />
