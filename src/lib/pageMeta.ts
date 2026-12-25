@@ -33,6 +33,9 @@ const INFO = {
   '/cookies': ['Cookies and storage | Nivaro', 'What the Nivaro website saves in your browser, and how to remove it.'],
 } as const;
 
+/** Saved with each booking as proof of what the customer agreed to. Change it when /terms or /privacy change. */
+export const POLICY_VERSION = '2026-12-25';
+
 export type InfoPath = keyof typeof INFO;
 
 export const INFO_META = Object.fromEntries(

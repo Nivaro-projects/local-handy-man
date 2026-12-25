@@ -1,3 +1,4 @@
+import { POLICY_VERSION } from '../lib/pageMeta';
 import { isOpenService } from './serviceCatalog';
 import { 
   BookingFormData, 
@@ -236,11 +237,18 @@ class BookingService {
           service_rating: data.serviceRating || 0,
           status: 'New',
           created_at: nowIso,
+          consent_version: POLICY_VERSION,
         });
 
       if (error) {
         // Log the technical detail; show the user a generic message (no raw DB error).
         console.error('Booking insert failed:', error);
+        if (/DUPLICATE_BOOKING/.test(error.message)) {
+          throw new Error('You sent this request a moment ago. Open My bookings to see it.');
+        }
+        if (/BOOKING_LIMIT/.test(error.message)) {
+          throw new Error('You have made 5 bookings in the last 24 hours. Please try again tomorrow.');
+        }
         throw new Error('We could not save your booking. Please try again.');
       }
     }
