@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { AddressText } from './ui/AddressText';
 import { useTheme } from '../context/ThemeContext';
-import { PageSkeleton } from './ui/Skeleton';
 import {
   Phone,
   MapPin,
@@ -10,7 +9,6 @@ import {
   CheckCircle2,
   AlertCircle,
   RefreshCw,
-  RotateCcw,
   LogOut,
   ShieldAlert,
   Users,
@@ -45,7 +43,6 @@ import {
   SupportTicket,
   SupportTicketStatus,
   AdminProfile,
-  CommissionConfig,
 } from '../types';
 import { clearCachedCustomerData } from '../services/clearCachedData';
 import { bookingService } from '../services/bookingService';
@@ -58,11 +55,36 @@ import { AuthNote, OutlineField, SecretField } from './auth/AuthFields';
 import { HomeLogo } from './ui/HomeLogo';
 import { newPasswordProblem } from '../lib/newPassword';
 import { authService, isSupabaseConfigured } from '../services/authService';
-import { bffFetch } from '../lib/bffClient';
+import { accountService } from '../services/accountService';
+import { commissionService, type LedgerRow } from '../services/commissionService';
+import { loadServices, useServices } from '../services/serviceCatalog';
+import { AccountSettings } from './account/AccountSettings';
+import { AddServicePopup } from './admin/AddServicePopup';
+import { AdminInvite } from './admin/AdminInvite';
+import { AdminMoney } from './admin/AdminMoney';
+import { AdminRates } from './admin/AdminRates';
+import { AdminTechnicians } from './admin/AdminTechnicians';
+import { Panel } from './admin/parts';
 
 export interface AdminDashboardProps {
   onBackToHome?: () => void;
 }
+
+/** Who took the job, or how long it has been waiting for someone. */
+const WhoHasIt: React.FC<{ booking: BookingRecord }> = ({ booking }) => {
+  if (booking.assignedTechnicianId) {
+    return <span className="font-medium text-ink">{booking.assignedTechnicianName || booking.assignedTechnicianDisplayId || 'A technician'}</span>;
+  }
+  if (!['New', 'Contacted'].includes(booking.status)) return <span className="text-ink-secondary">Nobody</span>;
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(booking.createdAt).getTime()) / 60_000));
+  const waited = minutes < 60 ? `${minutes} min` : minutes < 2880 ? `${Math.floor(minutes / 60)} hours` : `${Math.floor(minutes / 1440)} days`;
+  return (
+    <span>
+      <span className={`block font-medium text-ink ${minutes >= 15 ? 'underline decoration-2 underline-offset-4' : ''}`}>Waiting for a technician</span>
+      <span className="text-ink-secondary">Asked {waited} ago</span>
+    </span>
+  );
+};
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) => {
   const [adminUser, setAdminUser] = useState<AdminProfile | null>(null);
@@ -103,13 +125,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState<boolean>(false);
 
-  const [showCommissionModal, setShowCommissionModal] = useState<boolean>(false);
-  const [commissionConfig, setCommissionConfig] = useState<CommissionConfig>(() =>
-    bookingService.getCommissionConfig()
-  );
-  const [tempCommType, setTempCommType] = useState<'percentage' | 'fixed'>(commissionConfig.type);
-  const [tempCommRate, setTempCommRate] = useState<number>(commissionConfig.rate);
-
   const [adminTab, setAdminTab] = useState<
     'overview' | 'bookings' | 'technicians' | 'support' | 'financials' | 'settings'
   >('overview');
@@ -123,9 +138,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [technicians, setTechnicians] = useState<TechnicianRecord[]>([]);
   const [isLoadingTechs, setIsLoadingTechs] = useState<boolean>(false);
   const [techsQueryError, setTechsQueryError] = useState<string | null>(null);
-  const [techFilterCategory, setTechFilterCategory] = useState<string>('All');
-  const [techFilterStatus, setTechFilterStatus] = useState<string>('All');
-  const [actionInProgressTechId, setActionInProgressTechId] = useState<string | null>(null);
 
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [ticketFilterStatus, setTicketFilterStatus] = useState<string>('All');
@@ -133,32 +145,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   const [notification, setNotification] = useState<string | null>(null);
 
-  const [assignSelections, setAssignSelections] = useState<Record<string, string>>({});
-
-  const [inviteLink, setInviteLink] = useState<string>('');
-  const [inviteCopied, setInviteCopied] = useState<boolean>(false);
-  const [inviteLoading, setInviteLoading] = useState<boolean>(false);
+  const services = useServices();
+  const [addingService, setAddingService] = useState(false);
+  const [ledger, setLedger] = useState<LedgerRow[]>([]);
+  const [ledgerError, setLedgerError] = useState('');
   const [showSearch, setShowSearch] = useState<boolean>(false);
-  const [profileName, setProfileName] = useState<string>(adminUser?.displayName || '');
-  const [profilePhone, setProfilePhone] = useState<string>('');
-  const [profileEmail, setProfileEmail] = useState<string>(adminUser?.email || '');
-  const [isSavingProfile, setIsSavingProfile] = useState<boolean>(false);
   const { theme, setTheme } = useTheme();
-  useEffect(() => {
-    if (adminUser) {
-      setProfileName(adminUser.displayName || '');
-      setProfileEmail(adminUser.email || '');
-    }
-  }, [adminUser?.uid]);
-  const [techMgmtFilter, setTechMgmtFilter] = useState<'All' | 'Pending Approval' | 'Approved' | 'Blocked'>('All');
-  const [techMgmtSearch, setTechMgmtSearch] = useState<string>('');
-  const [trades, setTrades] = useState<string[]>(['Electrical Repairs', 'Plumbing Repairs']);
-  const [newTrade, setNewTrade] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [dailyGoals, setDailyGoals] = useState([
     { id: 'g1', text: 'Confirm morning dispatch windows before 9:00 AM', done: true },
-    { id: 'g2', text: 'Assign approved technicians to pending requests', done: false },
+    { id: 'g2', text: 'Call technicians about requests still waiting', done: false },
     { id: 'g3', text: 'Verify on-site inspection quotes with customers', done: false },
     { id: 'g4', text: 'Reconcile completed Cash and UPI settlements', done: false },
   ]);
@@ -233,6 +230,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     };
   }, []);
 
+  const loadLedger = async () => {
+    try {
+      setLedger(await commissionService.ledger());
+      setLedgerError('');
+    } catch (err) {
+      setLedgerError((err as Error).message);
+    }
+  };
+
   useEffect(() => {
     if (!adminUser) return;
     let cancelled = false;
@@ -263,8 +269,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
       if (!cancelled)
         setSupportQueryError((err as Error).message || 'Failed to load support tickets.');
     });
+    void loadLedger();
+    accountService
+      .load('admin')
+      .then(({ fullName }) => {
+        if (!cancelled && fullName) setAdminUser((prev) => prev && { ...prev, displayName: fullName });
+      })
+      .catch((err) => console.warn('Admin name not loaded:', err.message));
+    loadServices().catch((err) => console.warn(err.message));
+
+    // Technicians accept jobs by themselves, so the desk has to notice without a refresh.
+    const timer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
+      bookingService.fetchFromSupabase().catch(() => {});
+      void loadLedger();
+    }, 30_000);
     return () => {
       cancelled = true;
+      clearInterval(timer);
     };
   }, [adminUser?.uid]);
 
@@ -367,70 +389,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setTimeout(() => setNotification(null), 5000);
   };
 
-  const handleAssignTechnician = async (bookingId: string) => {
-    const selectedTechId = assignSelections[bookingId];
-    if (!selectedTechId) {
-      alert('Please select an approved technician to assign.');
-      return;
-    }
-    const tech = technicians.find((t) => t.id === selectedTechId);
-    if (!tech) return;
-    try {
-      await bookingService.assignTechnician(
-        bookingId,
-        tech.id,
-        tech.fullName,
-        tech.phoneNumber,
-        adminUser?.uid,
-        tech.displayId
-      );
-      setNotification(`Job ${bookingId} assigned to ${tech.fullName}.`);
-    } catch (err: unknown) {
-      setNotification(`Not saved: ${(err as Error).message || `Could not assign job ${bookingId}.`}`);
-    }
-    setTimeout(() => setNotification(null), 5000);
-  };
-
-  const handleApproveTechnician = async (techId: string) => {
-    setActionInProgressTechId(techId);
-    try {
-      const updated = await technicianService.updateTechnicianStatus(techId, 'Approved');
-      if (updated) {
-        setNotification(`Technician ${updated.fullName} approved.`);
-        setTimeout(() => setNotification(null), 4000);
-      }
-    } catch (err: unknown) {
-      alert((err as Error).message || 'Failed to approve technician application.');
-    } finally {
-      setActionInProgressTechId(null);
-    }
-  };
-
-  const handleRejectTechnician = async (techId: string) => {
-    const reason = prompt(
-      'Enter rejection reason (optional):',
-      'Application details could not be verified.'
-    );
-    if (reason !== null) {
-      setActionInProgressTechId(techId);
-      try {
-        const updated = await technicianService.updateTechnicianStatus(
-          techId,
-          'Rejected',
-          reason.trim() || undefined
-        );
-        if (updated) {
-          setNotification(`Technician ${updated.fullName} marked as Rejected.`);
-          setTimeout(() => setNotification(null), 4000);
-        }
-      } catch (err: unknown) {
-        alert((err as Error).message || 'Failed to reject technician application.');
-      } finally {
-        setActionInProgressTechId(null);
-      }
-    }
-  };
-
   const handleResolveTicket = async (ticketId: string) => {
     const note = prompt(
       'Enter administrative resolution note:',
@@ -456,43 +414,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
   };
 
-  const handleMarkCommissionCollected = (commissionId: string) => {
-    try {
-      bookingService.markCommissionCollected(adminUser?.uid || 'ADMIN', commissionId);
-      setNotification(`Commission record #${commissionId} marked as Collected.`);
-      setTimeout(() => setNotification(null), 4000);
-    } catch (err: unknown) {
-      alert((err as Error).message || 'Failed to update commission settlement.');
-    }
-  };
-
-  const handleSaveCommissionConfig = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (tempCommRate <= 0) {
-      alert('Commission rate must be greater than zero.');
-      return;
-    }
-    try {
-      const updated = bookingService.updateCommissionConfig(adminUser?.uid || 'ADMIN', {
-        type: tempCommType,
-        rate: tempCommRate,
-      });
-      setCommissionConfig(updated);
-      setShowCommissionModal(false);
-      setNotification(
-        `Commission policy updated: ${
-          updated.type === 'percentage' ? `${updated.rate}%` : `₹${updated.rate}`
-        }.`
-      );
-      setTimeout(() => setNotification(null), 4000);
-    } catch (err: unknown) {
-      alert((err as Error).message || 'Failed to update commission settings.');
-    }
-  };
-
   const handleManualRefresh = async () => {
-    setBookings(bookingService.getAllSessionBookings());
-    setCommissionConfig(bookingService.getCommissionConfig());
+    void loadLedger();
+    bookingService.fetchFromSupabase().catch(() => setNotification('Bookings could not be refreshed. Check your internet.'));
     setIsLoadingTechs(true);
     setTechsQueryError(null);
     setSupportQueryError(null);
@@ -520,76 +444,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setTimeout(() => setNotification(null), 3000);
   };
 
-  const handleResetToZero = () => {
-    bookingService.resetToZero();
-    technicianService.resetToZero();
-    supportService.resetToZero();
-    setNotification('All session records reset to 0.');
-    setTimeout(() => setNotification(null), 3000);
-  };
-
-  const handleGenerateInvite = async () => {
-    setInviteLoading(true);
-    try {
-      const res = await bffFetch<{ url?: string; token?: string }>('/admin/invite-generate', { method: 'POST' });
-      const link = res.url || (res.token ? `${window.location.origin}/accept-invite?token=${res.token}` : '');
-      setInviteLink(link);
-      setInviteCopied(false);
-    } catch (err) {
-      console.error(err);
-      setNotification(err instanceof Error ? err.message : 'Failed to generate invite link.');
-      setTimeout(() => setNotification(null), 4000);
-    } finally {
-      setInviteLoading(false);
-    }
-  };
-
-  const handleCopyInvite = async () => {
-    if (!inviteLink) return;
-    try {
-      await navigator.clipboard.writeText(inviteLink);
-      setInviteCopied(true);
-      setTimeout(() => setInviteCopied(false), 2000);
-    } catch {
-      setNotification('Could not copy link.');
-      setTimeout(() => setNotification(null), 3000);
-    }
-  };
-
-  const handleTechApprove = async (id: string) => {
-    try {
-      await bffFetch('/admin/technicians?action=approve', { method: 'POST', body: { id } });
-      setNotification('Technician approved.');
-      setTimeout(() => setNotification(null), 3000);
-    } catch (err) {
-      setNotification(err instanceof Error ? err.message : 'Failed to approve technician.');
-      setTimeout(() => setNotification(null), 4000);
-    }
-  };
-
-  const handleTechBlock = async (id: string) => {
-    try {
-      await bffFetch('/admin/technicians?action=block', { method: 'POST', body: { id } });
-      setNotification('Technician blocked.');
-      setTimeout(() => setNotification(null), 3000);
-    } catch (err) {
-      setNotification(err instanceof Error ? err.message : 'Failed to block technician.');
-      setTimeout(() => setNotification(null), 4000);
-    }
-  };
-
-  const handleTechRemove = async (id: string) => {
-    if (!window.confirm('Are you sure you want to permanently remove this technician?')) return;
-    try {
-      await bffFetch('/admin/technicians?action=remove', { method: 'DELETE', body: { id } });
-      setNotification('Technician removed.');
-      setTimeout(() => setNotification(null), 3000);
-    } catch (err) {
-      setNotification(err instanceof Error ? err.message : 'Failed to remove technician.');
-      setTimeout(() => setNotification(null), 4000);
-    }
-  };
-
   const handleNavigateToHome = () => {
     if (onBackToHome) onBackToHome();
     else {
@@ -600,7 +454,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   };
 
   const stats = bookingService.getStats();
-  const allCommissions = bookingService.getAllCommissions();
+  const commissionDue = ledger.filter((r) => r.status === 'Due').reduce((sum, r) => sum + r.commission_amount, 0);
+  const totalBilled = ledger.reduce((sum, r) => sum + r.customer_bill_amount, 0);
 
   const filteredBookings = useMemo(() => {
     return bookings.filter((b) => {
@@ -663,16 +518,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   };
 
   const pendingTechs = technicians.filter((t) => t.status === 'Pending Approval');
-  const approvedTechs = technicians.filter((t) => t.status === 'Approved');
-  const rejectedTechs = technicians.filter((t) => t.status === 'Rejected');
-  const totalTechsCount = technicians.length;
-
-  const filteredTechnicians = technicians.filter((t) => {
-    if (techFilterCategory !== 'All' && t.serviceCategory !== techFilterCategory) return false;
-    if (techFilterStatus !== 'All' && t.status !== techFilterStatus) return false;
-    return true;
-  });
-
   const filteredTickets = tickets.filter((t) => {
     if (ticketFilterStatus !== 'All' && t.status !== ticketFilterStatus) return false;
     return true;
@@ -977,6 +822,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     <div
       className="min-h-screen bg-canvas text-ink p-3 sm:p-6 lg:p-8 selection:bg-primary selection:text-on-primary"
     >
+      <AddServicePopup
+        open={addingService}
+        onClose={() => setAddingService(false)}
+        onAdded={(name) => {
+          setAddingService(false);
+          setNotification(`${name} added. It is saved for customers and technicians.`);
+          setTimeout(() => setNotification(null), 6000);
+        }}
+      />
       <LogoutDialog open={askingLogout} onCancel={() => setAskingLogout(false)} onLogout={() => void handleLogout()} />
       {adminUser?.isDemo && (
         <div className="max-w-[1440px] mx-auto bg-primary text-on-primary text-xs font-medium px-4 py-2.5 text-center rounded-full mb-4">
@@ -1037,11 +891,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   <button
                     key={item.id}
                     type="button"
-                    onClick={() =>
+                    onClick={() => {
                       setAdminTab(
                         item.id as 'overview' | 'bookings' | 'technicians' | 'support' | 'financials' | 'settings'
-                      )
-                    }
+                      );
+                      // On a phone the menu fills the first screen, so go to what was chosen.
+                      if (window.innerWidth < 1024) document.getElementById('admin-main')?.scrollIntoView();
+                    }}
                     className={`w-full flex items-center justify-between px-4 py-2.5 rounded-full text-sm font-medium transition-colors duration-200 cursor-pointer ${
                       isActive
                         ? 'bg-primary text-on-primary'
@@ -1055,7 +911,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     {item.count !== undefined && (
                       <span
                         className={`text-xs tabular-nums px-2 py-0.5 rounded-full ${
-                          isActive ? 'bg-surface-elevated text-white' : 'bg-surface-subtle text-ink-secondary'
+                          isActive ? 'bg-surface-elevated text-ink' : 'bg-surface-subtle text-ink-secondary'
                         }`}
                       >
                         {item.count}
@@ -1067,64 +923,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </nav>
 
             <div className="mt-7 pt-5 border-t border-hairline">
-              <p className="px-3 text-xs font-semibold text-ink-secondary mb-2">
-                Trades
-              </p>
+              <div className="pl-3 mb-2 flex items-center justify-between">
+                <p className="text-xs font-semibold text-ink-secondary">Services</p>
+                <button
+                  type="button"
+                  onClick={() => setAddingService(true)}
+                  aria-label="Add a service"
+                  title="Add a service"
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-ink hover:bg-surface-subtle cursor-pointer"
+                >
+                  <Plus className="w-4 h-4" strokeWidth={2} />
+                </button>
+              </div>
               <div className="space-y-1">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedCategory((prev) =>
-                      prev === 'Electrical Repairs' ? 'All' : 'Electrical Repairs'
-                    )
-                  }
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
-                    selectedCategory === 'Electrical Repairs'
-                      ? 'bg-surface-subtle text-ink'
-                      : 'text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Zap className="w-3.5 h-3.5 text-ink" strokeWidth={1.75} />
-                    <span>Electrical</span>
-                  </span>
-                  {selectedCategory === 'Electrical Repairs' && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setSelectedCategory((prev) =>
-                      prev === 'Plumbing Repairs' ? 'All' : 'Plumbing Repairs'
-                    )
-                  }
-                  className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors cursor-pointer ${
-                    selectedCategory === 'Plumbing Repairs'
-                      ? 'bg-surface-subtle text-ink'
-                      : 'text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  <span className="flex items-center gap-2.5">
-                    <Droplets className="w-3.5 h-3.5 text-ink" strokeWidth={1.75} />
-                    <span>Plumbing</span>
-                  </span>
-                  {selectedCategory === 'Plumbing Repairs' && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setSelectedCategory('All')}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-[12px] font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer"
-                >
-                  <span className="w-4 h-4 rounded-full border border-dashed border-hairline flex items-center justify-center">
-                    <Plus className="w-2.5 h-2.5" />
-                  </span>
-                  <span>Reset trade filter</span>
-                </button>
+                {services.map((service) => {
+                  const on = selectedCategory === service.name;
+                  return (
+                    <button
+                      key={service.name}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => {
+                        setSelectedCategory(on ? 'All' : service.name);
+                        setAdminTab('bookings');
+                      }}
+                      className={`w-full min-h-[40px] flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm text-left font-medium transition-colors cursor-pointer ${
+                        on ? 'bg-surface-subtle text-ink' : 'text-ink-secondary hover:text-ink'
+                      }`}
+                    >
+                      <span>{service.name}</span>
+                      {on && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
+                    </button>
+                  );
+                })}
+                {selectedCategory !== 'All' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory('All')}
+                    className="w-full min-h-[40px] px-3 py-2 rounded-xl text-sm text-left font-medium text-ink-secondary hover:text-ink underline underline-offset-4 cursor-pointer"
+                  >
+                    Show bookings for all services
+                  </button>
+                )}
               </div>
             </div>
 
@@ -1152,28 +992,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </button>
             <button
               type="button"
-              onClick={() => {
-                setTempCommType(commissionConfig.type);
-                setTempCommRate(commissionConfig.rate);
-                setShowCommissionModal(true);
-              }}
-              className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-            >
-              <Settings className="w-4 h-4" strokeWidth={1.75} />
-              <span>Settings</span>
-            </button>
-            <button
-              type="button"
               onClick={() => setAskingLogout(true)}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.75} />
-              <span>Sign out</span>
+              <span>Log out</span>
             </button>
           </div>
         </aside>
 
-        <main className="flex-1 min-w-0 flex flex-col">
+        <main id="admin-main" className="flex-1 min-w-0 flex flex-col">
           <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
             <div>
               <h1 className="text-[28px] sm:text-[32px] font-semibold text-ink leading-tight">
@@ -1195,25 +1023,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   autoFocus
                 />
               )}
-
-              <button
-                type="button"
-                onClick={() => {
-                  setTempCommType(commissionConfig.type);
-                  setTempCommRate(commissionConfig.rate);
-                  setShowCommissionModal(true);
-                }}
-                className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium transition-colors cursor-pointer tabular-nums"
-              >
-                <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                <span>
-                  Policy (
-                  {commissionConfig.type === 'percentage'
-                    ? `${commissionConfig.rate}%`
-                    : `₹${commissionConfig.rate}`}
-                  )
-                </span>
-              </button>
 
               <button
                 type="button"
@@ -1248,15 +1057,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 )}
               </div>
 
-              <button
-                type="button"
-                onClick={handleResetToZero}
-                title="Reset session data to 0"
-                aria-label="Reset session data"
-                className="w-10 h-10 rounded-full bg-primary hover:bg-primary-hover text-on-primary flex items-center justify-center transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.75} />
-              </button>
             </div>
           </header>
 
@@ -1411,9 +1211,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     </div>
                     <p className="text-xs text-ink-secondary mt-1 tabular-nums">
                       <strong className="font-semibold text-ink">
-                        ₹{stats.totalCustomerBills}
+                        ₹{totalBilled}
                       </strong>{' '}
-                      total billed &bull; ₹{stats.commissionDue} due
+                      total billed &bull; ₹{commissionDue} due
                     </p>
                   </div>
 
@@ -1553,7 +1353,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
                               {openMenuId === booking.id && (
                                 <div className="absolute right-0 mt-1 w-36 rounded-xl bg-surface-elevated text-ink border border-hairline shadow-hover py-1.5 z-20 text-xs">
-                                  <button
+                                  {booking.assignedTechnicianId && <><button
                                     type="button"
                                     onClick={() => handleStatusChange(booking.id, 'In Progress')}
                                     className="w-full px-3 py-1.5 text-left hover:bg-surface-subtle transition-colors cursor-pointer"
@@ -1566,7 +1366,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                                     className="w-full px-3 py-1.5 text-left hover:bg-surface-subtle transition-colors cursor-pointer"
                                   >
                                     Mark completed
-                                  </button>
+                                  </button></>}
                                   <button
                                     type="button"
                                     onClick={() => handleStatusChange(booking.id, 'Cancelled')}
@@ -1760,7 +1560,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     Booking Archive &amp; Dispatch ({filteredBookings.length})
                   </h2>
                   <p className="text-xs text-ink-secondary mt-0.5">
-                    Assign verified technicians and update job statuses
+                    Technicians accept these themselves. The first one to accept gets the job.
                   </p>
                 </div>
 
@@ -1796,9 +1596,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     onChange={(e) => setSelectedCategory(e.target.value)}
                     className="h-9 px-3.5 rounded-lg border border-hairline text-xs bg-surface-subtle text-ink focus:outline-none"
                   >
-                    <option value="All">All trades</option>
-                    <option value="Electrical Repairs">Electrical</option>
-                    <option value="Plumbing Repairs">Plumbing</option>
+                    <option value="All">All services</option>
+                    {services.map((x) => <option key={x.name} value={x.name}>{x.name}</option>)}
                   </select>
                 </div>
               </div>
@@ -1820,7 +1619,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                         <th className="py-3.5 px-4">Location</th>
                         <th className="py-3.5 px-4">Schedule</th>
                         <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-4">Assign technician</th>
+                        <th className="py-3.5 px-4">Technician</th>
                         <th className="py-3.5 px-5 text-right">Quote</th>
                       </tr>
                     </thead>
@@ -1868,48 +1667,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                             >
                               <option value="New">New</option>
                               <option value="Contacted">Contacted</option>
-                              <option value="Assigned">Assigned</option>
-                              <option value="Accepted">Accepted</option>
+                              {b.status === 'Assigned' && <option value="Assigned">Assigned</option>}
+                              {b.status === 'Accepted' && <option value="Accepted">Accepted</option>}
                               <option value="In Progress">In progress</option>
                               <option value="Completed">Completed</option>
                               <option value="Cancelled">Cancelled</option>
                             </select>
                           </td>
                           <td className="py-3.5 px-4">
-                            {b.assignedTechnicianName ? (
-                              <span className="font-medium text-ink">
-                                {b.assignedTechnicianName}
-                              </span>
-                            ) : (
-                              <div className="flex items-center gap-1.5">
-                                <select
-                                  value={assignSelections[b.id] || ''}
-                                  onChange={(e) =>
-                                    setAssignSelections((prev) => ({
-                                      ...prev,
-                                      [b.id]: e.target.value,
-                                    }))
-                                  }
-                                  className="h-7 px-2.5 rounded-lg border border-hairline text-xs bg-surface-subtle text-ink max-w-[130px]"
-                                >
-                                  <option value="">Choose technician</option>
-                                  {approvedTechs
-                                    .filter((t) => t.serviceCategory === b.serviceCategory)
-                                    .map((t) => (
-                                      <option key={t.id} value={t.id}>
-                                        {t.displayId ? `${t.displayId} - ` : ''}{t.fullName}
-                                      </option>
-                                    ))}
-                                </select>
-                                <button
-                                  type="button"
-                                  onClick={() => handleAssignTechnician(b.id)}
-                                  className="h-7 px-3 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium cursor-pointer"
-                                >
-                                  Assign
-                                </button>
-                              </div>
-                            )}
+                            <WhoHasIt booking={b} />
                           </td>
                           <td className="py-3.5 px-5 text-right font-semibold text-ink tabular-nums">
                             {b.finalBillAmount ? `₹${b.finalBillAmount}` : '—'}
@@ -1924,196 +1690,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
           )}
 
           {adminTab === 'technicians' && (
-            <section className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle overflow-hidden">
-              <div className="p-5 border-b border-hairline flex items-center justify-between flex-wrap gap-3">
-                <div>
-                  <h2 className="text-sm font-semibold text-ink tabular-nums">
-                    Technicians ({filteredTechnicians.length})
-                  </h2>
-                  <p className="text-xs text-ink-secondary mt-0.5 tabular-nums">
-                    {approvedTechs.length} approved &bull; {pendingTechs.length} pending verification
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-2 flex-wrap">
-                  <select
-                    value={techFilterStatus}
-                    onChange={(e) => setTechFilterStatus(e.target.value)}
-                    className="h-9 px-3.5 rounded-lg border border-hairline text-xs bg-surface-subtle text-ink focus:outline-none"
-                  >
-                    <option value="All">All status</option>
-                    <option value="Pending Approval">Pending approval</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                  </select>
-                  <select
-                    value={techFilterCategory}
-                    onChange={(e) => setTechFilterCategory(e.target.value)}
-                    className="h-9 px-3.5 rounded-lg border border-hairline text-xs bg-surface-subtle text-ink focus:outline-none"
-                  >
-                    <option value="All">All trades</option>
-                    <option value="Electrical Repairs">Electrical</option>
-                    <option value="Plumbing Repairs">Plumbing</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Categorized Technician Status KPIs */}
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 p-5 border-b border-hairline bg-surface-subtle">
-                <div className="rounded-2xl bg-surface-elevated border border-hairline p-3.5">
-                  <p className="text-xs font-medium text-ink-secondary">Total registered</p>
-                  <p className="text-xl font-semibold text-ink tabular-nums mt-0.5">{totalTechsCount}</p>
-                </div>
-                <div className="rounded-2xl bg-surface-elevated border border-hairline p-3.5">
-                  <p className="text-xs font-medium text-ink-secondary">Pending approvals</p>
-                  <p className="text-xl font-semibold text-ink tabular-nums mt-0.5">{pendingTechs.length}</p>
-                </div>
-                <div className="rounded-2xl bg-surface-elevated border border-hairline p-3.5">
-                  <p className="text-xs font-medium text-ink-secondary">Approved &amp; Active</p>
-                  <p className="text-xl font-semibold text-ink tabular-nums mt-0.5">{approvedTechs.length}</p>
-                </div>
-                <div className="rounded-2xl bg-surface-elevated border border-hairline p-3.5">
-                  <p className="text-xs font-medium text-ink-secondary">Rejected</p>
-                  <p className="text-xl font-semibold text-ink tabular-nums mt-0.5">{rejectedTechs.length}</p>
-                </div>
-              </div>
-
-              {/* Dedicated Pending Technician Approvals Section */}
-              {pendingTechs.length > 0 && (
-                <div className="p-5 border-b border-hairline bg-surface-subtle space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-ink">
-                      Pending Technician Approvals ({pendingTechs.length})
-                    </h3>
-                    <span className="text-xs text-ink-secondary">Review and approve to enable dispatch</span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {pendingTechs.map((t) => (
-                      <div
-                        key={t.id}
-                        className="rounded-2xl bg-surface-elevated border border-hairline p-4 flex items-center justify-between gap-3"
-                      >
-                        <div className="min-w-0">
-                          <p className="text-sm font-semibold text-ink truncate">{t.fullName}</p>
-                          <p className="text-xs text-ink-secondary truncate">
-                            {t.displayId || t.id} &bull; {t.serviceCategory}
-                          </p>
-                          <p className="text-xs text-ink-secondary tabular-nums">{t.phoneNumber}</p>
-                        </div>
-                        <div className="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => handleApproveTechnician(t.id)}
-                            className="h-8 px-3 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold cursor-pointer"
-                          >
-                            Approve
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRejectTechnician(t.id)}
-                            className="h-8 px-3 rounded-lg bg-surface-subtle hover:bg-hairline text-ink border border-hairline text-xs font-medium cursor-pointer"
-                          >
-                            Reject
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {isLoadingTechs ? (
-                <PageSkeleton variant="table" />
-              ) : techsQueryError ? (
-                <div className="p-12 text-center space-y-3">
-                  <p className="text-ink text-sm">{techsQueryError}</p>
-                  <button
-                    type="button"
-                    onClick={handleManualRefresh}
-                    className="inline-flex items-center justify-center h-9 px-4 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold cursor-pointer"
-                  >
-                    Try again
-                  </button>
-                </div>
-              ) : totalTechsCount === 0 ? (
-                <div className="p-12 text-center">
-                  <p className="text-sm font-medium text-ink">0 technicians registered</p>
-                  <p className="text-xs text-ink-secondary mt-1">
-                    Technician applications will appear here once professionals register.
-                  </p>
-                </div>
-              ) : filteredTechnicians.length === 0 ? (
-                <div className="p-12 text-center">
-                  <p className="text-sm font-medium text-ink">No technicians found</p>
-                  <p className="text-xs text-ink-secondary mt-1">
-                    Technician applications will appear here.
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-hairline text-xs font-semibold text-ink-secondary">
-                        <th className="py-3.5 px-5">Technician</th>
-                        <th className="py-3.5 px-4">Trade</th>
-                        <th className="py-3.5 px-4">Phone</th>
-                        <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-5 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-hairline text-xs">
-                      {filteredTechnicians.map((t) => (
-                        <tr key={t.id} className="hover:bg-surface-subtle transition-colors">
-                          <td className="py-3.5 px-5 font-semibold text-ink">
-                            {t.fullName}
-                            <span className="block font-normal text-ink-secondary tabular-nums">
-                              {t.displayId || t.id}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-4 text-ink">{t.serviceCategory}</td>
-                          <td className="py-3.5 px-4 text-ink-secondary tabular-nums">
-                            {t.phoneNumber}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getMonochromeBadgeClass(
-                                t.status
-                              )}`}
-                            >
-                              {t.status}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-5 text-right">
-                            {t.status === 'Pending Approval' ? (
-                              <div className="inline-flex items-center gap-1.5">
-                                <button
-                                  type="button"
-                                  onClick={() => handleApproveTechnician(t.id)}
-                                  disabled={actionInProgressTechId === t.id}
-                                  className="px-3 py-1 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium cursor-pointer disabled:opacity-50"
-                                >
-                                  Approve
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRejectTechnician(t.id)}
-                                  disabled={actionInProgressTechId === t.id}
-                                  className="px-3 py-1 rounded-lg bg-surface-subtle hover:bg-hairline text-ink text-xs font-medium cursor-pointer disabled:opacity-50"
-                                >
-                                  Reject
-                                </button>
-                              </div>
-                            ) : (
-                              <span className="text-ink-secondary">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
+            <AdminTechnicians
+              technicians={technicians}
+              loading={isLoadingTechs}
+              loadError={techsQueryError}
+              onRetry={() => void handleManualRefresh()}
+            />
           )}
 
           {adminTab === 'support' && (
@@ -2205,513 +1787,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </section>
           )}
 
-          {adminTab === 'financials' && (
-            <section className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle overflow-hidden">
-              <div className="p-5 border-b border-hairline flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-ink tabular-nums">
-                  Commission Ledger ({allCommissions.length})
-                </h2>
-                <span className="text-xs font-medium text-ink-secondary tabular-nums">
-                  Due: ₹{stats.commissionDue} &bull; Total Billed: ₹{stats.totalCustomerBills}
-                </span>
-              </div>
-
-              {allCommissions.length === 0 ? (
-                <div className="p-12 text-center">
-                  <p className="text-sm font-medium text-ink">No commission records</p>
-                  <p className="text-xs text-ink-secondary mt-1">
-                    Settlement entries appear automatically once bookings are completed.
-                  </p>
-                </div>
-              ) : (
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left border-collapse">
-                    <thead>
-                      <tr className="border-b border-hairline text-xs font-semibold text-ink-secondary">
-                        <th className="py-3.5 px-5">Commission ID</th>
-                        <th className="py-3.5 px-4">Booking</th>
-                        <th className="py-3.5 px-4">Amount</th>
-                        <th className="py-3.5 px-4">Status</th>
-                        <th className="py-3.5 px-5 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-hairline text-xs">
-                      {allCommissions.map((c) => (
-                        <tr key={c.id} className="hover:bg-surface-subtle transition-colors">
-                          <td className="py-3.5 px-5 font-semibold text-ink tabular-nums">
-                            #{c.id}
-                          </td>
-                          <td className="py-3.5 px-4 text-ink tabular-nums">
-                            #{c.bookingId}
-                          </td>
-                          <td className="py-3.5 px-4 font-semibold text-ink tabular-nums">
-                            ₹{c.marketplaceCommission}
-                          </td>
-                          <td className="py-3.5 px-4">
-                            <span
-                              className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getMonochromeBadgeClass(
-                                c.status
-                              )}`}
-                            >
-                              {c.status}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-5 text-right">
-                            {c.status !== 'Commission Collected' ? (
-                              <button
-                                type="button"
-                                onClick={() => handleMarkCommissionCollected(c.id)}
-                                className="px-3 py-1 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium cursor-pointer"
-                              >
-                                Mark collected
-                              </button>
-                            ) : (
-                              <span className="text-ink-secondary">Settled</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </section>
-          )}
+          {adminTab === 'financials' && <AdminMoney ledger={ledger} error={ledgerError} onChanged={loadLedger} />}
 
           {adminTab === 'settings' && (
-            <section className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle overflow-hidden">
-              <div className="p-5 border-b border-hairline">
-                <h2 className="text-sm font-semibold text-ink">
-                  Profile information
-                </h2>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  Update your admin account details.
-                </p>
-              </div>
-              <div className="p-5 space-y-4">
-                <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
-                    Username
-                  </label>
-                  <input
-                    type="text"
-                    value={profileName}
-                    onChange={(e) => setProfileName(e.target.value)}
-                    className="w-full px-4 py-3 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
-                    Phone number
-                  </label>
-                  <input
-                    type="tel"
-                    value={profilePhone}
-                    onChange={(e) => setProfilePhone(e.target.value)}
-                    className="w-full px-4 py-3 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
-                    Email ID
-                  </label>
-                  <input
-                    type="email"
-                    value={profileEmail}
-                    onChange={(e) => setProfileEmail(e.target.value)}
-                    className="w-full px-4 py-3 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
-                  />
-                </div>
-                <button
-                  type="button"
-                  disabled={isSavingProfile}
-                  onClick={async () => {
-                    if (!profileName.trim()) {
-                      setNotification('Username must not be empty.');
-                      setTimeout(() => setNotification(null), 3000);
-                      return;
-                    }
-                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                    if (!emailRegex.test(profileEmail.trim())) {
-                      setNotification('Please enter a valid email address.');
-                      setTimeout(() => setNotification(null), 3000);
-                      return;
-                    }
-                    const phoneRegex = /^[0-9+\-\s()]{7,15}$/;
-                    if (profilePhone.trim() && !phoneRegex.test(profilePhone.trim())) {
-                      setNotification('Please enter a valid phone number.');
-                      setTimeout(() => setNotification(null), 3000);
-                      return;
-                    }
-                    setIsSavingProfile(true);
-                    try {
-                      await authService.updateAdminProfile(profileName.trim(), profileEmail.trim());
-                      setAdminUser((prev) =>
-                        prev ? { ...prev, displayName: profileName.trim(), email: profileEmail.trim() } : prev
-                      );
-                      setNotification('Profile updated successfully.');
-                      setTimeout(() => setNotification(null), 3000);
-                    } catch (err) {
-                      setNotification(err instanceof Error ? err.message : 'Failed to update profile.');
-                      setTimeout(() => setNotification(null), 4000);
-                    } finally {
-                      setIsSavingProfile(false);
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  {isSavingProfile ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Saving</span>
-                    </>
-                  ) : (
-                    <span>Save changes</span>
-                  )}
-                </button>
-              </div>
-            </section>
-          )}
-
-          {adminTab === 'settings' && (
-            <section className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle overflow-hidden mt-5">
-              <div className="p-5 border-b border-hairline">
-                <h2 className="text-sm font-semibold text-ink">
-                  Invite new admin
-                </h2>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  Generate a single-use link to invite a new administrator. The link expires in 48 hours.
-                </p>
-              </div>
-              <div className="p-5 space-y-4">
-                <button
-                  type="button"
-                  onClick={handleGenerateInvite}
-                  disabled={inviteLoading}
-                  className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  {inviteLoading ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      <span>Creating link</span>
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                      <span>Generate invite link</span>
-                    </>
-                  )}
-                </button>
-
-                {inviteLink && (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      readOnly
-                      value={inviteLink}
-                      className="flex-1 h-10 px-4 rounded-lg bg-surface-subtle border border-hairline text-xs text-ink focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={handleCopyInvite}
-                      className="inline-flex items-center gap-1.5 h-10 px-5 rounded-lg bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink text-xs font-medium transition-colors cursor-pointer"
-                    >
-                      {inviteCopied ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <span>Copy link</span>
-                      )}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </section>
-          )}
-
-          {adminTab === 'settings' && (
-            <section className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle overflow-hidden mt-5">
-              <div className="p-5 border-b border-hairline">
-                <h2 className="text-sm font-semibold text-ink">
-                  Technician management
-                </h2>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  Approve, block, or remove technicians from the platform.
-                </p>
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="flex items-center gap-2 flex-wrap">
-                  {(['All', 'Pending Approval', 'Approved', 'Blocked'] as const).map((f) => {
-                    const count =
-                      f === 'All'
-                        ? technicians.length
-                        : technicians.filter((t) => t.status === f).length;
-                    const active = techMgmtFilter === f;
-                    return (
-                      <button
-                        key={f}
-                        type="button"
-                        onClick={() => setTechMgmtFilter(f)}
-                        className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-primary text-on-primary'
-                            : 'bg-surface-subtle text-ink-secondary hover:text-ink'
-                        }`}
-                      >
-                        {f} ({count})
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <input
-                  type="text"
-                  value={techMgmtSearch}
-                  onChange={(e) => setTechMgmtSearch(e.target.value)}
-                  placeholder="Search by name, email, or phone..."
-                  className="w-full h-10 px-4 rounded-lg bg-surface-subtle border border-hairline text-xs text-ink placeholder-ink-muted focus:outline-none focus:border-primary transition-colors"
-                />
-
-                {(() => {
-                  const q = techMgmtSearch.trim().toLowerCase();
-                  const filtered = technicians.filter((t) => {
-                    if (techMgmtFilter !== 'All' && t.status !== techMgmtFilter) return false;
-                    if (!q) return true;
-                    return (
-                      t.fullName.toLowerCase().includes(q) ||
-                      (t.email || '').toLowerCase().includes(q) ||
-                      t.phoneNumber.toLowerCase().includes(q)
-                    );
-                  });
-                  if (filtered.length === 0) {
-                    return (
-                      <p className="text-sm text-ink-secondary text-center py-6">
-                        No technicians match your filter
-                      </p>
-                    );
+            <>
+              <Panel title="Your account" note="A new phone number or email is saved only after you confirm it.">
+                <AccountSettings
+                  scope="admin"
+                  onSaved={(saved) =>
+                    setAdminUser((prev) => prev && { ...prev, displayName: saved.fullName || prev.displayName, email: saved.email || prev.email })
                   }
-                  return (
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-left border-collapse">
-                        <thead>
-                          <tr className="border-b border-hairline text-xs font-semibold text-ink-secondary">
-                            <th className="py-3.5 px-5">Technician</th>
-                            <th className="py-3.5 px-4">Trade</th>
-                            <th className="py-3.5 px-4">Phone</th>
-                            <th className="py-3.5 px-4">Status</th>
-                            <th className="py-3.5 px-5 text-right">Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody className="divide-y divide-hairline text-xs">
-                          {filtered.map((t) => (
-                            <tr key={t.id} className="hover:bg-surface-subtle transition-colors">
-                              <td className="py-3.5 px-5 font-semibold text-ink">
-                                {t.fullName}
-                                <span className="block font-normal text-ink-secondary tabular-nums">
-                                  {t.displayId || t.id}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-4 text-ink">{t.serviceCategory}</td>
-                              <td className="py-3.5 px-4 text-ink-secondary tabular-nums">
-                                {t.phoneNumber}
-                              </td>
-                              <td className="py-3.5 px-4">
-                                <span
-                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${getMonochromeBadgeClass(
-                                    t.status
-                                  )}`}
-                                >
-                                  {t.status}
-                                </span>
-                              </td>
-                              <td className="py-3.5 px-5 text-right">
-                                <div className="inline-flex items-center gap-1.5">
-                                  {(t.status === 'Pending Approval' || t.status === 'Blocked') && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleTechApprove(t.id)}
-                                      className="px-3 py-1 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium cursor-pointer"
-                                    >
-                                      Approve
-                                    </button>
-                                  )}
-                                  {(t.status === 'Approved' || t.status === 'Pending Approval') && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleTechBlock(t.id)}
-                                      className="px-3 py-1 rounded-lg bg-surface-subtle hover:bg-hairline text-ink text-xs font-medium cursor-pointer"
-                                    >
-                                      Block
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => handleTechRemove(t.id)}
-                                    className="px-3 py-1 rounded-lg bg-status-danger hover:bg-status-danger-hover text-white text-xs font-medium cursor-pointer"
-                                  >
-                                    Remove
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  );
-                })()}
-              </div>
-            </section>
-          )}
-
-          {showCommissionModal && (
-            <div className="fixed inset-0 bg-black/35 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-              <div className="bg-surface-elevated rounded-2xl border border-hairline max-w-md w-full p-6 sm:p-8 space-y-5 shadow-subtle">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-surface-subtle flex items-center justify-center">
-                      <Settings className="w-5 h-5 text-ink" />
-                    </div>
-                    <div>
-                      <h3 className="text-base font-semibold text-ink">
-                        Commission settings
-                      </h3>
-                      <p className="text-xs text-ink-secondary">
-                        Configure marketplace commission policy
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCommissionModal(false)}
-                    className="p-1.5 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
-                    aria-label="Close modal"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-
-                <form onSubmit={handleSaveCommissionConfig} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
-                      Commission type
-                    </label>
-                    <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setTempCommType('percentage')}
-                        className={`flex-1 py-2.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                          tempCommType === 'percentage'
-                            ? 'bg-primary text-on-primary border-primary'
-                            : 'bg-surface-subtle text-ink border-hairline'
-                        }`}
-                      >
-                        Percentage
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setTempCommType('fixed')}
-                        className={`flex-1 py-2.5 rounded-full text-xs font-medium border transition-colors cursor-pointer ${
-                          tempCommType === 'fixed'
-                            ? 'bg-primary text-on-primary border-primary'
-                            : 'bg-surface-subtle text-ink border-hairline'
-                        }`}
-                      >
-                        Fixed amount
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
-                      Rate {tempCommType === 'percentage' ? '(%)' : '(₹)'}
-                    </label>
-                    <input
-                      type="number"
-                      value={tempCommRate}
-                      onChange={(e) => setTempCommRate(Number(e.target.value))}
-                      min={1}
-                      className="w-full px-4 py-3 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary tabular-nums"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowCommissionModal(false)}
-                      className="px-4 py-2.5 rounded-lg bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-medium text-xs cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-xs cursor-pointer"
-                    >
-                      Save settings
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
-          {adminTab === 'settings' && (
-            <section className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle overflow-hidden mt-5">
-              <div className="p-5 border-b border-hairline">
-                <h2 className="text-sm font-semibold text-ink">
-                  Manage trades
-                </h2>
-                <p className="text-xs text-ink-secondary mt-0.5">
-                  Add new trades available across the app.
-                </p>
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="flex flex-wrap gap-2">
-                  {trades.map((t) => (
-                    <span
-                      key={t}
-                      className="inline-flex items-center px-3 py-1 rounded-lg text-xs font-medium bg-surface-subtle text-ink border border-hairline"
-                    >
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={newTrade}
-                    onChange={(e) => setNewTrade(e.target.value)}
-                    placeholder="Enter trade name, e.g., carpentry, HVAC..."
-                    className="flex-1 h-10 px-4 rounded-lg bg-surface-subtle border border-hairline text-xs text-ink placeholder-ink-muted focus:outline-none focus:border-primary transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const name = newTrade.trim();
-                      if (!name) {
-                        setNotification('Trade name must not be empty.');
-                        setTimeout(() => setNotification(null), 3000);
-                        return;
-                      }
-                      if (trades.some((t) => t.toLowerCase() === name.toLowerCase())) {
-                        setNotification('This trade already exists.');
-                        setTimeout(() => setNotification(null), 3000);
-                        return;
-                      }
-                      setTrades((prev) => [...prev, name]);
-                      setNewTrade('');
-                      setNotification('Trade added successfully.');
-                      setTimeout(() => setNotification(null), 3000);
-                    }}
-                    className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-xs font-medium transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" strokeWidth={2} />
-                    <span>Add trade</span>
-                  </button>
-                </div>
-              </div>
-            </section>
+                />
+              </Panel>
+              <AdminRates technicians={technicians} onAdd={() => setAddingService(true)} />
+              <AdminInvite />
+            </>
           )}
 
           {adminTab === 'settings' && (

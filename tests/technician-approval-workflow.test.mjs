@@ -365,36 +365,27 @@ async function runTechnicianWorkflowTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 6: Admin Dashboard UI Invariants, Loading & Error States${RESET}`);
 
-  const adminDashboardSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
+  const adminTechnicians = fs.readFileSync(path.join(rootDir, 'src', 'components', 'admin', 'AdminTechnicians.tsx'), 'utf8');
 
-  // TEST 6.1: Dedicated Pending Technician Approvals section in AdminDashboard
   assert(
-    adminDashboardSource.includes('Pending Technician Approvals') &&
-    adminDashboardSource.includes('pendingTechs.map'),
-    'AdminDashboard renders dedicated Pending Technician Approvals section for fast verification'
+    adminTechnicians.includes("a.status === 'Pending Approval'") && adminTechnicians.includes("act('approve', t)"),
+    'People waiting for approval come first and can be approved from the list'
   );
-
-  // TEST 6.2: Categorized metric strip rendering total, pending, approved, rejected
   assert(
-    adminDashboardSource.includes('Total registered') &&
-    adminDashboardSource.includes('Pending approvals') &&
-    (adminDashboardSource.includes('Approved &amp; Active') || adminDashboardSource.includes('Approved & Active')) &&
-    adminDashboardSource.includes('Rejected'),
-    'AdminDashboard renders 4 categorized KPI cards representing actual Supabase statuses'
+    ["'Pending Approval'", "'Approved'", "'Blocked'", "'Rejected'"].every((x) => adminTechnicians.includes(x)),
+    'The list can be narrowed to every status the database holds'
   );
-
-  // TEST 6.3: Error state banner with retry button prevents misleading fake zero
   assert(
-    adminDashboardSource.includes('techsQueryError') &&
-    adminDashboardSource.includes('Try again'),
-    'AdminDashboard displays error banner with Retry button when Supabase query fails'
+    adminTechnicians.includes('loadError ?') && adminTechnicians.includes('Try again'),
+    'A failed load shows an error and a retry, never a false zero'
   );
-
-  // TEST 6.4: Clean empty state when total technicians is 0
   assert(
-    adminDashboardSource.includes('0 technicians registered') &&
-    adminDashboardSource.includes('totalTechsCount === 0'),
-    'AdminDashboard renders clean 0 Technicians Registered state when database is empty'
+    adminTechnicians.includes('No technician has joined yet'),
+    'An empty database is said plainly'
+  );
+  assert(
+    adminTechnicians.includes('await technicianService.fetchFromSupabase()'),
+    'After every action the list is read back from the database'
   );
 
   // =================================================================
