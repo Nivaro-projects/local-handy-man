@@ -5,6 +5,7 @@ import { Footer } from '../components/Footer';
 import { BookingFormData, CustomerProfile, ServiceCategory } from '../types';
 import { isSupabaseConfigured } from '../services/supabase';
 import { authService } from '../services/authService';
+import { clearCachedCustomerData } from '../services/clearCachedData';
 import { customerService } from '../services/customerService';
 import { SeoInput, useSeo } from '../lib/seo';
 
@@ -38,8 +39,22 @@ export const BookPage: React.FC<BookPageProps> = ({
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(() => customerService.getCurrentCustomer());
   const configured = isSupabaseConfigured();
+  // Signed in, but with no customer account: a technician or an admin.
+  const [notCustomer, setNotCustomer] = useState(false);
 
   useEffect(() => customerService.subscribe((c) => setCustomer(c ? { ...c } : null)), []);
+
+  const goToLogin = () => {
+    const next = `/book${window.location.search}`;
+    window.history.replaceState({}, '', `/login?next=${encodeURIComponent(next)}`);
+    window.dispatchEvent(new PopStateEvent('popstate'));
+  };
+
+  const switchAccount = async () => {
+    clearCachedCustomerData();
+    await customerService.logout();
+    goToLogin();
+  };
 
   // Every booking belongs to an account. Signed-out visitors log in or sign up first, then come back here.
   useEffect(() => {
@@ -47,9 +62,9 @@ export const BookPage: React.FC<BookPageProps> = ({
     let left = false;
     void authService.restoreSession().finally(() => {
       if (left || customerService.getCurrentCustomer()) return;
-      const next = `/book${window.location.search}`;
-      window.history.replaceState({}, '', `/login?next=${encodeURIComponent(next)}`);
-      window.dispatchEvent(new PopStateEvent('popstate'));
+      // The login page sends anybody already signed in straight back here, so going there would never end.
+      if (authService.getCurrentUser()) setNotCustomer(true);
+      else goToLogin();
     });
     return () => {
       left = true;
@@ -94,6 +109,21 @@ export const BookPage: React.FC<BookPageProps> = ({
             customer={customer}
             onOpenBookings={onOpenCustomerDashboard}
           />
+        ) : notCustomer ? (
+          <section className="max-w-xl mx-auto px-4 sm:px-6 pt-8 md:pt-14 pb-20">
+            <h1 className="text-4xl md:text-5xl font-semibold text-ink leading-tight">You need a customer account</h1>
+            <p className="mt-3 text-lg text-ink-secondary leading-relaxed">
+              You are signed in with a technician or staff account, which cannot book a repair. Log out, then log in
+              or sign up as a customer. We keep the repair you chose.
+            </p>
+            <button
+              type="button"
+              onClick={() => void switchAccount()}
+              className="mt-8 h-12 px-6 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer"
+            >
+              Log out and continue
+            </button>
+          </section>
         ) : (
           configured && (
             <p role="status" className="max-w-xl mx-auto px-4 sm:px-6 py-24 text-lg text-ink-secondary">
