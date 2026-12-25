@@ -11,9 +11,7 @@ import { TechnicianJoinSection } from './components/TechnicianJoinSection';
 import { Footer } from './components/Footer';
 import { BottomDock } from './components/BottomDock';
 import { NotFound } from './components/NotFound';
-import { CustomerAuthModal } from './components/CustomerAuthModal';
-import { LoginPage } from './components/LoginPage';
-import { LegalPolicyModal, LegalPolicyTab } from './components/LegalPolicyModal';
+import type { LegalPolicyTab } from './components/LegalPolicyModal';
 import { CookieBanner } from './components/CookieBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
@@ -36,6 +34,8 @@ const TechnicianPortal = lazy(() => import('./components/TechnicianPortal').then
 const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
 const ServicesCatalogPage = lazy(() => import('./pages/ServicesCatalogPage').then(m => ({ default: m.ServicesCatalogPage })));
 const BookPage = lazy(() => import('./pages/BookPage').then(m => ({ default: m.BookPage })));
+const LoginPage = lazy(() => import('./components/LoginPage').then(m => ({ default: m.LoginPage })));
+const LegalPolicyModal = lazy(() => import('./components/LegalPolicyModal').then(m => ({ default: m.LegalPolicyModal })));
 const AcceptInvitePage = lazy(() => import('./pages/AcceptInvitePage').then(m => ({ default: m.AcceptInvitePage })));
 
 const HOME_SEO: SeoInput = {
@@ -74,7 +74,6 @@ export const AppContent: React.FC = () => {
   const [currentPath, setCurrentPath] = useState<string>(window.location.pathname);
   const [currentHash, setCurrentHash] = useState<string>(window.location.hash);
   const { isOffline, isRetrying, errorMessage: offlineMessage, retry: retryNetwork } = useNetworkStatus();
-  const [customerAuthOpen, setCustomerAuthOpen] = useState<boolean>(false);
   const [customerAuthMode, setCustomerAuthMode] = useState<'login' | 'signup'>(() => {
     if (typeof window !== 'undefined' && window.location.search.includes('mode=signup')) {
       return 'signup';
@@ -289,6 +288,17 @@ export const AppContent: React.FC = () => {
     handleGoToBooking(category, problemDescription);
   };
 
+  const policies = activePolicyTab && (
+    <Suspense fallback={null}>
+      <LegalPolicyModal
+        isOpen
+        activeTab={activePolicyTab}
+        onTabChange={setActivePolicyTab}
+        onClose={() => setActivePolicyTab(null)}
+      />
+    </Suspense>
+  );
+
   if (isAdmin) {
     return (
       <Suspense fallback={<PageSkeleton variant="dashboard" />}>
@@ -321,23 +331,25 @@ export const AppContent: React.FC = () => {
 
   if (isLogin) {
     return (
-      <LoginPage
-        initialMode={customerAuthMode}
-        onBackToHome={handleGoHome}
-        onLoginSuccess={() => {
-          const next = getSafeReturnPath();
-          if (next) {
-            window.history.replaceState({}, '', next);
-            setCurrentPath(new URL(next, window.location.origin).pathname);
-            setCurrentHash('');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            return;
-          }
-          window.history.replaceState({}, '', '/customer');
-          setCurrentPath('/customer');
-        }}
-        onBookService={() => handleGoToBooking()}
-      />
+      <Suspense fallback={<div className="min-h-screen bg-canvas" />}>
+        <LoginPage
+          initialMode={customerAuthMode}
+          onBackToHome={handleGoHome}
+          onLoginSuccess={() => {
+            const next = getSafeReturnPath();
+            if (next) {
+              window.history.replaceState({}, '', next);
+              setCurrentPath(new URL(next, window.location.origin).pathname);
+              setCurrentHash('');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+              return;
+            }
+            window.history.replaceState({}, '', '/customer');
+            setCurrentPath('/customer');
+          }}
+          onBookService={() => handleGoToBooking()}
+        />
+      </Suspense>
     );
   }
 
@@ -362,12 +374,7 @@ export const AppContent: React.FC = () => {
           />
         </Suspense>
         <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
-        <LegalPolicyModal
-          isOpen={activePolicyTab !== null}
-          activeTab={activePolicyTab || 'privacy'}
-          onTabChange={setActivePolicyTab}
-          onClose={() => setActivePolicyTab(null)}
-        />
+        {policies}
       </>
     );
   }
@@ -390,12 +397,7 @@ export const AppContent: React.FC = () => {
           onOpenCustomerDashboard={openDashboard}
         />
         <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
-        <LegalPolicyModal
-          isOpen={activePolicyTab !== null}
-          activeTab={activePolicyTab || 'privacy'}
-          onTabChange={setActivePolicyTab}
-          onClose={() => setActivePolicyTab(null)}
-        />
+        {policies}
       </>
     );
   }
@@ -476,23 +478,11 @@ export const AppContent: React.FC = () => {
         onOpenCustomerDashboard={openDashboard}
       />
 
-      {/* Customer Account Auth Modal (Login / Signup) */}
-      <CustomerAuthModal
-        isOpen={customerAuthOpen}
-        onClose={() => setCustomerAuthOpen(false)}
-        onSuccess={openDashboard}
-      />
-
       {/* Essential Cookie & Storage Consent Banner */}
       <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
 
       {/* Dedicated Legal Policies Modal (Privacy, Terms, Cookies, Refund) */}
-      <LegalPolicyModal
-        isOpen={activePolicyTab !== null}
-        activeTab={activePolicyTab || 'privacy'}
-        onTabChange={(tab) => setActivePolicyTab(tab)}
-        onClose={() => setActivePolicyTab(null)}
-      />
+      {policies}
     </div>
   );
 };

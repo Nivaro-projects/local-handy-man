@@ -27,29 +27,14 @@ export default defineConfig({
     // Code splitting for smaller initial bundle
     rollupOptions: {
       output: {
+        // Libraries only. Naming app screens here made Rollup put shared code inside them, so the home page
+        // downloaded the whole admin console and customer account.
         manualChunks: {
-          // Vendor chunks
-          'vendor-react': ['react', 'react-dom', 'react-router-dom'],
-          'vendor-ui': ['lucide-react'],
+          'vendor-react': ['react', 'react-dom', 'react-dom/client'],
           'vendor-supabase': ['@supabase/supabase-js'],
-          'vendor-query': ['@tanstack/react-query'],
-          // Feature chunks
-          'admin': ['src/components/AdminDashboard.tsx'],
-          'technician': ['src/components/TechnicianPortal.tsx'],
-          'customer': ['src/components/CustomerDashboard.tsx'],
         },
       },
-      // Externalize problematic Node.js modules
-      external: ['fs', 'path', '@opencode-ai/plugin/tool'],
     },
-    // Increase chunk size warning limit
-    chunkSizeWarningLimit: 800,
-    // Generate source maps for debugging
-    sourcemap: false,
-    // Minification
-    minify: 'esbuild',
-    // CSS code splitting
-    cssCodeSplit: true,
   },
   server: {
     watch: {
