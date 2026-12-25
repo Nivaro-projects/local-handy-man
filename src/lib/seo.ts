@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
 
-// Canonical origin: change here (and in index.html, robots.txt, sitemap.xml) if the live domain differs.
+// The address the site really answers on. On a domain change also edit index.html, robots.txt, sitemap.xml
+// and llms.txt: tests/seo-public-routes.test.mjs fails until all of them agree.
 export const SITE = {
   name: 'Nivaro',
   legalName: 'Nivaro / CLR Services',
-  url: 'https://nivaro.in',
-  phone: '',
-  phoneDisplay: '',
+  url: 'https://local-handy-man.vercel.app',
   email: 'contact@nivaro.in',
   country: 'IN',
   logoPath: '/brand/nivaro-logo-share.jpg',
@@ -55,7 +54,6 @@ export function businessLd(): Record<string, unknown> {
     url: `${SITE.url}/`,
     logo: absolute(SITE.logoPath),
     image: absolute(SITE.logoPath),
-    telephone: SITE.phone,
     email: SITE.email,
     description:
       'Nivaro connects households with approved local electricians and plumbers for electrical and plumbing repairs, with an on-site quote before work begins.',
@@ -95,7 +93,6 @@ export function serviceLd(): Record<string, unknown>[] {
     availableChannel: {
       '@type': 'ServiceChannel',
       serviceUrl: `${SITE.url}/services`,
-      servicePhone: SITE.phone,
     },
   }));
 }

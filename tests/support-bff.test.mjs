@@ -108,7 +108,7 @@ check(viteConfig.includes('changeOrigin: true'), 'local API proxy preserves the 
 const vercelConfig = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
 const spaFallback = vercelConfig.rewrites?.find((rule) => rule.destination === '/index.html');
 check(
-  spaFallback?.source.includes('(?!api/'),
+  spaFallback && !spaFallback.source.includes('api') && !spaFallback.source.includes('(.*)'),
   'SPA fallback does not rewrite /api routes to index.html'
 );
 

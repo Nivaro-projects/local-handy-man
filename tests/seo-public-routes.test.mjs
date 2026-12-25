@@ -25,20 +25,40 @@ function runTest(name, fn) {
 
 const read = (relativePath) => fs.readFileSync(path.resolve(relativePath), 'utf-8');
 
+// One address everywhere, or Google is told the real site is a copy of another one.
+const LIVE = read('src/lib/seo.ts').match(/url: '([^']+)'/)?.[1];
+
 console.log('Suite 1: Crawl boundaries');
+
+runTest('every file names the same live address', () => {
+  for (const file of ['index.html', 'public/robots.txt', 'public/sitemap.xml', 'public/llms.txt']) {
+    const found = new Set(read(file).match(/https:\/\/(?:nivaro\.in|[a-z-]+\.vercel\.app)/g));
+    assert.deepStrictEqual([...found], [LIVE], `${file} names another address`);
+  }
+});
+
+runTest('an unknown address is a real 404, and every app route still opens', () => {
+  const { rewrites } = JSON.parse(read('vercel.json'));
+  assert.ok(!rewrites.some((r) => r.source.includes('(.*)') || r.source.includes('(?!')), 'no catch-all rewrite');
+  const app = rewrites.find((r) => r.destination === '/index.html').source;
+  for (const route of ['admin', 'technician', 'customer', 'login', 'book', 'reset-password', 'accept-invite']) {
+    assert.ok(app.includes(route), `/${route} would be a 404`);
+  }
+  assert.ok(rewrites.some((r) => r.source === '/services'), '/services would be a 404');
+});
 
 runTest('robots.txt blocks every private shell and points at the sitemap', () => {
   const robots = read('public/robots.txt');
   for (const route of ['/admin', '/app', '/tech', '/technician', '/customer', '/login', '/reset-password']) {
     assert.ok(robots.includes(`Disallow: ${route}`), `robots.txt must disallow ${route}`);
   }
-  assert.ok(robots.includes('Sitemap: https://nivaro.in/sitemap.xml'), 'robots.txt must reference the sitemap');
+  assert.ok(robots.includes(`Sitemap: ${LIVE}/sitemap.xml`), 'robots.txt must reference the sitemap');
 });
 
 runTest('sitemap.xml lists only the public marketing URLs', () => {
   const sitemap = read('public/sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-  assert.deepStrictEqual(locs, ['https://nivaro.in/', 'https://nivaro.in/services']);
+  assert.deepStrictEqual(locs, [`${LIVE}/`, `${LIVE}/services`]);
 });
 
 runTest('vercel.json sends X-Robots-Tag noindex for private paths', () => {

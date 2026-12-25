@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { HomeLogo } from './ui/HomeLogo';
 
 interface NotFoundProps {
@@ -6,10 +6,6 @@ interface NotFoundProps {
 }
 
 export const NotFound: React.FC<NotFoundProps> = ({ onGoHome }) => {
-  useEffect(() => {
-    document.title = 'Page not found | Nivaro';
-  }, []);
-
   const handleHomeClick = () => {
     if (onGoHome) {
       onGoHome();

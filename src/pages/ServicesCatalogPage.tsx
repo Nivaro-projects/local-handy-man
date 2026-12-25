@@ -8,6 +8,7 @@ import { PlatformBenefits } from '../components/PlatformBenefits';
 import { Footer } from '../components/Footer';
 import { LegalPolicyTab } from '../components/LegalPolicyModal';
 import { ServiceCategory } from '../types';
+import { SERVICES_META } from '../lib/pageMeta';
 import {
   SITE,
   SeoInput,
@@ -42,10 +43,7 @@ const FAQS = [
 ];
 
 const CATALOG_SEO: SeoInput = {
-  title: 'Electrician & Plumber Services | Nivaro',
-  description:
-    'Book an electrician or plumber for switchboards, fans, wiring, leaking taps, pipe joints and blocked drains. Approved local technicians, on-site quotes.',
-  path: '/services',
+  ...SERVICES_META,
   jsonLd: [
     businessLd(),
     ...serviceLd(),
