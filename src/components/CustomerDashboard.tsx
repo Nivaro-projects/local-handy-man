@@ -241,6 +241,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     bookingService.fetchBookingsForCustomer(customer.id, customer.id).catch((err) => {
       console.warn('Customer bookings remote sync note:', err);
     });
+    paymentService.fetchPaymentsForCustomer(customer.id).catch((err) => setPaymentError(err.message));
     technicianService.fetchFromSupabase().catch((err) => {
       console.warn('Assigned technician sync note:', err);
     });
@@ -1176,18 +1177,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    if (customer) {
-                      setIsLoadingPayments(true);
-                      setPaymentError(null);
-                      try {
-                        const pList = paymentService.getPaymentsForCustomer(customer.id, customer.id);
-                        setCustomerPayments(pList);
-                      } catch (err: any) {
-                        setPaymentError(err.message || 'We could not load your payments. Try again.');
-                      } finally {
-                        setIsLoadingPayments(false);
-                      }
-                    }
+                    setIsLoadingPayments(true);
+                    paymentService
+                      .fetchPaymentsForCustomer(customer.id)
+                      .catch((err) => setPaymentError(err.message))
+                      .finally(() => setIsLoadingPayments(false));
                   }}
                   className="px-3 py-1.5 rounded-lg bg-status-danger text-white text-base font-semibold hover:bg-status-danger-hover cursor-pointer"
                 >

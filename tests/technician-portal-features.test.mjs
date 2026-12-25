@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import assert from 'assert';
+import ts from 'typescript';
 
 console.log('========================================================================');
 console.log('  TECHNICIAN PORTAL UI & FUNCTIONALITY TEST SUITE         ');
@@ -12,6 +13,10 @@ const techServicePath = path.join(projectRoot, 'src', 'services', 'technicianSer
 
 assert.ok(fs.existsSync(techPortalPath), 'TechnicianPortal.tsx must exist');
 const portalCode = fs.readFileSync(techPortalPath, 'utf8');
+const read = (...parts) => fs.readFileSync(path.join(projectRoot, 'src', ...parts), 'utf8');
+const homeCode = read('components', 'technician', 'TechnicianHome.tsx');
+const welcomeCode = read('components', 'technician', 'TechnicianWelcome.tsx');
+const jobCode = read('services', 'jobService.ts');
 const serviceCode = fs.readFileSync(techServicePath, 'utf8');
 
 // =========================================================================
@@ -19,11 +24,8 @@ const serviceCode = fs.readFileSync(techServicePath, 'utf8');
 // =========================================================================
 console.log('Suite 1: Brand & Design Palette Verification');
 assert.ok(!/#[0-9A-Fa-f]{6}|emerald-|stone-/.test(portalCode), 'Colours must come from the shared tokens');
-assert.ok(
-  portalCode.includes('border-brand') && !/#E27D60|#E59838/i.test(portalCode),
-  'Must use the brand accent for highlights, not terracotta or amber'
-);
-assert.ok(portalCode.includes('overflow-x-hidden'), 'Must include overflow-x-hidden to prevent mobile horizontal scroll');
+assert.ok(!/#[0-9A-Fa-f]{6}|emerald-|stone-|red-|orange-/.test(homeCode), 'The dashboard uses the shared tokens too');
+assert.ok(homeCode.includes('overflow-x-hidden'), 'No sideways scroll on phones');
 console.log('  ✔ PASS: All 5 brand palette tokens and mobile overflow guards verified');
 
 // =========================================================================
@@ -49,50 +51,38 @@ assert.ok(portalCode.includes('isDemoModeAllowed()'), 'Quick Demo Technician Log
 console.log('  ✔ PASS: Registration fields, localities, 10-digit validation, and demo mode gate verified');
 
 // =========================================================================
-// SUITE 3: LOGGED-IN HEADER & DUTY CONTROL
+// SUITE 3: DUTY SWITCH AND JOB OFFERS
 // =========================================================================
-console.log('\nSuite 3: Logged-in Header & Duty Persistence Control');
-assert.ok(portalCode.includes('Hello, {currentTech.fullName}'), 'Header displays "Hello, [Technician Name]" greeting');
-assert.ok(portalCode.includes('{currentTech.serviceCategory}'), 'Header displays technician specialization');
-assert.ok(portalCode.includes('{currentTech.neighborhood}'), 'Header displays technician locality');
-assert.ok(portalCode.includes('On Duty') && portalCode.includes('Checked Out'), 'Header duty control features On Duty / Checked Out states');
-assert.ok(portalCode.includes('technicianService.setAvailabilityAsync'), 'Duty control calls setAvailabilityAsync to persist to backend');
-assert.ok(serviceCode.includes('setAvailabilityAsync'), 'technicianService provides setAvailabilityAsync for backend persistence');
-assert.ok(serviceCode.includes('.update({ availability })'), 'Persists availability field to Supabase technicians table');
-console.log('  ✔ PASS: Header greeting, specialization/locality, and persistent duty control verified');
+console.log('\nSuite 3: Duty switch and job offers');
+assert.ok(homeCode.includes('role="switch"') && homeCode.includes('aria-checked={onShift}'), 'Duty is a real switch');
+assert.ok(portalCode.includes('await technicianService.setAvailabilityAsync'), 'Duty is saved before the switch moves');
+assert.ok(serviceCode.includes('.update({ availability })'), 'Duty is saved in the technicians table');
+for (const rpc of ['open_jobs', 'claim_job', 'release_job', 'complete_job']) {
+  assert.ok(jobCode.includes(`'${rpc}'`), `${rpc} is decided by the database, not the browser`);
+}
+assert.ok(!/customer_name|full_name|phone|address/.test(jobCode.match(/interface JobOffer \{[^}]*\}/)[0]), 'An offer never carries who or where the customer is');
+assert.ok(portalCode.includes("'bookings')") && portalCode.includes("'assigned_technician_id', currentTech.id"), 'Only their own jobs are read');
 
 // =========================================================================
-// SUITE 4: FOUR STATISTIC CARDS & DATABASE ERROR RESILIENCE
+// SUITE 4: MONEY RULES AND ERRORS
 // =========================================================================
-console.log('\nSuite 4: Four Top Statistic Cards & Error Handling');
-assert.ok(portalCode.includes('In Progress'), 'Card 1: In Progress statistic card');
-assert.ok(portalCode.includes('Upcoming Jobs'), 'Card 2: Upcoming Jobs statistic card');
-assert.ok(portalCode.includes('Completed Today'), 'Card 3: Completed Today statistic card');
-assert.ok(portalCode.includes('Awaiting Parts / Review'), 'Card 4: Awaiting Parts / Review statistic card');
-assert.ok(portalCode.includes('inProgressJobs.length'), 'In Progress count dynamically calculated from real records');
-assert.ok(portalCode.includes('upcomingJobs.length'), 'Upcoming count dynamically calculated from real records');
-assert.ok(portalCode.includes('completedTodayJobs.length'), 'Completed Today count dynamically calculated from real records');
-assert.ok(portalCode.includes('awaitingPartsJobs.length'), 'Awaiting Parts / Review count dynamically calculated from real records');
-assert.ok(portalCode.includes('bookingsQueryError'), 'Tracks database query failure');
-assert.ok(portalCode.includes('Retry query'), 'Displays clear error banner with Retry Query button on database failure');
-console.log('  ✔ PASS: All 4 statistic cards and database query error banner verified');
-
-// =========================================================================
-// SUITE 5: JOB LIST, VIEW DETAILS & STATUS WORKFLOW
-// =========================================================================
-console.log('\nSuite 5: Job List, View Details & Status Update Workflow');
-assert.ok(portalCode.includes('View Details'), 'Each job card includes View Details action');
-assert.ok(portalCode.includes('selectedJobDetails'), 'View Details opens comprehensive modal');
-assert.ok(portalCode.includes('handleUpdateJobStatus'), 'Defines authorized status update handler');
-assert.ok(portalCode.includes('assignedTechnicianId !== currentTech.id'), 'Enforces authorization check preventing modifying other technicians jobs');
-assert.ok(portalCode.includes('updatingJobId'), 'Tracks updating job id to prevent duplicate submissions');
-assert.ok(portalCode.includes('.from(\'bookings\')'), 'Queries and updates Supabase bookings table');
-assert.ok(portalCode.includes('Mark completed'), 'Supports In Progress -> Completed workflow with bill amount');
-assert.ok(portalCode.includes('Unable to Attend'), 'Supports Unable to Attend action releasing job to dispatch queue');
-assert.ok(portalCode.includes('getJobServiceTitle'), 'Provides getJobServiceTitle helper for human-readable service titles');
-assert.ok(portalCode.includes('job.status === \'New\''), 'Supports New status badge and actions');
-assert.ok(portalCode.includes('Start work (arrived)'), 'Supports New/Assigned/Accepted -> In Progress workflow transition');
-console.log('  ✔ PASS: Job details, status workflows, Supabase updates, and authorization guards verified');
+console.log('\nSuite 4: Commission preview and error wording');
+const { commissionFor, jobError } = await import(
+  `data:text/javascript;base64,${Buffer.from(ts.transpileModule(read('lib', 'jobRules.ts'), {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  }).outputText).toString('base64')}`
+);
+const rules = [
+  { service_name: null, config_type: 'percentage', rate: 10, fixed_fee: 0 },
+  { service_name: 'Plumbing Repairs', config_type: 'fixed', rate: 0, fixed_fee: 50 },
+];
+assert.equal(commissionFor(350, 'Electrical Repairs', rules), 35);
+assert.equal(commissionFor(333.33, 'Electrical Repairs', rules), 33, 'whole rupees, as the database saves it');
+assert.equal(commissionFor(350, 'Plumbing Repairs', rules), 50, 'a rate set for one service wins');
+assert.equal(commissionFor(30, 'Plumbing Repairs', rules), 30, 'never more than the bill');
+assert.equal(commissionFor(350, 'Electrical Repairs', []), null, 'no rule, no promise');
+assert.match(jobError('JOB_TAKEN'), /Another technician/);
+assert.match(jobError('function public.x does not exist'), /was not saved/, 'database wording is never shown');
 
 // =========================================================================
 // SUITE 6: SECURITY & PRESERVATION OF INVARIANTS
@@ -100,7 +90,9 @@ console.log('  ✔ PASS: Job details, status workflows, Supabase updates, and au
 console.log('\nSuite 6: Security Guardrails & Existing Invariants');
 assert.ok(!portalCode.includes('loginDemoTechnician()'), 'Strictly preserves exclusion of raw loginDemoTechnician() in portal file');
 assert.ok(portalCode.includes('VIEW 2: PENDING APPROVAL GATE'), 'Preserves VIEW 2: PENDING APPROVAL GATE');
-assert.ok(portalCode.includes('Account Pending Admin Approval'), 'Preserves Account Pending Admin Approval gate heading');
+assert.ok(portalCode.indexOf("currentTech.status !== 'Approved'") < portalCode.indexOf('<TechnicianHome'), 'The gate comes before the dashboard');
+assert.ok(welcomeCode.includes('Nivaro checks who you are'), 'A new technician is told that a check is still open');
+assert.ok(portalCode.includes('syncTechnicianProfileOnLogin(authUser.uid, cleanPhone)'), 'SMS log in reads the technician from the database, not from this browser');
 assert.ok(portalCode.includes('isRecoveryMode'), 'Preserves isRecoveryMode password reset flow');
 assert.ok(portalCode.includes('handleResetPasswordSubmit'), 'Preserves handleResetPasswordSubmit');
 assert.ok(portalCode.includes('authService.updateTechnicianPassword'), 'Preserves Supabase Auth updateTechnicianPassword');
