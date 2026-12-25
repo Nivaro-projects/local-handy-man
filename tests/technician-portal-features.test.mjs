@@ -37,7 +37,7 @@ assert.ok(portalCode.includes('Join as Partner') || portalCode.includes('join as
 assert.ok(portalCode.includes('fullName'), 'Registration includes full name input');
 assert.ok(portalCode.includes('phoneNumber'), 'Registration includes mobile input');
 assert.ok(portalCode.includes('serviceCategory'), 'Registration includes service specialization');
-assert.ok(portalCode.includes('Electrical Repairs') && portalCode.includes('Plumbing Repairs'), 'Specialization dropdown contains Electrical and Plumbing');
+assert.ok(portalCode.includes('services.filter((s) => s.is_active).map((s) => <option'), 'The work list comes from the services an admin has switched on');
 assert.ok(
   portalCode.includes('Paparajuthota') &&
   portalCode.includes('Perala') &&

@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ServiceCategory } from '../types';
 import { ComingSoonBadge } from './ComingSoonBadge';
 import { Tilt3D } from './ui/Tilt3D';
+import { generalProblem, servicePicture, useServices } from '../services/serviceCatalog';
 
 interface ServicesProps {
   onSelectService: (category: ServiceCategory, problemDescription?: string) => void;
@@ -142,22 +143,48 @@ const RepairRow: React.FC<{ row: (typeof ROWS)[number]; onBook: ServicesProps['o
 };
 
 export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
-  const handleBook = (category: ServiceCategory, problemDescription?: string) => {
-    if (category !== 'Electrical Repairs' && category !== 'Plumbing Repairs') return;
-    onSelectService(category, problemDescription);
-  };
+  const open = useServices().filter((s) => s.is_active);
+  const added = open.filter((s) => !ROWS.some((row) => row.category === s.name));
+  const comingSoon = COMING_SOON_SERVICES.filter((svc) => !open.some((s) => servicePicture(s.name) === svc.tile));
 
   return (
     <section id="services" className="py-14 md:py-20 bg-surface">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16 md:space-y-24">
-        {ROWS.map((row) => (
-          <RepairRow key={row.id} row={row} onBook={handleBook} />
+        {ROWS.filter((row) => open.some((s) => s.name === row.category)).map((row) => (
+          <RepairRow key={row.id} row={row} onBook={onSelectService} />
         ))}
 
-        <div>
+        {added.length > 0 && (
+          <div>
+            <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight mb-6">More we can fix</h2>
+            <ul className="border-t border-hairline">
+              {added.map((s) => (
+                <li key={s.name} className="flex items-center gap-4 py-5 border-b border-hairline">
+                  {servicePicture(s.name) && (
+                    <img src={servicePicture(s.name)} alt="" width={480} height={480} loading="lazy" className="w-16 h-16 rounded-xl object-cover shrink-0" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-xl font-medium text-ink leading-snug break-words">{s.name}</h3>
+                    {s.description && <p className="mt-0.5 text-base text-ink-secondary leading-snug">{s.description}</p>}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onSelectService(s.name, generalProblem(s.name))}
+                    aria-label={`Book now: ${s.name}`}
+                    className="h-11 px-5 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover shrink-0 cursor-pointer"
+                  >
+                    Book now
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {comingSoon.length > 0 && <div>
           <h2 className="text-[28px] md:text-4xl font-semibold text-ink leading-tight mb-6 md:mb-8">Coming soon</h2>
           <ul className="grid sm:grid-cols-2 gap-4 md:gap-6">
-            {COMING_SOON_SERVICES.map((svc) => (
+            {comingSoon.map((svc) => (
               <li key={svc.key}>
                 <Tilt3D maxTilt={9}>
                 <div className="relative rounded-3xl overflow-hidden bg-[#1D1D1F]">
@@ -179,7 +206,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
       </div>
     </section>
   );

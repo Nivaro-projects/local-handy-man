@@ -10,6 +10,7 @@ import {
   TechnicianRegistrationData 
 } from '../types';
 import { technicianService } from '../services/technicianService';
+import { useServices } from '../services/serviceCatalog';
 import { bookingService } from '../services/bookingService';
 import { AuthShell } from './auth/AuthShell';
 import { TechnicianHome } from './technician/TechnicianHome';
@@ -118,12 +119,13 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   // Register form state
+  const services = useServices();
   const [regStep, setRegStep] = useState<'details' | 'otp'>('details');
   const [regData, setRegData] = useState<TechnicianRegistrationData>({
     fullName: '',
     phoneNumber: '',
     email: '',
-    serviceCategory: 'Electrical Repairs',
+    serviceCategory: '',
     neighborhood: 'Perala',
   });
   const [regPassword, setRegPassword] = useState('');
@@ -545,7 +547,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     }
 
     if (!regData.serviceCategory) {
-      errors.serviceCategory = 'Please select your service specialization (Electrical or Plumbing).';
+      errors.serviceCategory = 'Choose the work you do.';
     }
 
     if (!regData.neighborhood) {
@@ -1028,8 +1030,8 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     aria-describedby={regErrors.serviceCategory ? 'reg-specialization-error' : undefined}
                     aria-invalid={regErrors.serviceCategory ? 'true' : 'false'}
                   >
-                    <option value="Electrical Repairs">Electrical Repairs</option>
-                    <option value="Plumbing Repairs">Plumbing Repairs</option>
+                    <option value="" disabled>Choose</option>
+                    {services.filter((s) => s.is_active).map((s) => <option key={s.name} value={s.name}>{s.name}</option>)}
                   </select>
                 </OutlineField>
                 {regErrors.serviceCategory && <p id="reg-specialization-error" className="nv-hint nv-hint-strong">{regErrors.serviceCategory}</p>}

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Check, Loader2, LocateFixed, MapPin } from 'lucide-react';
 import { BookingFormData, BookingRecord, CustomerProfile, ServiceCategory, TimeSlot } from '../types';
 import { bookingService } from '../services/bookingService';
+import { Service, generalProblem, servicePicture, useServices } from '../services/serviceCatalog';
 import { isSupabaseConfigured } from '../services/supabase';
 import { SOONEST, visitDate, visitDays, visitText } from '../lib/visitTime';
 import { SERVICE_RADIUS_KM, isPrecise, isServed, locationMessage, mapsLink, usePlace } from '../lib/location';
@@ -15,10 +16,19 @@ interface BookingSectionProps {
   onOpenBookings: () => void;
 }
 
-const TRADES: { category: ServiceCategory; name: string; problem: string; image: string }[] = [
-  { category: 'Electrical Repairs', name: 'Electrician', problem: 'Electrical problem', image: '/images/home/tile-electrical.webp' },
-  { category: 'Plumbing Repairs', name: 'Plumber', problem: 'Plumbing problem', image: '/images/home/tile-plumbing.webp' },
-];
+interface Trade {
+  category: ServiceCategory;
+  name: string;
+  problem: string;
+  image?: string;
+}
+const PEOPLE: Record<string, string> = { 'Electrical Repairs': 'Electrician', 'Plumbing Repairs': 'Plumber' };
+const toTrade = ({ name }: Service): Trade => ({
+  category: name,
+  name: PEOPLE[name] ?? name,
+  problem: generalProblem(name),
+  image: servicePicture(name),
+});
 
 const isIndianMobile = (phone: string): boolean => /^[6-9]\d{9}$/.test(phone.replace(/\D/g, '').slice(-10));
 
@@ -47,7 +57,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [booked, setBooked] = useState<BookingRecord | null>(null);
   const doneRef = useRef<HTMLHeadingElement>(null);
 
-  const trade = TRADES.find((t) => t.category === formData.serviceCategory);
+  const trades = useServices().filter((s) => s.is_active).map(toTrade);
+  const trade = trades.find((t) => t.category === formData.serviceCategory);
   const days = visitDays(new Date());
   const chosenDay = days.find((d) => d.date === day) ?? days[0];
   const outside = place !== null && !isServed(place);
@@ -73,7 +84,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     if (booked) doneRef.current?.focus();
   }, [booked]);
 
-  const pickTrade = (t: (typeof TRADES)[number]) => {
+  const pickTrade = (t: Trade) => {
     setFormData((prev) => ({ ...prev, serviceCategory: t.category, description: t.problem }));
     setChoosing(false);
     setError(null);
@@ -94,7 +105,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       return;
     }
     if (!trade) {
-      setError({ field: 'service', text: 'Choose an electrician or a plumber.' });
+      setError({ field: 'service', text: 'Choose what needs fixing.' });
       return;
     }
     // Checked again now, because a slot can begin while the page is open.
@@ -216,13 +227,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   return (
     <section id="booking" className="max-w-xl mx-auto px-4 sm:px-6 pt-8 md:pt-14 pb-20">
       <h1 className="text-4xl md:text-5xl font-semibold text-ink leading-tight">
-        {trade ? `Book ${trade.name === 'Electrician' ? 'an electrician' : 'a plumber'}` : 'What needs fixing?'}
+        {!trade ? 'What needs fixing?' : trade.name === 'Electrician' ? 'Book an electrician' : `Book ${trade.name === 'Plumber' ? 'a plumber' : trade.name}`}
       </h1>
 
       <form onSubmit={handleSubmit} noValidate className="mt-7 rounded-3xl bg-surface p-5 sm:p-7">
         {trade && !choosing ? (
           <div className="flex items-center gap-4">
-            <img src={trade.image} alt="" width={480} height={480} className="w-16 h-16 rounded-xl object-cover" />
+            {trade.image && <img src={trade.image} alt="" width={480} height={480} className="w-16 h-16 rounded-xl object-cover" />}
             <div className="min-w-0 flex-1">
               <p className="text-lg font-semibold text-ink leading-snug">{formData.description || trade.problem}</p>
               <p className="text-base text-ink-secondary">{trade.name} visit</p>
@@ -233,10 +244,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-4">
-            {TRADES.map((t) => (
+            {trades.map((t) => (
               <button key={t.category} type="button" onClick={() => pickTrade(t)} className="group text-left cursor-pointer">
-                <img src={t.image} alt="" width={480} height={480} className="w-full aspect-[4/3] object-cover rounded-2xl" />
-                <span className="block mt-2 text-lg font-medium text-ink group-hover:underline underline-offset-4">{t.name}</span>
+                {t.image ? (
+                  <>
+                    <img src={t.image} alt="" width={480} height={480} className="w-full aspect-[4/3] object-cover rounded-2xl" />
+                    <span className="block mt-2 text-lg font-medium text-ink group-hover:underline underline-offset-4">{t.name}</span>
+                  </>
+                ) : (
+                  <span className="flex items-end w-full aspect-[4/3] p-4 rounded-2xl bg-surface-subtle text-lg font-medium text-ink group-hover:underline underline-offset-4">{t.name}</span>
+                )}
               </button>
             ))}
           </div>

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { COMING_SOON_SERVICES, REPAIRS } from './Services';
+import { generalProblem, servicePicture, useServices } from '../services/serviceCatalog';
 import { goToBooking } from '../lib/navigate';
 
 interface ServiceSearchProps {
@@ -23,11 +24,18 @@ export const ServiceSearch: React.FC<ServiceSearchProps> = ({ id, className = ''
     return () => document.removeEventListener('pointerdown', close);
   }, []);
 
+  const onOffer = useServices().filter((s) => s.is_active);
+  const bookable: { key: string; label: string; detail: string; category: string; problem: string; image?: string }[] = [
+    ...REPAIRS.filter((r) => onOffer.some((s) => s.name === r.category)),
+    ...onOffer
+      .filter((s) => !REPAIRS.some((r) => r.category === s.name))
+      .map((s) => ({ key: s.name, label: s.name, detail: s.description ?? '', category: s.name, problem: generalProblem(s.name), image: servicePicture(s.name) })),
+  ];
   const repairs = q
-    ? REPAIRS.filter((r) => `${r.label} ${r.detail} ${r.category}`.toLowerCase().includes(q))
+    ? bookable.filter((r) => `${r.label} ${r.detail} ${r.category}`.toLowerCase().includes(q))
     : [];
   const comingSoon = q
-    ? COMING_SOON_SERVICES.filter((s) => `${s.title} ${s.detail}`.toLowerCase().includes(q))
+    ? COMING_SOON_SERVICES.filter((s) => !onOffer.some((o) => servicePicture(o.name) === s.tile)).filter((s) => `${s.title} ${s.detail}`.toLowerCase().includes(q))
     : [];
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -75,7 +83,7 @@ export const ServiceSearch: React.FC<ServiceSearchProps> = ({ id, className = ''
                 }}
                 className="w-full p-2 rounded-xl flex items-center gap-3 text-left hover:bg-surface-subtle cursor-pointer"
               >
-                <img src={r.image} alt="" width={48} height={48} className="w-12 h-12 rounded-lg object-cover shrink-0" />
+                {r.image && <img src={r.image} alt="" width={48} height={48} className="w-12 h-12 rounded-lg object-cover shrink-0" />}
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-medium text-ink">{r.label}</span>
                   <span className="block text-sm text-ink-secondary truncate">{r.detail}</span>
