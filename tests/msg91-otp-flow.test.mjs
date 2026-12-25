@@ -24,6 +24,14 @@ check('index.html enables exposeMethods: true and removes placeholder strings', 
   assert.ok(html.includes("new CustomEvent('nivaro:msg91-failure'"));
 });
 
+check('MSG91 loads only where a code is sent, and its visitor tracker stays blocked', () => {
+  assert.ok(html.indexOf('data-msg91-traceiq>') > 0 && html.indexOf('data-msg91-traceiq>') < html.indexOf('otp-provider.js'));
+  assert.ok(html.includes("if (/^\\/(login|technician)/.test(location.pathname)) window.__nivaroLoadOtp();"));
+  for (const screen of ['LoginPage', 'TechnicianPortal', 'account/AccountSettings']) {
+    assert.ok(read(`src/components/${screen}.tsx`).includes('useEffect(startOtpWidget, [])'), `${screen} never loads MSG91`);
+  }
+});
+
 const msg91Service = read('src/services/msg91Service.ts');
 check('msg91Service.ts handles sendOtp, retryOtp, verifyOtp, timeouts, and missing tokens', () => {
   assert.ok(msg91Service.includes('export function isMsg91Available'));
