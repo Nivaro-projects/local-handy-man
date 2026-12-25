@@ -29,6 +29,21 @@ const FAQS = [
   },
 ];
 
+/** The questions and answers, on the home page and inside the customer's account. */
+export const HelpAnswers: React.FC = () => (
+  <>
+    {FAQS.map((faq) => (
+      <details key={faq.question} className="group border-b border-hairline">
+        <summary className="nv-pop-area flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-medium text-ink [&::-webkit-details-marker]:hidden">
+          <span className="nv-pop">{faq.question}</span>
+          <Plus className="w-6 h-6 shrink-0 transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
+        </summary>
+        <p className="pb-6 pr-10 text-lg text-ink-secondary leading-relaxed max-w-prose">{faq.answer}</p>
+      </details>
+    ))}
+  </>
+);
+
 export const TrustSupport: React.FC = () => (
   <section id="help" className="py-16 md:py-24 bg-surface border-t border-hairline">
     <Pop3D className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 lg:gap-16">
@@ -45,15 +60,7 @@ export const TrustSupport: React.FC = () => (
         </a>
       </div>
       <div className="lg:col-span-8 border-t border-hairline">
-        {FAQS.map((faq) => (
-          <details key={faq.question} className="group border-b border-hairline">
-            <summary className="nv-pop-area flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-medium text-ink [&::-webkit-details-marker]:hidden">
-              <span className="nv-pop">{faq.question}</span>
-              <Plus className="w-6 h-6 shrink-0 transition-transform duration-200 group-open:rotate-45" aria-hidden="true" />
-            </summary>
-            <p className="pb-6 pr-10 text-lg text-ink-secondary leading-relaxed max-w-prose">{faq.answer}</p>
-          </details>
-        ))}
+        <HelpAnswers />
       </div>
     </Pop3D>
   </section>

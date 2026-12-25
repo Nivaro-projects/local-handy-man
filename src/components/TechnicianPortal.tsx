@@ -38,6 +38,7 @@ import {
 import { technicianService } from '../services/technicianService';
 import { bookingService } from '../services/bookingService';
 import { AuthShell } from './auth/AuthShell';
+import { LogoutDialog } from './account/LogoutDialog';
 import { AuthNote, CodeField, OutlineField, SecretField } from './auth/AuthFields';
 import { HomeLogo } from './ui/HomeLogo';
 import { newPasswordProblem } from '../lib/newPassword';
@@ -689,6 +690,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       setIsRegistering(false);
     }
   };
+
+  const [askingLogout, setAskingLogout] = useState(false);
+  const logoutDialog = (
+    <LogoutDialog open={askingLogout} onCancel={() => setAskingLogout(false)} onLogout={() => void handleLogout()} />
+  );
 
   // Handle Logout
   const handleLogout = async () => {
@@ -1421,6 +1427,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
     return (
       <div className="min-h-screen bg-canvas text-ink flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans overflow-x-hidden">
+        {logoutDialog}
         <div className="w-full max-w-lg bg-surface-elevated rounded-2xl border border-hairline shadow-subtle p-8 sm:p-10 space-y-6 text-center">
           
           <div className="w-16 h-16 rounded-xl bg-surface-subtle p-1.5 border border-hairline shadow-subtle flex items-center justify-center mx-auto">
@@ -1500,7 +1507,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
 
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setAskingLogout(true)}
               className="py-3 px-5 rounded-xl bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer transition-colors min-h-[46px]"
             >
               <LogOut className="w-3.5 h-3.5 text-ink" />
@@ -1518,6 +1525,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   // =========================================================================
   return (
     <div className="min-h-screen bg-canvas text-ink flex flex-col font-sans overflow-x-hidden">
+      {logoutDialog}
       
       {/* Top Header */}
       <header className="bg-primary text-on-primary border-b-2 border-hairline py-4 px-4 sm:px-8 sticky top-0 z-30">
@@ -1569,7 +1577,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             {/* Logout */}
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setAskingLogout(true)}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-surface-elevated hover:bg-surface-elevated text-white text-xs font-semibold transition-colors cursor-pointer border border-hairline min-h-[40px]"
             >
               <LogOut className="w-3.5 h-3.5" />

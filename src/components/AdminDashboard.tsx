@@ -53,6 +53,7 @@ import { SOONEST, visitText } from '../lib/visitTime';
 import { technicianService } from '../services/technicianService';
 import { supportService } from '../services/supportService';
 import { AuthShell } from './auth/AuthShell';
+import { LogoutDialog } from './account/LogoutDialog';
 import { AuthNote, OutlineField, SecretField } from './auth/AuthFields';
 import { HomeLogo } from './ui/HomeLogo';
 import { newPasswordProblem } from '../lib/newPassword';
@@ -336,6 +337,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
   };
 
+  const [askingLogout, setAskingLogout] = useState(false);
   const handleLogout = async () => {
     try {
       await authService.logout();
@@ -556,7 +558,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   const handleTechApprove = async (id: string) => {
     try {
-      await bffFetch('/admin/technician-approve', { method: 'POST', body: { id } });
+      await bffFetch('/admin/technicians?action=approve', { method: 'POST', body: { id } });
       setNotification('Technician approved.');
       setTimeout(() => setNotification(null), 3000);
     } catch (err) {
@@ -567,7 +569,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
 
   const handleTechBlock = async (id: string) => {
     try {
-      await bffFetch('/admin/technician-block', { method: 'POST', body: { id } });
+      await bffFetch('/admin/technicians?action=block', { method: 'POST', body: { id } });
       setNotification('Technician blocked.');
       setTimeout(() => setNotification(null), 3000);
     } catch (err) {
@@ -579,7 +581,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const handleTechRemove = async (id: string) => {
     if (!window.confirm('Are you sure you want to permanently remove this technician?')) return;
     try {
-      await bffFetch('/admin/technician-remove', { method: 'DELETE', body: { id } });
+      await bffFetch('/admin/technicians?action=remove', { method: 'DELETE', body: { id } });
       setNotification('Technician removed.');
       setTimeout(() => setNotification(null), 3000);
     } catch (err) {
@@ -975,6 +977,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     <div
       className="min-h-screen bg-canvas text-ink p-3 sm:p-6 lg:p-8 selection:bg-primary selection:text-on-primary"
     >
+      <LogoutDialog open={askingLogout} onCancel={() => setAskingLogout(false)} onLogout={() => void handleLogout()} />
       {adminUser?.isDemo && (
         <div className="max-w-[1440px] mx-auto bg-primary text-on-primary text-xs font-medium px-4 py-2.5 text-center rounded-full mb-4">
           Local Sandbox Mode — Production database records are isolated.
@@ -1161,7 +1164,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </button>
             <button
               type="button"
-              onClick={handleLogout}
+              onClick={() => setAskingLogout(true)}
               className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-ink-secondary hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.75} />
