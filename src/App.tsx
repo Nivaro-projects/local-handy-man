@@ -24,6 +24,7 @@ import { navigateTo } from './lib/navigate';
 import { customerService } from './services/customerService';
 import { isSupabaseConfigured } from './services/supabase';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
+import { NOT_FOUND_META } from './lib/pageMeta';
 import { ThemeProvider } from './context/ThemeContext';
 import { PageSkeleton } from './components/ui/Skeleton';
 import { OfflineBanner } from './components/ui/OfflineState';
@@ -49,13 +50,6 @@ const HOME_SEO: SeoInput = {
 const PRIVATE_SEO: SeoInput = {
   title: 'Nivaro | Account Access',
   path: '/',
-  noindex: true,
-};
-
-const NOT_FOUND_SEO: SeoInput = {
-  title: '404 – Page Not Found | Nivaro',
-  description: 'The requested page could not be found on Nivaro.',
-  path: '/404',
   noindex: true,
 };
 
@@ -220,7 +214,7 @@ export const AppContent: React.FC = () => {
       : isLogin
       ? { ...PRIVATE_SEO, title: 'Sign In | Nivaro', path: '/login' }
       : !isHome
-      ? NOT_FOUND_SEO
+      ? NOT_FOUND_META
       : HOME_SEO;
   useSeo(routeSeo);
 

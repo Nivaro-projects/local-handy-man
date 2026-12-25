@@ -1,10 +1,23 @@
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
+import { STATIC_PAGES, pageHtml } from './src/lib/pageMeta';
+import { SITE } from './src/lib/seo';
+
+/** Writes dist/services.html, dist/404.html and so on. Vercel serves 404.html, with status 404, for unknown addresses. */
+const staticPages = (): Plugin => ({
+  name: 'nivaro-static-pages',
+  apply: 'build',
+  writeBundle({ dir }) {
+    const html = readFileSync(`${dir}/index.html`, 'utf8');
+    for (const page of STATIC_PAGES) writeFileSync(`${dir}${page.path}.html`, pageHtml(html, page, SITE.url));
+  },
+});
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), staticPages()],
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

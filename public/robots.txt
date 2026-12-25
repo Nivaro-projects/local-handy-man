@@ -7,6 +7,7 @@ Disallow: /technician
 Disallow: /customer
 Disallow: /login
 Disallow: /reset-password
+Disallow: /accept-invite
 
-Sitemap: https://nivaro.in/sitemap.xml
+Sitemap: https://local-handy-man.vercel.app/sitemap.xml
 

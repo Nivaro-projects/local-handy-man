@@ -4,8 +4,8 @@
 
 ## Services
 
-- [Electrical repairs](https://nivaro.in/services): electrician for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
-- [Plumbing repairs](https://nivaro.in/services): plumber for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
+- [Electrical repairs](https://local-handy-man.vercel.app/services): electrician for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
+- [Plumbing repairs](https://local-handy-man.vercel.app/services): plumber for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
 
 ## Coverage
 
@@ -13,8 +13,7 @@ Current service area: homes within 10 km of the centre of Chirala, Andhra Prades
 
 ## Booking
 
-- [Book a service](https://nivaro.in/book): log in or sign up, choose electrical or plumbing, and share your location. The team calls to agree the time.
-- Phone: 
+- [Book a service](https://local-handy-man.vercel.app/book): log in or sign up, choose electrical or plumbing, and share your location. The team calls to agree the time.
 - Email: contact@nivaro.in
 - Standard hours: Monday to Sunday, 8:00 AM to 7:30 PM
 
