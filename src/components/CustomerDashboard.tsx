@@ -118,7 +118,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
   // Problem reporting form state
   const [ticketBookingId, setTicketBookingId] = useState<string>('');
-  const [ticketIssueType, setTicketIssueType] = useState<SupportTicketIssueType>('Work Quality');
+  const [ticketIssueType, setTicketIssueType] = useState<SupportTicketIssueType>('Other');
   const [ticketDescription, setTicketDescription] = useState<string>('');
   const [ticketError, setTicketError] = useState<string | null>(null);
   const [isSubmittingTicket, setIsSubmittingTicket] = useState<boolean>(false);
@@ -355,8 +355,8 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
     if (!customer) return;
 
-    if (!ticketBookingId.trim()) {
-      setTicketError('Please select or specify the relevant Booking Reference ID.');
+    if (!ticketBookingId && ticketIssueType !== 'Other') {
+      setTicketError('Choose the booking, or choose Other inquiry if it is not about one.');
       return;
     }
 
@@ -390,6 +390,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
   };
 
   const handleOpenReportForBooking = (bookingId: string) => {
+    setTicketIssueType('Work Quality');
     setTicketBookingId(bookingId);
     openSection('support');
   };
@@ -889,30 +890,21 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                   <label className="block text-base font-semibold text-ink mb-1">
                     Which booking
                   </label>
-                  {customerBookings.length > 0 ? (
-                    <select
-                      value={ticketBookingId}
-                      onChange={(e) => setTicketBookingId(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-lg border border-hairline text-base font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
-                      required
-                    >
-                      <option value="">Choose a booking</option>
-                      {customerBookings.map((b) => (
-                        <option key={b.id} value={b.id}>
-                          {b.id}, {b.serviceCategory} ({b.preferredDate})
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input
-                      type="text"
-                      placeholder="e.g. LH-2026-7K3QX9MD"
-                      value={ticketBookingId}
-                      onChange={(e) => setTicketBookingId(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-lg border border-hairline text-base font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
-                      required
-                    />
-                  )}
+                  <select
+                    value={ticketBookingId}
+                    onChange={(e) => {
+                      setTicketBookingId(e.target.value);
+                      if (!e.target.value) setTicketIssueType('Other');
+                    }}
+                    className="w-full px-3 py-2.5 rounded-lg border border-hairline text-base font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
+                  >
+                    <option value="">Not about a booking</option>
+                    {customerBookings.map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.id}, {b.serviceCategory} ({b.preferredDate})
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 <div>
@@ -1014,7 +1006,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                             {t.id}
                           </span>
                           <span className="text-base font-semibold text-ink">
-                            Ref: {t.bookingId}
+                            {t.bookingId ? `Ref: ${t.bookingId}` : 'General question'}
                           </span>
                         </div>
 

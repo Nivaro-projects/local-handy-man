@@ -26,7 +26,7 @@ const BOOKING_ID_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
 function toSupportTicket(row) {
   return {
     id: row.id,
-    bookingId: row.booking_id,
+    bookingId: row.booking_id ?? '',
     customerId: row.customer_id,
     customerName: row.customer_name,
     customerPhone: row.customer_phone,
@@ -46,7 +46,8 @@ export function parseTicketInput(body) {
   const bookingId = typeof body.bookingId === 'string'
     ? body.bookingId.trim().toUpperCase()
     : '';
-  if (!BOOKING_ID_PATTERN.test(bookingId)) {
+  // Empty means a question that is not about one booking.
+  if (bookingId ? !BOOKING_ID_PATTERN.test(bookingId) : body.issueType !== 'Other') {
     return { error: 'A valid booking reference is required.' };
   }
 
@@ -111,18 +112,20 @@ export default async function handler(req, res) {
   const { bookingId, issueType, description } = parsed.value;
 
   try {
-    const { data: booking, error: bookingError } = await supabaseAdmin
-      .from('bookings')
-      .select('id, customer_id, full_name, phone')
-      .eq('id', bookingId)
-      .maybeSingle();
+    const { data: booking, error: bookingError } = bookingId
+      ? await supabaseAdmin
+          .from('bookings')
+          .select('id, customer_id, full_name, phone')
+          .eq('id', bookingId)
+          .maybeSingle()
+      : await supabaseAdmin.from('customers').select('customer_id:id, full_name, phone').eq('id', user.id).maybeSingle();
 
     if (bookingError) {
       console.error('support ticket booking lookup failed:', bookingError);
       return sendJson(res, 500, { error: 'Could not verify the booking.' });
     }
     if (!booking) {
-      return sendJson(res, 404, { error: 'Booking not found.' });
+      return sendJson(res, 404, { error: bookingId ? 'Booking not found.' : 'Only customers can ask for help here.' });
     }
     if (booking.customer_id !== user.id) {
       return sendJson(res, 403, { error: 'You can only report an issue on your own booking.' });
@@ -137,7 +140,7 @@ export default async function handler(req, res) {
         .from('support_tickets')
         .insert({
           id: ticketId,
-          booking_id: booking.id,
+          booking_id: booking.id ?? null,
           customer_id: user.id,
           customer_name: booking.full_name,
           customer_phone: customerPhone,
@@ -150,6 +153,10 @@ export default async function handler(req, res) {
 
       if (!error) {
         return sendJson(res, 201, toSupportTicket(data));
+      }
+
+      if (/TICKET_LIMIT/.test(error.message || '')) {
+        return sendJson(res, 429, { error: 'You have sent 10 reports in the last 24 hours. Please wait for our answer.' });
       }
 
       // A duplicate ticket id is the only recoverable conflict.
