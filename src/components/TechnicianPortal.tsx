@@ -10,13 +10,9 @@ import {
   CheckCircle2, 
   AlertCircle, 
   ArrowLeft, 
-  Eye, 
-  EyeOff, 
-  Lock, 
   LogOut, 
   RefreshCw, 
   MessageCircle, 
-  UserCheck, 
   Clock3, 
   XCircle, 
   Play, 
@@ -25,7 +21,6 @@ import {
   ShieldAlert, 
   Mail, 
   Loader2,
-  Sparkles,
   Check,
   Sun,
   Monitor,
@@ -42,6 +37,10 @@ import {
 } from '../types';
 import { technicianService } from '../services/technicianService';
 import { bookingService } from '../services/bookingService';
+import { AuthShell } from './auth/AuthShell';
+import { AuthNote, CodeField, OutlineField, SecretField } from './auth/AuthFields';
+import { HomeLogo } from './ui/HomeLogo';
+import { newPasswordProblem } from '../lib/newPassword';
 import { authService, ConfirmationResult } from '../services/authService';
 import { supabase, isSupabaseConfigured, isDemoModeAllowed } from '../services/supabase';
 import { clearCachedCustomerData } from '../services/clearCachedData';
@@ -139,9 +138,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [recoverySuccess, setRecoverySuccess] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
   const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState(false);
 
   // Register form state
@@ -552,15 +549,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     setRecoverySuccess(null);
 
     const cleanNew = newPassword.trim();
-    const cleanConfirm = confirmPassword.trim();
-
-    if (!cleanNew || cleanNew.length < 8) {
-      setRecoveryError('Password must be at least 8 characters long.');
-      return;
-    }
-
-    if (cleanNew !== cleanConfirm) {
-      setRecoveryError('Passwords do not match. Please verify and try again.');
+    const problem = newPasswordProblem(cleanNew);
+    if (problem) {
+      setRecoveryError(problem);
       return;
     }
 
@@ -571,7 +562,6 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
         'Password changed. Log in with the new one.'
       );
       setNewPassword('');
-      setConfirmPassword('');
       setTimeout(() => {
         setIsRecoveryMode(false);
         setRecoverySuccess(null);
@@ -611,8 +601,9 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
       errors.neighborhood = 'Please select your primary locality.';
     }
 
-    if (!regPassword || regPassword.length < 8) {
-      errors.password = 'Password must be at least 8 characters.';
+    const passwordProblem = newPasswordProblem(regPassword);
+    if (passwordProblem) {
+      errors.password = passwordProblem;
     }
 
     setRegErrors(errors);
@@ -872,167 +863,83 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     return true; // 'all'
   });
 
+  const submitClass =
+    'nv-push w-full h-[54px] px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-lg font-semibold cursor-pointer flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed';
+  const linkClass =
+    'py-2 text-base font-medium text-ink underline underline-offset-4 decoration-hairline hover:decoration-ink cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed';
+
   // =========================================================================
   // VIEW: RECOVERY SCREEN (When Technician opens email reset link)
   // =========================================================================
   if (isRecoveryMode) {
     return (
-      <div className="auth-screen min-h-screen bg-canvas text-ink flex items-center justify-center p-4 sm:p-6 font-sans">
-        <div className="w-full max-w-lg bg-surface-elevated rounded-2xl border border-hairline shadow-subtle p-6 sm:p-10 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="w-16 h-16 rounded-xl bg-surface-subtle p-1.5 border border-hairline shadow-subtle flex items-center justify-center mx-auto">
-              <KeyRound className="w-8 h-8 text-ink" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-xl font-semibold text-ink">Nivaro</h1>
-              <h2 className="text-2xl font-semibold text-ink mt-1">Reset technician password</h2>
-              <p className="text-xs font-medium text-ink mt-0.5">
-                Set a new secure password for your technician account.
-              </p>
-            </div>
-          </div>
+      <AuthShell scene="technician" reloadHome>
+        <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">Set a new password</h1>
+        <p className="mt-3 text-lg text-ink-secondary leading-snug">For your Nivaro technician account.</p>
 
-          {recoveryError && (
-            <div role="alert" className="p-3.5 rounded-lg bg-status-error-soft border border-hairline text-status-error-text text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
-              <ShieldAlert className="w-4 h-4 text-status-error-text shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="space-y-2 flex-1">
-                <span>{recoveryError}</span>
-                {recoveryError.toLowerCase().includes('expired') && (
-                  <div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setIsRecoveryMode(false);
-                        setRecoveryError(null);
-                        setShowForgotModal(true);
-                      }}
-                      className="text-xs font-semibold text-ink underline hover:text-ink cursor-pointer"
-                    >
-                      Request a new password reset email
-                    </button>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {recoverySuccess ? (
-            <div className="space-y-4">
-              <div role="status" className="p-4 rounded-lg bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-start gap-3">
-                <CheckCircle2 className="w-5 h-5 text-status-success-text shrink-0 mt-0.5" />
-                <div className="space-y-1">
-                  <p className="font-semibold">Password reset confirmed</p>
-                  <p className="text-xs font-medium leading-relaxed">{recoverySuccess}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsRecoveryMode(false);
-                  setRecoverySuccess(null);
-                }}
-                className="w-full py-3 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm transition-colors cursor-pointer min-h-[46px]"
-              >
-                Return to technician login
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleResetPasswordSubmit} className="space-y-4" noValidate>
-              <div>
-                <label htmlFor="tech-new-password" className="block text-xs font-semibold text-ink mb-1.5">
-                  New password *
-                </label>
-                <div className="relative">
-                  <input
-                    id="tech-new-password"
-                    type={showNewPassword ? 'text' : 'password'}
-                    value={newPassword}
-                    onChange={(e) => {
-                      setNewPassword(e.target.value);
-                      if (recoveryError) setRecoveryError(null);
-                    }}
-                    placeholder="Enter new password (min. 8 characters)"
-                    required
-                    autoComplete="new-password"
-                    className="w-full px-4 py-2.5 pr-11 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink hover:text-ink rounded cursor-pointer"
-                    aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showNewPassword ? <EyeOff className="w-4 h-4 text-ink" /> : <Eye className="w-4 h-4 text-ink" />}
-                  </button>
-                </div>
-                <p className="text-xs text-ink mt-1 font-medium">Must be at least 8 characters long.</p>
-              </div>
-
-              <div>
-                <label htmlFor="tech-confirm-password" className="block text-xs font-semibold text-ink mb-1.5">
-                  Confirm new password *
-                </label>
-                <div className="relative">
-                  <input
-                    id="tech-confirm-password"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value);
-                      if (recoveryError) setRecoveryError(null);
-                    }}
-                    placeholder="Re-enter your new password"
-                    required
-                    autoComplete="new-password"
-                    className="w-full px-4 py-2.5 pr-11 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink hover:text-ink rounded cursor-pointer"
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showConfirmPassword ? <EyeOff className="w-4 h-4 text-ink" /> : <Eye className="w-4 h-4 text-ink" />}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isUpdatingPassword}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isUpdatingPassword ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Saving password</span>
-                  </>
-                ) : (
-                  <>
-                    <KeyRound className="w-4 h-4 text-white" aria-hidden="true" />
-                    <span>Reset technician password</span>
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-
-          <div className="pt-2 text-center border-t border-hairline">
+        {recoverySuccess ? (
+          <div className="mt-8 space-y-6">
+            <AuthNote tone="ok">{recoverySuccess}</AuthNote>
             <button
               type="button"
               onClick={() => {
                 setIsRecoveryMode(false);
-                setRecoveryError(null);
                 setRecoverySuccess(null);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:underline transition-colors cursor-pointer py-1"
+              className={submitClass}
             >
-              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Back to technician sign in</span>
+              Return to technician login
             </button>
           </div>
-        </div>
-      </div>
+        ) : (
+          <form onSubmit={handleResetPasswordSubmit} className="mt-8 space-y-5" noValidate>
+            <SecretField
+              id="tech-new-password"
+              label="New password"
+              value={newPassword}
+              onChange={(v) => {
+                setNewPassword(v);
+                if (recoveryError) setRecoveryError(null);
+              }}
+              shown={showNewPassword}
+              onShownChange={setShowNewPassword}
+              autoComplete="new-password"
+              invalid={!!recoveryError}
+              describedBy={recoveryError ? 'tech-recovery-error' : undefined}
+            />
+            {recoveryError && <AuthNote tone="error" id="tech-recovery-error">{recoveryError}</AuthNote>}
+            {recoveryError?.toLowerCase().includes('expired') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setIsRecoveryMode(false);
+                  setRecoveryError(null);
+                  setShowForgotModal(true);
+                }}
+                className={linkClass}
+              >
+                Request a new password reset email
+              </button>
+            )}
+            <button type="submit" disabled={isUpdatingPassword} className={submitClass}>
+              {isUpdatingPassword && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
+              <span>{isUpdatingPassword ? 'Saving password' : 'Save password'}</span>
+            </button>
+          </form>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsRecoveryMode(false);
+            setRecoveryError(null);
+            setRecoverySuccess(null);
+          }}
+          className={`${linkClass} mt-5`}
+        >
+          Back to technician sign in
+        </button>
+      </AuthShell>
     );
   }
 
@@ -1040,557 +947,364 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
   // VIEW 1: AUTHENTICATION (When No Technician Logged In)
   // =========================================================================
   if (!currentTech) {
+    const waitingForCode =
+      (authTab === 'login' && loginMethod === 'otp' && techOtpStep === 'otp') ||
+      (authTab === 'register' && regStep === 'otp');
+
     return (
-      <div className="auth-screen min-h-screen bg-canvas text-ink flex flex-col justify-center items-center px-4 sm:px-6 lg:px-8 py-12 font-sans relative overflow-x-hidden">
-        <div className="w-full max-w-lg relative z-10">
-          
-          {/* Card Container */}
-          <div className="bg-surface-elevated rounded-2xl border border-hairline shadow-subtle p-6 sm:p-10 space-y-6">
-            
-            {/* Header */}
-            <div className="text-center space-y-2">
-              {/* Nivaro logo on its white backing */}
-              <div className="h-14 px-5 py-2.5 rounded-2xl nv-logo-plate shadow-subtle flex items-center justify-center mx-auto w-fit">
-                <img
-                  src="/brand/nivaro-logo-horizontal.png"
-                  alt="Nivaro"
-                  className="h-9 w-auto object-contain"
-                  width={643}
-                  height={160}
-                />
-              </div>
-
-              <div>
-                <h2 className="text-2xl font-semibold text-ink mt-1">
-                  {authTab === 'register' ? 'Join as a professional' : 'Technician log in'}
-                </h2>
-                <p className="text-xs font-medium text-ink mt-0.5">
-                  For electricians and plumbers in Chirala
-                </p>
-              </div>
-            </div>
-
-            {/* Notification Toast */}
-            {notification && (
-              <div role="status" className="p-3.5 rounded-xl bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0" />
-                <span>{notification}</span>
-              </div>
-            )}
-
-            {/* Tab Switcher: Login vs Register */}
-            <div className="flex rounded-xl bg-surface-subtle p-1 border border-hairline" role="tablist" aria-label="Technician authentication">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authTab === 'login'}
-                onClick={() => { setAuthTab('login'); setLoginError(null); }}
-                className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-colors cursor-pointer ${
-                  authTab === 'login' 
-                    ? 'bg-primary text-on-primary' 
-                    : 'text-ink hover:text-ink'
-                }`}
-              >
-                Technician sign in
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={authTab === 'register'}
-                onClick={() => { setAuthTab('register'); setRegErrors({}); }}
-                className={`flex-1 py-2.5 text-xs sm:text-sm font-semibold rounded-full transition-colors cursor-pointer ${
-                  authTab === 'register' 
-                    ? 'bg-primary text-on-primary' 
-                    : 'text-ink hover:text-ink'
-                }`}
-              >
-                Join as partner
-              </button>
-            </div>
-
-            {/* TAB 1: LOGIN FORM */}
-            {authTab === 'login' && (
-              <div className="space-y-4">
-                {/* Method Switcher: Password vs Phone OTP */}
-                <div className="flex rounded-lg bg-surface-subtle p-1 border border-hairline" role="tablist" aria-label="Sign in method">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={loginMethod === 'password'}
-                    onClick={() => { setLoginMethod('password'); setLoginError(null); }}
-                    className={`flex-1 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
-                      loginMethod === 'password'
-                        ? 'bg-surface-elevated text-ink shadow-subtle border border-hairline'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    Password sign in
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={loginMethod === 'otp'}
-                    onClick={() => { setLoginMethod('otp'); setLoginError(null); setTechOtpStep('phone'); }}
-                    className={`flex-1 py-1.5 text-xs font-semibold rounded-xl transition-colors cursor-pointer ${
-                      loginMethod === 'otp'
-                        ? 'bg-surface-elevated text-ink shadow-subtle border border-hairline'
-                        : 'text-ink-secondary hover:text-ink'
-                    }`}
-                  >
-                    Phone OTP sign in
-                  </button>
-                </div>
-
-                {loginError && (
-                  <div role="alert" className="p-3.5 rounded-xl bg-status-error-soft border border-hairline text-status-error-text text-xs sm:text-sm font-semibold flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-status-error-text shrink-0" />
-                    <span>{loginError}</span>
-                  </div>
-                )}
-
-                {/* Sub-form 1: Password Login */}
-                {loginMethod === 'password' && (
-                  <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
-                    <div>
-                      <label htmlFor="login-phone-email" className="block text-xs font-semibold text-ink mb-1.5">
-                        Registered mobile or email *
-                      </label>
-                      <input
-                        id="login-phone-email"
-                        type="text"
-                        value={loginPhoneOrEmail}
-                        onChange={(e) => setLoginPhoneOrEmail(e.target.value)}
-                        placeholder="e.g. 9848012345 or tech@nivaro.in"
-                        className="w-full px-4 py-2.5 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                        required
-                        aria-describedby={loginError ? 'login-error' : undefined}
-                        aria-invalid={loginError ? 'true' : 'false'}
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="login-password" className="block text-xs font-semibold text-ink mb-1.5">
-                        Password *
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="login-password"
-                          type={showLoginPassword ? 'text' : 'password'}
-                          value={loginPassword}
-                          onChange={(e) => setLoginPassword(e.target.value)}
-                          placeholder="Enter password"
-                          className="w-full px-4 py-2.5 pr-11 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                          required
-                          aria-describedby={loginError ? 'login-error' : undefined}
-                          aria-invalid={loginError ? 'true' : 'false'}
-                        />
-                        <button
-                          type="button"
-                          id="login-password-toggle"
-                          onClick={() => setShowLoginPassword(!showLoginPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink hover:text-ink cursor-pointer"
-                          aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
-                          aria-pressed={showLoginPassword}
-                        >
-                          {showLoginPassword ? <EyeOff className="w-4 h-4 text-ink" /> : <Eye className="w-4 h-4 text-ink" />}
-                        </button>
-                      </div>
-
-                      {/* Forgot Password Link */}
-                      <div className="flex justify-end mt-1.5">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowForgotModal(true);
-                            setForgotEmailOrPhone(loginPhoneOrEmail);
-                            setForgotError(null);
-                            setResetSentMessage(null);
-                          }}
-                          className="text-xs font-semibold text-ink hover:underline transition-colors underline-offset-2 cursor-pointer"
-                        >
-                          Forgot password?
-                        </button>
-                      </div>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isLoggingIn}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <Lock className="w-4 h-4 text-brand" />
-                      <span>{isLoggingIn ? 'Logging in' : 'Log in'}</span>
-                    </button>
-                  </form>
-                )}
-
-                {/* Sub-form 2: Phone OTP Login */}
-                {loginMethod === 'otp' && (
-                  <div className="space-y-4">
-                    {techOtpStep === 'phone' ? (
-                      <form onSubmit={handleSendTechOtp} className="space-y-4" noValidate>
-                        <div>
-                          <label htmlFor="tech-otp-phone" className="block text-xs font-semibold text-ink mb-1.5">
-                            Registered 10-digit mobile number *
-                          </label>
-                          <div className="flex rounded-xl border border-hairline bg-surface-subtle focus-within:bg-surface-elevated focus-within:border-brand focus-within:ring-1 focus-within:ring-brand transition-colors overflow-hidden">
-                            <div className="flex items-center gap-1.5 px-3 py-2.5 bg-surface-subtle border-r border-hairline text-xs font-semibold text-ink select-none shrink-0">
-                              <Phone className="w-3.5 h-3.5 text-status-success-text" aria-hidden="true" />
-                              <span>+91</span>
-                            </div>
-                            <input
-                              id="tech-otp-phone"
-                              type="tel"
-                              inputMode="numeric"
-                              pattern="[0-9]*"
-                              value={techOtpPhone}
-                              onChange={(e) => setTechOtpPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                              placeholder="9848012345"
-                              maxLength={10}
-                              required
-                              className="w-full px-3.5 py-2.5 bg-transparent text-sm font-semibold text-ink focus:outline-none"
-                              aria-describedby={loginError ? 'login-error' : undefined}
-                              aria-invalid={loginError ? 'true' : 'false'}
-                            />
-                          </div>
-                          <p className="mt-1.5 text-xs text-ink">
-                            Only approved registered technicians can sign in via OTP. Real SMS verification requires an active SMS gateway.
-                          </p>
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={isLoggingIn || techOtpPhone.replace(/\D/g, '').length !== 10}
-                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <Lock className="w-4 h-4 text-brand" />
-                          <span>{isLoggingIn ? 'Sending code' : 'Send code'}</span>
-                        </button>
-                      </form>
-                    ) : (
-                      <form onSubmit={handleVerifyTechOtp} className="space-y-4" noValidate>
-                        <div className="p-3 rounded-xl bg-surface-subtle border border-hairline flex items-center justify-between text-xs">
-                          <div>
-                            <span className="text-ink block text-xs font-semibold">Sent to:</span>
-                            <span className="font-semibold text-ink text-sm">+91 {techOtpPhone.replace(/\D/g, '').slice(-10)}</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => { setTechOtpStep('phone'); setTechOtpCode(''); setLoginError(null); }}
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline cursor-pointer"
-                          >
-                            <ArrowLeft className="w-3.5 h-3.5" />
-                            <span>Edit number</span>
-                          </button>
-                        </div>
-
-                        <div>
-                          <label htmlFor="tech-otp-code" className="block text-xs font-semibold text-ink mb-1">
-                            6-Digit verification code *
-                          </label>
-                          <input
-                            id="tech-otp-code"
-                            type="text"
-                            inputMode="numeric"
-                            pattern="[0-9]*"
-                            value={techOtpCode}
-                            onChange={(e) => setTechOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                            placeholder="••••••"
-                            maxLength={6}
-                            required
-                            className="w-full text-center tracking-[0.5em] text-2xl font-semibold px-4 py-3 rounded-xl border-2 border-hairline text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
-                            aria-describedby={loginError ? 'login-error' : undefined}
-                            aria-invalid={loginError ? 'true' : 'false'}
-                          />
-                        </div>
-
-                        {/* Resend Cooldown */}
-                        <div className="flex items-center justify-between text-xs font-medium">
-                          <span className="text-ink">
-                            {techOtpCooldown > 0 ? `Resend in ${techOtpCooldown}s` : "Didn't receive code?"}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={handleSendTechOtp}
-                            disabled={techOtpCooldown > 0 || isLoggingIn}
-                            className="font-semibold text-ink hover:underline cursor-pointer disabled:text-ink-muted disabled:no-underline disabled:cursor-not-allowed"
-                          >
-                            Resend code
-                          </button>
-                        </div>
-
-                        <button
-                          type="submit"
-                          disabled={isLoggingIn || techOtpCode.trim().length !== 6}
-                          className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-white" />
-                          <span>{isLoggingIn ? 'Checking code' : 'Log in'}</span>
-                        </button>
-                      </form>
-                    )}
-                  </div>
-                )}
-
-                {/* Safe Quick Demo Technician Login (Local Developer Sandbox Only) */}
-                {isDemoModeAllowed() && (
-                  <div className="pt-2">
-                    <div className="relative flex py-2 items-center">
-                      <div className="flex-grow border-t border-hairline" />
-                      <span className="flex-shrink mx-3 text-xs font-semibold text-ink">developer demo mode</span>
-                      <div className="flex-grow border-t border-hairline" />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={handleQuickDemoSession}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-surface-subtle hover:bg-hairline text-ink border border-brand font-semibold text-xs sm:text-sm shadow-subtle transition-colors cursor-pointer min-h-[46px]"
-                    >
-                      <Sparkles className="w-4 h-4 text-brand" />
-                      <span>Quick demo technician login</span>
-                    </button>
-                  </div>
-                )}
-
-              </div>
-            )}
-
-            {/* TAB 2: REGISTRATION FORM */}
-            {authTab === 'register' && (
-              <div className="space-y-4">
-                {regErrors.general && (
-                  <div role="alert" className="p-3.5 rounded-xl bg-status-error-soft border border-hairline text-status-error-text text-xs sm:text-sm font-semibold flex items-center gap-2">
-                    <AlertCircle className="w-4 h-4 text-status-error-text shrink-0" />
-                    <span>{regErrors.general}</span>
-                  </div>
-                )}
-
-                {regStep === 'details' ? (
-                  <form onSubmit={handleInitiateRegister} className="space-y-4" noValidate>
-                    {/* Full Name */}
-                    <div>
-                      <label htmlFor="reg-full-name" className="block text-xs font-semibold text-ink mb-1">
-                        Full name *
-                      </label>
-                      <input
-                        id="reg-full-name"
-                        type="text"
-                        value={regData.fullName}
-                        onChange={(e) => setRegData({ ...regData, fullName: e.target.value })}
-                        placeholder="e.g. Ramesh Kumar"
-                        className="w-full px-4 py-2.5 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                        aria-describedby={regErrors.fullName ? 'reg-full-name-error' : undefined}
-                        aria-invalid={regErrors.fullName ? 'true' : 'false'}
-                      />
-                      {regErrors.fullName && <p id="reg-full-name-error" className="mt-1 text-xs text-status-error-text font-semibold">{regErrors.fullName}</p>}
-                    </div>
-
-                    {/* Mobile & Email (Optional) */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label htmlFor="reg-phone" className="block text-xs font-semibold text-ink mb-1">
-                          10-Digit mobile *
-                        </label>
-                        <input
-                          id="reg-phone"
-                          type="tel"
-                          value={regData.phoneNumber}
-                          onChange={(e) => setRegData({ ...regData, phoneNumber: e.target.value })}
-                          placeholder="e.g. 9876543210"
-                          maxLength={10}
-                          className="w-full px-4 py-2.5 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                          aria-describedby={regErrors.phoneNumber ? 'reg-phone-error' : undefined}
-                          aria-invalid={regErrors.phoneNumber ? 'true' : 'false'}
-                        />
-                        {regErrors.phoneNumber && <p id="reg-phone-error" className="mt-1 text-xs text-status-error-text font-semibold">{regErrors.phoneNumber}</p>}
-                      </div>
-
-                      <div>
-                        <label htmlFor="reg-email" className="block text-xs font-semibold text-ink mb-1">
-                          Email (optional)
-                        </label>
-                        <input
-                          id="reg-email"
-                          type="email"
-                          value={regData.email}
-                          onChange={(e) => setRegData({ ...regData, email: e.target.value })}
-                          placeholder="ramesh@gmail.com"
-                          className="w-full px-4 py-2.5 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                          aria-describedby={regErrors.email ? 'reg-email-error' : undefined}
-                          aria-invalid={regErrors.email ? 'true' : 'false'}
-                        />
-                        {regErrors.email && <p id="reg-email-error" className="mt-1 text-xs text-status-error-text font-semibold">{regErrors.email}</p>}
-                      </div>
-                    </div>
-
-                    {/* Specialization & Locality */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label htmlFor="reg-specialization" className="block text-xs font-semibold text-ink mb-1">
-                          Specialization *
-                        </label>
-                        <select
-                          id="reg-specialization"
-                          value={regData.serviceCategory}
-                          onChange={(e) => setRegData({ ...regData, serviceCategory: e.target.value as ServiceCategory })}
-                          className="w-full px-3 py-2.5 rounded-xl border border-hairline text-xs sm:text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                          aria-invalid={regErrors.serviceCategory ? 'true' : 'false'}
-                        >
-                          <option value="Electrical Repairs">Electrical Repairs</option>
-                          <option value="Plumbing Repairs">Plumbing Repairs</option>
-                        </select>
-                        {regErrors.serviceCategory && <p id="reg-specialization-error" className="mt-1 text-xs text-status-error-text font-semibold">{regErrors.serviceCategory}</p>}
-                      </div>
-
-                      <div>
-                        <label htmlFor="reg-locality" className="block text-xs font-semibold text-ink mb-1">
-                          Locality *
-                        </label>
-                        <select
-                          id="reg-locality"
-                          value={regData.neighborhood}
-                          onChange={(e) => setRegData({ ...regData, neighborhood: e.target.value as Neighborhood })}
-                          className="w-full px-3 py-2.5 rounded-xl border border-hairline text-xs sm:text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                          aria-invalid={regErrors.neighborhood ? 'true' : 'false'}
-                        >
-                          {NEIGHBORHOODS.map((nh) => (
-                            <option key={nh} value={nh}>{nh}</option>
-                          ))}
-                        </select>
-                        {regErrors.neighborhood && <p id="reg-locality-error" className="mt-1 text-xs text-status-error-text font-semibold">{regErrors.neighborhood}</p>}
-                      </div>
-                    </div>
-
-                    {/* Password */}
-                    <div>
-                      <label htmlFor="reg-password" className="block text-xs font-semibold text-ink mb-1">
-                        Password (Min 6 Characters) *
-                      </label>
-                      <div className="relative">
-                        <input
-                          id="reg-password"
-                          type={showRegPassword ? 'text' : 'password'}
-                          value={regPassword}
-                          onChange={(e) => setRegPassword(e.target.value)}
-                          placeholder="Create a secure password"
-                          className="w-full px-4 py-2.5 pr-11 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand transition-colors"
-                          aria-describedby={regErrors.password ? 'reg-password-error' : undefined}
-                          aria-invalid={regErrors.password ? 'true' : 'false'}
-                        />
-                        <button
-                          type="button"
-                          id="reg-password-toggle"
-                          onClick={() => setShowRegPassword(!showRegPassword)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink hover:text-ink cursor-pointer"
-                          aria-label={showRegPassword ? 'Hide password' : 'Show password'}
-                          aria-pressed={showRegPassword}
-                        >
-                          {showRegPassword ? <EyeOff className="w-4 h-4 text-ink" /> : <Eye className="w-4 h-4 text-ink" />}
-                        </button>
-                      </div>
-                      {regErrors.password && <p id="reg-password-error" className="mt-1 text-xs text-status-error-text font-semibold">{regErrors.password}</p>}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isRegistering}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-ink font-semibold text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
-                    >
-                      <UserCheck className="w-4 h-4 text-ink" />
-                      <span>{isRegistering ? 'Sending code' : 'Send code'}</span>
-                    </button>
-                  </form>
-                ) : (
-                  <form onSubmit={handleVerifyRegisterOtp} className="space-y-4" noValidate>
-                    <div className="p-3 rounded-xl bg-surface-subtle border border-hairline flex items-center justify-between text-xs">
-                      <div>
-                        <span className="text-ink block text-xs font-semibold">Verification code sent to:</span>
-                        <span className="font-semibold text-ink text-sm">+91 {regData.phoneNumber.replace(/\D/g, '').slice(-10)}</span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => { setRegStep('details'); setRegOtpCode(''); setRegErrors({}); }}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline cursor-pointer"
-                      >
-                        <ArrowLeft className="w-3.5 h-3.5" />
-                        <span>Edit details</span>
-                      </button>
-                    </div>
-
-                    {regErrors.otp && (
-                      <div role="alert" className="p-3 rounded-xl bg-status-error-soft border border-hairline text-status-error-text text-xs font-semibold flex items-center gap-2">
-                        <AlertCircle className="w-4 h-4 text-status-error-text shrink-0" />
-                        <span>{regErrors.otp}</span>
-                      </div>
-                    )}
-
-                    <div>
-                      <label htmlFor="reg-otp-code" className="block text-xs font-semibold text-ink mb-1">
-                        6-Digit verification code *
-                      </label>
-                      <input
-                        id="reg-otp-code"
-                        type="text"
-                        inputMode="numeric"
-                        pattern="[0-9]*"
-                        value={regOtpCode}
-                        onChange={(e) => setRegOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        placeholder="••••••"
-                        maxLength={6}
-                        required
-                        className="w-full text-center tracking-[0.5em] text-2xl font-semibold px-4 py-3 rounded-xl border-2 border-hairline text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
-                        aria-describedby={regErrors.otp ? 'reg-otp-error' : undefined}
-                        aria-invalid={regErrors.otp ? 'true' : 'false'}
-                      />
-                      {regErrors.otp && <p id="reg-otp-error" className="mt-1 text-xs text-status-error-text font-semibold">{regErrors.otp}</p>}
-                    </div>
-
-                    {/* Resend Cooldown */}
-                    <div className="flex items-center justify-between text-xs font-medium">
-                      <span className="text-ink">
-                        {regOtpCooldown > 0 ? `Resend in ${regOtpCooldown}s` : "Didn't receive code?"}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleInitiateRegister}
-                        disabled={regOtpCooldown > 0 || isRegistering}
-                        className="font-semibold text-ink hover:underline cursor-pointer disabled:text-ink-muted disabled:no-underline disabled:cursor-not-allowed"
-                      >
-                        Resend code
-                      </button>
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={isRegistering || regOtpCode.trim().length !== 6}
-                      className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50 disabled:cursor-not-allowed"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-white" />
-                      <span>{isRegistering ? 'Sending application' : 'Send application'}</span>
-                    </button>
-                  </form>
-                )}
-              </div>
-            )}
-
-            {/* Back to Home Link */}
-            <div className="pt-2 text-center border-t border-hairline">
-              <button
-                type="button"
-                onClick={handleNavigateHome}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:underline transition-colors cursor-pointer py-1"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to customer homepage</span>
-              </button>
-            </div>
-
-          </div>
-
-          <p className="text-center text-xs text-ink font-medium mt-4">
-            Nivaro, Chirala
+      <>
+      <AuthShell
+        scene="technician"
+        footer={
+          <p>
+            Looking for a repair at home?{' '}
+            <button type="button" onClick={handleNavigateHome} className={linkClass}>
+              Go to the customer website
+            </button>
           </p>
+        }
+      >
+        <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">
+          {waitingForCode ? 'Enter the code' : authTab === 'register' ? 'Join as a professional' : 'Technician log in'}
+        </h1>
+        {!waitingForCode && (
+          <p className="mt-3 text-lg text-ink-secondary leading-snug">
+            {authTab === 'register'
+              ? 'Tell us about your work. Our team checks every application before sending jobs.'
+              : 'See your jobs for today and update them as you go.'}
+          </p>
+        )}
 
-        </div>
+        {notification && <AuthNote tone="ok" className="mt-5">{notification}</AuthNote>}
+
+        {!waitingForCode && (
+          <div className="nv-switch mt-7" role="tablist" aria-label="Technician authentication" data-second={authTab === 'register' || undefined}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={authTab === 'login'}
+              onClick={() => { setAuthTab('login'); setLoginError(null); }}
+            >
+              Log in
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={authTab === 'register'}
+              onClick={() => { setAuthTab('register'); setRegErrors({}); }}
+            >
+              Join as partner
+            </button>
+          </div>
+        )}
+
+        {/* LOG IN WITH A PASSWORD */}
+        {authTab === 'login' && loginMethod === 'password' && (
+          <form onSubmit={handleLoginSubmit} className="mt-7 space-y-5" noValidate>
+            <div>
+              <label htmlFor="login-phone-email" className="nv-label">Registered mobile or email</label>
+              <OutlineField>
+                <input
+                  id="login-phone-email"
+                  type="text"
+                  value={loginPhoneOrEmail}
+                  onChange={(e) => setLoginPhoneOrEmail(e.target.value)}
+                  placeholder="9848012345"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  required
+                  aria-describedby={loginError ? 'login-error' : undefined}
+                  aria-invalid={loginError ? 'true' : 'false'}
+                />
+              </OutlineField>
+            </div>
+
+            <SecretField
+              id="login-password"
+              toggleId="login-password-toggle"
+              label="Password"
+              value={loginPassword}
+              onChange={setLoginPassword}
+              shown={showLoginPassword}
+              onShownChange={setShowLoginPassword}
+              autoComplete="current-password"
+              placeholder="Your password"
+              invalid={!!loginError}
+              describedBy={loginError ? 'login-error' : undefined}
+            />
+
+            {loginError && <AuthNote tone="error" id="login-error">{loginError}</AuthNote>}
+
+            <button type="submit" disabled={isLoggingIn} className={submitClass}>
+              <span>{isLoggingIn ? 'Logging in' : 'Log in'}</span>
+            </button>
+
+            <div className="flex flex-wrap justify-between gap-x-6">
+              <button
+                type="button"
+                onClick={() => { setLoginMethod('otp'); setLoginError(null); setTechOtpStep('phone'); }}
+                className={linkClass}
+              >
+                Use an SMS code instead
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowForgotModal(true);
+                  setForgotEmailOrPhone(loginPhoneOrEmail);
+                  setForgotError(null);
+                  setResetSentMessage(null);
+                }}
+                className={linkClass}
+              >
+                Forgot password?
+              </button>
+            </div>
+          </form>
+        )}
+
+        {/* LOG IN WITH AN SMS CODE: THE NUMBER */}
+        {authTab === 'login' && loginMethod === 'otp' && techOtpStep === 'phone' && (
+          <form onSubmit={handleSendTechOtp} className="mt-7 space-y-5" noValidate>
+            <div>
+              <label htmlFor="tech-otp-phone" className="nv-label">Registered mobile number</label>
+              <OutlineField progress={techOtpPhone.length / 10}>
+                <span className="mr-3 text-lg font-medium select-none">+91</span>
+                <input
+                  id="tech-otp-phone"
+                  className="nv-digits"
+                  type="tel"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  value={techOtpPhone}
+                  onChange={(e) => setTechOtpPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  placeholder="Enter your number"
+                  autoComplete="tel-national"
+                  maxLength={10}
+                  required
+                  aria-describedby={loginError ? 'login-error' : 'tech-otp-hint'}
+                  aria-invalid={loginError ? 'true' : 'false'}
+                />
+              </OutlineField>
+              <p id="tech-otp-hint" className="nv-hint">For approved technicians. We send a 6-digit code by SMS.</p>
+            </div>
+            {loginError && <AuthNote tone="error" id="login-error">{loginError}</AuthNote>}
+            <button
+              type="submit"
+              disabled={isLoggingIn || techOtpPhone.replace(/\D/g, '').length !== 10}
+              className={submitClass}
+            >
+              <span>{isLoggingIn ? 'Sending code' : 'Send code'}</span>
+            </button>
+            <button type="button" onClick={() => { setLoginMethod('password'); setLoginError(null); }} className={linkClass}>
+              Use your password instead
+            </button>
+          </form>
+        )}
+
+        {/* LOG IN WITH AN SMS CODE: THE CODE */}
+        {authTab === 'login' && loginMethod === 'otp' && techOtpStep === 'otp' && (
+          <form onSubmit={handleVerifyTechOtp} className="mt-3 space-y-5" noValidate>
+            <p className="text-lg text-ink-secondary">
+              Sent to +91 {techOtpPhone.replace(/\D/g, '').slice(-10)}.{' '}
+              <button
+                type="button"
+                onClick={() => { setTechOtpStep('phone'); setTechOtpCode(''); setLoginError(null); }}
+                className={linkClass}
+              >
+                Edit number
+              </button>
+            </p>
+            <div>
+              <label htmlFor="tech-otp-code" className="nv-label">6-digit code</label>
+              <CodeField
+                id="tech-otp-code"
+                value={techOtpCode}
+                onChange={setTechOtpCode}
+                invalid={!!loginError}
+                describedBy={loginError ? 'login-error' : undefined}
+                autoFocus
+              />
+            </div>
+            {loginError && <AuthNote tone="error" id="login-error">{loginError}</AuthNote>}
+            <button type="submit" disabled={isLoggingIn || techOtpCode.trim().length !== 6} className={submitClass}>
+              <span>{isLoggingIn ? 'Checking code' : 'Log in'}</span>
+            </button>
+            {techOtpCooldown > 0 ? (
+              <p className="py-2 text-base text-ink-secondary tabular-nums">You can ask for a new code in {techOtpCooldown}s</p>
+            ) : (
+              <button type="button" onClick={handleSendTechOtp} disabled={isLoggingIn} className={linkClass}>
+                Resend code
+              </button>
+            )}
+          </form>
+        )}
+
+        {/* Quick Demo Technician Login (local developer sandbox only) */}
+        {authTab === 'login' && isDemoModeAllowed() && (
+          <button type="button" onClick={handleQuickDemoSession} className={`${linkClass} mt-3`}>
+            Quick demo technician login (developers)
+          </button>
+        )}
+
+        {/* REGISTRATION: DETAILS */}
+        {authTab === 'register' && regStep === 'details' && (
+          <form onSubmit={handleInitiateRegister} className="mt-7 space-y-5" noValidate>
+            <div>
+              <label htmlFor="reg-full-name" className="nv-label">Full name</label>
+              <OutlineField>
+                <input
+                  id="reg-full-name"
+                  type="text"
+                  value={regData.fullName}
+                  onChange={(e) => setRegData({ ...regData, fullName: e.target.value })}
+                  placeholder="Ramesh Kumar"
+                  autoComplete="name"
+                  aria-describedby={regErrors.fullName ? 'reg-full-name-error' : undefined}
+                  aria-invalid={regErrors.fullName ? 'true' : 'false'}
+                />
+              </OutlineField>
+              {regErrors.fullName && <p id="reg-full-name-error" className="nv-hint nv-hint-strong">{regErrors.fullName}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-phone" className="nv-label">Mobile number</label>
+              <OutlineField progress={Math.min(10, regData.phoneNumber.replace(/\D/g, '').length) / 10}>
+                <span className="mr-3 text-lg font-medium select-none">+91</span>
+                <input
+                  id="reg-phone"
+                  className="nv-digits"
+                  type="tel"
+                  inputMode="numeric"
+                  value={regData.phoneNumber}
+                  onChange={(e) => setRegData({ ...regData, phoneNumber: e.target.value })}
+                  placeholder="Enter your number"
+                  autoComplete="tel-national"
+                  maxLength={10}
+                  aria-describedby={regErrors.phoneNumber ? 'reg-phone-error' : undefined}
+                  aria-invalid={regErrors.phoneNumber ? 'true' : 'false'}
+                />
+              </OutlineField>
+              {regErrors.phoneNumber && <p id="reg-phone-error" className="nv-hint nv-hint-strong">{regErrors.phoneNumber}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-email" className="nv-label">
+                Email <span className="font-normal text-ink-secondary">(optional)</span>
+              </label>
+              <OutlineField>
+                <input
+                  id="reg-email"
+                  type="email"
+                  value={regData.email}
+                  onChange={(e) => setRegData({ ...regData, email: e.target.value })}
+                  placeholder="ramesh@example.com"
+                  autoComplete="email"
+                  aria-describedby={regErrors.email ? 'reg-email-error' : undefined}
+                  aria-invalid={regErrors.email ? 'true' : 'false'}
+                />
+              </OutlineField>
+              {regErrors.email && <p id="reg-email-error" className="nv-hint nv-hint-strong">{regErrors.email}</p>}
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3 gap-y-5">
+              <div>
+                <label htmlFor="reg-specialization" className="nv-label">Your work</label>
+                <OutlineField>
+                  <select
+                    id="reg-specialization"
+                    value={regData.serviceCategory}
+                    onChange={(e) => setRegData({ ...regData, serviceCategory: e.target.value as ServiceCategory })}
+                    aria-describedby={regErrors.serviceCategory ? 'reg-specialization-error' : undefined}
+                    aria-invalid={regErrors.serviceCategory ? 'true' : 'false'}
+                  >
+                    <option value="Electrical Repairs">Electrical Repairs</option>
+                    <option value="Plumbing Repairs">Plumbing Repairs</option>
+                  </select>
+                </OutlineField>
+                {regErrors.serviceCategory && <p id="reg-specialization-error" className="nv-hint nv-hint-strong">{regErrors.serviceCategory}</p>}
+              </div>
+              <div>
+                <label htmlFor="reg-locality" className="nv-label">Your area</label>
+                <OutlineField>
+                  <select
+                    id="reg-locality"
+                    value={regData.neighborhood}
+                    onChange={(e) => setRegData({ ...regData, neighborhood: e.target.value as Neighborhood })}
+                    aria-describedby={regErrors.neighborhood ? 'reg-locality-error' : undefined}
+                    aria-invalid={regErrors.neighborhood ? 'true' : 'false'}
+                  >
+                    {NEIGHBORHOODS.map((nh) => (
+                      <option key={nh} value={nh}>{nh}</option>
+                    ))}
+                  </select>
+                </OutlineField>
+                {regErrors.neighborhood && <p id="reg-locality-error" className="nv-hint nv-hint-strong">{regErrors.neighborhood}</p>}
+              </div>
+            </div>
+
+            <SecretField
+              id="reg-password"
+              toggleId="reg-password-toggle"
+              label="Create a password"
+              value={regPassword}
+              onChange={setRegPassword}
+              shown={showRegPassword}
+              onShownChange={setShowRegPassword}
+              autoComplete="new-password"
+              invalid={!!regErrors.password}
+            />
+
+            {Object.values(regErrors).some(Boolean) && (
+              <AuthNote tone="error">{regErrors.general || 'Check the details above and try again.'}</AuthNote>
+            )}
+
+            <button type="submit" disabled={isRegistering} className={submitClass}>
+              <span>{isRegistering ? 'Sending code' : 'Send code'}</span>
+            </button>
+          </form>
+        )}
+
+        {/* REGISTRATION: SMS CODE */}
+        {authTab === 'register' && regStep === 'otp' && (
+          <form onSubmit={handleVerifyRegisterOtp} className="mt-3 space-y-5" noValidate>
+            <p className="text-lg text-ink-secondary">
+              Sent to +91 {regData.phoneNumber.replace(/\D/g, '').slice(-10)}.{' '}
+              <button
+                type="button"
+                onClick={() => { setRegStep('details'); setRegOtpCode(''); setRegErrors({}); }}
+                className={linkClass}
+              >
+                Edit details
+              </button>
+            </p>
+            <div>
+              <label htmlFor="reg-otp-code" className="nv-label">6-digit code</label>
+              <CodeField
+                id="reg-otp-code"
+                value={regOtpCode}
+                onChange={setRegOtpCode}
+                invalid={!!regErrors.otp}
+                describedBy={regErrors.otp ? 'reg-otp-error' : undefined}
+                autoFocus
+              />
+            </div>
+            {(regErrors.otp || regErrors.general) && (
+              <AuthNote tone="error" id="reg-otp-error">{regErrors.otp || regErrors.general}</AuthNote>
+            )}
+            <button type="submit" disabled={isRegistering || regOtpCode.trim().length !== 6} className={submitClass}>
+              <span>{isRegistering ? 'Sending application' : 'Send application'}</span>
+            </button>
+            {regOtpCooldown > 0 ? (
+              <p className="py-2 text-base text-ink-secondary tabular-nums">You can ask for a new code in {regOtpCooldown}s</p>
+            ) : (
+              <button type="button" onClick={handleInitiateRegister} disabled={isRegistering} className={linkClass}>
+                Resend code
+              </button>
+            )}
+          </form>
+        )}
+      </AuthShell>
 
         {/* Password Reset Modal */}
         {showForgotModal && (
@@ -1609,10 +1323,10 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <KeyRound className="w-5 h-5 text-ink" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 id="forgot-modal-title" className="text-base font-semibold text-ink">
+                    <h3 id="forgot-modal-title" className="text-xl font-semibold text-ink">
                       Reset technician password
                     </h3>
-                    <p className="text-xs text-ink font-medium">
+                    <p className="text-base text-ink font-medium">
                       Verified technician password reset
                     </p>
                   </div>
@@ -1629,15 +1343,15 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               </div>
 
               {forgotError && (
-                <div role="alert" className="p-3 rounded-xl bg-status-error-soft border border-hairline text-status-error-text text-xs font-semibold flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-status-error-text shrink-0" />
+                <div role="alert" className="p-3 rounded-xl bg-surface-subtle text-ink text-base font-semibold flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-ink shrink-0" />
                   <span>{forgotError}</span>
                 </div>
               )}
 
               {resetSentMessage ? (
                 <div className="space-y-4">
-                  <div className="p-4 rounded-xl bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-start gap-3">
+                  <div className="p-4 rounded-xl bg-status-success-soft border border-hairline text-status-success-text text-base font-semibold flex items-start gap-3">
                     <CheckCircle2 className="w-5 h-5 text-status-success-text shrink-0 mt-0.5" />
                     <p>{resetSentMessage}</p>
                   </div>
@@ -1647,20 +1361,20 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       setShowForgotModal(false);
                       setResetSentMessage(null);
                     }}
-                    className="w-full py-3 rounded-full bg-primary text-on-primary font-semibold text-xs cursor-pointer hover:bg-primary-hover"
+                    className="w-full py-3 rounded-full bg-primary text-on-primary font-semibold text-base cursor-pointer hover:bg-primary-hover"
                   >
                     Return to technician login
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
-                  <p className="text-xs text-ink leading-relaxed font-medium">
+                  <p className="text-base text-ink leading-relaxed font-medium">
                     Enter your registered email address or 10-digit mobile number. A verified password reset link will be dispatched securely.
                   </p>
 
                   <div>
-                    <label className="block text-xs font-semibold text-ink mb-1">
-                      Registered email or 10-digit mobile *
+                    <label className="block text-base font-semibold text-ink mb-1">
+                      Registered email or 10-digit mobile
                     </label>
                     <input
                       type="text"
@@ -1668,7 +1382,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                       onChange={(e) => setForgotEmailOrPhone(e.target.value)}
                       placeholder="e.g. tech@nivaro.in or 9876543210"
                       required
-                      className="w-full px-4 py-2.5 rounded-xl border border-hairline text-sm font-semibold text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-brand"
+                      className="w-full px-4 py-2.5 rounded-full border border-hairline text-base font-medium text-ink bg-surface-subtle focus:outline-none focus:border-ink"
                     />
                   </div>
 
@@ -1676,14 +1390,14 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowForgotModal(false)}
-                      className="px-4 py-2.5 rounded-xl bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-semibold text-xs cursor-pointer"
+                      className="px-5 py-2.5 rounded-full bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-semibold text-base cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isSendingReset}
-                      className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-base flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       <Mail className="w-3.5 h-3.5 text-white" />
                       <span>{isSendingReset ? 'Sending link' : 'Send reset link'}</span>
@@ -1695,7 +1409,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             </div>
           </div>
         )}
-      </div>
+      </>
     );
   }
 
@@ -1811,16 +1525,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
           
           {/* Logo & Technician Greeting */}
           <div className="flex items-center gap-3 w-full sm:w-auto">
-            {/* Nivaro logo on its white backing */}
-            <div className="h-11 px-3.5 py-1.5 rounded-xl nv-logo-plate shadow-subtle flex items-center justify-center shrink-0">
-              <img
-                src="/brand/nivaro-logo-horizontal.png"
-                alt="Nivaro"
-                className="h-7 w-auto object-contain"
-                width={643}
-                height={160}
-              />
-            </div>
+            <HomeLogo />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-lg font-semibold text-white">

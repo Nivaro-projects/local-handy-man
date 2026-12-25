@@ -141,7 +141,7 @@ const cases = [
 for (const [name, run, startStatus] of cases) {
   seed(startStatus);
   globalThis.__nextResult = dbError;
-  await assertRejects(run, 'permission denied', `${name}: database error reaches the screen`);
+  await assertRejects(run, 'could not save this change', `${name}: a failed save is reported on the screen`);
   assert(local().status === startStatus, `${name}: local status stays "${startStatus}" after a failed save`);
 
   seed(startStatus);
@@ -154,8 +154,8 @@ seed('Completed');
 globalThis.__nextResult = dbError;
 await assertRejects(
   () => bookingService.updateBookingRating('LH-2026-1001', 4, '', CUSTOMER),
-  'permission denied',
-  'updateBookingRating: database error reaches the screen'
+  'could not save this change',
+  'updateBookingRating: a failed save is reported on the screen'
 );
 assert(local().serviceRating === 0, 'updateBookingRating: local rating unchanged after a failed save');
 assert(bookingService.getAllCommissions().length === 0, 'completeJob failures create no commission record');

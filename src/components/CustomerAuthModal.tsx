@@ -7,6 +7,7 @@ import {
 } from '../services/authService';
 import { customerService } from '../services/customerService';
 import { extractMsg91Message, extractMsg91ReqId } from '../services/msg91Service';
+import { HomeLogo } from './ui/HomeLogo';
 
 interface CustomerAuthModalProps {
   isOpen: boolean;
@@ -300,15 +301,7 @@ export const CustomerAuthModal: React.FC<CustomerAuthModalProps> = ({
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
             {/* Nivaro logo on its white backing */}
-            <div className="h-10 px-3 py-1.5 rounded-xl nv-logo-plate flex items-center shadow-subtle shrink-0">
-              <img
-                src="/brand/nivaro-logo-horizontal.png"
-                alt="Nivaro"
-                className="h-6 w-auto object-contain"
-                width={643}
-                height={160}
-              />
-            </div>
+            <HomeLogo reload className="h-10 px-3 rounded-xl shadow-subtle" imgClassName="h-6" />
             <div>
               <h2 className="text-xl font-semibold text-ink">
                 {step === 'phone' ? 'Log in' : step === 'otp' ? 'Enter the code' : 'Reset your password'}

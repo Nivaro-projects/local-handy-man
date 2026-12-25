@@ -16,6 +16,15 @@
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Nivaro Mono: subset of IBM Plex Mono (SIL OFL 1.1, public/fonts/OFL-nivaro-mono.txt). Password and code fields. */
+@font-face {
+  font-family: 'Nivaro Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/nivaro-mono-500.woff2') format('woff2');
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -372,10 +381,6 @@ html.dark body {
   transform: translate3d(calc(var(--tilt-x, 0) * var(--depth, 0px)), calc(var(--tilt-y, 0) * var(--depth, 0px)), 0);
   transition: transform 260ms var(--ease-standard);
 }
-.nv-slide .nv-rise,
-.nv-slide .nv-word {
-  opacity: 0;
-}
 .nv-slide[data-active] .nv-rise {
   animation: nvRise 950ms var(--ease-standard) both;
 }
@@ -405,13 +410,33 @@ html.dark body {
   to { transform: scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nv-slide .nv-rise,
-  .nv-slide .nv-word {
-    opacity: 1;
-  }
   .nv-slide .nv-drift {
     animation: none !important;
   }
+}
+
+/* Dragging the banner by hand: slides stick to the finger, then settle quickly. */
+.nv-banner {
+  touch-action: pan-y pinch-zoom;
+  cursor: grab;
+}
+.nv-banner[data-dragging] {
+  cursor: grabbing;
+  user-select: none;
+}
+.nv-banner[data-dragging] .nv-slide {
+  transition: none !important;
+}
+.nv-banner[data-dragging] .nv-tilt {
+  transform: none !important;
+}
+.nv-banner[data-settling] .nv-slide {
+  transition-duration: 480ms;
+  transition-timing-function: var(--ease-standard);
+}
+/* A slide pulled in by hand was already visible, so its words must not arrive a second time. */
+.nv-banner[data-by-hand] .nv-slide[data-active] :is(.nv-rise, .nv-word, .nv-photo) {
+  animation: none;
 }
 
 /* Hero ground takes the colour of the banner that is showing. */
@@ -452,4 +477,461 @@ html.dark .nv-logo {
 /* The browser's own clear button in search fields is blue; keep it neutral. */
 input[type='search']::-webkit-search-cancel-button {
   filter: grayscale(1);
+}
+
+/* Bold words that come to the front (ui/Pop3D). Everything around them stays still. */
+.nv-pop {
+  display: inline-block;
+  transform-origin: 0 60%;
+  text-shadow: 0 0 0 transparent;
+  transition: transform 420ms cubic-bezier(0.34, 1.45, 0.5, 1), text-shadow 300ms ease-out;
+}
+.nv-pop-word {
+  transform-origin: 50% 60%;
+}
+.nv-pop-area[data-pop] .nv-pop,
+.nv-pop.nv-pop-area[data-pop],
+summary:focus-visible .nv-pop {
+  /* A plain scale stays sharp. translateZ enlarges a picture of the text, which blurs it. */
+  transform: translateY(-2px) scale(1.12);
+  text-shadow: 0 10px 16px rgb(0 0 0 / 0.22);
+}
+.bg-band .nv-pop-area[data-pop] .nv-pop,
+.bg-band .nv-pop.nv-pop-area[data-pop] {
+  text-shadow: 0 12px 18px rgb(0 0 0 / 0.75);
+}
+
+/* 3D button: a raised face on a solid side. It rises under the cursor and goes down when pressed. */
+:root {
+  --push-side: #85858B;
+}
+html.dark {
+  --push-side: #7C7C82;
+}
+.nv-push {
+  position: relative;
+  transform: translateY(-3px);
+  box-shadow: 0 5px 0 var(--push-side), 0 12px 18px -6px rgb(0 0 0 / 0.28);
+  transition: transform 200ms var(--ease-standard), box-shadow 200ms var(--ease-standard), background-color 150ms, border-color 150ms;
+}
+/* Keeps the button under the cursor while it moves. */
+.nv-push::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0 -12px;
+  border-radius: inherit;
+}
+.nv-push-outline {
+  --push-side: var(--color-hairline);
+}
+@media (hover: hover) {
+  .nv-push:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 8px 0 var(--push-side), 0 18px 24px -8px rgb(0 0 0 / 0.32);
+  }
+}
+.nv-push:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 var(--push-side), 0 2px 4px rgb(0 0 0 / 0.2);
+  transition-duration: 70ms;
+}
+.nv-push:disabled {
+  transform: none;
+  box-shadow: none;
+}
+
+.nv-logo-link {
+  transition: transform 200ms var(--ease-standard);
+}
+.nv-logo-link:active {
+  transform: scale(0.97);
+}
+
+/* ==========================================================================
+   LOG IN SCREENS (components/auth)
+   ========================================================================== */
+.nv-scene {
+  animation: nvScene 1400ms var(--ease-standard) both;
+}
+@keyframes nvScene {
+  from { transform: scale(1.08); }
+  to { transform: none; }
+}
+.nv-label {
+  display: block;
+  margin: 0 0 6px 4px;
+  font-size: 17px;
+  font-weight: 500;
+}
+.nv-hint {
+  margin: 8px 4px 0;
+  font-size: 16px;
+  line-height: 1.35;
+  color: var(--color-ink-secondary);
+}
+.nv-hint-strong {
+  color: var(--color-ink);
+  font-weight: 500;
+}
+
+.nv-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 0 22px;
+  border-radius: 29px;
+  background: var(--color-surface-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
+}
+.nv-field input:not([type='checkbox']),
+.nv-field select {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 18px;
+  font-weight: 500;
+  outline: none;
+}
+.nv-field select {
+  cursor: pointer;
+}
+.nv-field input::placeholder {
+  letter-spacing: normal;
+  color: var(--color-ink-secondary);
+  -webkit-text-fill-color: var(--color-ink-secondary);
+  font-family: 'Anek Latin', sans-serif;
+  font-weight: 400;
+  opacity: 1;
+}
+/* The browser paints saved details on pale blue. Keep the field's own colour. */
+.nv-field input:autofill {
+  -webkit-text-fill-color: var(--color-ink) !important;
+  box-shadow: inset 0 0 0 100px var(--color-surface-subtle);
+  caret-color: var(--color-ink);
+}
+.nv-field-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.nv-field-outline rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  rx: 28px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 100;
+  transition: stroke-dashoffset 420ms var(--ease-standard), opacity 200ms;
+}
+.nv-field-focus .nv-field-outline rect {
+  opacity: 0;
+}
+.nv-field-focus:focus-within .nv-field-outline rect {
+  opacity: 1;
+  stroke-dashoffset: 0;
+}
+/* Fields with a meter still need a visible focus state while the meter is low. */
+.nv-field:not(.nv-field-focus):focus-within {
+  background: var(--color-surface-elevated);
+  box-shadow: inset 0 0 0 1px var(--color-ink-secondary), 0 0 0 4px rgb(var(--brand-rgb) / 0.08);
+}
+
+/* Two-way switch with a thumb that slides */
+.nv-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--color-surface-subtle);
+}
+.nv-switch::before {
+  content: '';
+  position: absolute;
+  inset: 4px 50% 4px 4px;
+  border-radius: 999px;
+  background: var(--color-surface-elevated);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.1), 0 4px 12px rgb(0 0 0 / 0.08);
+  transition: transform 320ms var(--ease-standard);
+}
+.nv-switch[data-second]::before {
+  transform: translateX(100%);
+}
+.nv-switch > button {
+  position: relative;
+  min-height: 46px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+  transition: color 200ms;
+}
+.nv-switch > button[aria-selected='true'] {
+  color: var(--color-ink);
+}
+
+.nv-field input.nv-digits {
+  font-family: 'Nivaro Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+/* Password: evenly spaced cells over the real input */
+.nv-secret {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 58px;
+  overflow: hidden;
+}
+.nv-secret input,
+.nv-cells {
+  font-family: 'Nivaro Mono', ui-monospace, Menlo, Consolas, monospace !important;
+  font-size: 20px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em;
+}
+.nv-secret[data-plain] input {
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--color-ink);
+}
+.nv-secret input::selection {
+  background: rgb(var(--brand-rgb) / 0.16);
+}
+.nv-cells {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.nv-cells-track {
+  display: flex;
+  height: 100%;
+  align-items: center;
+}
+.nv-secret:has(input:autofill) .nv-cells {
+  display: none;
+}
+.nv-cell {
+  position: relative;
+  flex: none;
+  width: 0.66em;
+  height: 1.4em;
+  animation: nvCellIn 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.nv-dot,
+.nv-char {
+  position: absolute;
+  inset: 0;
+}
+.nv-dot::before {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.03em);
+  top: 50%;
+  width: 0.4em;
+  height: 0.4em;
+  margin: -0.2em;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.nv-dot {
+  transition: transform 260ms var(--ease-standard), opacity 200ms, filter 260ms;
+}
+.nv-char {
+  font-weight: 500;
+  font-style: normal;
+  line-height: 1.4;
+  white-space: pre;
+  animation: nvCharOut 260ms var(--ease-standard) both;
+}
+.nv-secret[data-shown] .nv-dot,
+.nv-cell[data-filled] .nv-dot {
+  transform: scale(2.1);
+  opacity: 0;
+  filter: blur(3px);
+}
+.nv-secret[data-shown] .nv-char,
+.nv-code .nv-char {
+  animation: nvCharIn 300ms cubic-bezier(0.34, 1.3, 0.5, 1) both;
+}
+.nv-secret[data-morphing] .nv-dot {
+  transition-delay: calc(var(--i, 0) * 15ms);
+}
+.nv-secret[data-morphing] .nv-char {
+  animation-delay: calc(var(--i, 0) * 15ms);
+}
+@keyframes nvCellIn {
+  from { transform: scale(0.2); }
+  to { transform: none; }
+}
+@keyframes nvCharIn {
+  from { opacity: 0; transform: scale(0.3); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes nvCharOut {
+  from { opacity: 1; transform: none; filter: none; }
+  to { opacity: 0; transform: scale(0.3); filter: blur(4px); }
+}
+
+/* Privacy glass: slides over the dots when the field is left, so nobody can count them */
+.nv-glass {
+  position: absolute;
+  inset: 11px -4px 11px -6px;
+  border-radius: 12px;
+  pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.5) 44%, transparent 58%) no-repeat,
+    rgb(var(--brand-rgb) / 0.07);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  clip-path: inset(0 0 0 100% round 12px);
+  transition: clip-path 380ms var(--ease-standard);
+}
+html.dark .nv-glass {
+  background:
+    linear-gradient(112deg, transparent 30%, rgb(255 255 255 / 0.12) 44%, transparent 58%) no-repeat,
+    rgb(var(--brand-rgb) / 0.08);
+}
+.nv-secret[data-covered] .nv-glass {
+  clip-path: inset(0 0 0 0 round 12px);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .nv-glass { background: var(--color-hairline); }
+}
+.nv-secret:has(input:autofill) .nv-glass {
+  display: none;
+}
+
+.nv-eye {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0 -12px 0 8px;
+  border-radius: 50%;
+  color: var(--color-ink);
+  cursor: pointer;
+  z-index: 1;
+}
+.nv-eye:hover {
+  background: rgb(var(--brand-rgb) / 0.07);
+}
+.nv-eye svg {
+  position: absolute;
+  inset: 12px;
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(2px);
+  transition: opacity 250ms, transform 250ms var(--ease-standard), filter 250ms;
+}
+.nv-eye svg[data-on] {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* SMS code: six dots that become digits */
+.nv-code {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.nv-code input {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
+  caret-color: transparent !important;
+}
+.nv-code-cells {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 250px;
+  margin: 0 auto;
+  font-family: 'Nivaro Mono', ui-monospace, Menlo, Consolas, monospace;
+  font-size: 26px;
+}
+.nv-code .nv-dot::before {
+  width: 0.26em;
+  height: 0.26em;
+  margin: -0.13em;
+  background: var(--color-ink-muted);
+}
+.nv-code .nv-cell::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0.06em;
+  bottom: -4px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-ink);
+  transform: scaleX(0);
+  transition: transform 200ms var(--ease-standard);
+}
+.nv-code input:focus + .nv-code-cells .nv-cell[data-next]::after {
+  transform: none;
+}
+
+/* Errors: plain words and one small nudge */
+.nv-note {
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.nv-note-error {
+  animation: nvNudge 280ms ease-in-out;
+}
+@keyframes nvNudge {
+  0%, 100% { transform: none; }
+  28% { transform: translateX(6px); }
+  57% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-pop,
+  .nv-pop-area[data-pop] .nv-pop,
+  .nv-pop.nv-pop-area[data-pop],
+  .nv-push,
+  .nv-push:hover {
+    transform: none;
+  }
+  .nv-secret[data-morphing] :is(.nv-dot, .nv-char) {
+    animation-delay: 0s;
+    transition-delay: 0s;
+  }
+}
+@media (forced-colors: active) {
+  .nv-secret input,
+  .nv-code input {
+    -webkit-text-fill-color: CanvasText !important;
+  }
+  .nv-cells,
+  .nv-glass,
+  .nv-code-cells {
+    display: none;
+  }
 }

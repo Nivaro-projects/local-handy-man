@@ -11,9 +11,6 @@ import {
   AlertCircle,
   RefreshCw,
   RotateCcw,
-  Lock,
-  Eye,
-  EyeOff,
   LogOut,
   ShieldAlert,
   Users,
@@ -55,6 +52,10 @@ import { bookingService } from '../services/bookingService';
 import { SOONEST, visitText } from '../lib/visitTime';
 import { technicianService } from '../services/technicianService';
 import { supportService } from '../services/supportService';
+import { AuthShell } from './auth/AuthShell';
+import { AuthNote, OutlineField, SecretField } from './auth/AuthFields';
+import { HomeLogo } from './ui/HomeLogo';
+import { newPasswordProblem } from '../lib/newPassword';
 import { authService, isSupabaseConfigured } from '../services/authService';
 import { bffFetch } from '../lib/bffClient';
 
@@ -98,9 +99,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const [recoveryError, setRecoveryError] = useState<string | null>(null);
   const [recoverySuccess, setRecoverySuccess] = useState<string | null>(null);
   const [newPassword, setNewPassword] = useState<string>('');
-  const [confirmPassword, setConfirmPassword] = useState<string>('');
   const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
   const [isUpdatingPassword, setIsUpdatingPassword] = useState<boolean>(false);
 
   const [showCommissionModal, setShowCommissionModal] = useState<boolean>(false);
@@ -308,13 +307,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     setRecoveryError(null);
     setRecoverySuccess(null);
     const cleanNew = newPassword.trim();
-    const cleanConfirm = confirmPassword.trim();
-    if (!cleanNew || cleanNew.length < 8) {
-      setRecoveryError('Password must be at least 8 characters long.');
-      return;
-    }
-    if (cleanNew !== cleanConfirm) {
-      setRecoveryError('Passwords do not match. Please verify and try again.');
+    const problem = newPasswordProblem(cleanNew);
+    if (problem) {
+      setRecoveryError(problem);
       return;
     }
     setIsUpdatingPassword(true);
@@ -330,7 +325,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         'Password changed. Log in with the new one.'
       );
       setNewPassword('');
-      setConfirmPassword('');
       setTimeout(() => {
         setIsRecoveryMode(false);
         setRecoverySuccess(null);
@@ -702,324 +696,157 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     }
   };
 
+  const submitClass =
+    'nv-push w-full h-[54px] px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-lg font-semibold cursor-pointer flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed';
+  const linkClass =
+    'py-2 text-base font-medium text-ink underline underline-offset-4 decoration-hairline hover:decoration-ink cursor-pointer';
+
   if (isRecoveryMode) {
     return (
-      <div
-        className="auth-screen min-h-screen bg-canvas text-ink flex items-center justify-center p-4 sm:p-6"
-      >
-        <div className="w-full max-w-md bg-surface-elevated rounded-2xl border border-hairline shadow-subtle p-7 sm:p-10 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="h-12 px-4 py-2 rounded-2xl nv-logo-plate flex items-center justify-center mx-auto w-fit">
-              <img
-                src="/brand/nivaro-logo-horizontal.png"
-                alt="Nivaro"
-                className="h-7 w-auto object-contain"
-                width={643}
-                height={160}
-              />
-            </div>
-            <h2 className="text-2xl font-semibold text-ink mt-2">
-              {recoveryRole === 'technician'
-                ? 'Reset Technician Password'
-                : recoveryRole === 'customer'
-                ? 'Reset Customer Password'
-                : 'Reset Admin Password'}
-            </h2>
-            <p className="text-xs text-ink-secondary">
-              Set a new password for your account
-            </p>
-          </div>
+      <AuthShell scene="admin" reloadHome>
+        <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">
+          {recoveryRole === 'technician'
+            ? 'Reset Technician Password'
+            : recoveryRole === 'customer'
+            ? 'Reset Customer Password'
+            : 'Reset Admin Password'}
+        </h1>
+        <p className="mt-3 text-lg text-ink-secondary leading-snug">Set a new password for your account.</p>
 
-          {recoveryError && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink text-xs font-medium flex items-start gap-2.5"
-            >
-              <ShieldAlert className="w-4 h-4 text-ink shrink-0 mt-0.5" />
-              <span>{recoveryError}</span>
-            </div>
-          )}
-
-          {recoverySuccess ? (
-            <div className="space-y-4">
-              <div
-                role="status"
-                className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink text-xs font-medium flex items-start gap-2.5"
-              >
-                <CheckCircle2 className="w-4 h-4 text-ink shrink-0 mt-0.5" />
-                <span className="leading-relaxed">{recoverySuccess}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsRecoveryMode(false);
-                  setRecoverySuccess(null);
-                }}
-                className="w-full py-3 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-sm transition-colors cursor-pointer"
-              >
-                Proceed to sign in
-              </button>
-            </div>
-          ) : (
-            <form onSubmit={handleResetPasswordSubmit} className="space-y-4" noValidate>
-              <div>
-                <label
-                  htmlFor="new-password"
-                  className="block text-xs font-semibold text-ink-secondary mb-1.5"
-                >
-                  New password
-                </label>
-                <div className="relative">
-                  <input
-                    id="new-password"
-                    type={showNewPassword ? 'text' : 'password'}
-                    value={newPassword}
-                    onChange={(e) => {
-                      setNewPassword(e.target.value);
-                      if (recoveryError) setRecoveryError(null);
-                    }}
-                    placeholder="Minimum 8 characters"
-                    required
-                    autoComplete="new-password"
-                    className="w-full px-4 py-3 pr-11 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowNewPassword(!showNewPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink cursor-pointer"
-                    aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label
-                  htmlFor="confirm-password"
-                  className="block text-xs font-semibold text-ink-secondary mb-1.5"
-                >
-                  Confirm new password
-                </label>
-                <div className="relative">
-                  <input
-                    id="confirm-password"
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    value={confirmPassword}
-                    onChange={(e) => {
-                      setConfirmPassword(e.target.value);
-                      if (recoveryError) setRecoveryError(null);
-                    }}
-                    placeholder="Re-enter password"
-                    required
-                    autoComplete="new-password"
-                    className="w-full px-4 py-3 pr-11 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink cursor-pointer"
-                    aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                  >
-                    {showConfirmPassword ? (
-                      <EyeOff className="w-4 h-4" />
-                    ) : (
-                      <Eye className="w-4 h-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isUpdatingPassword}
-                className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
-              >
-                {isUpdatingPassword ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Saving password</span>
-                  </>
-                ) : (
-                  <>
-                    <KeyRound className="w-4 h-4" />
-                    <span>Reset password</span>
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-
-          <div className="pt-2 text-center border-t border-hairline">
+        {recoverySuccess ? (
+          <div className="mt-8 space-y-6">
+            <AuthNote tone="ok">{recoverySuccess}</AuthNote>
             <button
               type="button"
               onClick={() => {
                 setIsRecoveryMode(false);
-                setRecoveryError(null);
                 setRecoverySuccess(null);
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer py-1"
+              className={submitClass}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to admin sign in</span>
+              Go to log in
             </button>
           </div>
-        </div>
-      </div>
+        ) : (
+          <form onSubmit={handleResetPasswordSubmit} className="mt-8 space-y-5" noValidate>
+            <SecretField
+              id="new-password"
+              label="New password"
+              value={newPassword}
+              onChange={(v) => {
+                setNewPassword(v);
+                if (recoveryError) setRecoveryError(null);
+              }}
+              shown={showNewPassword}
+              onShownChange={setShowNewPassword}
+              autoComplete="new-password"
+              invalid={!!recoveryError}
+              describedBy={recoveryError ? 'admin-recovery-error' : undefined}
+            />
+            {recoveryError && <AuthNote tone="error" id="admin-recovery-error">{recoveryError}</AuthNote>}
+            <button type="submit" disabled={isUpdatingPassword} className={submitClass}>
+              {isUpdatingPassword && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
+              <span>{isUpdatingPassword ? 'Saving password' : 'Save password'}</span>
+            </button>
+          </form>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            setIsRecoveryMode(false);
+            setRecoveryError(null);
+            setRecoverySuccess(null);
+          }}
+          className={`${linkClass} mt-5`}
+        >
+          Back to admin sign in
+        </button>
+      </AuthShell>
     );
   }
 
   if (!adminUser) {
     return (
-      <div
-        className="auth-screen min-h-screen bg-canvas text-ink flex items-center justify-center p-4 sm:p-6"
-      >
-        <div className="w-full max-w-md bg-surface-elevated rounded-2xl border border-hairline shadow-subtle p-7 sm:p-10 space-y-6">
-          <div className="text-center space-y-2">
-            <div className="h-12 px-4 py-2 rounded-2xl nv-logo-plate flex items-center justify-center mx-auto w-fit">
-              <img
-                src="/brand/nivaro-logo-horizontal.png"
-                alt="Nivaro"
-                className="h-7 w-auto object-contain"
-                width={643}
-                height={160}
-              />
-            </div>
-            <h2 className="text-2xl font-semibold text-ink mt-2">
-              Admin sign in
-            </h2>
-            <p className="text-xs text-ink-secondary">Bookings, technicians and support</p>
-          </div>
+      <>
+        <AuthShell
+          scene="admin"
+          footer={
+            <button type="button" onClick={handleNavigateToHome} className={linkClass}>
+              Back to public website
+            </button>
+          }
+        >
+          <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">Admin log in</h1>
+          <p className="mt-3 text-lg text-ink-secondary leading-snug">For the Nivaro team only.</p>
 
-          {notification && (
-            <div
-              role="status"
-              className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink text-xs font-medium flex items-center gap-2.5"
-            >
-              <CheckCircle2 className="w-4 h-4 text-ink shrink-0" />
-              <span>{notification}</span>
-            </div>
-          )}
-
-          {loginError && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink text-xs font-medium flex items-center gap-2.5"
-            >
-              <ShieldAlert className="w-4 h-4 text-ink shrink-0" />
-              <span>{loginError}</span>
-            </div>
-          )}
-
+          {notification && <AuthNote tone="ok" className="mt-5">{notification}</AuthNote>}
           {!isSupabaseConfigured() && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink-secondary text-xs font-medium flex items-center gap-2"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>Administrator sign-in is temporarily unavailable.</span>
-            </div>
+            <AuthNote tone="ok" className="mt-5">Administrator sign-in is temporarily unavailable.</AuthNote>
           )}
 
-          <form onSubmit={handleLoginSubmit} className="space-y-4" noValidate>
+          <form onSubmit={handleLoginSubmit} className="mt-8 space-y-5" noValidate>
             <div>
-              <label
-                htmlFor="admin-email"
-                className="block text-xs font-semibold text-ink-secondary mb-1.5"
-              >
-                Administrator email
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                value={adminEmail}
-                onChange={(e) => {
-                  setAdminEmail(e.target.value);
-                  if (loginError) setLoginError(null);
-                }}
-                placeholder="admin@nivaro.in"
-                required
-                autoComplete="username"
-                className="w-full px-4 py-3 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="block text-xs font-semibold text-ink-secondary mb-1.5"
-              >
-                Password
-              </label>
-              <div className="relative">
+              <label htmlFor="admin-email" className="nv-label">Administrator email</label>
+              <OutlineField>
                 <input
-                  id="admin-password"
-                  type={showPassword ? 'text' : 'password'}
-                  value={password}
+                  id="admin-email"
+                  type="email"
+                  value={adminEmail}
                   onChange={(e) => {
-                    setPassword(e.target.value);
+                    setAdminEmail(e.target.value);
                     if (loginError) setLoginError(null);
                   }}
-                  placeholder="Enter administrator password"
+                  placeholder="Your work email"
                   required
-                  autoComplete="current-password"
-                  className="w-full px-4 py-3 pr-11 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary transition-colors"
+                  autoComplete="username"
+                  aria-invalid={!!loginError}
+                  aria-describedby={loginError ? 'admin-login-error' : undefined}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-ink-secondary hover:text-ink cursor-pointer"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              <div className="flex justify-end mt-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowForgotModal(true);
-                    setForgotEmail(adminEmail || '');
-                    setForgotSuccess(null);
-                    setForgotError(null);
-                  }}
-                  className="text-xs font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer"
-                >
-                  Forgot password?
-                </button>
-              </div>
+              </OutlineField>
             </div>
+
+            <SecretField
+              id="admin-password"
+              label="Password"
+              value={password}
+              onChange={(v) => {
+                setPassword(v);
+                if (loginError) setLoginError(null);
+              }}
+              shown={showPassword}
+              onShownChange={setShowPassword}
+              autoComplete="current-password"
+              placeholder="Your password"
+              invalid={!!loginError}
+              describedBy={loginError ? 'admin-login-error' : undefined}
+            />
+
+            {loginError && <AuthNote tone="error" id="admin-login-error">{loginError}</AuthNote>}
 
             <button
               type="submit"
               disabled={isLoadingAuth || !isSupabaseConfigured()}
-              className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-sm transition-colors cursor-pointer min-h-[46px] disabled:opacity-50"
+              className={submitClass}
             >
-              {isLoadingAuth ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing in</span>
-                </>
-              ) : (
-                <>
-                  <Lock className="w-4 h-4" />
-                  <span>Log in</span>
-                </>
-              )}
+              {isLoadingAuth && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
+              <span>{isLoadingAuth ? 'Logging in' : 'Log in'}</span>
             </button>
-          </form>
 
-          <div className="pt-2 text-center border-t border-hairline">
             <button
               type="button"
-              onClick={handleNavigateToHome}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink transition-colors cursor-pointer py-1"
+              onClick={() => {
+                setShowForgotModal(true);
+                setForgotEmail(adminEmail || '');
+                setForgotSuccess(null);
+                setForgotError(null);
+              }}
+              className={linkClass}
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to public website</span>
+              Forgot password?
             </button>
-          </div>
-        </div>
+          </form>
+        </AuthShell>
 
         {showForgotModal && (
           <div className="fixed inset-0 bg-black/35 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
@@ -1030,10 +857,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     <KeyRound className="w-5 h-5 text-ink" />
                   </div>
                   <div>
-                    <h3 className="text-base font-semibold text-ink">
+                    <h3 className="text-xl font-semibold text-ink">
                       Reset admin password
                     </h3>
-                    <p className="text-xs text-ink-secondary">Administrator credential recovery</p>
+                    <p className="text-base text-ink-secondary">Administrator credential recovery</p>
                   </div>
                 </div>
                 <button
@@ -1049,7 +876,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               {forgotError && (
                 <div
                   role="alert"
-                  className="p-3 rounded-2xl bg-surface-subtle border border-hairline text-ink text-xs font-medium flex items-center gap-2"
+                  className="p-3 rounded-2xl bg-surface-subtle border border-hairline text-ink text-base font-medium flex items-center gap-2"
                 >
                   <ShieldAlert className="w-4 h-4 shrink-0" />
                   <span>{forgotError}</span>
@@ -1060,7 +887,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                 <div className="space-y-4">
                   <div
                     role="status"
-                    className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink text-xs font-medium flex items-start gap-2.5"
+                    className="p-3.5 rounded-2xl bg-surface-subtle border border-hairline text-ink text-base font-medium flex items-start gap-2.5"
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                     <span className="leading-relaxed">{forgotSuccess}</span>
@@ -1068,19 +895,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                   <button
                     type="button"
                     onClick={() => setShowForgotModal(false)}
-                    className="w-full py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-xs sm:text-sm cursor-pointer"
+                    className="w-full py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-base cursor-pointer"
                   >
                     Return to sign in
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleForgotSubmit} className="space-y-4" noValidate>
-                  <p className="text-xs text-ink-secondary leading-relaxed">
+                  <p className="text-base text-ink-secondary leading-relaxed">
                     Enter your registered administrator email address. A password reset link will
                     be sent directly to your inbox.
                   </p>
                   <div>
-                    <label className="block text-xs font-semibold text-ink-secondary mb-1.5">
+                    <label className="block text-base font-semibold text-ink-secondary mb-1.5">
                       Registered admin email
                     </label>
                     <div className="relative">
@@ -1090,7 +917,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                         onChange={(e) => setForgotEmail(e.target.value)}
                         placeholder="admin@nivaro.in"
                         required
-                        className="w-full px-4 py-3 pl-10 rounded-2xl border border-hairline text-sm text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary"
+                        className="w-full px-4 py-3 pl-10 rounded-full border border-hairline text-base text-ink bg-surface-subtle focus:bg-surface-elevated focus:outline-none focus:border-primary"
                       />
                       <Mail className="w-4 h-4 text-ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2" />
                     </div>
@@ -1099,14 +926,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     <button
                       type="button"
                       onClick={() => setShowForgotModal(false)}
-                      className="px-4 py-2.5 rounded-lg bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-medium text-xs cursor-pointer"
+                      className="px-5 py-2.5 rounded-full bg-surface-elevated border border-hairline hover:bg-surface-subtle text-ink font-medium text-base cursor-pointer"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={isLoadingForgot}
-                      className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      className="px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-medium text-base flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                     >
                       {isLoadingForgot ? (
                         <>
@@ -1123,7 +950,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
             </div>
           </div>
         )}
-      </div>
+      </>
     );
   }
 
@@ -1158,15 +985,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
         <aside className="w-full lg:w-64 shrink-0 bg-surface-elevated rounded-2xl p-5 shadow-subtle border border-hairline flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 px-2 mb-7">
-              <div className="h-9 px-1.5 rounded-xl nv-logo-plate flex items-center justify-center shrink-0">
-                <img
-                  src="/brand/nivaro-icon.png"
-                  alt=""
-                  className="h-6 w-auto object-contain"
-                  width={192}
-                  height={192}
-                />
-              </div>
+              <HomeLogo icon className="h-11 px-2 rounded-xl" imgClassName="h-7" />
               <div>
                 <span className="block text-[16px] font-semibold text-ink leading-none">
                   Nivaro

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { ServiceCategory } from '../types';
 import { Tilt3D } from './ui/Tilt3D';
 
@@ -85,6 +86,12 @@ export const HERO_SLIDES: HeroSlide[] = [
 
 const HOLD_MS = 5500;
 const COUNT = HERO_SLIDES.length;
+/** Sideways pixels before a press counts as a drag and not a click. */
+const DRAG_START = 6;
+/** Let go past this share of the width, or at this speed (px per ms), and the next slide comes in. */
+const DRAG_FAR = 0.18;
+const DRAG_FLICK = 0.35;
+const SETTLE_MS = 480;
 
 interface HeroBannerProps {
   onSelectService: (category: ServiceCategory) => void;
@@ -97,9 +104,18 @@ interface HeroBannerProps {
 export const HeroBanner: React.FC<HeroBannerProps> = ({ onSelectService, onStartBooking, onWash }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const swipeFrom = useRef<number | null>(null);
+  /** The slide that was pulled in by hand, if the current one was. */
+  const [byHand, setByHand] = useState<number | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ id: number; x: number; y: number; dx: number; moving: boolean; lastX: number; lastT: number; speed: number } | null>(null);
+  const justDragged = useRef(false);
+  const settleTimer = useRef<number | undefined>(undefined);
 
-  const go = useCallback((to: number) => setIndex((to + COUNT) % COUNT), []);
+  const go = useCallback((to: number, hand = false) => {
+    const next = (to + COUNT) % COUNT;
+    setByHand(hand ? next : null);
+    setIndex(next);
+  }, []);
 
   useEffect(() => onWash(HERO_SLIDES[index].wash), [index, onWash]);
 
@@ -109,32 +125,119 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onSelectService, onStart
     return () => window.clearTimeout(id);
   }, [index, paused, go]);
 
-  const handleTouchEnd = (e: React.TouchEvent) => {
-    const from = swipeFrom.current;
-    swipeFrom.current = null;
-    if (from === null) return;
-    const moved = e.changedTouches[0].clientX - from;
-    if (Math.abs(moved) > 50) go(index + (moved < 0 ? 1 : -1));
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
+
+  // Sideways scroll on a trackpad moves one slide. React's own wheel listener cannot stop the page's back gesture.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    let sum = 0;
+    let quietUntil = 0;
+    let lastT = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      if (e.timeStamp - lastT > 200) sum = 0;
+      lastT = e.timeStamp;
+      if (e.timeStamp < quietUntil) return;
+      sum += e.deltaX;
+      if (Math.abs(sum) < 60) return;
+      quietUntil = e.timeStamp + 700;
+      go(index + (sum > 0 ? 1 : -1));
+      sum = 0;
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, [index, go]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    justDragged.current = false;
+    if (e.button !== 0 || !e.isPrimary || (e.target as Element).closest('[data-no-drag]')) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, moving: false, lastX: e.clientX, lastT: e.timeStamp, speed: 0 };
   };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dx = e.clientX - d.x;
+    if (!d.moving) {
+      if (Math.abs(dx) < DRAG_START || Math.abs(dx) < Math.abs(e.clientY - d.y)) return;
+      d.moving = true;
+      window.clearTimeout(settleTimer.current);
+      e.currentTarget.setPointerCapture(e.pointerId);
+      delete e.currentTarget.dataset.settling;
+      e.currentTarget.dataset.dragging = '';
+      setPaused(true);
+    }
+    const dt = e.timeStamp - d.lastT;
+    if (dt > 0) d.speed = d.speed * 0.4 + ((e.clientX - d.lastX) / dt) * 0.6;
+    d.lastX = e.clientX;
+    d.lastT = e.timeStamp;
+    const width = e.currentTarget.offsetWidth;
+    d.dx = Math.max(-width, Math.min(width, dx));
+    e.currentTarget.style.setProperty('--drag', `${d.dx}px`);
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    if (!d.moving) return;
+    const el = e.currentTarget;
+    justDragged.current = true;
+    delete el.dataset.dragging;
+    el.dataset.settling = '';
+    el.style.setProperty('--drag', '0px');
+    settleTimer.current = window.setTimeout(() => delete el.dataset.settling, SETTLE_MS);
+    // A finger has no "leave" that would start the timer again.
+    if (e.pointerType !== 'mouse') setPaused(false);
+    if (e.type === 'pointercancel') return;
+    // Holding still before letting go means the speed is old.
+    const speed = e.timeStamp - d.lastT > 80 ? 0 : d.speed;
+    const flick = Math.abs(speed) > DRAG_FLICK && Math.sign(speed) === Math.sign(d.dx);
+    if (flick || Math.abs(d.dx) > el.offsetWidth * DRAG_FAR) go(index + (d.dx < 0 ? 1 : -1), true);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    go(index + (e.key === 'ArrowRight' ? 1 : -1));
+  };
+
+  const arrowClass = `hidden sm:flex absolute z-10 bottom-4 w-11 h-11 items-center justify-center rounded-full cursor-pointer transition-colors ${
+    HERO_SLIDES[index].light ? 'bg-black/[0.07] text-[#101012] hover:bg-black/[0.14]' : 'bg-black/25 text-white hover:bg-black/40'
+  }`;
 
   return (
     <div
+        ref={root}
         role="group"
         aria-roledescription="carousel"
         aria-label="Highlights"
+        data-by-hand={byHand === index || undefined}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)}
         onBlurCapture={() => setPaused(false)}
-        onTouchStart={(e) => {
-          swipeFrom.current = e.touches.length === 1 ? e.touches[0].clientX : null;
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerEnd}
+        onPointerCancel={handlePointerEnd}
+        onKeyDown={handleKeyDown}
+        onClickCapture={(e) => {
+          // Letting go over "Book now" after a drag is not a press.
+          if (!justDragged.current) return;
+          justDragged.current = false;
+          e.preventDefault();
+          e.stopPropagation();
         }}
-        onTouchEnd={handleTouchEnd}
-        className="relative"
+        onDragStart={(e) => e.preventDefault()}
+        className="nv-banner relative"
       >
       <Tilt3D maxTilt={6}>
+      {/* isolate: without it, half the banner ignores clicks while it leans (Chrome). */}
       <div
-        className="relative h-[480px] sm:h-[460px] lg:h-[480px] xl:h-[500px] rounded-[28px] overflow-hidden"
+        className="relative isolate h-[480px] sm:h-[460px] lg:h-[480px] xl:h-[500px] rounded-[28px] overflow-hidden"
         style={{ backgroundColor: HERO_SLIDES[index].ground }}
       >
         {HERO_SLIDES.map((slide, i) => {
@@ -151,7 +254,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onSelectService, onStart
               className={`nv-slide absolute inset-0 ${slide.light ? 'text-[#101012]' : 'text-white'} ${parked ? 'invisible' : ''}`}
               style={{
                 backgroundColor: slide.ground,
-                transform: `translateX(${active ? 0 : offset === COUNT - 1 ? -100 : 100}%)`,
+                // The far half waits on the left, so either neighbour is in place before a finger pulls it.
+                transform: `translateX(calc(${active ? 0 : offset < COUNT / 2 ? 100 : -100}% + var(--drag, 0px)))`,
                 transition: parked ? 'none' : undefined,
               }}
             >
@@ -163,6 +267,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onSelectService, onStart
                     width={1152}
                     height={864}
                     loading="lazy"
+                    draggable={false}
                     className={`nv-photo absolute inset-0 w-full h-full object-cover ${slide.photo.position}`}
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
@@ -225,7 +330,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onSelectService, onStart
       </Tilt3D>
 
         {/* Outside the tilt, so the small targets stay still under the pointer. */}
-        <div className="absolute z-10 right-2 bottom-5 sm:right-auto sm:left-7 sm:bottom-4 flex">
+        <button type="button" data-no-drag onClick={() => go(index - 1)} aria-label="Previous highlight" className={`${arrowClass} right-[72px]`}>
+          <ChevronLeft className="w-6 h-6" aria-hidden="true" />
+        </button>
+        <button type="button" data-no-drag onClick={() => go(index + 1)} aria-label="Next highlight" className={`${arrowClass} right-5`}>
+          <ChevronRight className="w-6 h-6" aria-hidden="true" />
+        </button>
+        <div data-no-drag className="absolute z-10 right-2 bottom-5 sm:right-auto sm:left-7 sm:bottom-4 flex">
           {HERO_SLIDES.map((slide, i) => (
             <button
               key={slide.key}

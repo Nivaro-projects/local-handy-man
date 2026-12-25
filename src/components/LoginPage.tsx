@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ArrowLeft, 
-  CheckCircle2, 
-  AlertCircle, 
-  Loader2, 
-  Phone
-} from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { AuthShell } from './auth/AuthShell';
+import { AuthNote, CodeField, OutlineField } from './auth/AuthFields';
 import { authService, ConfirmationResult } from '../services/authService';
 import { customerService } from '../services/customerService';
 import { extractMsg91Message, extractMsg91ReqId } from '../services/msg91Service';
@@ -373,468 +369,289 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     }
   };
 
+  const switchMode = (mode: 'login' | 'signup') => {
+    setAuthMode(mode);
+    setErrorMsg(null);
+    setSuccessMsg(null);
+    setNotRegistered(false);
+  };
+
+  const landing = !showAuthForm && step === 'phone';
+  const submitClass =
+    'nv-push w-full h-[54px] px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-lg font-semibold cursor-pointer flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed';
+  const linkClass = 'py-2 text-base font-medium text-ink underline underline-offset-4 decoration-hairline hover:decoration-ink cursor-pointer';
+
+  const footer = (
+    <p>
+      Need a repair?{' '}
+      <button type="button" onClick={navigateToBooking} className={linkClass}>
+        Book a service
+      </button>
+    </p>
+  );
+
+  if (landing) {
+    return (
+      <AuthShell scene="customer" footer={footer} photoOnPhone>
+        <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">Your repairs, in one place</h1>
+        <p className="mt-3 text-lg text-ink-secondary leading-snug">
+          Sign in or create an account to track your electrical and plumbing repairs.
+        </p>
+        <button type="button" onClick={() => setShowAuthForm(true)} className={`${submitClass} mt-9`}>
+          Log in or sign up
+        </button>
+        <button type="button" onClick={navigateToHome} className={`${linkClass} mt-5`}>
+          Back to website
+        </button>
+      </AuthShell>
+    );
+  }
+
+  const heading =
+    step === 'otp'
+      ? 'Enter the code'
+      : step === 'forgot'
+      ? 'Reset your password'
+      : authMode === 'signup'
+      ? 'Create your account'
+      : isBooking
+      ? 'Log in to book'
+      : 'Log in';
+  const intro =
+    step === 'forgot'
+      ? 'Enter the email on your account and we send you a link to reset your password.'
+      : authMode === 'signup'
+      ? 'Your name and number go on every booking, so you only type them once.'
+      : isBooking
+      ? 'New here? Choose Create account. We bring you straight back to your booking.'
+      : 'Use your mobile number to see and book your repairs.';
+
   return (
-    <div className="auth-screen min-h-screen w-full bg-canvas text-ink flex items-center justify-center p-4 sm:p-6 lg:p-8 font-sans selection:bg-brand/20 selection:text-ink">
-      <div className="w-full max-w-7xl bg-surface-elevated rounded-2xl border border-hairline shadow-hover overflow-hidden grid grid-cols-1 lg:grid-cols-2 min-h-[640px] lg:min-h-[720px]">
-        
-        {/* ========================================================================= */}
-        {/* LEFT COLUMN: THE LOGIN FORM                                               */}
-        {/* ========================================================================= */}
-        <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-14 xl:p-16 h-full">
-          
-          {/* Top Bar: Brand Logo & Back to Home */}
-          <div className="flex items-center justify-between">
-            <button
-              type="button"
-              onClick={navigateToHome}
-              className="flex items-center text-left cursor-pointer focus:outline-none"
-              title="Return to Nivaro homepage"
-            >
-              {/* Nivaro logo on its white backing */}
-              <div className="h-11 px-3.5 py-1.5 rounded-xl nv-logo-plate flex items-center shadow-subtle transition-transform">
-                <img
-                  src="/brand/nivaro-logo-horizontal.png"
-                  alt="Nivaro"
-                  className="h-7 w-auto object-contain"
-                  width={643}
-                  height={160}
-                />
-              </div>
-            </button>
+    <AuthShell scene="customer" footer={footer}>
+      <h1 className="text-[40px] sm:text-5xl font-semibold leading-[1.05]">{heading}</h1>
+      {step === 'otp' ? (
+        <p className="mt-3 text-lg text-ink-secondary">
+          Sent to +91 {cleanPhoneDigits(phone)}.{' '}
+          <button
+            type="button"
+            onClick={() => {
+              setStep('phone');
+              setOtpCode('');
+              setErrorMsg(null);
+            }}
+            className={linkClass}
+          >
+            Change number
+          </button>
+        </p>
+      ) : (
+        <p className="mt-3 text-lg text-ink-secondary leading-snug">{intro}</p>
+      )}
 
-            <button
-              type="button"
-              onClick={navigateToHome}
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:text-ink py-1.5 px-3 rounded-full hover:bg-surface-subtle border border-transparent hover:border-hairline transition-colors cursor-pointer"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to website</span>
-            </button>
-          </div>
+      {/* Log in or create an account */}
+      {step === 'phone' && (
+        <div className="nv-switch mt-7" role="tablist" aria-label="Account mode" data-second={authMode === 'signup' || undefined}>
+          <button type="button" role="tab" aria-selected={authMode === 'login'} onClick={() => switchMode('login')}>
+            Log in
+          </button>
+          <button type="button" role="tab" aria-selected={authMode === 'signup'} onClick={() => switchMode('signup')}>
+            Create account
+          </button>
+        </div>
+      )}
 
-          {/* Form Content Area (Centered) */}
-          <main className="my-auto py-8 sm:py-10 max-w-md w-full mx-auto">
-
-            {!showAuthForm && step === 'phone' ? (
-              <div className="space-y-6">
-                <div>
-                  <h1 className="text-3xl sm:text-4xl font-semibold text-ink">
-                    Profile
-                  </h1>
-                  <p className="text-sm text-ink-secondary mt-2 leading-relaxed">
-                    Sign in or create an account to track your electrical and plumbing repairs.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setShowAuthForm(true)}
-                  className="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-sm sm:text-base transition-colors cursor-pointer min-h-[50px]"
-                >
-                  Log in or sign up
-                </button>
-
-                <button
-                  type="button"
-                  onClick={navigateToHome}
-                  className="w-full py-3 px-4 rounded-full bg-surface-subtle hover:bg-hairline text-ink border border-hairline text-sm font-medium transition-colors cursor-pointer min-h-[44px]"
-                >
-                  About Nivaro
-                </button>
-              </div>
-            ) : (
+      {/* STEP 1: MOBILE NUMBER */}
+      {step === 'phone' && (
+        <form onSubmit={handleSendOtp} className="mt-7 space-y-5" noValidate>
+          {authMode === 'signup' && (
             <>
-            {/* Existing Customer (Log In) vs New Customer (Create Account) Switcher */}
-            {step === 'phone' && (
-              <div className="mb-6 grid grid-cols-2 p-1 rounded-full bg-surface-subtle border border-hairline" role="tablist" aria-label="Account mode">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === 'login'}
-                  onClick={() => {
-                    setAuthMode('login');
-                    setErrorMsg(null);
-                    setSuccessMsg(null);
-                    setNotRegistered(false);
-                  }}
-                  className={`py-2.5 px-4 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
-                    authMode === 'login'
-                      ? 'bg-surface-elevated text-ink shadow-subtle'
-                      : 'text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  Log in
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authMode === 'signup'}
-                  onClick={() => {
-                    setAuthMode('signup');
-                    setErrorMsg(null);
-                    setSuccessMsg(null);
-                    setNotRegistered(false);
-                  }}
-                  className={`py-2.5 px-4 rounded-full text-sm font-semibold transition-colors cursor-pointer ${
-                    authMode === 'signup'
-                      ? 'bg-surface-elevated text-ink shadow-subtle'
-                      : 'text-ink-secondary hover:text-ink'
-                  }`}
-                >
-                  Create account
-                </button>
-              </div>
-            )}
-            
-            {/* Header Text */}
-            <div className="mb-8">
-              <h1 className="text-3xl sm:text-4xl font-semibold text-ink">
-                {authMode === 'signup' ? 'Create your account' : isBooking ? 'Log in to book' : 'Log in'}
-              </h1>
-              <p className="text-sm text-ink font-medium mt-2 leading-relaxed">
-                {authMode === 'signup'
-                  ? 'Your name and number go on every booking, so you only type them once.'
-                  : isBooking
-                  ? 'New here? Choose Create account. We bring you straight back to your booking.'
-                  : 'Use your mobile number to see and book your repairs.'}
-              </p>
-            </div>
-
-            {/* Error Message Alert */}
-            {errorMsg && (
-              <div role="alert" className="mb-5 p-3.5 rounded-2xl bg-status-error-soft border border-hairline text-status-error-text text-xs sm:text-sm font-semibold flex items-start gap-2.5 animate-in fade-in">
-                <AlertCircle className="w-4 h-4 text-status-error-text shrink-0 mt-0.5" />
-                <span className="flex-1">
-                  {errorMsg}
-                  {notRegistered && step === 'phone' && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setAuthMode('signup');
-                        setErrorMsg(null);
-                        setNotRegistered(false);
-                      }}
-                      className="block mt-2 underline font-semibold text-brand cursor-pointer"
-                    >
-                      Create an account
-                    </button>
-                  )}
-                </span>
-              </div>
-            )}
-
-            {/* Success Message Alert */}
-            {successMsg && (
-              <div role="status" className="mb-5 p-3.5 rounded-2xl bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-center gap-2.5 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 text-status-success-text shrink-0" />
-                <span className="flex-1">{successMsg}</span>
-              </div>
-            )}
-
-            {/* STEP 1: MOBILE NUMBER INPUT */}
-            {step === 'phone' && (
-              <form onSubmit={handleSendOtp} className="space-y-4" noValidate>
-                {authMode === 'signup' && (
-                  <>
-                    <div>
-                      <label htmlFor="signup-fullname" className="block text-xs font-semibold text-ink mb-2">
-                        Full name <span className="text-status-error-text">*</span>
-                      </label>
-                      <div className="rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
-                        <input
-                          id="signup-fullname"
-                          type="text"
-                          value={fullName}
-                          onChange={(e) => {
-                            setFullName(e.target.value);
-                            if (errorMsg) setErrorMsg(null);
-                          }}
-                          placeholder="e.g. Ramesh Varma"
-                          required
-                          disabled={isLoading}
-                          className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label htmlFor="signup-email" className="block text-xs font-semibold text-ink mb-2">
-                        Email address <span className="text-xs font-normal text-ink-secondary">(Optional)</span>
-                      </label>
-                      <div className="rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
-                        <input
-                          id="signup-email"
-                          type="email"
-                          value={customerEmail}
-                          onChange={(e) => {
-                            setCustomerEmail(e.target.value);
-                            if (errorMsg) setErrorMsg(null);
-                          }}
-                          placeholder="you@example.com"
-                          disabled={isLoading}
-                          className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
-                        />
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                <div>
-                  <label htmlFor="mobile-input" className="block text-xs font-semibold text-ink mb-2">
-                    Mobile number
-                  </label>
-                  
-                  {/* Pill-shaped, fully rounded input field */}
-                  <div className="relative rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
-                    <div className="flex items-center gap-1.5 pr-3 text-ink font-semibold text-sm select-none shrink-0">
-                      <Phone className="w-3.5 h-3.5 text-brand" />
-                      <span>+91</span>
-                    </div>
-                    <input
-                      id="mobile-input"
-                      type="tel"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={phone}
-                      onChange={handlePhoneChange}
-                      placeholder="Enter your number"
-                      maxLength={10}
-                      autoFocus
-                      required
-                      disabled={isLoading}
-                      className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                  <p className="mt-2 text-xs text-ink pl-3">
-                    We send a 6-digit code by SMS.
-                  </p>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLoading || cleanPhoneDigits(phone).length !== 10}
-                  className="w-full mt-2 py-4 px-6 rounded-full bg-primary hover:bg-primary-hover active:scale-[0.99] text-on-primary font-semibold text-sm sm:text-base transition-colors duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Sending code</span>
-                    </>
-                  ) : (
-                    <span>{authMode === 'signup' ? 'Create account' : 'Send code'}</span>
-                  )}
-                </button>
-
-                <div className="pt-2 text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStep('forgot');
-                      setErrorMsg(null);
-                      setSuccessMsg(null);
-                      setResetSentMsg(null);
+              <div>
+                <label htmlFor="signup-fullname" className="nv-label">Full name</label>
+                <OutlineField>
+                  <input
+                    id="signup-fullname"
+                    type="text"
+                    value={fullName}
+                    onChange={(e) => {
+                      setFullName(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
                     }}
-                    className="text-xs text-ink hover:underline font-semibold cursor-pointer"
-                  >
-                    Lost access to your number?
-                  </button>
-                </div>
-              </form>
-            )}
-
-            {/* STEP 2: VERIFY OTP PASSCODE */}
-            {step === 'otp' && (
-              <form onSubmit={handleVerifyOtp} className="space-y-4" noValidate>
-                <div className="rounded-2xl bg-surface-subtle border border-hairline p-3.5 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="text-ink block text-xs font-semibold">Code sent to</span>
-                    <span className="font-semibold text-ink text-sm">+91 {cleanPhoneDigits(phone)}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStep('phone');
-                      setOtpCode('');
-                      setErrorMsg(null);
+                    placeholder="Ramesh Varma"
+                    autoComplete="name"
+                    required
+                    disabled={isLoading}
+                  />
+                </OutlineField>
+              </div>
+              <div>
+                <label htmlFor="signup-email" className="nv-label">
+                  Email address <span className="font-normal text-ink-secondary">(optional)</span>
+                </label>
+                <OutlineField>
+                  <input
+                    id="signup-email"
+                    type="email"
+                    value={customerEmail}
+                    onChange={(e) => {
+                      setCustomerEmail(e.target.value);
+                      if (errorMsg) setErrorMsg(null);
                     }}
-                    className="text-xs font-semibold text-brand hover:underline cursor-pointer"
-                  >
-                    Change number
-                  </button>
-                </div>
-
-                <div>
-                  <label htmlFor="otp-input" className="block text-xs font-semibold text-ink mb-2">
-                    6-Digit verification code
-                  </label>
-                  
-                  {/* Pill-shaped rounded OTP input */}
-                  <div className="rounded-full border-2 border-hairline bg-surface-elevated px-5 py-3 flex items-center justify-center focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
-                    <input
-                      id="otp-input"
-                      ref={otpInputRef}
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      value={otpCode}
-                      onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                      placeholder="••••••"
-                      maxLength={6}
-                      autoFocus
-                      required
-                      disabled={isLoading}
-                      className="w-full text-center tracking-[0.5em] text-2xl font-semibold text-ink placeholder-ink-muted focus:outline-none disabled:opacity-60"
-                    />
-                  </div>
-                </div>
-
-                {/* Resend OTP info */}
-                <div className="flex items-center justify-between text-xs font-medium px-2">
-                  <span className="text-ink">
-                    {cooldownSeconds > 0
-                      ? `Resend available in ${cooldownSeconds}s`
-                      : "Didn't receive the SMS?"}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleResendOtp}
-                    disabled={cooldownSeconds > 0 || isLoading}
-                    className="font-semibold text-brand hover:underline disabled:text-ink-muted disabled:no-underline disabled:cursor-not-allowed cursor-pointer"
-                  >
-                    Resend code
-                  </button>
-                </div>
-
-                {/* Primary Button */}
-                <button
-                  type="submit"
-                  disabled={isLoading || otpCode.trim().length !== 6}
-                  className="w-full py-4 px-6 rounded-full bg-primary hover:bg-primary-hover active:scale-[0.99] text-on-primary font-semibold text-sm sm:text-base transition-colors duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Checking code</span>
-                    </>
-                  ) : (
-                    <span>{authMode === 'signup' ? 'Create account' : 'Log in'}</span>
-                  )}
-                </button>
-              </form>
-            )}
-
-            {/* STEP 3: FORGOT PASSWORD EMAIL RECOVERY */}
-            {step === 'forgot' && (
-              <form onSubmit={handleSendPasswordReset} className="space-y-4" noValidate>
-                <div className="rounded-2xl bg-surface-subtle border border-hairline p-3.5 text-xs text-ink font-medium leading-relaxed">
-                  Enter the email on your account and we send you a link to reset your password.
-                </div>
-
-                {resetSentMsg ? (
-                  <div role="status" className="p-4 rounded-2xl bg-status-success-soft border border-hairline text-status-success-text text-xs sm:text-sm font-semibold flex items-start gap-2.5">
-                    <CheckCircle2 className="w-5 h-5 text-status-success-text shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{resetSentMsg}</span>
-                  </div>
-                ) : (
-                  <div>
-                    <label htmlFor="recovery-email-input" className="block text-xs font-semibold text-ink mb-2">
-                      Registered email address
-                    </label>
-                    <div className="relative rounded-full border border-hairline bg-surface-elevated px-5 py-3.5 flex items-center gap-3 focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20 transition-colors shadow-subtle">
-                      <input
-                        id="recovery-email-input"
-                        type="email"
-                        value={forgotEmail}
-                        onChange={(e) => setForgotEmail(e.target.value)}
-                        placeholder="customer@example.com"
-                        autoFocus
-                        required
-                        className="w-full bg-transparent text-sm font-semibold text-ink placeholder-ink-muted focus:outline-none"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {!resetSentMsg && (
-                  <button
-                    type="submit"
-                    disabled={isSendingReset || !forgotEmail.trim()}
-                    className="w-full mt-2 py-4 px-6 rounded-full bg-primary hover:bg-primary-hover active:scale-[0.99] text-on-primary font-semibold text-sm sm:text-base transition-colors duration-150 cursor-pointer min-h-[50px] flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {isSendingReset ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Sending email</span>
-                      </>
-                    ) : (
-                      <span>Send reset email</span>
-                    )}
-                  </button>
-                )}
-
-                <div className="pt-2 text-center">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStep('phone');
-                      setErrorMsg(null);
-                      setSuccessMsg(null);
-                      setResetSentMsg(null);
-                    }}
-                    className="text-xs text-ink hover:underline font-semibold cursor-pointer inline-flex items-center gap-1.5"
-                  >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    <span>Back to mobile login</span>
-                  </button>
-                </div>
-              </form>
-            )}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    disabled={isLoading}
+                  />
+                </OutlineField>
+              </div>
             </>
-            )}
+          )}
 
-          </main>
-
-          {/* Bottom Link: Need a repair? Book a service */}
-          <div className="pt-6 border-t border-hairline text-center">
-            <p className="text-xs sm:text-sm text-ink">
-              Need a repair?{' '}
-              <button
-                type="button"
-                onClick={navigateToBooking}
-                className="font-semibold text-brand hover:text-brand underline transition-colors cursor-pointer"
-              >
-                Book a service
-              </button>
-            </p>
+          <div>
+            <label htmlFor="mobile-input" className="nv-label">Mobile number</label>
+            <OutlineField progress={phone.length / 10}>
+              <span className="mr-3 text-lg font-medium select-none">+91</span>
+              <input
+                id="mobile-input"
+                className="nv-digits"
+                type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={phone}
+                onChange={handlePhoneChange}
+                placeholder="Enter your number"
+                autoComplete="tel-national"
+                autoFocus
+                required
+                disabled={isLoading}
+                aria-describedby="mobile-hint"
+              />
+            </OutlineField>
+            <p id="mobile-hint" className="nv-hint">We send a 6-digit code by SMS.</p>
           </div>
 
-        </div>
+          {successMsg && <AuthNote tone="ok">{successMsg}</AuthNote>}
+          {errorMsg && <AuthNote tone="error">{errorMsg}</AuthNote>}
+          {errorMsg && notRegistered && (
+            <button type="button" onClick={() => switchMode('signup')} className={linkClass}>
+              Create an account
+            </button>
+          )}
 
-        {/* ========================================================================= */}
-        {/* RIGHT COLUMN: THE VISUAL SHOWCASE (Hidden on mobile/tablet, 50% on desktop) */}
-        {/* ========================================================================= */}
-        <div className="hidden lg:flex flex-col justify-between p-6 xl:p-8 bg-surface-elevated border-l border-hairline">
-          
-          <figure className="h-full flex flex-col justify-center">
-            <img
-              src="/handyman-showcase.png"
-              alt="Nivaro technician with tools in a tidy home"
-              className="w-full rounded-2xl object-cover"
-              width={560}
-              height={420}
+          <button type="submit" disabled={isLoading || cleanPhoneDigits(phone).length !== 10} className={submitClass}>
+            {isLoading ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <span>Sending code</span>
+              </>
+            ) : (
+              <span>{authMode === 'signup' ? 'Create account' : 'Send code'}</span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setStep('forgot');
+              setErrorMsg(null);
+              setSuccessMsg(null);
+              setResetSentMsg(null);
+            }}
+            className={linkClass}
+          >
+            Lost access to your number?
+          </button>
+        </form>
+      )}
+
+      {/* STEP 2: SMS CODE */}
+      {step === 'otp' && (
+        <form onSubmit={handleVerifyOtp} className="mt-8 space-y-5" noValidate>
+          <div>
+            <label htmlFor="otp-input" className="nv-label">6-digit code</label>
+            <CodeField
+              id="otp-input"
+              ref={otpInputRef}
+              value={otpCode}
+              onChange={setOtpCode}
+              autoFocus
+              disabled={isLoading}
+              invalid={!!errorMsg}
+              describedBy={errorMsg ? 'otp-note' : undefined}
             />
-            <figcaption className="mt-8">
-              <h2 className="text-2xl xl:text-3xl font-semibold text-ink leading-tight">
-                You see the price before any work starts
-              </h2>
-              <p className="mt-2 text-lg text-ink-secondary">
-                Electricians and plumbers for homes in and around Chirala
-              </p>
-            </figcaption>
-          </figure>
-        </div>
+          </div>
 
-      </div>
-    </div>
+          {successMsg && <AuthNote tone="ok">{successMsg}</AuthNote>}
+          {errorMsg && <AuthNote tone="error" id="otp-note">{errorMsg}</AuthNote>}
+
+          <button type="submit" disabled={isLoading || otpCode.trim().length !== 6} className={submitClass}>
+            {isLoading ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                <span>Checking code</span>
+              </>
+            ) : (
+              <span>{authMode === 'signup' ? 'Create account' : 'Log in'}</span>
+            )}
+          </button>
+
+          {cooldownSeconds > 0 ? (
+            <p className="py-2 text-base text-ink-secondary tabular-nums">You can ask for a new code in {cooldownSeconds}s</p>
+          ) : (
+            <button type="button" onClick={handleResendOtp} disabled={isLoading} className={linkClass}>
+              Resend code
+            </button>
+          )}
+        </form>
+      )}
+
+      {/* STEP 3: PASSWORD RESET BY EMAIL */}
+      {step === 'forgot' && (
+        <form onSubmit={handleSendPasswordReset} className="mt-8 space-y-5" noValidate>
+          {resetSentMsg ? (
+            <AuthNote tone="ok">{resetSentMsg}</AuthNote>
+          ) : (
+            <>
+              <div>
+                <label htmlFor="recovery-email-input" className="nv-label">Registered email address</label>
+                <OutlineField>
+                  <input
+                    id="recovery-email-input"
+                    type="email"
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="email"
+                    autoFocus
+                    required
+                  />
+                </OutlineField>
+              </div>
+              {errorMsg && <AuthNote tone="error">{errorMsg}</AuthNote>}
+              <button type="submit" disabled={isSendingReset || !forgotEmail.trim()} className={submitClass}>
+                {isSendingReset ? (
+                  <>
+                    <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                    <span>Sending email</span>
+                  </>
+                ) : (
+                  <span>Send reset email</span>
+                )}
+              </button>
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setStep('phone');
+              setErrorMsg(null);
+              setSuccessMsg(null);
+              setResetSentMsg(null);
+            }}
+            className={linkClass}
+          >
+            Back to mobile login
+          </button>
+        </form>
+      )}
+    </AuthShell>
   );
 };

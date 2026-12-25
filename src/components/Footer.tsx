@@ -28,14 +28,16 @@ export const Footer: React.FC<FooterProps> = ({
   return (
     <footer className="bg-surface-subtle text-ink">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-32">
-        <img
-          src="/brand/nivaro-logo-full.png"
-          alt="Nivaro. Your Home. Our Hands."
-          width={726}
-          height={542}
-          loading="lazy"
-          className="nv-logo h-32 md:h-36 w-auto"
-        />
+        <a href="/" aria-label="Nivaro home" className="nv-logo-link inline-block">
+          <img
+            src="/brand/nivaro-logo-full.png"
+            alt="Nivaro. Your Home. Our Hands."
+            width={726}
+            height={542}
+            loading="lazy"
+            className="nv-logo h-32 md:h-36 w-auto"
+          />
+        </a>
         <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
           <Tilt3D maxTilt={10} perspective={700}>
             <h3 className="text-xl font-semibold mb-2">Company</h3>

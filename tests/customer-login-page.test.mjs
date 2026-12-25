@@ -2,24 +2,10 @@
  * Local Handyman - Customer Split-Screen Login UI Test Suite
  *
  * Verifies:
- * 1. Split-screen 50/50 responsive layout (desktop split, mobile centered single column).
- * 2. Visual & Theming adherence to brand palette:
- *    - Primary text & headings: Deep Walnut Brown (#4A251D).
- *    - Primary CTA button: theme primary (ink), never the retired terracotta/amber.
- *    - Right-side background: Soft Sage Green tint (#EEF3EF).
- *    - Input fields: Pill-shaped, fully rounded borders with subtle gray/sage (#DCE6E1).
- * 3. Left column form elements:
- *    - Local Handyman brand logo and header.
- *    - Heading "Welcome back!" and descriptive subtext.
- *    - 10-digit mobile number input with +91 country code prefix and numeric filtering.
- *    - Primary CTA: "Send Login Code (OTP)".
- *    - Demo login button removed; no "or continue with" divider.
- *    - Bottom link: "Need a repair? Book a service" linking to #booking.
- * 4. Right column visual showcase:
- *    - Rounded aesthetic container with soft Sage Green tint (#EEF3EF).
- *    - High-quality welcoming illustration (/handyman-showcase.png).
- *    - Floating UI card overlapping visual: "On-site quote" & "Before work begins".
- *    - Bottom centered text: "Reliable repairs at your doorstep." & "Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony.".
+ * 1. The shared screen (auth/AuthShell): form on the left, photo on the right from 1024px, one column on phones.
+ * 2. Colours come from tokens, no shouting labels, no red.
+ * 3. Form: +91 mobile number field, plain button names, no demo login.
+ * 4. Each login has its own photo and an honest caption.
  * 5. Route integration in App.tsx:
  *    - /login route detection and rendering.
  *    - Navbar and MyBookingsPreview "Sign In" integration targeting /login.
@@ -65,10 +51,12 @@ async function runLoginTests() {
 
   const loginPagePath = path.join(rootDir, 'src', 'components', 'LoginPage.tsx');
   const appPath = path.join(rootDir, 'src', 'App.tsx');
-  const showcaseImagePath = path.join(rootDir, 'public', 'handyman-showcase.png');
+  const shellContent = fs.readFileSync(path.join(rootDir, 'src', 'components', 'auth', 'AuthShell.tsx'), 'utf8');
 
   assert(fs.existsSync(loginPagePath), 'src/components/LoginPage.tsx exists');
-  assert(fs.existsSync(showcaseImagePath), 'public/handyman-showcase.png illustration asset exists');
+  for (const scene of ['customer', 'technician', 'admin']) {
+    assert(fs.existsSync(path.join(rootDir, 'public', 'images', 'login', `${scene}.webp`)), `${scene} login photo exists`);
+  }
 
   const appContent = fs.readFileSync(appPath, 'utf8');
   assert(appContent.includes("import { LoginPage } from './components/LoginPage';"), 'App.tsx imports LoginPage');
@@ -83,18 +71,10 @@ async function runLoginTests() {
 
   const loginContent = fs.readFileSync(loginPagePath, 'utf8');
 
-  assert(
-    loginContent.includes('grid-cols-1 lg:grid-cols-2'),
-    'LoginPage utilizes Tailwind 2-column grid layout on desktop (lg:grid-cols-2)'
-  );
-  assert(
-    loginContent.includes('hidden lg:flex'),
-    'Right-side visual column is hidden on mobile/tablet and displayed only on desktop (hidden lg:flex)'
-  );
-  assert(
-    loginContent.includes('min-h-screen') && loginContent.includes('items-center') && loginContent.includes('justify-center'),
-    'LoginPage vertically and horizontally centers layout in viewport'
-  );
+  assert(loginContent.includes('<AuthShell'), 'LoginPage uses the shared login screen');
+  assert(/lg:grid-cols-/.test(shellContent), 'Two columns on desktop, one on phones');
+  assert(shellContent.includes('<HomeLogo'), 'The logo on the login screen links to the home page');
+  assert(shellContent.includes('useSoundMuted'), 'Sounds have a visible switch');
 
   // =========================================================================
   // SUITE 3: BRAND PALETTE & PILL-SHAPED INPUT STYLING
@@ -142,11 +122,9 @@ async function runLoginTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 5: Right Column Showcase, Floating Card & Local Copy${RESET}`);
 
-  assert(
-    loginContent.includes('/handyman-showcase.png'),
-    'Right column renders high-quality /handyman-showcase.png illustration'
-  );
-  assert(loginContent.includes('You see the price before any work starts'), 'Right column states the quote policy');
+  assert(shellContent.includes('/images/login/'), 'The photo comes from public/images/login');
+  assert(!(loginContent + shellContent).includes('handyman-showcase'), 'The old picture is gone');
+  assert(shellContent.includes('You see the price before any work starts'), 'The caption states the quote policy');
   assert(!/Paparajuthota|Kothapeta/.test(loginContent), 'No fixed list of areas');
 
   // =========================================================================
