@@ -7,7 +7,7 @@ import { INFO_META, type InfoPath } from '../lib/pageMeta';
 import { SERVICE_RADIUS_KM } from '../lib/location';
 
 // Describe only what the site really does. When a provider, a stored field or the cancel rule changes in the code,
-// change it here too, with the date below.
+// change it here too, with the date below and POLICY_VERSION in pageMeta.ts.
 const UPDATED = '25 December 2026';
 
 type Section = [heading: string, body: React.ReactNode];
@@ -48,7 +48,7 @@ const BusinessDetails = () => (
 
 const RAISE = (
   <>
-    Log in, open <A to="/customer">My account</A>, choose Report a problem and pick the booking. You get a ticket number
+    Log in, open <A to="/customer">My account</A>, choose Report a problem and pick the booking, if there is one. You get a ticket number
     and can see its status there.
   </>
 );
@@ -191,7 +191,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
     title: 'Contact',
     intro: 'We answer every day from 8:00 AM to 7:30 PM.',
     sections: [
-      ['Problem with a booking', <p>{RAISE}</p>],
+      ['Problems and questions', <p>{RAISE}</p>],
       ['New booking', <p><A to="/book">Book a service</A> and we call you to agree the time.</p>],
       ['Business details', <BusinessDetails />],
       ['Complaints', <p>Complaints about your data or our service go to the grievance officer. We aim to answer within 48 hours and close a complaint within one month. You can also call the National Consumer Helpline on <A to="tel:1915">1915</A>.</p>],

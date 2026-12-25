@@ -113,6 +113,11 @@ server = http.createServer(async (req, res) => {
     return sendJson(res, 200, state.bookingRows);
   }
 
+  if (url.pathname === '/rest/v1/customers') {
+    state.customerQuery = url.searchParams.get('id');
+    return sendJson(res, 200, [{ customer_id: USER_ID, full_name: 'Asha Rao', phone: '+919876543210' }]);
+  }
+
   if (url.pathname === '/rest/v1/support_tickets' && req.method === 'POST') {
     state.insertAttempts++;
     const body = await readBody(req);
@@ -120,6 +125,9 @@ server = http.createServer(async (req, res) => {
 
     if (action === 'conflict') {
       return sendJson(res, 409, { code: '23505', message: 'duplicate key value' });
+    }
+    if (action === 'limit') {
+      return sendJson(res, 400, { code: 'P0001', message: 'TICKET_LIMIT' });
     }
     if (action === 'error') {
       return sendJson(res, 500, { code: 'XX000', message: 'insert failed' });
@@ -214,6 +222,21 @@ resetState({ bookingRows: [ownedBooking], insertResponses: ['conflict', 'conflic
 result = await callHandler({ body: validBody });
 checkEqual(result.status, 503, 'gives up after three duplicate ticket ids');
 checkEqual(state.insertAttempts, 3, 'stops retrying after the third conflict');
+
+resetState();
+result = await callHandler({ body: { issueType: 'Other', description: 'Please send me a copy of my data.', customerId: OTHER_ID } });
+checkEqual(result.status, 201, 'takes a question that is not about a booking');
+checkEqual(state.insertedRows[0].booking_id, null, 'saves it without a booking');
+checkEqual(state.insertedRows[0].customer_id, USER_ID, 'under the signed-in customer, not the one in the body');
+checkEqual(state.customerQuery, `eq.${USER_ID}`, 'with the name and phone of that customer');
+
+resetState();
+result = await callHandler({ body: { issueType: 'Work Quality', description: 'The fan still does not work.' } });
+checkEqual(result.status, 400, 'a complaint about work still needs its booking');
+
+resetState({ bookingRows: [ownedBooking], insertResponses: ['limit'] });
+result = await callHandler({ body: validBody });
+checkEqual(result.status, 429, 'tells the customer when the daily limit is reached');
 
 resetState({ bookingError: true });
 result = await quietly(() => callHandler({ body: validBody }));
