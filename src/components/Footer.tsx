@@ -30,10 +30,10 @@ export const Footer: React.FC<FooterProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-32">
         <a href="/" aria-label="Nivaro home" className="nv-logo-link inline-block">
           <img
-            src="/brand/nivaro-logo-full.png"
+            src="/brand/nivaro-logo-full-288.webp"
             alt="Nivaro. Your Home. Our Hands."
-            width={726}
-            height={542}
+            width={386}
+            height={288}
             loading="lazy"
             className="nv-logo h-32 md:h-36 w-auto"
           />

@@ -36,14 +36,14 @@ export const HomeLogo: React.FC<HomeLogoProps> = ({
     >
       <picture className="contents">
         {iconOnPhone && (
-          <source media="(max-width: 639px)" srcSet="/brand/nivaro-icon.png" width={192} height={192} />
+          <source media="(max-width: 639px)" srcSet="/brand/nivaro-icon-144.webp" width={144} height={144} />
         )}
         <img
-          src={icon ? '/brand/nivaro-icon.png' : '/brand/nivaro-logo-horizontal.png'}
+          src={icon ? '/brand/nivaro-icon-144.webp' : '/brand/nivaro-logo-horizontal-112.webp'}
           alt="Nivaro"
           className={`w-auto object-contain ${imgClassName}`}
-          width={icon ? 192 : 643}
-          height={icon ? 192 : 160}
+          width={icon ? 144 : 450}
+          height={icon ? 144 : 112}
         />
       </picture>
     </a>

@@ -59,7 +59,7 @@ async function runLoginTests() {
   }
 
   const appContent = fs.readFileSync(appPath, 'utf8');
-  assert(appContent.includes("import { LoginPage } from './components/LoginPage';"), 'App.tsx imports LoginPage');
+  assert(appContent.includes("import('./components/LoginPage')"), 'App.tsx loads LoginPage when it is needed');
   assert(appContent.includes("currentPath === '/login'") || appContent.includes("currentPath.startsWith('/login')"), 'App.tsx recognizes /login route');
   assert(appContent.includes('<LoginPage'), 'App.tsx renders <LoginPage /> on /login');
   assert(appContent.includes('handleOpenCustomerLogin'), 'App.tsx defines handleOpenCustomerLogin handler for navigation');

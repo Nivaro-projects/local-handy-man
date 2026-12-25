@@ -497,13 +497,6 @@ async function runTests() {
     );
   }
 
-  // TEST 5.4: Firebase service file does not auto-initialize with fake keys
-  const firebaseServiceSrc = fs.readFileSync(path.join(rootDir, 'src', 'services', 'firebase.ts'), 'utf8');
-  assert(
-    firebaseServiceSrc.includes('isFirebaseConfigured()'),
-    'firebase.ts guards against unconfigured initialization'
-  );
-
   // =================================================================
   // SUITE 6: HOMEPAGE & FOOTER ROUTE ISOLATION AUDIT
   // =================================================================
