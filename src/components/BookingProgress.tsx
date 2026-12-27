@@ -2,7 +2,7 @@ import React from 'react';
 import { Check } from 'lucide-react';
 import { BookingStatus } from '../types';
 
-const STEPS = ['Request received', 'Technician assigned', 'Work started', 'Done'];
+const STEPS = ['Request received', 'Technician assigned', 'Price agreed', 'Done'];
 
 /** The furthest step each saved status proves. Nothing here is estimated. */
 const REACHED: Record<BookingStatus, number> = {

@@ -16,10 +16,19 @@ import {
 import { paymentService } from './paymentService';
 import { supabase, isSupabaseConfigured } from './supabase';
 import { makeReferenceId } from '../lib/referenceId';
+import { jobError } from '../lib/jobRules';
+import { VISIT_CHARGE } from '../lib/price';
 
 const isValidUuid = (id: unknown): boolean =>
   typeof id === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+
+/** The price columns of one bookings row. */
+export const pricesFrom = (row: { quote_amount?: unknown; approved_amount?: unknown; visit_charge?: unknown }) => ({
+  quoteAmount: Number(row.quote_amount) || undefined,
+  approvedAmount: Number(row.approved_amount) || undefined,
+  visitCharge: Number(row.visit_charge) || undefined,
+});
 
 export type BookingChangeListener = (bookings: BookingRecord[]) => void;
 
@@ -321,6 +330,7 @@ class BookingService {
           assignedTechnicianName: row.technician?.full_name || undefined,
           assignedTechnicianPhone: row.technician?.phone || undefined,
           finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
+          ...pricesFrom(row),
           createdAt: row.created_at,
           statusHistory: [
             {
@@ -399,6 +409,7 @@ class BookingService {
           assignedTechnicianName: row.technician?.full_name || undefined,
           assignedTechnicianPhone: row.technician?.phone || undefined,
           finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
+          ...pricesFrom(row),
           createdAt: row.created_at,
           statusHistory: [
             {
@@ -641,20 +652,45 @@ class BookingService {
     });
   }
 
-  /**
-   * Technician starts work on site
-   */
-  public async startWork(bookingId: string, technicianId?: string): Promise<BookingRecord | null> {
-    await this.persistBookingUpdate(bookingId, { status: 'In Progress' }, this.technicianScope(technicianId));
+  private async priceStep(name: 'send_price' | 'answer_price', args: Record<string, unknown>): Promise<void> {
+    if (!isSupabaseConfigured()) return;
+    const { error } = await supabase.rpc(name, args);
+    if (error) {
+      console.error(`${name} failed:`, error.code, error.message);
+      throw new Error(jobError(error.message));
+    }
+  }
 
+  /** Technician tells the customer the price. Work cannot start until the customer agrees. */
+  public async sendPrice(bookingId: string, amount: number): Promise<BookingRecord | null> {
+    await this.priceStep('send_price', { p_booking_id: bookingId, p_amount: amount });
     return this.applyLocalChange(bookingId, (item) => {
-      const nowIso = new Date().toISOString();
-      item.status = 'In Progress';
-      item.startedAt = nowIso;
+      item.quoteAmount = amount;
+    });
+  }
+
+  /** Customer answers the price on their screen. The database refuses it if the technician has changed the price since. */
+  public async answerPrice(bookingId: string, amount: number, agree: boolean): Promise<BookingRecord | null> {
+    try {
+      await this.priceStep('answer_price', { p_booking_id: bookingId, p_amount: amount, p_agree: agree });
+    } catch (err) {
+      const customerId = this.bookings.find((b) => b.id === bookingId)?.customerId;
+      if (customerId) await this.fetchBookingsForCustomer(customerId, customerId).catch(() => {});
+      throw err;
+    }
+    return this.applyLocalChange(bookingId, (item) => {
+      item.quoteAmount = undefined;
+      if (agree) {
+        item.approvedAmount = amount;
+        item.status = 'In Progress';
+      } else if (!item.approvedAmount) {
+        item.visitCharge = VISIT_CHARGE;
+        item.status = 'Cancelled';
+      }
       item.statusHistory.push({
-        status: 'In Progress',
-        timestamp: nowIso,
-        note: 'Technician arrived on-site and commenced repair work.',
+        status: item.status,
+        timestamp: new Date().toISOString(),
+        note: `Customer ${agree ? 'approved' : 'refused'} the price of ₹${amount}.`,
       });
     });
   }

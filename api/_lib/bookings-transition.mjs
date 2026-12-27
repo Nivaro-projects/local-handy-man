@@ -92,6 +92,8 @@ export function computeTransitionUpdate(booking, input, { isAdmin = false } = {}
         note: `Assigned to technician ${input.technicianDisplayId || input.technicianId}.`,
       };
     case 'start':
+      // Work starts when the customer agrees to the price (answer_price in the database).
+      if (!isAdmin) return { error: 'The customer has to agree to the price first.' };
       if (booking.status !== 'Assigned' && booking.status !== 'Accepted') {
         return { error: `Cannot start work from status "${booking.status}".` };
       }

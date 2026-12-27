@@ -12,6 +12,13 @@ const MESSAGES: Record<string, string> = {
   NOT_APPROVED: 'Your account cannot accept jobs right now.',
   NOT_YOUR_JOB: 'This job is no longer yours. Refresh to see your current jobs.',
   BAD_AMOUNT: 'Enter the amount the customer paid, in rupees.',
+  BAD_PRICE: 'Enter the price in rupees.',
+  NOT_HIGHER: 'The customer already approved this much. You can finish for less without asking again.',
+  NO_CUSTOMER: 'This booking has no customer account. Call Nivaro before you start.',
+  NO_PRICE: 'Send the price and wait for the customer to agree first.',
+  PRICE_WAITING: 'The customer has not answered the new price yet.',
+  ABOVE_PRICE: 'The bill cannot be more than the price the customer approved.',
+  PRICE_CHANGED: 'The price has changed. Check the new one and answer again.',
   BAD_METHOD: 'Choose cash or UPI.',
 };
 

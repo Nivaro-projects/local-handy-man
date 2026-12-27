@@ -132,7 +132,6 @@ const cases = [
   ['updateBookingStatus', () => bookingService.updateBookingStatus('LH-2026-1001', 'Contacted'), 'New'],
   ['assignTechnician', () => bookingService.assignTechnician('LH-2026-1001', TECH, 'Ravi', undefined, 'admin-uid', 'TECH-00001'), 'New'],
   ['acceptJob', () => bookingService.acceptJob('LH-2026-1001', TECH), 'Assigned'],
-  ['startWork', () => bookingService.startWork('LH-2026-1001', TECH), 'Accepted'],
   ['completeJob', () => bookingService.completeJob('LH-2026-1001', 450, undefined, TECH), 'In Progress'],
   ['reportUnableToAttend', () => bookingService.reportUnableToAttend('LH-2026-1001', 'busy', TECH), 'Assigned'],
   ['cancelBooking', () => bookingService.cancelBooking('LH-2026-1001', CUSTOMER), 'New'],

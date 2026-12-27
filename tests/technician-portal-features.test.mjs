@@ -60,6 +60,8 @@ assert.ok(serviceCode.includes('.update({ availability })'), 'Duty is saved in t
 for (const rpc of ['open_jobs', 'claim_job', 'release_job', 'complete_job']) {
   assert.ok(jobCode.includes(`'${rpc}'`), `${rpc} is decided by the database, not the browser`);
 }
+const priceCode = read('services', 'bookingService.ts');
+assert.ok(priceCode.includes("'send_price'") && priceCode.includes("'answer_price'") && !priceCode.includes('startWork'), 'Work starts only when the customer answers the price');
 assert.ok(!/customer_name|full_name|phone|address/.test(jobCode.match(/interface JobOffer \{[^}]*\}/)[0]), 'An offer never carries who or where the customer is');
 assert.ok(portalCode.includes("'bookings')") && portalCode.includes("'assigned_technician_id', currentTech.id"), 'Only their own jobs are read');
 

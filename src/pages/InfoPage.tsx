@@ -5,10 +5,11 @@ import { ContactLink } from '../components/ContactLink';
 import { BUSINESS, SITE, useSeo } from '../lib/seo';
 import { INFO_META, type InfoPath } from '../lib/pageMeta';
 import { SERVICE_RADIUS_KM } from '../lib/location';
+import { rupees, VISIT_CHARGE } from '../lib/price';
 
 // Describe only what the site really does. When a provider, a stored field or the cancel rule changes in the code,
 // change it here too, with the date below and POLICY_VERSION in pageMeta.ts.
-const UPDATED = '25 December 2026';
+const UPDATED = '27 December 2026';
 
 type Section = [heading: string, body: React.ReactNode];
 
@@ -134,7 +135,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
     sections: [
       ['What Nivaro does', <p>Nivaro takes your request and passes it to local electricians and plumbers. The technician who takes the job does the repair and is an independent professional, not an employee of Nivaro.</p>],
       ['Who can book', <p>You must be 18 or older, give correct details, and live within {SERVICE_RADIUS_KM} km of the centre of Chirala. An adult must be at home during the visit.</p>],
-      ['Price and payment', <p>The technician checks the fault and tells you the cost of labour and parts before starting. You can say no. You pay the technician after the job. Nivaro takes no payment on this website. See <A to="/pricing">pricing</A>.</p>],
+      ['Price and payment', <p>The technician checks the fault and sends you one price for labour and parts before starting. Work starts only after you agree to it in your account. You can say no, and then you pay the technician {rupees(VISIT_CHARGE)} for the visit. If you agree, you pay the technician after the job. Nivaro takes no payment on this website. See <A to="/pricing">pricing</A>.</p>],
       ['Visit time', <p>The time you choose is a request, not a promise. We call you to confirm it. We may have to refuse a booking if no technician is free.</p>],
       ['Cancelling', <p>See the <A to="/refund">cancellation and refund policy</A>.</p>],
       ['For technicians', <p>Our team must approve you before you get jobs. You must have the skill and any licence the work needs, quote before you start, treat customers with respect, use their details only for that job, and pay the commission shown in your account.</p>],
@@ -146,12 +147,12 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
   },
   '/refund': {
     title: 'Cancellation and refunds',
-    intro: 'Cancelling is free. You pay nothing before the job is done.',
+    intro: `Cancelling is free before the visit. If you refuse the price after the technician has checked the fault, the visit costs ${rupees(VISIT_CHARGE)}.`,
     legal: true,
     sections: [
       ['Before a technician takes your job', <p>Open <A to="/customer">My account</A>, choose the booking and press Cancel. It is free.</p>],
-      ['After a technician has taken it', <p>The Cancel button is no longer shown. Report it from your account and tell the technician when they call. There is still no cancellation charge.</p>],
-      ['If you say no to the quote', <p>The repair does not start and you do not owe the price of the repair. Ask on the phone, before the visit, if there is any charge for checking the fault.</p>],
+      ['After a technician has taken it', <p>The Cancel button is no longer shown. Report it from your account and tell the technician when they call. Cancelling before the visit is still free.</p>],
+      ['If you say no to the quote', <p>The repair does not start and you do not owe the price of the repair. You pay the technician {rupees(VISIT_CHARGE)} for coming and checking the fault. If the technician never came, you owe nothing, so do not answer the price; report it.</p>],
       ['Refunds', <p>Nivaro takes no money from you on this website, so there is no online payment to refund. If you paid a technician too much, or for work that was not done, report it. We check it with both of you and tell you the result.</p>],
       ['If the repair is not right', <p>{RAISE} Please do it within 48 hours if you can, so the fault is easy to check. Reporting later does not remove your legal rights.</p>],
       ['How long it takes', <p>We aim to answer a complaint within 48 hours and close it within one month.</p>],
@@ -202,9 +203,9 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
     intro: 'No fixed price list, because the cost depends on the fault. You hear the price before any work starts.',
     sections: [
       ['Booking', <p>Free. We never ask for an advance on this website.</p>],
-      ['The repair', <p>The technician checks the fault at your home, then tells you the cost of labour and of any parts. Work starts only if you agree.</p>],
+      ['The repair', <p>The technician checks the fault at your home, then sends one price for labour and parts to <A to="/customer">My account</A>. Work starts only after you agree there. The final bill cannot be more than that price.</p>],
       ['Paying', <p>You pay the technician after the job is done. Ask for a written bill.</p>],
-      ['Checking the fault', <p>Before the visit, ask on the phone if there is a charge for checking the fault when you decide not to repair it.</p>],
+      ['Checking the fault', <p>Free if you go ahead with the repair. If the technician comes, checks the fault and you refuse the price, you pay the technician {rupees(VISIT_CHARGE)} for the visit and nothing else.</p>],
       ['Someone asks for more', <p>If you are asked for more than the price you agreed, do not pay the extra. {RAISE}</p>],
     ],
   },

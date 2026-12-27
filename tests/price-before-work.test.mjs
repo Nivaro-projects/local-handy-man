@@ -1,0 +1,21 @@
+// The customer agrees to the price before work starts, and the visit charge is the same number everywhere.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+
+const read = (p) => fs.readFileSync(p, 'utf8');
+const sql = read('supabase/migrations/20261227_price_before_work.sql');
+const charge = Number(read('src/lib/price.ts').match(/VISIT_CHARGE = (\d+)/)[1]);
+
+assert.equal(charge, 99);
+assert.ok(sql.includes(`v_old.approved_amount IS NULL THEN ${charge} END`), 'database charges the same amount the site shows');
+assert.ok(!/OLD\.status = 'In Progress' AND NEW\.status = 'Completed'/.test(sql), 'a technician cannot finish by editing the row');
+assert.ok(!/NEW\.status IN \('In Progress'/.test(sql), 'a technician cannot start by editing the row');
+assert.match(sql, /REVOKE EXECUTE ON FUNCTION public\.send_price[^;]+FROM PUBLIC, anon;/);
+for (const f of ['src/components/BookingSection.tsx', 'src/pages/InfoPage.tsx', 'src/components/PriceAnswer.tsx', 'src/components/technician/TechnicianHome.tsx']) {
+  assert.ok(read(f).includes('VISIT_CHARGE'), `${f} states the visit charge`);
+}
+for (const f of ['src/components/TrustSupport.tsx', 'src/lib/pageMeta.ts']) {
+  assert.ok(read(f).includes(`₹${charge}`), `${f} states the visit charge`);
+}
+assert.ok(!read('src/pages/InfoPage.tsx').includes('ask on the phone if there is'), 'the old "ask us" wording is gone');
+console.log('PRICE BEFORE WORK CHECKS PASSED');

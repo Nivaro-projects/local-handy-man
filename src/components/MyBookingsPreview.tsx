@@ -92,7 +92,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                       </p>
                     )}
                   </div>
-                  <p className="text-base font-semibold text-ink">{STATUS_LABEL[booking.status] ?? booking.status}</p>
+                  <p className="text-base font-semibold text-ink">{booking.quoteAmount && ['Accepted', 'In Progress'].includes(booking.status) ? 'Price waiting for your answer' : STATUS_LABEL[booking.status] ?? booking.status}</p>
                 </li>
               ))}
             </ul>
