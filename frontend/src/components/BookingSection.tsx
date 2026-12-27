@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Check, Loader2, LocateFixed, MapPin } from 'lucide-react';
 import { BookingFormData, BookingRecord, CustomerProfile, ServiceCategory, TimeSlot } from '../types';
 import { bookingService } from '../services/bookingService';
@@ -6,9 +6,29 @@ import { Service, generalProblem, servicePicture, useServices } from '../service
 import { isSupabaseConfigured } from '../services/supabase';
 import { isSomeoneOnDuty, useSomeoneOnDuty } from '../services/technicianSupply';
 import { SOONEST, visitDate, visitDays, visitText } from '../lib/visitTime';
-import { SERVICE_RADIUS_KM, isPrecise, isServed, locationMessage, mapsLink, usePlace } from '../lib/location';
+import {
+  SERVICE_CENTRE,
+  SERVICE_RADIUS_KM,
+  choosePlace,
+  clearPlace,
+  isPrecise,
+  isServed,
+  locationMessage,
+  pinAddress,
+  usePlace,
+} from '../lib/location';
 import { rupees, VISIT_CHARGE } from '../lib/price';
 import { ConsentCheck, PolicyLink } from './ConsentCheck';
+
+const PinMap = lazy(() =>
+  // A failed download must not take the booking form with it.
+  import('./PinMap').catch(() => ({
+    default: ({ onFail }: { onFail: () => void }) => {
+      useEffect(onFail, []);
+      return null;
+    },
+  }))
+);
 
 interface BookingSectionProps {
   formData: BookingFormData;
@@ -47,7 +67,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   onOpenBookings,
 }) => {
   const { place, detecting, problem, detect } = usePlace();
-  const [typedAddress, setTypedAddress] = useState('');
+  const [landmark, setLandmark] = useState('');
+  const [moving, setMoving] = useState(false);
+  const [mapFailed, setMapFailed] = useState(false);
+  const found = useRef({ place, count: 0 });
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
   const [choosing, setChoosing] = useState(false);
@@ -68,19 +91,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const chosenDay = days.find((d) => d.date === day) ?? days[0];
   const outside = place !== null && !isServed(place);
   const pinned = place !== null && !outside && isPrecise(place);
-  // A pin is enough on a phone. Without a good one somebody still has to find the door.
-  const needsAddress = !detecting && !outside && !pinned && (place !== null || problem !== null);
+  // Somebody booking for a home in Chirala from another town starts from the town, not from where they stand.
+  const outsideFound = outside && !place?.chosen;
+  const start = place && !outsideFound ? place : SERVICE_CENTRE;
+  // A newly found location restarts the map there. A pin the customer moved does not.
+  if (place && !place.chosen && place !== found.current.place) found.current = { place, count: found.current.count + 1 };
+  const movable = moving || !pinned || Boolean(place?.chosen);
   const accountPhone = isIndianMobile(customer.phoneNumber || '') ? customer.phoneNumber : '';
 
-  // Somebody who already allowed location should not have to press a button for it.
+  // The browser asks for permission by itself, the way an app does.
   useEffect(() => {
-    if (place || !navigator.permissions?.query) return;
-    navigator.permissions
-      .query({ name: 'geolocation' })
-      .then((permission) => {
-        if (permission.state === 'granted') void detect();
-      })
-      .catch(() => {});
+    if (!place) void detect();
     // Once, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -97,6 +118,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   const handleDetect = async () => {
     setError(null);
+    setMoving(false);
+    setMapFailed(false);
     await detect();
   };
 
@@ -124,13 +147,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       setError({ field: 'place', text: `We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala for now.` });
       return;
     }
-    const typed = typedAddress.trim();
-    if (!pinned && !needsAddress) {
-      setError({ field: 'place', text: 'Share your location so the technician can find you.' });
-      return;
-    }
+    // A typed address is only for a map that did not load.
+    const typed = mapFailed ? landmark.trim() : '';
     if (!pinned && typed.length < 5) {
-      setError({ field: 'place', text: 'Type your house number and street, or a landmark nearby.' });
+      setError({
+        field: 'place',
+        text: mapFailed ? 'Type your house number and street, or a landmark nearby.' : 'Move the map until the pin is on your home.',
+      });
       return;
     }
     const callOn = accountPhone || phone;
@@ -153,7 +176,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       return;
     }
 
-    const pin = place ? `Location pin, accurate to ${Math.round(place.accuracy)} m: ${mapsLink(place)}` : '';
     try {
       const created = await bookingService.createBooking(
         {
@@ -163,7 +185,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           phoneNumber: callOn.replace(/\D/g, '').slice(-10),
           description: formData.description.trim() || trade.problem,
           neighborhood: place?.label || 'Chirala',
-          address: pinned ? pin : typed,
+          address: pinned ? pinAddress(place, landmark) : typed,
           preferredDate: when === 'soonest' ? visitDate(now) : chosenDay.date,
           timeSlot: when === 'soonest' ? SOONEST : slot,
           serviceRating: 0,
@@ -189,7 +211,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   const bookAnother = () => {
     setBooked(null);
-    setTypedAddress('');
+    setLandmark('');
     setWhen(null);
     setDay('');
     setSlot('');
@@ -360,62 +382,82 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         </fieldset>
 
         <div className="mt-6 pt-6 border-t border-hairline">
-          {place && !detecting ? (
-            <div className="flex items-start gap-3">
+          <h2 className="text-lg font-semibold text-ink">Where should we come?</h2>
+          <div className="mt-3 flex items-start gap-3">
+            {detecting ? (
+              <Loader2 className="w-6 h-6 mt-0.5 text-brand shrink-0 animate-spin" aria-hidden="true" />
+            ) : (
               <MapPin className="w-6 h-6 mt-0.5 text-brand shrink-0" aria-hidden="true" />
-              <div className="min-w-0 flex-1" aria-live="polite">
-                <p className="text-lg font-semibold text-ink leading-snug">{place.label}</p>
-                <p className="text-base text-ink-secondary">
-                  {outside
-                    ? `Outside our area. We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala for now.`
-                    : pinned
-                    ? `Found within about ${Math.max(5, Math.round(place.accuracy))} m. `
-                    : 'This device only gives a rough location, so add your address. '}
-                  {!outside && pinned && (
-                    <a href={mapsLink(place)} target="_blank" rel="noopener noreferrer" className="text-brand font-medium underline underline-offset-2">
-                      Check on map
-                    </a>
-                  )}
-                </p>
-              </div>
-              <button type="button" onClick={handleDetect} className={quietButton}>
-                Update
+            )}
+            <div className="min-w-0 flex-1" aria-live="polite">
+              <p className="text-base font-semibold text-ink leading-snug">
+                {detecting ? 'Finding you' : pinned ? place.label : 'Put the pin on your home'}
+              </p>
+              <p className="text-base text-ink-secondary">
+                {detecting
+                  ? 'Tap Allow if your phone asks. We use your location only for this visit.'
+                  : pinned
+                  ? place.chosen
+                    ? 'You placed this pin.'
+                    : `Found within about ${Math.max(5, Math.round(place.accuracy))} m.`
+                  : problem
+                  ? locationMessage[problem]
+                  : outside
+                  ? `This is outside our area. We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala. If the job is there, put the pin on that home.`
+                  : place
+                  ? 'This device only gives a rough location.'
+                  : 'The technician comes to this pin.'}
+              </p>
+            </div>
+          </div>
+
+          {!detecting && !mapFailed && (
+            <Suspense fallback={<div className="mt-4 h-64 rounded-2xl bg-surface-subtle" />}>
+              <PinMap
+                key={found.current.count}
+                centre={start}
+                zoom={place && !outsideFound ? (isPrecise(place) ? 17 : 15) : 14}
+                movable={movable}
+                onFail={() => setMapFailed(true)}
+                onMove={(lat, lng, close) => {
+                  setError(null);
+                  if (close) void choosePlace(lat, lng);
+                  else clearPlace();
+                }}
+              />
+            </Suspense>
+          )}
+          {!detecting && !mapFailed && !pinned && (
+            <p role="status" className="mt-2 text-base text-ink-secondary">Move the map and zoom in until the pin is on your home.</p>
+          )}
+          {!detecting && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {!movable && !mapFailed && (
+                <button type="button" onClick={() => setMoving(true)} className={quietButton}>
+                  Move the pin
+                </button>
+              )}
+              <button type="button" onClick={handleDetect} className={`${quietButton} inline-flex items-center gap-2`}>
+                <LocateFixed className="w-5 h-5 text-brand" aria-hidden="true" />
+                {place && !place.chosen ? 'Find me again' : 'Use my current location'}
               </button>
             </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleDetect}
-              disabled={detecting}
-              className="w-full h-14 px-5 rounded-xl border border-hairline text-lg font-semibold text-ink inline-flex items-center justify-center gap-2.5 hover:bg-surface-subtle transition-colors cursor-pointer disabled:cursor-wait"
-            >
-              {detecting ? (
-                <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
-              ) : (
-                <LocateFixed className="w-5 h-5 text-brand" aria-hidden="true" />
-              )}
-              {detecting ? 'Finding you' : 'Use my current location'}
-            </button>
           )}
 
-          {problem && !detecting && <p role="status" className="mt-3 text-base text-ink-secondary">{locationMessage[problem]}</p>}
-
-          {needsAddress && (
-            <div className="mt-4">
-              <label htmlFor="booking-address" className="block text-base font-medium text-ink mb-1.5">
-                Your address
-              </label>
-              <input
-                id="booking-address"
-                type="text"
-                autoComplete="street-address"
-                value={typedAddress}
-                onChange={(e) => setTypedAddress(e.target.value)}
-                aria-invalid={error?.field === 'place'}
-                className="w-full h-12 px-5 rounded-full border border-hairline bg-surface text-base text-ink focus:border-brand focus:outline-none"
-              />
-            </div>
-          )}
+          <div className="mt-5">
+            <label htmlFor="booking-landmark" className="block text-base font-medium text-ink mb-1.5">
+              {mapFailed && !pinned ? 'The map did not load. Your house number and street' : 'Flat number or landmark (optional)'}
+            </label>
+            <input
+              id="booking-landmark"
+              type="text"
+              maxLength={120}
+              value={landmark}
+              onChange={(e) => setLandmark(e.target.value)}
+              aria-invalid={error?.field === 'place'}
+              className="w-full h-12 px-5 rounded-full border border-hairline bg-surface text-base text-ink focus:border-brand focus:outline-none"
+            />
+          </div>
           {error?.field === 'place' && <p role="alert" className={errorText}>{error.text}</p>}
         </div>
 

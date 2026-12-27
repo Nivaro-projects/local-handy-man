@@ -13,6 +13,8 @@ export interface Place {
   accuracy: number;
   /** Area name, for people to read. */
   label: string;
+  /** The customer put the pin there on the map. */
+  chosen?: boolean;
 }
 
 export type LocationProblem = 'blocked' | 'unavailable' | 'unsupported';
@@ -67,24 +69,31 @@ export const isServed = (place: Place): boolean =>
 export const mapsLink = (place: { lat: number; lng: number }): string =>
   `https://www.google.com/maps?q=${place.lat.toFixed(6)},${place.lng.toFixed(6)}`;
 
-/** Names the area. Only a rounded position (about 100 m) is sent, with nothing about the customer. */
+/**
+ * Names the area. Only a rounded position (about 100 m) is sent, with nothing about the customer.
+ * shortcut: OpenStreetMap's free server allows one request a second for the whole site, move to a paid one when busy.
+ */
 async function nameOf(lat: number, lng: number): Promise<string> {
   const fallback = distanceKm({ lat, lng }, SERVICE_CENTRE) <= SERVICE_RADIUS_KM ? 'Chirala' : 'Your location';
   const abort = new AbortController();
   const timer = window.setTimeout(() => abort.abort(), 4000);
   try {
     const query = new URLSearchParams({
-      latitude: lat.toFixed(3),
-      longitude: lng.toFixed(3),
-      localityLanguage: 'en',
+      lat: lat.toFixed(3),
+      lon: lng.toFixed(3),
+      format: 'jsonv2',
+      zoom: '16',
+      'accept-language': 'en',
     });
-    const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?${query}`, {
+    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, {
       signal: abort.signal,
       referrerPolicy: 'origin',
     });
     if (!res.ok) return fallback;
-    const data = (await res.json()) as { locality?: string; city?: string };
-    return (data.locality || data.city || fallback).slice(0, 60);
+    const { address = {} } = (await res.json()) as { address?: Record<string, string> };
+    const area = address.neighbourhood || address.suburb || address.village || address.hamlet;
+    const town = address.town || address.city;
+    return [...new Set([area, town].filter(Boolean))].join(', ').slice(0, 60) || fallback;
   } catch {
     return fallback;
   } finally {
@@ -92,12 +101,16 @@ async function nameOf(lat: number, lng: number): Promise<string> {
   }
 }
 
+/** Some browsers show the question as a small icon, and an unanswered question never comes back. */
+const ANSWER_MS = 25000;
+
 const position = (): Promise<GeolocationPosition> =>
   new Promise((resolve, reject) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       reject(new LocationError('unsupported'));
       return;
     }
+    window.setTimeout(() => reject(new LocationError('unavailable')), ANSWER_MS);
     navigator.geolocation.getCurrentPosition(
       resolve,
       (err) => reject(new LocationError(err.code === err.PERMISSION_DENIED ? 'blocked' : 'unavailable')),
@@ -114,10 +127,33 @@ export async function detectPlace(): Promise<Place> {
   return place;
 }
 
+/** Closer than this the map shows single streets, so a pin means something. */
+export const PIN_ZOOM = 16;
+
+/** Saves a pin the customer put on the map. */
+export async function choosePlace(lat: number, lng: number): Promise<void> {
+  const pin = { lat, lng, accuracy: 0, label: 'Chirala', chosen: true };
+  save(pin);
+  // Named only once the pin rests, so dragging does not send a request for every stop.
+  await new Promise((resolve) => window.setTimeout(resolve, 1000));
+  if (current !== pin) return;
+  const label = await nameOf(lat, lng);
+  if (current === pin) save({ ...pin, label });
+}
+
+/** What the technician reads once the job is theirs. AddressText turns the link into a button. */
+export const pinAddress = (place: Place, landmark: string): string =>
+  [
+    landmark.trim(),
+    `${place.chosen ? 'Pin placed on the map by the customer' : `Location pin, accurate to ${Math.round(place.accuracy)} m`}: ${mapsLink(place)}`,
+  ]
+    .filter(Boolean)
+    .join('. ');
+
 export const locationMessage: Record<LocationProblem, string> = {
-  blocked: 'Location is turned off for this site. Allow it in your browser settings, or type your address below.',
-  unavailable: 'We could not find your location. Try again, or type your address below.',
-  unsupported: 'This browser cannot share your location. Type your address below.',
+  blocked: 'Location is turned off for this site. Allow it in your browser settings and try again, or put the pin on your home below.',
+  unavailable: 'We could not find your location. Try again, or put the pin on your home below.',
+  unsupported: 'This browser cannot share your location. Put the pin on your home below.',
 };
 
 export function usePlace() {

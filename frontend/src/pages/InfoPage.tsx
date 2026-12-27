@@ -64,7 +64,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
         <List items={[
           'Your name and mobile number, to make your account and call you about a visit.',
           'Your email address, only if you give it.',
-          'Your location or address, only when you share it. It is saved with your booking so the technician can find you.',
+          'Your location, only when you allow it or put a pin on the map, and a flat number or landmark if you add one. It is read once, not followed, and saved with your booking so the technician can find you.',
           'The repair you ask for, the time you prefer, the final bill amount and how you paid.',
           'What you write when you report a problem.',
         ]} />
@@ -87,7 +87,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
       ['Who sees it', (
         <List items={[
           'Technicians on duty see the repair, area and time of an open request, but not your name, number or address.',
-          'The technician who takes your job sees your name, number and address.',
+          'The technician who takes your job sees your name, number and exact location.',
           'The Nivaro admin team sees what it needs to run the service.',
           'A court or an authority, when the law requires it.',
         ]} />
@@ -100,7 +100,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
             ['MSG91', 'Sends the SMS code. Gets your mobile number and IP address when you use a page that needs a code.'],
             ['Google Fonts', 'The MSG91 code box loads a font from Google, which then sees your IP address.'],
             ['Upstash', 'Counts code requests for a short time, to stop abuse.'],
-            ['BigDataCloud', 'Turns your position, rounded to about 100 metres, into an area name. No name or number is sent.'],
+            ['OpenStreetMap', 'Shows the map on the booking page and turns your position, rounded to about 100 metres, into an area name. It sees your IP address and the part of the map you look at, but not your name or number.'],
           ]} />
           <p>So some of your data is stored and processed outside India.</p>
         </>
