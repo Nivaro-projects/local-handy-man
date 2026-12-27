@@ -1,10 +1,6 @@
 export type ServiceCategory = string;
 
-export type Neighborhood =
-  | 'Paparajuthota'
-  | 'Perala'
-  | 'Kothapeta'
-  | 'Srinivas Colony';
+export type Neighborhood = string;
 
 export type TimeSlot =
   | 'Morning (8:00 AM – 12:00 PM)'

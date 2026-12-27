@@ -374,7 +374,7 @@ async function runTests() {
   const adminDashContent = fs.readFileSync(adminDashPath, 'utf8');
 
   assert(
-    adminDashContent.includes('{b.customerDisplayId || b.customerId || \'Guest Booking\'}'),
+    adminDashContent.includes("{b.customerDisplayId || b.customerId || 'Guest Booking'}"),
     'AdminDashboard.tsx renders b.customerDisplayId in bookings table'
   );
   assert(

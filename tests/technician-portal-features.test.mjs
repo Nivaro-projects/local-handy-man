@@ -52,11 +52,8 @@ assert.ok(portalCode.includes('phoneNumber'), 'Registration includes mobile inpu
 assert.ok(portalCode.includes('serviceCategory'), 'Registration includes service specialization');
 assert.ok(portalCode.includes('Electrical Repairs') && portalCode.includes('Plumbing Repairs'), 'Specialization dropdown contains Electrical and Plumbing');
 assert.ok(
-  portalCode.includes('Paparajuthota') &&
-  portalCode.includes('Perala') &&
-  portalCode.includes('Kothapeta') &&
-  portalCode.includes('Srinivas Colony'),
-  'Registration includes all 4 localities'
+  portalCode.includes('Entire Chirala') && portalCode.includes('SERVICE_AREAS'),
+  'Registration locality uses the Entire Chirala service area'
 );
 assert.ok(portalCode.includes('/^[6-9]\\d{9}$/'), 'Validates 10-digit Indian mobile number format starting with 6-9');
 assert.ok(portalCode.includes('Quick Demo Technician Login'), 'Includes Quick Demo Technician Login button for dev sandbox');

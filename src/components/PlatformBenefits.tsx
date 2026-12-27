@@ -18,7 +18,7 @@ const HOME_BENEFITS = [
 const TECHNICIAN_BENEFITS = [
   {
     title: 'Work near home',
-    description: 'Receive requests from the neighbourhoods you already serve.',
+    description: 'Receive requests from across Entire Chirala.',
   },
   {
     title: 'Direct settlement',

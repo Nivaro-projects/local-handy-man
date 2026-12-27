@@ -43,18 +43,14 @@ import { bookingService } from '../services/bookingService';
 import { authService, ConfirmationResult } from '../services/authService';
 import { supabase, isSupabaseConfigured, isDemoModeAllowed } from '../services/supabase';
 import { useTheme } from '../context/ThemeContext';
+import { SERVICE_AREAS } from '../lib/seo';
 
 interface TechnicianPortalProps {
   onBackToHome?: () => void;
   initialTab?: 'login' | 'register';
 }
 
-const NEIGHBORHOODS: Neighborhood[] = [
-  'Paparajuthota',
-  'Perala',
-  'Kothapeta',
-  'Srinivas Colony',
-];
+const NEIGHBORHOODS: Neighborhood[] = [...SERVICE_AREAS];
 
 /* Nivaro Brand System: Warm Cream #F5F5F7, Charcoal Grey #1D1D1F, Terracotta Orange #0071E3, Forest Green #34C759 (Legacy: #4A251D #E59838 #5F7D6B #FDF6E4 #EEF3EF #DCE6E1) */
 export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({ 
@@ -148,7 +144,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
     phoneNumber: '',
     email: '',
     serviceCategory: 'Electrical Repairs',
-    neighborhood: 'Perala',
+    neighborhood: 'Entire Chirala',
   });
   const [regPassword, setRegPassword] = useState('');
   const [showRegPassword, setShowRegPassword] = useState(false);
@@ -2371,11 +2367,11 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
               Appearance
             </h3>
             <div className="inline-flex items-center gap-1 rounded-xl border border-[#1D1D1F]/15 bg-[#F5F5F7]">
-              {[
+              {([
                 { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
                 { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
                 { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
-              ].map((option) => {
+              ] as const).map((option) => {
                 const active = theme === option.id;
                 return (
                   <button

@@ -24,7 +24,7 @@ assert.ok(
   'Must include exact heading "For Electricians & Plumbers"'
 );
 
-const expectedCopy = 'Are you a skilled electrician or plumber? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.';
+const expectedCopy = 'Are you a skilled electrician or plumber? Join our local network to receive service requests across Entire Chirala.';
 assert.ok(
   joinCode.includes(expectedCopy),
   `Must include exact copy: "${expectedCopy}"`
@@ -38,16 +38,16 @@ assert.ok(
   'Must utilize a white section background'
 );
 assert.ok(
-  joinCode.includes('text-navy'),
-  'Must utilize navy for primary text'
+  joinCode.includes('text-[#1D1D1F]'),
+  'Must utilize charcoal for primary text'
 );
 assert.ok(
-  joinCode.includes('bg-gold'),
-  'Must utilize gold for the CTA button'
+  joinCode.includes('bg-[#0071E3]') || joinCode.includes('bg-[#1D1D1F]'),
+  'Must utilize brand CTA colours'
 );
 assert.ok(
-  joinCode.includes('border-slate-200'),
-  'Must utilize light slate borders on white'
+  joinCode.includes('border-black/[0.06]'),
+  'Must utilize light borders on white'
 );
 console.log('✔ Test 3 Passed: White theme tokens verified');
 

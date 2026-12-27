@@ -19,7 +19,7 @@ const FAQS = [
   {
     question: 'Which areas does Nivaro cover?',
     answer:
-      'We currently dispatch electricians and plumbers across Paparajuthota, Perala, Kothapeta, Srinivas Colony and Vadarevu. If your street sits just outside these neighbourhoods, call the helpline to confirm coverage before booking.',
+      'We dispatch electricians and plumbers across Entire Chirala. If you are outside Chirala, call the helpline to confirm coverage before booking.',
   },
   {
     question: 'How is the price of a repair decided?',
@@ -162,7 +162,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                     },
                     {
                       term: 'Coverage',
-                      detail: 'Five neighbourhoods, listed below.',
+                      detail: 'Entire Chirala.',
                     },
                     {
                       term: 'Hours',
@@ -274,7 +274,7 @@ export const ServicesCatalogPage: React.FC<ServicesCatalogPageProps> = ({
                   ))}
                 </ul>
                 <p className="mt-4 text-xs text-[#86868B] leading-relaxed">
-                  Just outside these areas? Call{' '}
+                  Outside Chirala? Call{' '}
                   <a
                     href={`tel:${SITE.phone}`}
                     className="font-semibold text-[#1D1D1F] underline decoration-gold decoration-2 underline-offset-2 hover:decoration-[#0066CC] transition-colors"

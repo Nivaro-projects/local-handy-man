@@ -24,7 +24,7 @@ const FAQS = [
   {
     question: 'Which areas do you cover?',
     answer:
-      'We currently dispatch across Paparajuthota, Perala, Kothapeta, Srinivas Colony and Vadarevu. If your street is just outside these areas, call the helpline to confirm coverage before booking.',
+      'We dispatch across Entire Chirala. If you are outside Chirala, call the helpline to confirm coverage before booking.',
   },
   {
     question: 'What if I need help after the visit?',

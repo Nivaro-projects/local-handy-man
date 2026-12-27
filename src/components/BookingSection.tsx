@@ -58,6 +58,7 @@ import {
 import { LocationPicker } from './LocationPicker';
 import { bookingService } from '../services/bookingService';
 import { customerService } from '../services/customerService';
+import { SERVICE_AREAS } from '../lib/seo';
 
 interface BookingSectionProps {
   formData: BookingFormData;
@@ -65,12 +66,7 @@ interface BookingSectionProps {
   onOpenPrivacyPolicy?: () => void;
 }
 
-const NEIGHBORHOODS: Neighborhood[] = [
-  'Paparajuthota',
-  'Perala',
-  'Kothapeta',
-  'Srinivas Colony',
-];
+const NEIGHBORHOODS: Neighborhood[] = [...SERVICE_AREAS];
 
 const TIME_SLOTS: TimeSlot[] = [
   'Morning (8:00 AM – 12:00 PM)',
@@ -1077,7 +1073,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   )}
                 </div>
 
-                {/* 4. Neighborhood (Strict 4 Localities) */}
+                {/* 4. Neighborhood */}
                 <div>
                   <label 
                     htmlFor="neighborhood" 
@@ -1462,7 +1458,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               {/* Form Footer with Submit */}
               <div className="pt-5 border-t border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4">
                 <p className="text-xs text-[#6E6E73]">
-                  Direct dispatch in Paparajuthota, Perala, Kothapeta &amp; Srinivas Colony.
+                  Direct dispatch across Entire Chirala.
                 </p>
                 <button
                   type="submit"

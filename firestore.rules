@@ -155,12 +155,7 @@ service cloud.firestore {
     }
 
     function isValidNeighborhood(name) {
-      return name in [
-        'Paparajuthota',
-        'Perala',
-        'Kothapeta',
-        'Srinivas Colony'
-      ];
+      return name is string && name.size() >= 1 && name.size() <= 80;
     }
 
     function isValidServiceCategory(category) {

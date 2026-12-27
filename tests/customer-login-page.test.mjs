@@ -19,7 +19,7 @@
  *    - Rounded aesthetic container with soft Sage Green tint (#EEF3EF).
  *    - High-quality welcoming illustration (/handyman-showcase.png).
  *    - Floating UI card overlapping visual: "On-site quote" & "Before work begins".
- *    - Bottom centered text: "Reliable repairs at your doorstep." & "Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony.".
+ *    - Bottom centered text: "Reliable repairs at your doorstep." & "Serving Entire Chirala.".
  * 5. Route integration in App.tsx:
  *    - /login route detection and rendering.
  *    - Navbar and MyBookingsPreview "Sign In" integration targeting /login.
@@ -178,8 +178,8 @@ async function runLoginTests() {
     'Right column features exact heading: "Reliable repairs at your doorstep."'
   );
   assert(
-    loginContent.includes('Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony.'),
-    'Right column features exact subtext: "Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony."'
+    loginContent.includes('Serving Entire Chirala.'),
+    'Right column features exact subtext: "Serving Entire Chirala."'
   );
 
   // =========================================================================

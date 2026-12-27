@@ -348,7 +348,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
               <div className="space-y-3">
                 <h4 className="text-base font-semibold text-[#2E2E2E]">2. Service Scope &amp; Localities</h4>
                 <p>
-                  Our services are focused on the recognized neighborhoods: <strong>Paparajuthota, Perala, Kothapeta, Srinivas Colony, Vadarevu, and adjacent town limits</strong>. Requests submitted outside these wards are subject to availability or local coordinator review.
+                  Our services cover <strong>Entire Chirala</strong>. Requests submitted outside Chirala are subject to availability or local coordinator review.
                 </p>
               </div>
 

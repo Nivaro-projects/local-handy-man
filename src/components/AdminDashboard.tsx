@@ -605,6 +605,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
   const stats = bookingService.getStats();
   const allCommissions = bookingService.getAllCommissions();
 
+  const neighborhoodOptions = useMemo(() => {
+    const names = new Set<string>(['Entire Chirala']);
+    for (const booking of bookings) {
+      if (booking.neighborhood) names.add(booking.neighborhood);
+    }
+    return Array.from(names).sort();
+  }, [bookings]);
+
   const filteredBookings = useMemo(() => {
     return bookings.filter((b) => {
       if (selectedNeighborhood !== 'All' && b.neighborhood !== selectedNeighborhood) return false;
@@ -1298,11 +1306,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               <ul className="space-y-1.5 px-3 text-[12px] font-medium text-[#1D1D1F]">
                 <li className="flex items-center gap-2.5">
                   <span className="w-2 h-2 rounded-full bg-[#1C1C1E]" />
-                  <span>Paparajuthota &amp; Perala</span>
-                </li>
-                <li className="flex items-center gap-2.5 text-[#6E6E73]">
-                  <span className="w-2 h-2 rounded-full bg-[#A1A1A6]" />
-                  <span>Kothapeta &amp; Srinivas Colony</span>
+                  <span>Entire Chirala</span>
                 </li>
               </ul>
             </div>
@@ -1980,10 +1984,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                     className="h-9 px-3.5 rounded-full border border-black/[0.08] text-xs bg-[#F5F5F7] text-[#1D1D1F] focus:outline-none"
                   >
                     <option value="All">All Neighborhoods</option>
-                    <option value="Paparajuthota">Paparajuthota</option>
-                    <option value="Perala">Perala</option>
-                    <option value="Kothapeta">Kothapeta</option>
-                    <option value="Srinivas Colony">Srinivas Colony</option>
+                    {neighborhoodOptions.map((area) => (
+                      <option key={area} value={area}>
+                        {area}
+                      </option>
+                    ))}
                   </select>
 
                   <select
@@ -2040,7 +2045,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                           <td className="py-3.5 px-5 font-semibold text-[#1D1D1F]">
                             {b.fullName}
                             <span className="block font-normal text-[#86868B] tabular-nums">
-                              {b.phoneNumber} &bull; #{b.id}
+                              {b.customerDisplayId || b.customerId || 'Guest Booking'} &bull; {b.phoneNumber} &bull; #{b.id}
                             </span>
                           </td>
                           <td className="py-3.5 px-4">
@@ -2104,7 +2109,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
                                     .filter((t) => t.serviceCategory === b.serviceCategory)
                                     .map((t) => (
                                       <option key={t.id} value={t.id}>
-                                        {t.fullName}
+                                        {t.displayId ? `${t.displayId} - ` : ''}{t.fullName}
                                       </option>
                                     ))}
                                 </select>
@@ -2855,11 +2860,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               </div>
               <div className="p-5 space-y-4">
                 <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.06] bg-[#F5F5F7]">
-                  {[
+                  {([
                     { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
                     { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
                     { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
-                  ].map((option) => {
+                  ] as const).map((option) => {
                     const active = theme === option.id;
                     return (
                       <button

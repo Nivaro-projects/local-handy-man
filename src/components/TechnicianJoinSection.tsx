@@ -40,7 +40,7 @@ export const TechnicianJoinSection: React.FC<TechnicianJoinSectionProps> = ({
             </h2>
 
             <p className="text-base sm:text-lg text-[#86868B] leading-relaxed mb-7">
-              Are you a skilled electrician or plumber? Join our local network to receive service requests in Paparajuthota, Perala, Kothapeta, and Srinivas Colony.
+              Are you a skilled electrician or plumber? Join our local network to receive service requests across Entire Chirala.
             </p>
 
             <div className="flex flex-col sm:flex-row flex-wrap gap-x-6 gap-y-3 border-t border-black/[0.06] pt-5 text-sm font-semibold text-[#1D1D1F]">

@@ -611,7 +611,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 Reliable repairs at your doorstep.
               </h2>
               <p className="text-xs xl:text-sm text-[#1D1D1F] font-medium mt-1.5 max-w-sm mx-auto leading-relaxed">
-                Serving Paparajuthota, Perala, Kothapeta, and Srinivas Colony.
+                Serving Entire Chirala.
               </p>
             </div>
 

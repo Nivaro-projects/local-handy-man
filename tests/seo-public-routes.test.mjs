@@ -84,6 +84,8 @@ runTest('business JSON-LD is a local business with area, hours and no invented r
   const seo = read('src/lib/seo.ts');
   assert.ok(seo.includes("'HomeAndConstructionBusiness'"), 'LocalBusiness subtype missing');
   assert.ok(seo.includes("areaServed: SERVICE_AREAS.map"), 'areaServed neighborhoods missing');
+  assert.ok(seo.includes("'Entire Chirala'"), 'SERVICE_AREAS must name Entire Chirala');
+  assert.ok(!seo.includes('Paparajuthota'), 'SERVICE_AREAS must not list individual neighbourhoods');
   assert.ok(seo.includes('openingHoursSpecification'), 'opening hours missing');
   assert.ok(!seo.includes('aggregateRating'), 'must not publish an unverified aggregateRating');
   assert.ok(!seo.includes('reviewCount'), 'must not publish unverified review counts');

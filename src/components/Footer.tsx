@@ -200,7 +200,7 @@ export const Footer: React.FC<FooterProps> = ({
               <div 
                 className="pt-2 border-t border-black/[0.06] mt-2 text-[11px] font-medium text-[#86868B]"
               >
-                Local dispatch coverage across Paparajuthota, Perala, Kothapeta, Srinivas Colony, and Vadarevu.
+                Local dispatch coverage across Entire Chirala.
               </div>
             </div>
           </div>
