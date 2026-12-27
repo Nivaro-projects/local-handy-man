@@ -104,5 +104,6 @@ check(context.includes('pinLocked'), 'a dragged pin is not overwritten by late d
 check(context.includes('token !== seq.current'), 'stale lookups cannot replace a newer place');
 check(context.includes('setSettled(true)'), 'a pin change still settles detection');
 check(context.includes('alive.current = false'), 'an unmounted provider cannot overwrite the saved place');
+check(context.includes('started.current = false'), 'Strict Mode remount can restart location detection');
 
 console.log(`\n${passed} checks passed`);

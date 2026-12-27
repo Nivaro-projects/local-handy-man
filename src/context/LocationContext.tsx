@@ -92,6 +92,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     alive.current = true;
     return () => {
       alive.current = false;
+      started.current = false;
       seq.current += 1;
     };
   }, []);
