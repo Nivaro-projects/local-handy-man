@@ -63,7 +63,7 @@ export const PinMap: React.FC<PinMapProps> = ({ centre, zoom, movable, onMove, o
       m.off();
       m.remove();
     };
-    // The parent gives a new key when the map should start somewhere else.
+    // The parent gives a new key when the map should start somewhere else or becomes movable.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

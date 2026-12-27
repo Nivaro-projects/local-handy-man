@@ -120,9 +120,12 @@ const position = (): Promise<GeolocationPosition> =>
 
 /** Asks the browser where the customer is. The browser shows its own permission question first. */
 export async function detectPlace(): Promise<Place> {
+  const before = current;
   const { coords } = await position();
   const { latitude: lat, longitude: lng, accuracy } = coords;
   const place = { lat, lng, accuracy, label: await nameOf(lat, lng) };
+  // A pin placed on the map while this was running is newer.
+  if (current?.chosen && (current.lat !== before?.lat || current.lng !== before?.lng)) return current;
   save(place);
   return place;
 }

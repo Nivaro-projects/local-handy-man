@@ -143,7 +143,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       setError({ field: 'when', text: when ? 'Choose a time for the visit.' : 'Choose when you want the visit.' });
       return;
     }
-    if (outside) {
+    if (outside && !(outsideFound && mapFailed)) {
       setError({ field: 'place', text: `We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala for now.` });
       return;
     }
@@ -184,7 +184,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           fullName: customer.fullName || 'Nivaro customer',
           phoneNumber: callOn.replace(/\D/g, '').slice(-10),
           description: formData.description.trim() || trade.problem,
-          neighborhood: place?.label || 'Chirala',
+          neighborhood: pinned ? place.label : 'Chirala',
           address: pinned ? pinAddress(place, landmark) : typed,
           preferredDate: when === 'soonest' ? visitDate(now) : chosenDay.date,
           timeSlot: when === 'soonest' ? SOONEST : slot,
@@ -381,7 +381,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           {error?.field === 'when' && <p role="alert" className={errorText}>{error.text}</p>}
         </fieldset>
 
-        <div className="mt-6 pt-6 border-t border-hairline">
+        <div inert={isSubmitting} className="mt-6 pt-6 border-t border-hairline">
           <h2 className="text-lg font-semibold text-ink">Where should we come?</h2>
           <div className="mt-3 flex items-start gap-3">
             {detecting ? (
@@ -414,7 +414,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           {!detecting && !mapFailed && (
             <Suspense fallback={<div className="mt-4 h-64 rounded-2xl bg-surface-subtle" />}>
               <PinMap
-                key={found.current.count}
+                key={`${found.current.count}-${movable}`}
                 centre={start}
                 zoom={place && !outsideFound ? (isPrecise(place) ? 17 : 15) : 14}
                 movable={movable}
