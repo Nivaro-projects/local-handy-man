@@ -391,7 +391,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             )}
             <div className="min-w-0 flex-1" aria-live="polite">
               <p className="text-base font-semibold text-ink leading-snug">
-                {detecting ? 'Finding you' : pinned ? place.label : 'Put the pin on your home'}
+                {detecting ? 'Finding you' : pinned ? place.label : mapFailed ? 'Type the address of the home' : 'Put the pin on your home'}
               </p>
               <p className="text-base text-ink-secondary">
                 {detecting
@@ -400,6 +400,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   ? place.chosen
                     ? 'You placed this pin.'
                     : `Found within about ${Math.max(5, Math.round(place.accuracy))} m.`
+                  : mapFailed
+                  ? `We visit homes within ${SERVICE_RADIUS_KM} km of Chirala.`
                   : problem
                   ? locationMessage[problem]
                   : outside
