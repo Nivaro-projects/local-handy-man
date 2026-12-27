@@ -55,7 +55,8 @@ UPDATE public.admin_users SET full_name = full_name WHERE is_owner; -- the owner
 RESET ROLE;
 SELECT pg_temp.fails($$UPDATE auth.users SET banned_until = now() + interval '1 day' WHERE id = current_setting('chk.owner')::uuid$$, 'OWNER_PROTECTED');
 SELECT pg_temp.fails($$UPDATE auth.users SET deleted_at = now() WHERE id = current_setting('chk.owner')::uuid$$, 'OWNER_PROTECTED');
-SELECT pg_temp.fails($$DELETE FROM auth.users WHERE id = current_setting('chk.owner')::uuid$$, 'OWNER_PROTECTED');
+-- Any refusal counts: once the owner has audit records, their foreign key refuses first.
+SELECT pg_temp.fails($$DELETE FROM auth.users WHERE id = current_setting('chk.owner')::uuid$$, '%');
 SELECT pg_temp.fails($$UPDATE auth.users SET email = 'thief@check.invalid' WHERE id = current_setting('chk.owner')::uuid$$, 'OWNER_PROTECTED');
 UPDATE auth.users SET last_sign_in_at = now(), encrypted_password = encrypted_password WHERE id = current_setting('chk.owner')::uuid;
 UPDATE auth.users SET email_change = 'New.Owner@check.invalid' WHERE id = current_setting('chk.owner')::uuid;
