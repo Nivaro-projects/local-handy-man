@@ -1,5 +1,6 @@
 import { methodNotAllowed, sendJson } from '../_lib/supabaseAdmin.mjs';
 import { clientIp, isPublicIp, parseCoord, vercelApprox } from '../_lib/geo.mjs';
+import { isSameOrigin, rateLimit } from '../_lib/limit.mjs';
 
 const TIMEOUT_MS = 2500;
 
@@ -73,6 +74,13 @@ export async function lookupApprox(req) {
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return methodNotAllowed(res, ['GET']);
+  }
+
+  if (!isSameOrigin(req)) {
+    return sendJson(res, 403, { error: 'Same-origin requests only.' });
+  }
+  if (!rateLimit(req, 'approx', 20, 60_000)) {
+    return sendJson(res, 429, { error: 'Too many location lookups. Try again shortly.' });
   }
 
   try {

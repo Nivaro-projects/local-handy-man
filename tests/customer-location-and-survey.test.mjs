@@ -16,6 +16,7 @@ import {
   vercelApprox,
 } from '../api/_lib/geo.mjs';
 import { parseSurveyInput } from '../api/surveys.mjs';
+import { isSameOrigin, rateLimit } from '../api/_lib/limit.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let passed = 0;
@@ -71,14 +72,35 @@ check(valid.value.comment === 'looks right', 'trims the optional note');
 check(valid.value.lat === 15.824, 'rounds stored latitude');
 check(Boolean(parseSurveyInput({ answer: 'maybe' }).error), 'rejects an unknown answer');
 check(Boolean(parseSurveyInput(null).error), 'rejects a missing body');
+check(
+  isSameOrigin({ headers: { host: 'local-handy-man.vercel.app', origin: 'https://local-handy-man.vercel.app' } }),
+  'same-origin browser calls are accepted'
+);
+check(
+  !isSameOrigin({ headers: { host: 'local-handy-man.vercel.app', origin: 'https://evil.example' } }),
+  'cross-origin calls are rejected'
+);
+check(
+  rateLimit({ headers: { 'x-forwarded-for': '203.0.113.10' } }, 'test', 1, 60_000),
+  'first request in a window is allowed'
+);
+check(
+  !rateLimit({ headers: { 'x-forwarded-for': '203.0.113.10' } }, 'test', 1, 60_000),
+  'second request in a window is blocked'
+);
 
 const app = fs.readFileSync(path.join(rootDir, 'src/App.tsx'), 'utf-8');
 const vercel = fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf-8');
 const picker = fs.readFileSync(path.join(rootDir, 'src/components/LocationPicker.tsx'), 'utf-8');
+const survey = fs.readFileSync(path.join(rootDir, 'src/components/LocationSurvey.tsx'), 'utf-8');
+const context = fs.readFileSync(path.join(rootDir, 'src/context/LocationContext.tsx'), 'utf-8');
 check(app.includes('LocationProvider'), 'app detects location on open');
 check(app.includes('LocationSurvey'), 'app shows the survey after detection');
 check(vercel.includes('geolocation=(self)'), 'Permissions-Policy allows same-origin geolocation');
 check(picker.includes('Use my location'), 'customers can still request GPS after a denial');
 check(picker.includes('Adjust') || picker.includes('drag the pin'), 'customers can adjust the pin');
+check(survey.includes("/#booking"), 'services survey can send the customer to the booking pin');
+check(context.includes('pinLocked'), 'a dragged pin is not overwritten by late detection');
+check(context.includes('token !== seq.current'), 'stale lookups cannot replace a newer place');
 
 console.log(`\n${passed} checks passed`);

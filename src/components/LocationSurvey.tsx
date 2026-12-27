@@ -42,8 +42,10 @@ export const LocationSurvey: React.FC = () => {
         throw new Error('save failed');
       }
       close();
+      return true;
     } catch {
       setError('Could not save that just now. You can dismiss this and continue.');
+      return false;
     } finally {
       setSaving(false);
     }
@@ -99,8 +101,14 @@ export const LocationSurvey: React.FC = () => {
                 type="button"
                 disabled={saving}
                 onClick={() => {
-                  void submit('adjust');
-                  document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+                  void submit('adjust').then((saved) => {
+                    if (!saved) return;
+                    if (document.getElementById('booking')) {
+                      document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+                    } else {
+                      window.location.assign('/#booking');
+                    }
+                  });
                 }}
                 className="min-h-[44px] rounded-lg border border-[#D2D2D7] text-sm font-semibold text-[#1D1D1F] cursor-pointer"
               >

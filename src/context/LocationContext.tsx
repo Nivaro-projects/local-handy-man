@@ -29,12 +29,15 @@ async function withLabel(place: Place): Promise<Place> {
 }
 
 export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [place, setPlace] = useState<Place | null>(() => (typeof window === 'undefined' ? null : readSavedPlace()));
+  const saved = typeof window === 'undefined' ? null : readSavedPlace();
+  const [place, setPlace] = useState<Place | null>(saved);
   const [detecting, setDetecting] = useState(false);
-  const [settled, setSettled] = useState(false);
+  const [settled, setSettled] = useState(Boolean(saved && saved.source !== 'ip'));
   const [problem, setProblem] = useState<LocationProblem | null>(null);
   const started = useRef(false);
-  const gpsWon = useRef(false);
+  const gpsWon = useRef(saved?.source === 'gps');
+  const pinLocked = useRef(saved?.source === 'pin' || saved?.source === 'manual');
+  const seq = useRef(0);
 
   const apply = useCallback((next: Place) => {
     setPlace(next);
@@ -42,24 +45,33 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const detect = useCallback(async (): Promise<Place | null> => {
+    const token = ++seq.current;
+    pinLocked.current = false;
     setDetecting(true);
     setProblem(null);
     try {
       const gps = await withLabel(await detectGps());
+      if (token !== seq.current) return gps;
       gpsWon.current = true;
       apply(gps);
       return gps;
     } catch (err) {
-      const nextProblem = (err as { problem?: LocationProblem }).problem ?? 'unavailable';
-      setProblem(nextProblem);
+      if (token === seq.current) {
+        const nextProblem = (err as { problem?: LocationProblem }).problem ?? 'unavailable';
+        setProblem(nextProblem);
+      }
       return null;
     } finally {
-      setDetecting(false);
-      setSettled(true);
+      if (token === seq.current) {
+        setDetecting(false);
+        setSettled(true);
+      }
     }
   }, [apply]);
 
   const setPin = useCallback(async (lat: number, lng: number, label?: string): Promise<Place> => {
+    const token = ++seq.current;
+    pinLocked.current = true;
     const next = await withLabel({
       lat,
       lng,
@@ -67,6 +79,7 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       label: label || '',
       source: 'pin',
     });
+    if (token !== seq.current) return next;
     apply(next);
     return next;
   }, [apply]);
@@ -75,25 +88,43 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (started.current) return;
     started.current = true;
 
+    const existing = readSavedPlace();
+    if (existing && existing.source !== 'ip') {
+      setPlace(existing);
+      setSettled(true);
+      return;
+    }
+
     const run = async () => {
+      const token = ++seq.current;
       setDetecting(true);
-      const approxPromise = fetchApproxPlace().then(async (approx) => {
-        if (!approx || gpsWon.current) return;
-        apply(await withLabel(approx));
-      });
+
+      const approxPromise = existing
+        ? Promise.resolve()
+        : fetchApproxPlace().then(async (approx) => {
+            if (!approx || gpsWon.current || pinLocked.current) return;
+            const labeled = await withLabel(approx);
+            if (token !== seq.current || gpsWon.current || pinLocked.current) return;
+            apply(labeled);
+          });
 
       const gpsPromise = detectGps()
         .then(async (gps) => {
+          if (pinLocked.current) return;
           gpsWon.current = true;
-          apply(await withLabel(gps));
+          const labeled = await withLabel(gps);
+          if (token !== seq.current || pinLocked.current) return;
+          apply(labeled);
         })
         .catch((err: { problem?: LocationProblem }) => {
-          setProblem(err.problem ?? 'unavailable');
+          if (token === seq.current) setProblem(err.problem ?? 'unavailable');
         });
 
       await Promise.allSettled([approxPromise, gpsPromise]);
-      setDetecting(false);
-      setSettled(true);
+      if (token === seq.current) {
+        setDetecting(false);
+        setSettled(true);
+      }
     };
 
     void run();

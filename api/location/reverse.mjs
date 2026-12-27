@@ -1,5 +1,6 @@
 import { methodNotAllowed, sendJson } from '../_lib/supabaseAdmin.mjs';
 import { parseCoord } from '../_lib/geo.mjs';
+import { isSameOrigin, rateLimit } from '../_lib/limit.mjs';
 
 const TIMEOUT_MS = 4000;
 
@@ -75,6 +76,13 @@ export async function reverseGeocode(lat, lng) {
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return methodNotAllowed(res, ['GET']);
+  }
+
+  if (!isSameOrigin(req)) {
+    return sendJson(res, 403, { error: 'Same-origin requests only.' });
+  }
+  if (!rateLimit(req, 'reverse', 30, 60_000)) {
+    return sendJson(res, 429, { error: 'Too many location lookups. Try again shortly.' });
   }
 
   const lat = parseCoord(req.query?.lat, -90, 90);

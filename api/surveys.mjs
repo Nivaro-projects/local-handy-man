@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { methodNotAllowed, readJsonBody, sendJson, supabaseAdmin } from './_lib/supabaseAdmin.mjs';
 import { isServed, parseCoord } from './_lib/geo.mjs';
+import { isSameOrigin, rateLimit } from './_lib/limit.mjs';
 
 const ANSWERS = new Set(['yes', 'adjust', 'notify', 'no']);
 const SOURCES = new Set(['ip', 'gps', 'pin', 'manual', 'unknown']);
@@ -45,6 +46,14 @@ export function parseSurveyInput(body) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return methodNotAllowed(res, ['POST']);
+  }
+
+  if (!isSameOrigin(req)) {
+    return sendJson(res, 403, { error: 'Same-origin requests only.' });
+  }
+  // shortcut: in-memory limit resets on cold start; move to Redis if survey spam shows up in production
+  if (!rateLimit(req, 'survey', 5, 60 * 60_000)) {
+    return sendJson(res, 429, { error: 'Too many survey submissions. Try again later.' });
   }
 
   const parsed = parseSurveyInput(readJsonBody(req));

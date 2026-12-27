@@ -202,10 +202,15 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     return '';
   });
   const [isDescriptionUserEdited, setIsDescriptionUserEdited] = useState<boolean>(false);
+  const autoAddress = useRef('');
 
   useEffect(() => {
     if (!place?.label) return;
-    setFormData((prev) => (prev.address.trim() ? prev : { ...prev, address: place.label }));
+    setFormData((prev) => {
+      if (prev.address.trim() && prev.address !== autoAddress.current) return prev;
+      autoAddress.current = place.label;
+      return { ...prev, address: place.label };
+    });
   }, [place, setFormData]);
 
   // Sync selected problem key if formData changes externally (e.g. Services component)
