@@ -58,12 +58,16 @@ import {
 import { LocationPicker } from './LocationPicker';
 import { bookingService } from '../services/bookingService';
 import { customerService } from '../services/customerService';
+import { SERVICE_RADIUS_KM, isServed } from '../lib/location';
+import { useLocation } from '../context/LocationContext';
 
 interface BookingSectionProps {
   formData: BookingFormData;
   setFormData: React.Dispatch<React.SetStateAction<BookingFormData>>;
   onOpenPrivacyPolicy?: () => void;
 }
+
+
 
 const NEIGHBORHOODS: Neighborhood[] = [
   'Paparajuthota',
@@ -179,6 +183,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   setFormData,
   onOpenPrivacyPolicy,
 }) => {
+  const { place } = useLocation();
   const [errors, setErrors] = useState<BookingFormErrors>({});
   const [consentAgreed, setConsentAgreed] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -197,6 +202,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     return '';
   });
   const [isDescriptionUserEdited, setIsDescriptionUserEdited] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!place?.label) return;
+    setFormData((prev) => (prev.address.trim() ? prev : { ...prev, address: place.label }));
+  }, [place, setFormData]);
 
   // Sync selected problem key if formData changes externally (e.g. Services component)
   useEffect(() => {
@@ -339,6 +349,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       newErrors.address = 'Please provide your house number, street or nearby landmark.';
     } else if (formData.address.trim().length < 3) {
       newErrors.address = 'Please provide a more specific address detail (min 3 characters).';
+    } else if (place && place.source !== 'ip' && !isServed(place)) {
+      newErrors.address = `We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala. Adjust the pin if this location is wrong.`;
     }
 
     // 6. Problem Description

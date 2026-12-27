@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { customerService } from '../services/customerService';
 import { CustomerProfile } from '../types';
+import { SERVICE_RADIUS_KM } from '../lib/location';
+import { useLocation } from '../context/LocationContext';
 
 interface NavbarProps {
   onOpenCustomerAuth?: () => void;
@@ -15,6 +17,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [customer, setCustomer] = useState<CustomerProfile | null>(() => {
     return customerService.getCurrentCustomer();
   });
+  const { place, detecting, served } = useLocation();
 
   useEffect(() => {
     const unsub = customerService.subscribe((c) => {
@@ -74,8 +77,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <span className="text-[11px] font-semibold text-[#1D1D1F] tracking-wider uppercase">
                   
                 </span>
-                <span className="text-[10px] text-[#86868B] font-medium">
-                  Home Services
+                <span className="text-[10px] text-[#86868B] font-medium max-w-[11rem] truncate">
+                  {detecting && !place
+                    ? 'Finding location…'
+                    : place
+                      ? `${place.label || 'Your location'}${served ? '' : ` · outside ${SERVICE_RADIUS_KM} km`}`
+                      : 'Home Services'}
                 </span>
               </div>
             </a>

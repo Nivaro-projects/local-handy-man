@@ -260,10 +260,12 @@ console.log('\nSuite 4: Service Location Map & Priority Removal');
 
 runTest('LocationPicker.tsx renders a draggable pin and reverse geocodes it', () => {
   const picker = fs.readFileSync(path.resolve('src/components/LocationPicker.tsx'), 'utf-8');
+  const locationLib = fs.readFileSync(path.resolve('src/lib/location.ts'), 'utf-8');
   assert.ok(picker.includes('draggable: true'), 'map marker must be draggable');
-  assert.ok(picker.includes('nominatim.openstreetmap.org/reverse'), 'pin must reverse geocode');
+  assert.ok(locationLib.includes('/api/location/reverse'), 'pin must reverse geocode through the BFF');
+  assert.ok(locationLib.includes('nominatim.openstreetmap.org/reverse'), 'pin must reverse geocode');
   assert.ok(picker.includes("marker.on('dragend'"), 'dragging the pin must trigger a lookup');
-  assert.ok(picker.includes('onPick(detected)'), 'detected address must be handed back to the form');
+  assert.ok(picker.includes('onPick(place.label)'), 'detected address must be handed back to the form');
 });
 
 runTest('BookingSection renders LocationPicker for the address field', () => {

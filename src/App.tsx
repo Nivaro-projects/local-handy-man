@@ -15,7 +15,10 @@ import { LoginPage } from './components/LoginPage';
 import { LegalPolicyModal, LegalPolicyTab } from './components/LegalPolicyModal';
 import { CookieBanner } from './components/CookieBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { LocationStatusBar } from './components/LocationStatusBar';
+import { LocationSurvey } from './components/LocationSurvey';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
+import { LocationProvider } from './context/LocationContext';
 import { BookingFormData, ServiceCategory } from './types';
 import { authService } from './services/authService';
 import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
@@ -298,7 +301,8 @@ export const AppContent: React.FC = () => {
 
   if (isServices) {
     return (
-      <>
+      <LocationProvider>
+        <LocationStatusBar />
         <Suspense fallback={<div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-4 border-[#0071E3] border-t-transparent" /></div>}>
           <ServicesCatalogPage
             onSelectService={handleSelectServiceFromCatalog}
@@ -307,6 +311,7 @@ export const AppContent: React.FC = () => {
             onOpenPolicy={setActivePolicyTab}
           />
         </Suspense>
+        <LocationSurvey />
         <CookieBanner onOpenPolicy={(tab) => setActivePolicyTab(tab)} />
         <LegalPolicyModal
           isOpen={activePolicyTab !== null}
@@ -314,7 +319,7 @@ export const AppContent: React.FC = () => {
           onTabChange={setActivePolicyTab}
           onClose={() => setActivePolicyTab(null)}
         />
-      </>
+      </LocationProvider>
     );
   }
 
@@ -323,6 +328,7 @@ export const AppContent: React.FC = () => {
   }
 
   return (
+    <LocationProvider>
     <div className="min-h-screen flex flex-col bg-white text-[#1D1D1F] font-sans selection:bg-[#0071E3] selection:text-[#1D1D1F] overflow-x-hidden">
       {/* Skip to main content link for accessibility */}
       <a 
@@ -340,6 +346,7 @@ export const AppContent: React.FC = () => {
 
       {/* Supabase Status Banner */}
       <SupabaseStatusBanner />
+      <LocationStatusBar />
 
       <main id="main-content" className="flex-grow">
         {/* Section 1: Hero */}
@@ -401,7 +408,10 @@ export const AppContent: React.FC = () => {
         onTabChange={(tab) => setActivePolicyTab(tab)}
         onClose={() => setActivePolicyTab(null)}
       />
+
+      <LocationSurvey />
     </div>
+    </LocationProvider>
   );
 };
 

@@ -2856,9 +2856,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
               <div className="p-5 space-y-4">
                 <div className="inline-flex items-center gap-1 rounded-xl border border-black/[0.06] bg-[#F5F5F7]">
                   {[
-                    { id: 'light', label: 'Light', icon: <Sun className="w-4 h-4" /> },
-                    { id: 'system', label: 'System', icon: <Monitor className="w-4 h-4" /> },
-                    { id: 'dark', label: 'Dark', icon: <Moon className="w-4 h-4" /> },
+                    { id: 'light' as const, label: 'Light', icon: <Sun className="w-4 h-4" /> },
+                    { id: 'system' as const, label: 'System', icon: <Monitor className="w-4 h-4" /> },
+                    { id: 'dark' as const, label: 'Dark', icon: <Moon className="w-4 h-4" /> },
                   ].map((option) => {
                     const active = theme === option.id;
                     return (

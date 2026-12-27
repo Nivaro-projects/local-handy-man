@@ -176,6 +176,8 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   <li><strong>Full name and mobile number</strong> — customer identification, sign-in OTP, and arrival coordination.</li>
                   <li><strong>Email address (optional)</strong> — only if you provide it for account or support contact.</li>
                   <li><strong>Neighbourhood and service address</strong> — used to dispatch the technician.</li>
+                  <li><strong>Approximate or precise location</strong> — detected when you open the site, first from the network address and then from the browser if you allow it, to check the 10 km Chirala service area. You can adjust the pin or type an address instead.</li>
+                  <li><strong>Open-app survey answers</strong> — whether the detected area looks right, and an optional note. Precise coordinates are rounded before they are stored.</li>
                   <li><strong>Service category, problem description, preferred date and time slot</strong> — to allocate the right trade and tools.</li>
                   <li><strong>Service rating and feedback</strong> — optional 1-to-5 star rating on completed jobs.</li>
                   <li><strong>Support tickets</strong> — the issue type, description and any replies you send us.</li>
@@ -186,7 +188,7 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                   <li><strong>Trade (electrical or plumbing), availability and approval status</strong> — matching you to suitable jobs.</li>
                   <li><strong>Job and commission records</strong> — bookings you accepted, completion status and amounts owed to you.</li>
                 </ul>
-                <p className="pt-2"><strong>Technical data.</strong> Our hosting and serverless layers record IP address, request path, timestamp and error diagnostics for security and reliability. We do not build advertising profiles.</p>
+                <p className="pt-2"><strong>Technical data.</strong> Our hosting and serverless layers record IP address, request path, timestamp and error diagnostics for security and reliability. On Vercel, the edge network may also provide a coarse city-level location from that IP address. We do not build advertising profiles.</p>
               </div>
 
               <div className="space-y-3">
@@ -412,6 +414,16 @@ export const LegalPolicyModal: React.FC<LegalPolicyModalProps> = ({
                         <td className="p-3 font-mono font-semibold text-[#2E2E2E]">lh_cookie_consent</td>
                         <td className="p-3 text-[#1D1D1F]">localStorage</td>
                         <td className="p-3">Records that you have seen and accepted this notice so the banner is not shown on every visit.</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 font-mono font-semibold text-[#2E2E2E]">nivaro_place</td>
+                        <td className="p-3 text-[#1D1D1F]">sessionStorage</td>
+                        <td className="p-3">Keeps the location detected or pinned in this tab so coverage and the booking map stay in sync. Cleared when you close the tab.</td>
+                      </tr>
+                      <tr>
+                        <td className="p-3 font-mono font-semibold text-[#2E2E2E]">nivaro_open_survey</td>
+                        <td className="p-3 text-[#1D1D1F]">sessionStorage</td>
+                        <td className="p-3">Remembers that the open-app survey was submitted or dismissed so it does not appear again in the same session.</td>
                       </tr>
                       <tr>
                         <td className="p-3 font-mono font-semibold text-[#2E2E2E]">lh_password_recovery_active</td>
