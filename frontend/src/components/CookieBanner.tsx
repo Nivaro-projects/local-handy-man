@@ -1,19 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 
 export const CookieBanner: React.FC = () => {
-  const [isVisible, setIsVisible] = useState<boolean>(false);
-
-  useEffect(() => {
+  // Decided before the first paint: the note sits in the page flow, so showing it later would push the page down.
+  const [isVisible, setIsVisible] = useState<boolean>(() => {
     try {
-      const consent = localStorage.getItem('lh_cookie_consent');
-      if (!consent) {
-        setIsVisible(true);
-      }
+      return !localStorage.getItem('lh_cookie_consent');
     } catch {
       // In case localStorage is blocked by user browser settings
-      setIsVisible(true);
+      return true;
     }
-  }, []);
+  });
 
   const handleAccept = () => {
     // No non-essential trackers exist; if one is added, read this flag before initialising it.
