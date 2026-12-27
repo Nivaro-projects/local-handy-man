@@ -312,12 +312,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onSelectService, onStart
                 <p className="nv-word mt-2 text-base sm:text-lg leading-snug" style={{ animationDelay: '720ms' }}>
                   {slide.text}
                 </p>
-                {/* text-black, not text-[#1D1D1F]: html.dark turns #1D1D1F text white, which vanishes on the white button. */}
+                {/* rgb() on purpose: dark mode recolours the #1D1D1F text class to white, and this button stays white. */}
                 <button
                   type="button"
                   onClick={() => (slide.category ? onSelectService(slide.category) : onStartBooking())}
                   className={`mt-6 h-12 px-7 rounded-full text-[17px] font-medium cursor-pointer transition-colors self-start ${
-                    slide.light ? 'bg-[#1D1D1F] text-white hover:bg-[#3A3A3C]' : 'bg-[#FFFFFF] text-black hover:bg-[#E8E8ED]'
+                    slide.light ? 'bg-[#1D1D1F] text-white hover:bg-[#3A3A3C]' : 'bg-[#FFFFFF] text-[rgb(29,29,31)] hover:bg-[#E8E8ED]'
                   }`}
                 >
                   Book now
