@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -43,10 +43,10 @@ async function runTests() {
   console.log(`${BOLD}${CYAN}  TECHNICIAN FOREIGN KEY & AUTHENTICATION INTEGRITY TEST SUITE         ${RESET}`);
   console.log(`${BOLD}${CYAN}========================================================================${RESET}\n`);
 
-  const techServiceSource = fs.readFileSync(path.join(rootDir, 'src', 'services', 'technicianService.ts'), 'utf8');
-  const portalSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
-  const authServiceSource = fs.readFileSync(path.join(rootDir, 'src', 'services', 'authService.ts'), 'utf8');
-  const schemaSource = fs.readFileSync(path.join(rootDir, 'supabase', 'schema.sql'), 'utf8');
+  const techServiceSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'technicianService.ts'), 'utf8');
+  const portalSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
+  const authServiceSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
+  const schemaSource = fs.readFileSync(path.join(rootDir, 'backend', 'supabase', 'schema.sql'), 'utf8');
 
   // =================================================================
   // SUITE 1: DATABASE SCHEMA & FOREIGN KEY CONSTRAINT INVARIANTS

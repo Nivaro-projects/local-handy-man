@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 // Colors
 const GREEN = '\x1b[32m';
@@ -207,8 +207,8 @@ async function runTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 5: Supabase Schema & Row-Level Security (RLS) Policies${RESET}`);
 
-  const schemaPath = path.join(rootDir, 'supabase', 'schema.sql');
-  assert(fs.existsSync(schemaPath), 'supabase/schema.sql file exists');
+  const schemaPath = path.join(rootDir, 'backend', 'supabase', 'schema.sql');
+  assert(fs.existsSync(schemaPath), 'backend/supabase/schema.sql file exists');
 
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
 

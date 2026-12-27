@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -70,7 +70,7 @@ async function runTechnicianWorkflowTests() {
   // =================================================================
   console.log(`${BOLD}Suite 1: Hardcoded Mock Technician Purge & Zero Count Invariants${RESET}`);
 
-  const techServiceSource = fs.readFileSync(path.join(rootDir, 'src', 'services', 'technicianService.ts'), 'utf8');
+  const techServiceSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'technicianService.ts'), 'utf8');
 
   // TEST 1.1: Verify INITIAL_APPROVED_TECHNICIANS is completely purged
   assert(
@@ -259,7 +259,7 @@ async function runTechnicianWorkflowTests() {
   );
 
   // TEST 3.2: Verify PostgreSQL schema contains check_technician_update trigger
-  const schemaSql = fs.readFileSync(path.join(rootDir, 'supabase', 'schema.sql'), 'utf8');
+  const schemaSql = fs.readFileSync(path.join(rootDir, 'backend', 'supabase', 'schema.sql'), 'utf8');
   assert(
     schemaSql.includes('check_technician_update()') && schemaSql.includes('trg_check_technician_update'),
     'Database schema enforces check_technician_update() trigger on public.technicians'
@@ -344,7 +344,7 @@ async function runTechnicianWorkflowTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 5: Technician Portal Access Gate Invariants${RESET}`);
 
-  const techPortalSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
+  const techPortalSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
 
   // TEST 5.1: Pending status renders pending approval gate
   assert(
@@ -365,7 +365,7 @@ async function runTechnicianWorkflowTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 6: Admin Dashboard UI Invariants, Loading & Error States${RESET}`);
 
-  const adminTechnicians = fs.readFileSync(path.join(rootDir, 'src', 'components', 'admin', 'AdminTechnicians.tsx'), 'utf8');
+  const adminTechnicians = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'admin', 'AdminTechnicians.tsx'), 'utf8');
 
   assert(
     adminTechnicians.includes("a.status === 'Pending Approval'") && adminTechnicians.includes("act('approve', t)"),

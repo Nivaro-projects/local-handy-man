@@ -326,9 +326,9 @@ async function runSecurityTestSuite() {
   // =================================================================
   console.log(`\n${BOLD}Suite 2: Codebase Security Audit (Elimination of Insecure Quick-Access & Passwords)${RESET}`);
 
-  const customerServiceFile = fs.readFileSync(path.resolve('src/services/customerService.ts'), 'utf-8');
-  const authModalFile = fs.readFileSync(path.resolve('src/components/CustomerAuthModal.tsx'), 'utf-8');
-  const typesFile = fs.readFileSync(path.resolve('src/types.ts'), 'utf-8');
+  const customerServiceFile = fs.readFileSync(path.resolve('frontend/src/services/customerService.ts'), 'utf-8');
+  const authModalFile = fs.readFileSync(path.resolve('frontend/src/components/CustomerAuthModal.tsx'), 'utf-8');
+  const typesFile = fs.readFileSync(path.resolve('frontend/src/types.ts'), 'utf-8');
 
   // TEST 4.1: quickAccess method removed from customerService
   assert(
@@ -399,7 +399,7 @@ async function runSecurityTestSuite() {
   // =================================================================
   console.log(`\n${BOLD}Suite 4: Cloud Firestore Security Rules Verification (firestore.rules)${RESET}`);
 
-  const rulesFile = fs.readFileSync(path.resolve('firestore.rules'), 'utf-8');
+  const rulesFile = fs.readFileSync(path.resolve('backend/firestore.rules'), 'utf-8');
 
   // TEST 6.1: Default deny root
   assert(
@@ -436,7 +436,7 @@ async function runSecurityTestSuite() {
   // =================================================================
   console.log(`\n${BOLD}Suite 5: Admin Authentication Hardening & Credential Elimination${RESET}`);
 
-  const adminDashboardFile = fs.readFileSync(path.resolve('src/components/AdminDashboard.tsx'), 'utf-8');
+  const adminDashboardFile = fs.readFileSync(path.resolve('frontend/src/components/AdminDashboard.tsx'), 'utf-8');
 
   // TEST 7.1: Hardcoded credentials removed from AdminDashboard
   assert(
@@ -486,8 +486,8 @@ async function runSecurityTestSuite() {
   // =================================================================
   console.log(`\n${BOLD}Suite 6: Technician Plaintext Password Elimination${RESET}`);
 
-  const techPortalFile = fs.readFileSync(path.resolve('src/components/TechnicianPortal.tsx'), 'utf-8');
-  const techServiceFile = fs.readFileSync(path.resolve('src/services/technicianService.ts'), 'utf-8');
+  const techPortalFile = fs.readFileSync(path.resolve('frontend/src/components/TechnicianPortal.tsx'), 'utf-8');
+  const techServiceFile = fs.readFileSync(path.resolve('frontend/src/services/technicianService.ts'), 'utf-8');
 
   // TEST 8.1: TechnicianRecord in types.ts has no password
   const techMatches = typesFile.match(/export interface TechnicianRecord \{([^}]+)\}/s);

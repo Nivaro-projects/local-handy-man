@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 
-const js = ts.transpileModule(fs.readFileSync('src/lib/visitTime.ts', 'utf8'), {
+const js = ts.transpileModule(fs.readFileSync('frontend/src/lib/visitTime.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const { SOONEST, visitDate, visitDays, visitText } = await import(
@@ -30,6 +30,6 @@ assert.equal(visitText('24/12/2026', SOONEST), 'As soon as possible');
 assert.equal(visitText('To be confirmed', 'We will call you'), 'We will call to agree the time');
 assert.equal(visitText('25/12/2026', 'Evening (4:00 PM – 7:30 PM)'), '25/12/2026, Evening');
 
-const form = fs.readFileSync('src/components/BookingSection.tsx', 'utf8');
+const form = fs.readFileSync('frontend/src/components/BookingSection.tsx', 'utf8');
 assert.ok(!/\b\d+\s*(mins?|minutes)\b/i.test(form), 'the form promises no arrival minutes');
 console.log('visit time: all checks passed');

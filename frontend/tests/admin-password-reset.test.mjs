@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -111,7 +111,7 @@ async function runPasswordResetTests() {
   );
 
   // TEST 1.5: authService.ts configures redirectTo targeting /admin
-  const authServiceSrc = fs.readFileSync(path.join(rootDir, 'src', 'services', 'authService.ts'), 'utf8');
+  const authServiceSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
   assert(
     authServiceSrc.includes('redirectTo: typeof window !== \'undefined\' ? `${window.location.origin}/admin` : undefined'),
     'authService.sendAdminPasswordReset specifies /admin as redirect target'
@@ -286,7 +286,7 @@ async function runPasswordResetTests() {
   );
 
   // TEST 5.3: AdminDashboard.tsx contains dedicated recovery view
-  const adminDashboardSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
+  const adminDashboardSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
   assert(
     adminDashboardSrc.includes('isRecoveryMode') && adminDashboardSrc.includes('Reset Admin Password'),
     'AdminDashboard.tsx renders dedicated "Reset Admin Password" screen in recovery mode'
@@ -311,7 +311,7 @@ async function runPasswordResetTests() {
   );
 
   // TEST 5.7: App.tsx handles recovery URL parameters
-  const appSrc = fs.readFileSync(path.join(rootDir, 'src', 'App.tsx'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.tsx'), 'utf8');
   assert(
     appSrc.includes('isRecoveryParam') && appSrc.includes('code='),
     'App.tsx detects recovery codes and directs them to AdminDashboard'

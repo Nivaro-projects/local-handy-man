@@ -8,12 +8,12 @@ console.log('  TECHNICIAN PORTAL UI & FUNCTIONALITY TEST SUITE         ');
 console.log('========================================================================\n');
 
 const projectRoot = process.cwd();
-const techPortalPath = path.join(projectRoot, 'src', 'components', 'TechnicianPortal.tsx');
-const techServicePath = path.join(projectRoot, 'src', 'services', 'technicianService.ts');
+const techPortalPath = path.join(projectRoot, 'frontend', 'src', 'components', 'TechnicianPortal.tsx');
+const techServicePath = path.join(projectRoot, 'frontend', 'src', 'services', 'technicianService.ts');
 
 assert.ok(fs.existsSync(techPortalPath), 'TechnicianPortal.tsx must exist');
 const portalCode = fs.readFileSync(techPortalPath, 'utf8');
-const read = (...parts) => fs.readFileSync(path.join(projectRoot, 'src', ...parts), 'utf8');
+const read = (...parts) => fs.readFileSync(path.join(projectRoot, 'frontend', 'src', ...parts), 'utf8');
 const homeCode = read('components', 'technician', 'TechnicianHome.tsx');
 const welcomeCode = read('components', 'technician', 'TechnicianWelcome.tsx');
 const jobCode = read('services', 'jobService.ts');

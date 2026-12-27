@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -111,7 +111,7 @@ async function runTests() {
   );
 
   // TEST 1.2: CustomerDashboard.tsx displays specified empty-state heading, message, and button
-  const customerDashboardSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CustomerDashboard.tsx'), 'utf8');
+  const customerDashboardSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerDashboard.tsx'), 'utf8');
   
   assert(
     customerDashboardSource.includes('No bookings yet'),
@@ -192,8 +192,8 @@ async function runTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 4: Genuine OTP Verification & Elimination of 123456 Bypass${RESET}`);
 
-  const authServiceSource = fs.readFileSync(path.join(rootDir, 'src', 'services', 'authService.ts'), 'utf8');
-  const customerAuthModalSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
+  const authServiceSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
+  const customerAuthModalSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
 
   // TEST 4.1: No cleanCode === '123456' bypass in authService.ts
   assert(
@@ -273,7 +273,7 @@ async function runTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 5: Technician Portal Authorization Guardrails${RESET}`);
 
-  const techPortalSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
+  const techPortalSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
 
   // TEST 5.1: Insecure fallback granting auto-approval is completely eliminated
   assert(

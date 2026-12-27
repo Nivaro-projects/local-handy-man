@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -103,8 +103,8 @@ async function runTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 2: Admin Sign-In Availability Guardrails${RESET}`);
 
-  const adminDashboardSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
-  const emailLoginSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'EmailLoginPage.tsx'), 'utf8');
+  const adminDashboardSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
+  const emailLoginSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'EmailLoginPage.tsx'), 'utf8');
 
   // TEST 2.1: AdminDashboard displays unavailability warning ONLY when unconfigured
   assert(
@@ -129,9 +129,9 @@ async function runTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 3: Server-Side Admin Authorization Logic & Escalation Prevention${RESET}`);
 
-  const authServiceSrc = fs.readFileSync(path.join(rootDir, 'src', 'services', 'authService.ts'), 'utf8');
-  const meRouteSrc = fs.readFileSync(path.join(rootDir, 'api', 'me.mjs'), 'utf8');
-  const adminLibSrc = fs.readFileSync(path.join(rootDir, 'api', '_lib', 'supabaseAdmin.mjs'), 'utf8');
+  const authServiceSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
+  const meRouteSrc = fs.readFileSync(path.join(rootDir, 'backend', 'api', 'me.mjs'), 'utf8');
+  const adminLibSrc = fs.readFileSync(path.join(rootDir, 'backend', 'api', '_lib', 'supabaseAdmin.mjs'), 'utf8');
 
   assert(
     !authServiceSrc.includes('AUTHORIZED_ADMIN_EMAILS') &&
@@ -178,7 +178,7 @@ async function runTests() {
   ];
 
   // TEST 3.10: Migration file 20261021_fix_admin_privilege_escalation.sql exists and enforces safe checks
-  const migrationPath = path.join(rootDir, 'supabase', 'migrations', '20261021_fix_admin_privilege_escalation.sql');
+  const migrationPath = path.join(rootDir, 'backend', 'supabase', 'migrations', '20261021_fix_admin_privilege_escalation.sql');
   assert(fs.existsSync(migrationPath), 'Migration 20261021_fix_admin_privilege_escalation.sql exists');
 
   const migrationSql = fs.readFileSync(migrationPath, 'utf8');
@@ -193,7 +193,7 @@ async function runTests() {
   );
 
   // TEST 3.11: Baseline schema.sql is hardened against user_metadata escalation
-  const baseSchemaSql = fs.readFileSync(path.join(rootDir, 'supabase', 'schema.sql'), 'utf8');
+  const baseSchemaSql = fs.readFileSync(path.join(rootDir, 'backend', 'supabase', 'schema.sql'), 'utf8');
   assert(
     !baseSchemaSql.includes("(auth.jwt() -> 'user_metadata' ->> 'role') = 'admin'"),
     'Baseline supabase/schema.sql has eliminated user_metadata evaluation from public.is_admin()'
@@ -503,7 +503,7 @@ async function runTests() {
   // =================================================================
   console.log(`\n${BOLD}Suite 6: Homepage & Footer Admin Isolation Audit${RESET}`);
 
-  const footerSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'Footer.tsx'), 'utf8');
+  const footerSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'Footer.tsx'), 'utf8');
   assert(
     !footerSrc.includes('Admin Dispatch Console'),
     'Footer.tsx does NOT render "Admin Dispatch Console" link'
@@ -513,7 +513,7 @@ async function runTests() {
     'Footer.tsx does NOT link to "/admin"'
   );
 
-  const appSrc = fs.readFileSync(path.join(rootDir, 'src', 'App.tsx'), 'utf8');
+  const appSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'App.tsx'), 'utf8');
   assert(
     appSrc.includes('if (isAdmin) {') && appSrc.includes('<AdminGate') && !appSrc.includes('<AdminDashboard'),
     'App.tsx strictly isolates AdminDashboard behind isAdmin condition'

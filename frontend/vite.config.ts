@@ -18,12 +18,16 @@ const staticPages = (): Plugin => ({
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react(), staticPages()],
+  // .env.local and dist stay in the top folder, where Vercel looks for them.
+  envDir: '..',
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
   build: {
+    outDir: '../dist',
+    emptyOutDir: true,
     // Code splitting for smaller initial bundle
     rollupOptions: {
       output: {

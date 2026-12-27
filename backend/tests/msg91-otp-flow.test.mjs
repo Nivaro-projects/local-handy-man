@@ -15,7 +15,7 @@ const check = (name, fn) => {
 
 console.log('MSG91 OTP Integration & Callback Regression Tests\n');
 
-const html = read('index.html');
+const html = read('frontend/index.html');
 check('index.html enables exposeMethods: true and removes placeholder strings', () => {
   assert.ok(html.includes('exposeMethods: true'));
   assert.ok(!html.includes('"<true | false> (optional)"'));
@@ -28,11 +28,11 @@ check('MSG91 loads only where a code is sent, and its visitor tracker stays bloc
   assert.ok(html.indexOf('data-msg91-traceiq>') > 0 && html.indexOf('data-msg91-traceiq>') < html.indexOf('otp-provider.js'));
   assert.ok(html.includes("if (/^\\/(login|technician)/.test(location.pathname)) window.__nivaroLoadOtp();"));
   for (const screen of ['LoginPage', 'TechnicianPortal', 'account/AccountSettings']) {
-    assert.ok(read(`src/components/${screen}.tsx`).includes('useEffect(startOtpWidget, [])'), `${screen} never loads MSG91`);
+    assert.ok(read(`frontend/src/components/${screen}.tsx`).includes('useEffect(startOtpWidget, [])'), `${screen} never loads MSG91`);
   }
 });
 
-const msg91Service = read('src/services/msg91Service.ts');
+const msg91Service = read('frontend/src/services/msg91Service.ts');
 check('msg91Service.ts handles sendOtp, retryOtp, verifyOtp, timeouts, and missing tokens', () => {
   assert.ok(msg91Service.includes('export function isMsg91Available'));
   assert.ok(msg91Service.includes('export function sendMsg91Otp'));
@@ -41,7 +41,7 @@ check('msg91Service.ts handles sendOtp, retryOtp, verifyOtp, timeouts, and missi
   assert.ok(msg91Service.includes('OTP verification did not return a valid verification token.'));
 });
 
-const authService = read('src/services/authService.ts');
+const authService = read('frontend/src/services/authService.ts');
 check('authService.ts integrates MSG91 dispatch and backend verification without bypassing auth', () => {
   assert.ok(authService.includes("provider?: 'msg91' | 'supabase'"));
   assert.ok(authService.includes('if (isMsg91Available())'));
@@ -50,8 +50,8 @@ check('authService.ts integrates MSG91 dispatch and backend verification without
   assert.ok(authService.includes('supabase.auth.setSession'));
 });
 
-const apiVerify = read('api/auth/msg91-verify.mjs');
-check('api/auth/msg91-verify.mjs verifies MSG91 token server-side and fails closed when unconfigured', () => {
+const apiVerify = read('backend/api/auth/msg91-verify.mjs');
+check('backend/api/auth/msg91-verify.mjs verifies MSG91 token server-side and fails closed when unconfigured', () => {
   assert.ok(apiVerify.includes('process.env.MSG91_AUTH_KEY'));
   assert.ok(apiVerify.includes('https://control.msg91.com/api/v5/widget/verifyAccessToken'));
   assert.ok(apiVerify.includes('sendJson(res, 503'));
@@ -103,7 +103,7 @@ try {
   process.env.UPSTASH_REDIS_REST_URL = 'https://mock-upstash.test';
   process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
 
-  const modUrl = pathToFileURL(path.resolve('api/auth/msg91-verify.mjs')).href;
+  const modUrl = pathToFileURL(path.resolve('backend/api/auth/msg91-verify.mjs')).href;
   const instA = await import(`${modUrl}?instance=A`);
   const instB = await import(`${modUrl}?instance=B`);
 
@@ -153,8 +153,8 @@ try {
   }
 }
 
-const loginPage = read('src/components/LoginPage.tsx');
-const authModal = read('src/components/CustomerAuthModal.tsx');
+const loginPage = read('frontend/src/components/LoginPage.tsx');
+const authModal = read('frontend/src/components/CustomerAuthModal.tsx');
 check('LoginPage and CustomerAuthModal listen to MSG91 dispatch/failure events and advance to OTP step', () => {
   for (const [name, src] of [
     ['LoginPage', loginPage],

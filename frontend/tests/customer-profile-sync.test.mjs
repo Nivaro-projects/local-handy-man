@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const makeStorage = () => {
   const m = new Map();
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k), clear: () => m.clear() };
@@ -51,7 +51,7 @@ const authStub = `export const authService = { subscribe() {}, logout: async () 
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nivaro-customer-test-'));
 const outFile = path.join(tmpDir, 'customerService.mjs');
 await build({
-  entryPoints: [path.join(rootDir, 'src/services/customerService.ts')],
+  entryPoints: [path.join(rootDir, 'frontend/src/services/customerService.ts')],
   bundle: true, format: 'esm', platform: 'node', outfile: outFile, logLevel: 'silent',
   plugins: [{
     name: 'stubs',

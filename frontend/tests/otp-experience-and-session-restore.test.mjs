@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -246,12 +246,12 @@ assert(
 // -------------------------------------------------------------------------
 console.log(`\n${BOLD}5. Source Code Audit for OTP UX & Session Restoration${RESET}`);
 
-const authServiceCode = fs.readFileSync(path.join(rootDir, 'src/services/authService.ts'), 'utf-8');
-const customerServiceCode = fs.readFileSync(path.join(rootDir, 'src/services/customerService.ts'), 'utf-8');
-const technicianServiceCode = fs.readFileSync(path.join(rootDir, 'src/services/technicianService.ts'), 'utf-8');
-const loginPageCode = fs.readFileSync(path.join(rootDir, 'src/components/LoginPage.tsx'), 'utf-8');
-const customerAuthModalCode = fs.readFileSync(path.join(rootDir, 'src/components/CustomerAuthModal.tsx'), 'utf-8');
-const techPortalCode = fs.readFileSync(path.join(rootDir, 'src/components/TechnicianPortal.tsx'), 'utf-8');
+const authServiceCode = fs.readFileSync(path.join(rootDir, 'frontend/src/services/authService.ts'), 'utf-8');
+const customerServiceCode = fs.readFileSync(path.join(rootDir, 'frontend/src/services/customerService.ts'), 'utf-8');
+const technicianServiceCode = fs.readFileSync(path.join(rootDir, 'frontend/src/services/technicianService.ts'), 'utf-8');
+const loginPageCode = fs.readFileSync(path.join(rootDir, 'frontend/src/components/LoginPage.tsx'), 'utf-8');
+const customerAuthModalCode = fs.readFileSync(path.join(rootDir, 'frontend/src/components/CustomerAuthModal.tsx'), 'utf-8');
+const techPortalCode = fs.readFileSync(path.join(rootDir, 'frontend/src/components/TechnicianPortal.tsx'), 'utf-8');
 
 // 1. Check persistent localStorage usage
 assert(

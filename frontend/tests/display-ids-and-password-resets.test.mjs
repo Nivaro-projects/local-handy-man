@@ -23,7 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -73,8 +73,8 @@ async function runTests() {
   // =========================================================================
   console.log(`${BOLD}Suite 1: Database Migration & Schema Integrity (Sequences, Triggers, RLS)${RESET}`);
 
-  const migrationPath = path.join(rootDir, 'supabase', 'migrations', '20261021_display_ids.sql');
-  const schemaPath = path.join(rootDir, 'supabase', 'schema.sql');
+  const migrationPath = path.join(rootDir, 'backend', 'supabase', 'migrations', '20261021_display_ids.sql');
+  const schemaPath = path.join(rootDir, 'backend', 'supabase', 'schema.sql');
 
   assert(fs.existsSync(migrationPath), 'Dedicated migration file 20261021_display_ids.sql exists');
   assert(fs.existsSync(schemaPath), 'Main schema file supabase/schema.sql exists');
@@ -163,7 +163,7 @@ async function runTests() {
   assert(!techIdRegex.test('TECH-CH-8291'), 'Legacy pseudo-random TECH-CH-8291 format is rejected');
 
   // Verify types.ts definitions
-  const typesPath = path.join(rootDir, 'src', 'types.ts');
+  const typesPath = path.join(rootDir, 'frontend', 'src', 'types.ts');
   const typesContent = fs.readFileSync(typesPath, 'utf8');
 
   assert(typesContent.includes('displayId?: string;'), 'types.ts defines displayId on CustomerProfile and TechnicianRecord');
@@ -175,7 +175,7 @@ async function runTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 3: Client Service Integration & ID Stability${RESET}`);
 
-  const customerServicePath = path.join(rootDir, 'src', 'services', 'customerService.ts');
+  const customerServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'customerService.ts');
   const customerServiceContent = fs.readFileSync(customerServicePath, 'utf8');
 
   assert(
@@ -193,7 +193,7 @@ async function runTests() {
     'customerService.ts preserves assigned displayId across logins and sessions'
   );
 
-  const technicianServicePath = path.join(rootDir, 'src', 'services', 'technicianService.ts');
+  const technicianServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'technicianService.ts');
   const technicianServiceContent = fs.readFileSync(technicianServicePath, 'utf8');
 
   assert(
@@ -206,7 +206,7 @@ async function runTests() {
     'technicianService.ts maps database display_id into TechnicianRecord'
   );
 
-  const bookingServicePath = path.join(rootDir, 'src', 'services', 'bookingService.ts');
+  const bookingServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'bookingService.ts');
   const bookingServiceContent = fs.readFileSync(bookingServicePath, 'utf8');
 
   assert(
@@ -223,7 +223,7 @@ async function runTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 4: Role-Segregated Password Reset in authService.ts${RESET}`);
 
-  const authServicePath = path.join(rootDir, 'src', 'services', 'authService.ts');
+  const authServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts');
   const authServiceContent = fs.readFileSync(authServicePath, 'utf8');
 
   // 1. Customer Password Reset
@@ -283,7 +283,7 @@ async function runTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 5: App.tsx Route Segregation & Anti-Hijacking Protection${RESET}`);
 
-  const appPath = path.join(rootDir, 'src', 'App.tsx');
+  const appPath = path.join(rootDir, 'frontend', 'src', 'App.tsx');
   const appContent = fs.readFileSync(appPath, 'utf8');
 
   assert(
@@ -323,7 +323,7 @@ async function runTests() {
   console.log(`\n${BOLD}Suite 6: UI Recovery Views & Display ID Rendering${RESET}`);
 
   // CustomerDashboard.tsx
-  const customerDashPath = path.join(rootDir, 'src', 'components', 'CustomerDashboard.tsx');
+  const customerDashPath = path.join(rootDir, 'frontend', 'src', 'components', 'CustomerDashboard.tsx');
   const customerDashContent = fs.readFileSync(customerDashPath, 'utf8');
 
   assert(
@@ -340,7 +340,7 @@ async function runTests() {
   );
 
   // CustomerAuthModal.tsx
-  const customerModalPath = path.join(rootDir, 'src', 'components', 'CustomerAuthModal.tsx');
+  const customerModalPath = path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx');
   const customerModalContent = fs.readFileSync(customerModalPath, 'utf8');
 
   assert(
@@ -353,7 +353,7 @@ async function runTests() {
   );
 
   // TechnicianPortal.tsx
-  const techPortalPath = path.join(rootDir, 'src', 'components', 'TechnicianPortal.tsx');
+  const techPortalPath = path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx');
   const techPortalContent = fs.readFileSync(techPortalPath, 'utf8');
 
   assert(
@@ -366,12 +366,12 @@ async function runTests() {
   );
   assert(
     ['TechnicianMenu', 'TechnicianWelcome'].every((name) =>
-      fs.readFileSync(path.join(rootDir, 'src', 'components', 'technician', `${name}.tsx`), 'utf8').includes('tech.displayId || tech.id')),
+      fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'technician', `${name}.tsx`), 'utf8').includes('tech.displayId || tech.id')),
     'The account menu and the welcome screen show the technician ID'
   );
 
   // AdminDashboard.tsx
-  const adminDashPath = path.join(rootDir, 'src', 'components', 'AdminDashboard.tsx');
+  const adminDashPath = path.join(rootDir, 'frontend', 'src', 'components', 'AdminDashboard.tsx');
   const adminDashContent = fs.readFileSync(adminDashPath, 'utf8');
 
   assert(
@@ -383,7 +383,7 @@ async function runTests() {
     'The bookings table can name the technician by ID when the name is missing'
   );
   assert(
-    fs.readFileSync(path.join(rootDir, 'src', 'components', 'admin', 'AdminTechnicians.tsx'), 'utf8').includes('{t.displayId || t.id}'),
+    fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'admin', 'AdminTechnicians.tsx'), 'utf8').includes('{t.displayId || t.id}'),
     'The technicians list shows the technician ID'
   );
 

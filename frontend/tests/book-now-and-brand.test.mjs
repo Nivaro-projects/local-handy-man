@@ -9,7 +9,7 @@ const walk = (dir) =>
   );
 
 // Book now used to scroll to #booking, which does not exist on the home page, so nothing happened.
-const app = read('src/App.tsx');
+const app = read('frontend/src/App.tsx');
 for (const tag of ['Hero', 'Services']) {
   const jsx = app.match(new RegExp(`<${tag}\\b[^]*?/>`))?.[0] ?? '';
   assert.ok(
@@ -19,23 +19,23 @@ for (const tag of ['Hero', 'Services']) {
 }
 for (const file of ['Hero', 'Services', 'BottomDock', 'ServiceSearch']) {
   assert.ok(
-    !read(`src/components/${file}.tsx`).includes("getElementById('booking')"),
+    !read(`frontend/src/components/${file}.tsx`).includes("getElementById('booking')"),
     `${file} must not scroll to a form that is not on the page`
   );
 }
 console.log('PASS: Book now opens the booking page');
 
 // Every repair picture that the site names must exist.
-for (const src of ['Hero', 'Services'].map((f) => read(`src/components/${f}.tsx`))) {
+for (const src of ['Hero', 'Services'].map((f) => read(`frontend/src/components/${f}.tsx`))) {
   for (const [, url] of src.matchAll(/'(\/images\/[^']+)'/g)) {
-    assert.ok(fs.existsSync(path.join('public', url)), `missing picture ${url}`);
+    assert.ok(fs.existsSync(path.join('frontend/public', url)), `missing picture ${url}`);
   }
 }
 console.log('PASS: home page pictures exist');
 
 // The founder retired terracotta/orange in December 2026.
 const ORANGE = /#(E27D60|D46B4D|C45E41|E59838|C85A32|FF9500)|226,\s*125,\s*96|(bg|text|border|ring|from|to|via)-(orange|amber)-\d/i;
-const files = [...walk('src'), 'index.html', 'public/manifest.json', 'tailwind.config.js'];
+const files = [...walk('frontend/src'), 'frontend/index.html', 'frontend/public/manifest.json', 'frontend/tailwind.config.js'];
 for (const f of files.filter((f) => /\.(tsx?|css|html|json|js)$/.test(f))) {
   const hit = read(f).match(ORANGE);
   assert.ok(!hit, `${f} brings back orange: ${hit?.[0]}`);
@@ -48,7 +48,7 @@ for (const f of files) {
   const code = read(f);
   assert.ok(!/nivaro-wordmark|nivaro-logo\.png/.test(code), `${f} brings back the old logo`);
   for (const [url] of code.matchAll(/\/brand\/[\w-]+\.\w+/g)) {
-    assert.ok(fs.existsSync(path.join('public', url)), `${f} points at missing logo ${url}`);
+    assert.ok(fs.existsSync(path.join('frontend/public', url)), `${f} points at missing logo ${url}`);
   }
 }
 console.log('PASS: every logo is the current one and exists');

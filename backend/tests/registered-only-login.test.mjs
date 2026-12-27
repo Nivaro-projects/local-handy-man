@@ -15,7 +15,7 @@ console.log('Registered-only customer login, signup and rate-limit store tests\n
 
 process.env.UPSTASH_REDIS_REST_URL = 'https://upstash.test';
 process.env.UPSTASH_REDIS_REST_TOKEN = 'test-token';
-const mod = await import(pathToFileURL(path.resolve('api/auth/msg91-verify.mjs')).href);
+const mod = await import(pathToFileURL(path.resolve('backend/api/auth/msg91-verify.mjs')).href);
 const realFetch = globalThis.fetch;
 const withFetch = async (impl, fn) => {
   globalThis.fetch = impl;
@@ -90,7 +90,7 @@ await check('A phone typed into someone else\'s row (or an email/admin account) 
   assert.equal(found.id, 'phone-user');
 });
 
-const server = read('api/auth/msg91-verify.mjs');
+const server = read('backend/api/auth/msg91-verify.mjs');
 await check('Server refuses login for unregistered numbers and creates the row on signup', async () => {
   assert.ok(server.includes("code: 'NOT_REGISTERED'"));
   assert.ok(server.includes("req.query?.action === 'phone-status'"));
@@ -104,10 +104,10 @@ await check('phone-status is routed into the existing function (no new Vercel fu
   const rw = (vercel.rewrites || []).find((r) => r.source === '/api/auth/phone-status');
   assert.ok(rw, 'rewrite missing');
   assert.equal(rw.destination, '/api/auth/msg91-verify?action=phone-status');
-  assert.ok(!fs.existsSync(path.resolve('api/auth/phone-status.mjs')));
+  assert.ok(!fs.existsSync(path.resolve('backend/api/auth/phone-status.mjs')));
 });
 
-for (const file of ['src/components/LoginPage.tsx', 'src/components/CustomerAuthModal.tsx']) {
+for (const file of ['frontend/src/components/LoginPage.tsx', 'frontend/src/components/CustomerAuthModal.tsx']) {
   const src = read(file);
   await check(`${file} checks registration before sending an OTP`, async () => {
     const checkIdx = src.indexOf('authService.checkPhoneRegistered(');
@@ -117,7 +117,7 @@ for (const file of ['src/components/LoginPage.tsx', 'src/components/CustomerAuth
   });
 }
 
-const customerService = read('src/services/customerService.ts');
+const customerService = read('frontend/src/services/customerService.ts');
 await check('Client no longer inserts customer rows on login', async () => {
   assert.ok(!/from\('customers'\)[\s\S]{0,200}\.insert\(/.test(customerService));
   assert.ok(customerService.includes('syncCustomerRow'));
@@ -128,12 +128,12 @@ await check('A remembered browser id alone does not sign a customer in', async (
   assert.ok(customerService.includes('No row means'));
 });
 
-const authSvc = read('src/services/authService.ts');
+const authSvc = read('frontend/src/services/authService.ts');
 await check('Customer OTP can only complete through the server check', async () => {
   assert.ok(authSvc.includes("if (customerOptions && targetConfirmation.provider !== 'msg91' && !targetConfirmation.isDemo)"));
 });
 
-const hero = read('src/components/Hero.tsx');
+const hero = read('frontend/src/components/Hero.tsx');
 await check('Hero search bar no longer has area or service dropdowns', async () => {
   assert.ok(!hero.includes('hero-location-select'));
   assert.ok(!hero.includes('hero-service-select'));

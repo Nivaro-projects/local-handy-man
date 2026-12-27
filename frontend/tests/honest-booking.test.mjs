@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import ts from 'typescript';
 
 const source = fs
-  .readFileSync('src/services/technicianSupply.ts', 'utf8')
+  .readFileSync('frontend/src/services/technicianSupply.ts', 'utf8')
   .replace(/^import .*$/gm, '')
   .replace(/^/, 'const supabase = globalThis.fakeSupabase; const useState = null, useEffect = null;\n');
 const js = ts.transpileModule(source, {
@@ -37,6 +37,6 @@ broken = true;
 console.warn = () => {};
 assert.equal(await isSomeoneOnDuty('Electrical Repairs'), false, 'a failed check is never a promise');
 
-const book = fs.readFileSync('src/pages/BookPage.tsx', 'utf8');
+const book = fs.readFileSync('frontend/src/pages/BookPage.tsx', 'utf8');
 assert.match(book, /if \(authService\.getCurrentUser\(\)\) setNotCustomer\(true\);\s*else goToLogin\(\);/, 'only signed-out people are sent to login');
 console.log('honest booking: all checks passed');

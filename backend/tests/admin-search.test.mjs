@@ -104,13 +104,13 @@ await test('a database failure says nothing about the database', async () => {
 });
 
 await test('the admin page is hidden from everyone else', () => {
-  const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-  const gate = read('src/components/AdminGate.tsx');
+  const read = (p) => fs.readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  const gate = read('frontend/src/components/AdminGate.tsx');
   assert.ok(gate.includes('authService.checkAdmin(user)') && gate.includes('return <NotFound'), 'asks the server, else not found');
-  assert.ok(read('src/services/authService.ts').includes("bffFetch<{ role: string }>('/me')"));
-  assert.ok(!/admin/i.test(read('src/components/EmailLoginPage.tsx').replace(/^import.*$|\/\*\*.*\*\/|authService\.\w+|'\/admin'|checkAdmin/gm, '')), 'the log in page never says admin');
+  assert.ok(read('frontend/src/services/authService.ts').includes("bffFetch<{ role: string }>('/me')"));
+  assert.ok(!/admin/i.test(read('frontend/src/components/EmailLoginPage.tsx').replace(/^import.*$|\/\*\*.*\*\/|authService\.\w+|'\/admin'|checkAdmin/gm, '')), 'the log in page never says admin');
   for (const p of ['Navbar', 'Footer', 'BottomDock', 'Hero', 'LoginPage']) {
-    assert.ok(!read(`src/components/${p}.tsx`).includes('/admin'), `${p} must not link to the admin page`);
+    assert.ok(!read(`frontend/src/components/${p}.tsx`).includes('/admin'), `${p} must not link to the admin page`);
   }
 });
 console.log('admin search: all passed');

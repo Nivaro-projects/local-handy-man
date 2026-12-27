@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -94,10 +94,10 @@ async function runTechnicianRlsTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 2: Codebase Implementation & Frontend Security Invariants${RESET}`);
 
-  const authServicePath = path.join(rootDir, 'src', 'services', 'authService.ts');
-  const techServicePath = path.join(rootDir, 'src', 'services', 'technicianService.ts');
-  const portalPath = path.join(rootDir, 'src', 'components', 'TechnicianPortal.tsx');
-  const migrationPath = path.join(rootDir, 'supabase', 'migrations', '20261021_technician_registration_rls.sql');
+  const authServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts');
+  const techServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'technicianService.ts');
+  const portalPath = path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx');
+  const migrationPath = path.join(rootDir, 'backend', 'supabase', 'migrations', '20261021_technician_registration_rls.sql');
 
   const authServiceSource = fs.readFileSync(authServicePath, 'utf8');
   const techServiceSource = fs.readFileSync(techServicePath, 'utf8');
@@ -134,7 +134,7 @@ async function runTechnicianRlsTests() {
   // 2.5: Migration file exists for operator review
   assert(
     fs.existsSync(migrationPath),
-    'supabase/migrations/20261021_technician_registration_rls.sql migration file exists for review'
+    'backend/supabase/migrations/20261021_technician_registration_rls.sql migration file exists for review'
   );
 
   // 2.6: Zero service-role keys exposed in frontend code

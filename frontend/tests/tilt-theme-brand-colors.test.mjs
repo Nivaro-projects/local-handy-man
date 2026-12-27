@@ -13,7 +13,7 @@ const check = (name, fn) => {
 
 console.log('Tilt3D, Brand Color Cleanup & Theme System Tests\n');
 
-const tilt = read('src/components/ui/Tilt3D.tsx');
+const tilt = read('frontend/src/components/ui/Tilt3D.tsx');
 check('Tilt3D preserves desktop mouse handlers', () => {
   assert.ok(tilt.includes('onMouseMove={handleMouseMove}'));
   assert.ok(tilt.includes('onMouseLeave={resetTilt}'));
@@ -29,22 +29,22 @@ check('Tilt3D supports single-touch drag with multi-touch & scroll safety', () =
 });
 check('Only the banner, repair pictures, town text and footer lean', () => {
   for (const file of ['components/Hero', 'components/Services', 'components/PlatformBenefits', 'components/Footer', 'pages/ServicesCatalogPage']) {
-    assert.ok(read(`src/${file}.tsx`).includes('<Tilt3D'), `${file} has no 3D tilt`);
+    assert.ok(read(`frontend/src/${file}.tsx`).includes('<Tilt3D'), `${file} has no 3D tilt`);
   }
 });
 check('The other home sections stay steady: bold text or buttons come forward instead', () => {
   for (const file of ['HowItWorks', 'TrustSupport']) {
-    const src = read(`src/components/${file}.tsx`);
+    const src = read(`frontend/src/components/${file}.tsx`);
     assert.ok(!src.includes('Tilt3D') && src.includes('<Pop3D') && src.includes('nv-pop'), file);
   }
   for (const file of ['MyBookingsPreview', 'TechnicianJoinSection']) {
-    const src = read(`src/components/${file}.tsx`);
+    const src = read(`frontend/src/components/${file}.tsx`);
     assert.ok(!src.includes('Tilt3D') && src.includes('nv-push'), file);
   }
-  assert.ok(read('src/components/PlatformBenefits.tsx').includes('nv-push'), 'Check my location is a 3D button');
+  assert.ok(read('frontend/src/components/PlatformBenefits.tsx').includes('nv-push'), 'Check my location is a 3D button');
 });
 check('The banner can be dragged, and a drag over Book now is not a click', () => {
-  const hero = read('src/components/HeroBanner.tsx');
+  const hero = read('frontend/src/components/HeroBanner.tsx');
   assert.ok(hero.includes('onPointerMove={handlePointerMove}') && hero.includes('onPointerCancel={handlePointerEnd}'));
   assert.ok(hero.includes('justDragged.current') && hero.includes('onClickCapture'));
   assert.ok(hero.includes('Previous highlight') && hero.includes('Next highlight'));
@@ -61,11 +61,11 @@ check('Tilt3D handles optional DeviceOrientation without auto-prompting on iOS',
   assert.ok(tilt.includes("typeof ctor.requestPermission === 'function') return;"));
 });
 
-const navbar = read('src/components/Navbar.tsx');
-const techJoin = read('src/components/TechnicianJoinSection.tsx');
-const booking = read('src/components/BookingSection.tsx');
-const catalog = read('src/pages/ServicesCatalogPage.tsx');
-const customerDash = read('src/components/CustomerDashboard.tsx');
+const navbar = read('frontend/src/components/Navbar.tsx');
+const techJoin = read('frontend/src/components/TechnicianJoinSection.tsx');
+const booking = read('frontend/src/components/BookingSection.tsx');
+const catalog = read('frontend/src/pages/ServicesCatalogPage.tsx');
+const customerDash = read('frontend/src/components/CustomerDashboard.tsx');
 
 check('No blue backgrounds remain on Book Service CTAs', () => {
   for (const [label, src] of [
@@ -84,11 +84,11 @@ check('No blue backgrounds remain on Book Service CTAs', () => {
 check('Primary CTAs use the theme primary colour', () => {
   assert.ok(techJoin.includes('bg-primary'));
   assert.ok(booking.includes('bg-primary'));
-  assert.ok(read('src/components/BottomDock.tsx').includes('bg-primary'));
+  assert.ok(read('frontend/src/components/BottomDock.tsx').includes('bg-primary'));
 });
 
-const themeCtx = read('src/context/ThemeContext.tsx');
-const indexHtml = read('index.html');
+const themeCtx = read('frontend/src/context/ThemeContext.tsx');
+const indexHtml = read('frontend/index.html');
 
 check('ThemeContext defaults to system, persists preference, and listens to OS changes', () => {
   assert.ok(themeCtx.includes("const DEFAULT_THEME: ThemeMode = 'system'"));

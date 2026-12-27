@@ -5,9 +5,9 @@ import assert from 'assert';
 console.log('--- RUNNING TECHNICIAN JOIN SECTION SUITE ---');
 
 const projectRoot = process.cwd();
-const technicianJoinPath = path.join(projectRoot, 'src', 'components', 'TechnicianJoinSection.tsx');
-const appPath = path.join(projectRoot, 'src', 'App.tsx');
-const technicianPortalPath = path.join(projectRoot, 'src', 'components', 'TechnicianPortal.tsx');
+const technicianJoinPath = path.join(projectRoot, 'frontend', 'src', 'components', 'TechnicianJoinSection.tsx');
+const appPath = path.join(projectRoot, 'frontend', 'src', 'App.tsx');
+const technicianPortalPath = path.join(projectRoot, 'frontend', 'src', 'components', 'TechnicianPortal.tsx');
 
 // Test 1: File existence
 console.log('Test 1: Verify TechnicianJoinSection component file exists...');

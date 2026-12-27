@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 let passed = 0;
 let total = 0;
@@ -78,7 +78,7 @@ export const supabase = {
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nivaro-booking-test-'));
 const outFile = path.join(tmpDir, 'bookingService.mjs');
 await build({
-  entryPoints: [path.join(rootDir, 'src/services/bookingService.ts')],
+  entryPoints: [path.join(rootDir, 'frontend/src/services/bookingService.ts')],
   bundle: true,
   format: 'esm',
   platform: 'node',

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 
-const js = ts.transpileModule(fs.readFileSync('src/lib/newPassword.ts', 'utf8'), {
+const js = ts.transpileModule(fs.readFileSync('frontend/src/lib/newPassword.ts', 'utf8'), {
   compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
 }).outputText;
 const { newPasswordProblem, newPasswordProgress } = await import(

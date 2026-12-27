@@ -118,8 +118,8 @@ test('parseCommissionConfigInput validates type and rate bounds', () => {
 console.log(`\nAll ${passed} Phase 1 BFF + Atomic RPC regression checks passed.\n`);
 
 // Verify booking_events schema alignment, idempotency mismatch checks, and missing commission_config
-const transitionSrc = fs.readFileSync('api/_lib/bookings-transition.mjs', 'utf8');
-const migrationSqlCheck = fs.readFileSync('supabase/migrations/20261219_phase1_booking_financial_rpc.sql', 'utf8');
+const transitionSrc = fs.readFileSync('backend/api/_lib/bookings-transition.mjs', 'utf8');
+const migrationSqlCheck = fs.readFileSync('backend/supabase/migrations/20261219_phase1_booking_financial_rpc.sql', 'utf8');
 assert.ok(migrationSqlCheck.includes('actor_role') && migrationSqlCheck.includes('booking_version') && migrationSqlCheck.includes('reason'), 'complete_booking_atomic must use real booking_events columns');
 assert.ok(!/INSERT INTO public\.booking_events[\s\S]*?\bnote\b/.test(migrationSqlCheck), 'complete_booking_atomic must not use nonexistent note column');
 assert.ok(transitionSrc.includes('actor_role: actorRole') && transitionSrc.includes('booking_version: updated.version') && transitionSrc.includes('reason: computed.note'), 'transition.mjs must use real booking_events columns');

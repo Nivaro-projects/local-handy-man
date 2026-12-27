@@ -13,7 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 let passed = 0;
 function assert(condition, message) {
   if (!condition) {
@@ -27,7 +27,7 @@ function assert(condition, message) {
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'nivaro-refid-'));
 const outFile = path.join(outDir, 'referenceId.mjs');
 await build({
-  entryPoints: [path.join(rootDir, 'src/lib/referenceId.ts')],
+  entryPoints: [path.join(rootDir, 'frontend/src/lib/referenceId.ts')],
   bundle: true, format: 'esm', platform: 'node', outfile: outFile, logLevel: 'silent',
 });
 const { makeReferenceId } = await import(pathToFileURL(outFile).href);
@@ -45,7 +45,7 @@ const seen = new Set();
 for (let i = 0; i < 100000; i++) seen.add(makeReferenceId('LH'));
 assert(seen.size === 100000, '100,000 IDs in a row are all different');
 
-for (const file of ['src/services/bookingService.ts', 'src/services/paymentService.ts']) {
+for (const file of ['frontend/src/services/bookingService.ts', 'frontend/src/services/paymentService.ts']) {
   const src = fs.readFileSync(path.join(rootDir, file), 'utf8');
   assert(!/Math\.random/.test(src), `${file} no longer uses Math.random for IDs`);
   assert(/makeReferenceId\(/.test(src), `${file} uses makeReferenceId`);

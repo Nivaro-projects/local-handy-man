@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -375,11 +375,11 @@ async function runTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 4: Codebase Static Audit & Integrity Invariants${RESET}`);
 
-  const portalContent = fs.readFileSync(path.join(rootDir, 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
-  const authServiceContent = fs.readFileSync(path.join(rootDir, 'src', 'services', 'authService.ts'), 'utf8');
-  const techServiceContent = fs.readFileSync(path.join(rootDir, 'src', 'services', 'technicianService.ts'), 'utf8');
-  const custModalContent = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
-  const schemaContent = fs.readFileSync(path.join(rootDir, 'supabase', 'schema.sql'), 'utf8');
+  const portalContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
+  const authServiceContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
+  const techServiceContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'technicianService.ts'), 'utf8');
+  const custModalContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
+  const schemaContent = fs.readFileSync(path.join(rootDir, 'backend', 'supabase', 'schema.sql'), 'utf8');
 
   // 4.1: Zero instances of placeholder emails (${cleanPhone}@clrservices.in)
   assert(!portalContent.includes('${cleanPhone}@clrservices.in'), 'Zero ${cleanPhone}@clrservices.in fake emails in TechnicianPortal.tsx');

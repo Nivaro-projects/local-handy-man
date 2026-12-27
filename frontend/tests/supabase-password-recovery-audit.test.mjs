@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -44,7 +44,7 @@ async function runRecoveryAuditSuite() {
   console.log(`${BOLD}${CYAN}  SUPABASE PASSWORD RECOVERY COMPREHENSIVE AUDIT TEST SUITE            ${RESET}`);
   console.log(`${BOLD}${CYAN}========================================================================${RESET}\n`);
 
-  const authServicePath = path.join(rootDir, 'src', 'services', 'authService.ts');
+  const authServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts');
   const authServiceSrc = fs.readFileSync(authServicePath, 'utf8');
 
   // =========================================================================
@@ -131,11 +131,11 @@ async function runRecoveryAuditSuite() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 3: UI Recovery Views & Synchronous Parameter Detection${RESET}`);
 
-  const adminDashSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
-  const techPortalSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
-  const custDashSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CustomerDashboard.tsx'), 'utf8');
-  const loginPageSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'LoginPage.tsx'), 'utf8');
-  const custModalSrc = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
+  const adminDashSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
+  const techPortalSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
+  const custDashSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerDashboard.tsx'), 'utf8');
+  const loginPageSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'LoginPage.tsx'), 'utf8');
+  const custModalSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
 
   assert(
     adminDashSrc.includes('const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(() => {') &&

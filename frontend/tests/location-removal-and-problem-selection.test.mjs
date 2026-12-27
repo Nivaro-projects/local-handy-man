@@ -29,35 +29,35 @@ function runTest(name, fn) {
 console.log('Suite 1: Location Coverage Section Removal');
 
 runTest('ServiceArea.tsx file is completely removed from project', () => {
-  const serviceAreaPath = path.resolve('src/components/ServiceArea.tsx');
+  const serviceAreaPath = path.resolve('frontend/src/components/ServiceArea.tsx');
   assert.strictEqual(fs.existsSync(serviceAreaPath), false, 'ServiceArea.tsx should not exist');
 });
 
 runTest('App.tsx does not import or render ServiceArea component', () => {
-  const appContent = fs.readFileSync(path.resolve('src/App.tsx'), 'utf-8');
+  const appContent = fs.readFileSync(path.resolve('frontend/src/App.tsx'), 'utf-8');
   assert.ok(!appContent.includes('ServiceArea'), 'App.tsx must not import or render ServiceArea');
   assert.ok(!appContent.includes('service-area'), 'App.tsx must not link to #service-area');
 });
 
 runTest('Navbar.tsx does not contain link to #service-area or "Service Areas"', () => {
-  const navContent = fs.readFileSync(path.resolve('src/components/Navbar.tsx'), 'utf-8');
+  const navContent = fs.readFileSync(path.resolve('frontend/src/components/Navbar.tsx'), 'utf-8');
   assert.ok(!navContent.includes('#service-area'), 'Navbar must not contain #service-area link');
   assert.ok(!navContent.includes('Chirala Areas'), 'Navbar must not contain "Service Areas" link text');
 });
 
 runTest('Footer.tsx does not contain link to #service-area or "Service Areas"', () => {
-  const footerContent = fs.readFileSync(path.resolve('src/components/Footer.tsx'), 'utf-8');
+  const footerContent = fs.readFileSync(path.resolve('frontend/src/components/Footer.tsx'), 'utf-8');
   assert.ok(!footerContent.includes('#service-area'), 'Footer must not contain #service-area link');
   assert.ok(!footerContent.includes('Chirala Service Areas'), 'Footer must not contain "Service Areas"');
 });
 
 runTest('Coverage area strings and travel policy are absent from homepage and components', () => {
   const filesToCheck = [
-    'src/App.tsx',
-    'src/components/Navbar.tsx',
-    'src/components/Footer.tsx',
-    'src/components/Services.tsx',
-    'src/components/CommonProblems.tsx',
+    'frontend/src/App.tsx',
+    'frontend/src/components/Navbar.tsx',
+    'frontend/src/components/Footer.tsx',
+    'frontend/src/components/Services.tsx',
+    'frontend/src/components/CommonProblems.tsx',
   ];
 
   const forbiddenStrings = [
@@ -89,8 +89,8 @@ console.log('\nSuite 2: Problem Selection & Auto-Population Configuration');
 
 runTest('The repair list defines all required problem texts', () => {
   // The short booking form takes the problem from the repair the customer picked (Services.tsx).
-  const bookingContent = fs.readFileSync(path.resolve('src/components/Services.tsx'), 'utf-8') +
-    fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
+  const bookingContent = fs.readFileSync(path.resolve('frontend/src/components/Services.tsx'), 'utf-8') +
+    fs.readFileSync(path.resolve('frontend/src/components/BookingSection.tsx'), 'utf-8');
 
   // Check required examples from prompt
   const requiredMappings = [
@@ -111,7 +111,7 @@ runTest('The repair list defines all required problem texts', () => {
 });
 
 runTest('Services.tsx triggers selection with matching problem descriptions', () => {
-  const servicesContent = fs.readFileSync(path.resolve('src/components/Services.tsx'), 'utf-8');
+  const servicesContent = fs.readFileSync(path.resolve('frontend/src/components/Services.tsx'), 'utf-8');
 
   assert.ok(servicesContent.includes("'Electrical problem'"), 'Services.tsx must include Electrical problem');
   assert.ok(servicesContent.includes("'Plumbing problem'"), 'Services.tsx must include Plumbing problem');
@@ -122,7 +122,7 @@ runTest('Services.tsx triggers selection with matching problem descriptions', ()
 });
 
 runTest('App.tsx handleSelectService smoothly populates category and description without overwrite', () => {
-  const appContent = fs.readFileSync(path.resolve('src/App.tsx'), 'utf-8');
+  const appContent = fs.readFileSync(path.resolve('frontend/src/App.tsx'), 'utf-8');
   assert.ok(appContent.includes('handleSelectService'), 'App.tsx must define handleSelectService');
   assert.ok(appContent.includes('serviceCategory: category'), 'handleSelectService updates serviceCategory');
   assert.ok(appContent.includes('targetDesc = problemDescription || defaultDesc'), 'handleSelectService calculates targetDesc');
@@ -261,13 +261,13 @@ runTest('Customer completely custom description is never overwritten by problem 
 console.log('\nSuite 4: Service Location Map & Priority Removal');
 
 runTest('BookingSection no longer renders LocationPicker map', () => {
-  const bookingContent = fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
+  const bookingContent = fs.readFileSync(path.resolve('frontend/src/components/BookingSection.tsx'), 'utf-8');
   assert.ok(!bookingContent.includes("from './LocationPicker'"), 'BookingSection must not import LocationPicker');
   assert.ok(!bookingContent.includes('<LocationPicker'), 'BookingSection must not render LocationPicker');
 });
 
 runTest('Booking form no longer asks for a service priority rating', () => {
-  const bookingContent = fs.readFileSync(path.resolve('src/components/BookingSection.tsx'), 'utf-8');
+  const bookingContent = fs.readFileSync(path.resolve('frontend/src/components/BookingSection.tsx'), 'utf-8');
   assert.ok(!bookingContent.includes('Service Priority'), 'priority summary must be removed');
   assert.ok(!bookingContent.includes('serviceRating: starVal'), 'priority star selector must be removed');
   assert.ok(!bookingContent.includes('RATING_DESCRIPTIONS'), 'priority descriptions must be removed');

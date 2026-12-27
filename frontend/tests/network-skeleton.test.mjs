@@ -4,13 +4,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
-const skeletonSrc = fs.readFileSync(path.join(rootDir, 'src/components/ui/Skeleton.tsx'), 'utf8');
-const offlineSrc = fs.readFileSync(path.join(rootDir, 'src/components/ui/OfflineState.tsx'), 'utf8');
-const hookSrc = fs.readFileSync(path.join(rootDir, 'src/hooks/useNetworkStatus.ts'), 'utf8');
-const cssSrc = fs.readFileSync(path.join(rootDir, 'src/index.css'), 'utf8');
-const appSrc = fs.readFileSync(path.join(rootDir, 'src/App.tsx'), 'utf8');
+const skeletonSrc = fs.readFileSync(path.join(rootDir, 'frontend/src/components/ui/Skeleton.tsx'), 'utf8');
+const offlineSrc = fs.readFileSync(path.join(rootDir, 'frontend/src/components/ui/OfflineState.tsx'), 'utf8');
+const hookSrc = fs.readFileSync(path.join(rootDir, 'frontend/src/hooks/useNetworkStatus.ts'), 'utf8');
+const cssSrc = fs.readFileSync(path.join(rootDir, 'frontend/src/index.css'), 'utf8');
+const appSrc = fs.readFileSync(path.join(rootDir, 'frontend/src/App.tsx'), 'utf8');
 
 assert.ok(skeletonSrc.includes('nivaro-shimmer'), 'Skeleton must use subtle shimmer class');
 assert.ok(skeletonSrc.includes("variant === 'dashboard'") && skeletonSrc.includes("variant === 'table'"), 'PageSkeleton must cover home, services, dashboard, and table');

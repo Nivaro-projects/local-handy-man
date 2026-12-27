@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -84,11 +84,11 @@ async function runBookingPersistenceTests() {
   // =========================================================================
   console.log(`${BOLD}Suite 1: Static Source Audit for Booking Persistence${RESET}`);
 
-  const bookingServiceSource = fs.readFileSync(path.join(rootDir, 'src', 'services', 'bookingService.ts'), 'utf8');
-  const adminDashboardSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
-  const customerDashboardSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'CustomerDashboard.tsx'), 'utf8');
-  const bookingSectionSource = fs.readFileSync(path.join(rootDir, 'src', 'components', 'BookingSection.tsx'), 'utf8');
-  const schemaSqlSource = fs.readFileSync(path.join(rootDir, 'supabase', 'schema.sql'), 'utf8');
+  const bookingServiceSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'bookingService.ts'), 'utf8');
+  const adminDashboardSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'AdminDashboard.tsx'), 'utf8');
+  const customerDashboardSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerDashboard.tsx'), 'utf8');
+  const bookingSectionSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'BookingSection.tsx'), 'utf8');
+  const schemaSqlSource = fs.readFileSync(path.join(rootDir, 'backend', 'supabase', 'schema.sql'), 'utf8');
 
   // 1.1: bookingService must import and use Supabase client
   assert(
@@ -137,7 +137,7 @@ async function runBookingPersistenceTests() {
   // 1.8: schema.sql contains check_booking_update trigger protecting booking ownership & bill
   assert(
     schemaSqlSource.includes('check_booking_update') && schemaSqlSource.includes('trg_check_booking_update'),
-    'supabase/schema.sql installs trg_check_booking_update to prevent privilege tampering on bookings'
+    'backend/supabase/schema.sql installs trg_check_booking_update to prevent privilege tampering on bookings'
   );
 
   // =========================================================================

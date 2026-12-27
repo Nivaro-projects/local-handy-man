@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const rootDir = path.resolve(__dirname, '..');
+const rootDir = path.resolve(__dirname, '..', '..');
 
 const GREEN = '\x1b[32m';
 const RED = '\x1b[31m';
@@ -49,13 +49,13 @@ async function runLoginTests() {
   // =========================================================================
   console.log(`${BOLD}Suite 1: Component File Existence & App.tsx Route Integration${RESET}`);
 
-  const loginPagePath = path.join(rootDir, 'src', 'components', 'LoginPage.tsx');
-  const appPath = path.join(rootDir, 'src', 'App.tsx');
-  const shellContent = fs.readFileSync(path.join(rootDir, 'src', 'components', 'auth', 'AuthShell.tsx'), 'utf8');
+  const loginPagePath = path.join(rootDir, 'frontend', 'src', 'components', 'LoginPage.tsx');
+  const appPath = path.join(rootDir, 'frontend', 'src', 'App.tsx');
+  const shellContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'auth', 'AuthShell.tsx'), 'utf8');
 
-  assert(fs.existsSync(loginPagePath), 'src/components/LoginPage.tsx exists');
+  assert(fs.existsSync(loginPagePath), 'frontend/src/components/LoginPage.tsx exists');
   for (const scene of ['customer', 'technician', 'admin']) {
-    assert(fs.existsSync(path.join(rootDir, 'public', 'images', 'login', `${scene}.webp`)), `${scene} login photo exists`);
+    assert(fs.existsSync(path.join(rootDir, 'frontend', 'public', 'images', 'login', `${scene}.webp`)), `${scene} login photo exists`);
   }
 
   const appContent = fs.readFileSync(appPath, 'utf8');
@@ -132,8 +132,8 @@ async function runLoginTests() {
   // =========================================================================
   console.log(`\n${BOLD}Suite 6: Quick Demo Login Service Integration${RESET}`);
 
-  const customerServicePath = path.join(rootDir, 'src', 'services', 'customerService.ts');
-  const authServicePath = path.join(rootDir, 'src', 'services', 'authService.ts');
+  const customerServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'customerService.ts');
+  const authServicePath = path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts');
 
   const customerServiceContent = fs.readFileSync(customerServicePath, 'utf8');
   const authServiceContent = fs.readFileSync(authServicePath, 'utf8');

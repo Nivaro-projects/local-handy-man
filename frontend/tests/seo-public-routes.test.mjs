@@ -26,12 +26,12 @@ function runTest(name, fn) {
 const read = (relativePath) => fs.readFileSync(path.resolve(relativePath), 'utf-8');
 
 // One address everywhere, or Google is told the real site is a copy of another one.
-const LIVE = read('src/lib/seo.ts').match(/url: '([^']+)'/)?.[1];
+const LIVE = read('frontend/src/lib/seo.ts').match(/url: '([^']+)'/)?.[1];
 
 console.log('Suite 1: Crawl boundaries');
 
 runTest('every file names the same live address', () => {
-  for (const file of ['index.html', 'public/robots.txt', 'public/sitemap.xml', 'public/llms.txt']) {
+  for (const file of ['frontend/index.html', 'frontend/public/robots.txt', 'frontend/public/sitemap.xml', 'frontend/public/llms.txt']) {
     const found = new Set(read(file).match(/https:\/\/(?:nivaro\.in|[a-z-]+\.vercel\.app)/g));
     assert.deepStrictEqual([...found], [LIVE], `${file} names another address`);
   }
@@ -49,7 +49,7 @@ runTest('an unknown address is a real 404, and every app route still opens', () 
 });
 
 runTest('robots.txt blocks every private shell and points at the sitemap', () => {
-  const robots = read('public/robots.txt');
+  const robots = read('frontend/public/robots.txt');
   assert.ok(!robots.includes('admin'), 'robots.txt is public, so it must not name the admin page');
   for (const route of ['/app', '/tech', '/technician', '/customer', '/login', '/reset-password']) {
     assert.ok(robots.includes(`Disallow: ${route}`), `robots.txt must disallow ${route}`);
@@ -58,12 +58,12 @@ runTest('robots.txt blocks every private shell and points at the sitemap', () =>
 });
 
 runTest('sitemap.xml lists only the public marketing URLs', () => {
-  const sitemap = read('public/sitemap.xml');
+  const sitemap = read('frontend/public/sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const info = ['about', 'contact', 'pricing', 'privacy', 'terms', 'refund', 'cookies'];
   assert.deepStrictEqual(locs, [`${LIVE}/`, `${LIVE}/services`, ...info.map((p) => `${LIVE}/${p}`)]);
   const rule = JSON.parse(read('vercel.json')).rewrites.find((r) => r.destination === '/:page.html');
-  const meta = read('src/lib/pageMeta.ts');
+  const meta = read('frontend/src/lib/pageMeta.ts');
   for (const p of info) {
     assert.ok(rule.source.includes(p), `/${p} would be a 404`);
     assert.ok(meta.includes(`'/${p}': [`), `/${p} has no title`);
@@ -84,7 +84,7 @@ runTest('vercel.json sends X-Robots-Tag noindex for private paths', () => {
 console.log('\nSuite 2: Route metadata');
 
 runTest('App.tsx marks private shells noindex and routes /services to the catalog page', () => {
-  const app = read('src/App.tsx');
+  const app = read('frontend/src/App.tsx');
   assert.ok(app.includes('const PRIVATE_SEO'), 'App.tsx must define PRIVATE_SEO');
   assert.ok(/PRIVATE_SEO[\s\S]*noindex: true/.test(app), 'PRIVATE_SEO must set noindex');
   assert.ok(app.includes("currentPath === '/services'"), 'App.tsx must detect /services');
@@ -92,7 +92,7 @@ runTest('App.tsx marks private shells noindex and routes /services to the catalo
 });
 
 runTest('index.html carries canonical and absolute OG URLs', () => {
-  const html = read('index.html');
+  const html = read('frontend/index.html');
   assert.ok(html.includes('<link rel="canonical" href="https://local-handy-man.vercel.app/" />'), 'canonical missing');
   // assert.ok(html.includes('name="geo.placename" content="Chirala"'), 'geo.placename missing');
   // assert.ok(html.includes('content="IN-AP"'), 'geo.region missing');
@@ -101,7 +101,7 @@ runTest('index.html carries canonical and absolute OG URLs', () => {
 });
 
 runTest('homepage H1 targets local intent', () => {
-  const hero = read('src/components/Hero.tsx');
+  const hero = read('frontend/src/components/Hero.tsx');
   const h1 = hero.match(/<h1[^>]*>\s*([\s\S]*?)<\/h1>/);
   assert.ok(h1, 'Hero must render an h1');
   assert.ok(/local|electricians/i.test(h1[1]), 'Hero h1 must name the service category');
@@ -110,7 +110,7 @@ runTest('homepage H1 targets local intent', () => {
 console.log('\nSuite 3: Structured data');
 
 runTest('business JSON-LD is a local business with area, hours and no invented ratings', () => {
-  const seo = read('src/lib/seo.ts');
+  const seo = read('frontend/src/lib/seo.ts');
   assert.ok(seo.includes("'HomeAndConstructionBusiness'"), 'LocalBusiness subtype missing');
   assert.ok(seo.includes("areaServed: SERVICE_AREAS.map"), 'areaServed neighborhoods missing');
   assert.ok(seo.includes('openingHoursSpecification'), 'opening hours missing');
@@ -119,7 +119,7 @@ runTest('business JSON-LD is a local business with area, hours and no invented r
 });
 
 runTest('service catalog page exposes H1, breadcrumbs and FAQ structured data', () => {
-  const page = read('src/pages/ServicesCatalogPage.tsx');
+  const page = read('frontend/src/pages/ServicesCatalogPage.tsx');
   assert.ok(page.includes('useSeo(CATALOG_SEO)'), 'catalog page must apply its own metadata');
   assert.ok(page.includes('breadcrumbLd('), 'catalog page must emit breadcrumbs');
   assert.ok(page.includes('faqLd(FAQS)'), 'catalog page must emit FAQPage data');

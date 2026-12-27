@@ -223,7 +223,7 @@ class CustomerService {
       if (!local) return;
 
       if (!row) {
-        // The server creates the row during signup (api/auth/msg91-verify), never the
+        // The server creates the row during signup (backend/api/auth/msg91-verify), never the
         // browser. No row means this sign-in is not a Nivaro customer account (for
         // example a technician), so don't show a customer session.
         this.customers = this.customers.filter((c) => c.id !== uid);
