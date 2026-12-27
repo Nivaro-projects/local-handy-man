@@ -355,7 +355,6 @@ export const AppContent: React.FC = () => {
   if (isBook) {
     return (
       <>
-        <CookieBanner />
         <Suspense fallback={<PageSkeleton variant="home" />}>
           <BookPage
             formData={formData}
@@ -364,6 +363,7 @@ export const AppContent: React.FC = () => {
             onOpenCustomerDashboard={openDashboard}
           />
         </Suspense>
+        <CookieBanner />
       </>
     );
   }
@@ -371,7 +371,6 @@ export const AppContent: React.FC = () => {
   if (isServices) {
     return (
       <>
-        <CookieBanner />
         <Suspense fallback={<PageSkeleton variant="services" />}>
           <ServicesCatalogPage
             onSelectService={handleSelectServiceFromCatalog}
@@ -385,6 +384,7 @@ export const AppContent: React.FC = () => {
           onOpenCustomerAuth={() => handleOpenCustomerLogin()}
           onOpenCustomerDashboard={openDashboard}
         />
+        <CookieBanner />
       </>
     );
   }
@@ -411,8 +411,6 @@ export const AppContent: React.FC = () => {
         Skip to main content
       </a>
       
-      <CookieBanner />
-
       {/* Navigation Bar */}
       <Navbar 
         onOpenCustomerAuth={handleOpenCustomerLogin}
@@ -474,6 +472,8 @@ export const AppContent: React.FC = () => {
         onOpenCustomerDashboard={openDashboard}
       />
 
+      {/* Essential Cookie & Storage Consent Banner */}
+      <CookieBanner />
     </div>
   );
 };

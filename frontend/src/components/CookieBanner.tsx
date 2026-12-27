@@ -1,15 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 
 export const CookieBanner: React.FC = () => {
-  // Decided before the first paint: the note sits in the page flow, so showing it later would push the page down.
-  const [isVisible, setIsVisible] = useState<boolean>(() => {
+  const [isVisible, setIsVisible] = useState<boolean>(false);
+
+  useEffect(() => {
     try {
-      return !localStorage.getItem('lh_cookie_consent');
+      const consent = localStorage.getItem('lh_cookie_consent');
+      if (!consent) {
+        setIsVisible(true);
+      }
     } catch {
       // In case localStorage is blocked by user browser settings
-      return true;
+      setIsVisible(true);
     }
-  });
+  }, []);
 
   const handleAccept = () => {
     // No non-essential trackers exist; if one is added, read this flag before initialising it.
@@ -27,9 +31,9 @@ export const CookieBanner: React.FC = () => {
     <aside 
       role="region"
       aria-label="Cookie note"
-      className="px-4 py-3 bg-surface-elevated text-ink border-b border-hairline"
+      className="fixed bottom-[88px] sm:bottom-[100px] left-3 right-3 mx-auto max-w-2xl z-50 p-4 rounded-3xl bg-surface-elevated text-ink border border-hairline shadow-hover"
     >
-      <div className="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         
         {/* Banner Content */}
         <div className="flex items-start sm:items-center gap-3.5 text-left w-full sm:w-auto">
