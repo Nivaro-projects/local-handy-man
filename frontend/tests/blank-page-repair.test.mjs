@@ -65,6 +65,7 @@ p = page();
 p.root.childElementCount = 1;
 p.on.error({ target: p.window });
 p.on.error({ target: { tagName: 'SCRIPT', src: 'https://verify.msg91.com/otp-provider.js' } });
+p.on.error({ target: { tagName: 'LINK', rel: 'stylesheet', href: `${origin}/assets/PinMap.css` } });
 await settle();
 assert.equal(p.root.innerHTML + p.log.reloads, '0', 'a running app and other sites\' scripts are left alone');
 

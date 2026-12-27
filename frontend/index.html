@@ -62,6 +62,9 @@
         }
 
         window.addEventListener('error', function (event) {
+          // Once the app is on screen, a missing file is ErrorBoundary's to judge, so typed details are never lost.
+          var root = document.getElementById('root');
+          if (root && root.childElementCount) return;
           var el = event.target;
           var file = el && (el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && el.rel === 'stylesheet' ? el.href : '');
           if (file && file.indexOf(location.origin + '/assets/') === 0 && mayRepair(file)) return repair();
