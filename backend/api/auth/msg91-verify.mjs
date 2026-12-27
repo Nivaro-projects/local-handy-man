@@ -178,7 +178,7 @@ async function handlePhoneStatus(req, res) {
     return sendJson(res, 503, {
       error:
         process.env.VERCEL_ENV === 'preview'
-          ? 'Login is switched off on this preview link. Log in at local-handy-man.vercel.app.'
+          ? 'Login is switched off on this preview link. Log in at www.thenivaro.in.'
           : 'Account lookup is not configured.',
     });
   }

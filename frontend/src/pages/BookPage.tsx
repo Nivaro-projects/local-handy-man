@@ -16,9 +16,9 @@ const SHORT_NAMES: Record<string, ServiceCategory> = {
 };
 
 const BOOK_SEO: SeoInput = {
-  title: 'Book an Electrician or Plumber | Nivaro',
+  title: 'Book an Electrician or Plumber in Chirala | Nivaro',
   description:
-    'Book an approved local electrician or plumber in Chirala. Share your location, and we call to agree the time.',
+    'Book an approved local electrician or plumber in Chirala, Andhra Pradesh. Share your location, and we call to agree the time.',
   path: '/book',
 };
 

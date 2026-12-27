@@ -51,7 +51,7 @@
   ],
   "headers": [
     {
-      "source": "/(app|tech|customer|login|reset-password|accept-invite)(.*)",
+      "source": "/(app|tech|technician|customer|login|reset-password|accept-invite)(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

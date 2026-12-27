@@ -8,5 +8,4 @@ Disallow: /login
 Disallow: /reset-password
 Disallow: /accept-invite
 
-Sitemap: https://local-handy-man.vercel.app/sitemap.xml
-
+Sitemap: https://www.thenivaro.in/sitemap.xml
