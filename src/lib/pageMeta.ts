@@ -29,12 +29,12 @@ const INFO = {
   '/pricing': ['Pricing | Nivaro', 'Booking is free. The technician checks the fault, tells you the cost of labour and parts, and you pay after the job.'],
   '/privacy': ['Privacy policy | Nivaro', 'What Nivaro collects, why, who sees it, and how you delete it.'],
   '/terms': ['Terms and conditions | Nivaro', 'The rules for using Nivaro to book an electrician or plumber in Chirala.'],
-  '/refund': ['Cancellation and refunds | Nivaro', 'Cancelling a Nivaro booking is free, and you pay nothing before the job is done.'],
+  '/refund': ['Cancellation and refunds | Nivaro', 'Cancelling before the visit is free. If you refuse the price after the fault is checked, the visit costs ₹99.'],
   '/cookies': ['Cookies and storage | Nivaro', 'What the Nivaro website saves in your browser, and how to remove it.'],
 } as const;
 
 /** Saved with each booking as proof of what the customer agreed to. Change it when /terms or /privacy change. */
-export const POLICY_VERSION = '2026-12-25';
+export const POLICY_VERSION = '2026-12-27';
 
 export type InfoPath = keyof typeof INFO;
 

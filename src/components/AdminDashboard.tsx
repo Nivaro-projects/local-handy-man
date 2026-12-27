@@ -63,6 +63,7 @@ import { AdminSearch } from './admin/AdminSearch';
 import { AdminTechnicians } from './admin/AdminTechnicians';
 import { Panel, quietButton } from './admin/parts';
 import { PageSkeleton } from './ui/Skeleton';
+import { rupees } from '../lib/price';
 
 export interface AdminDashboardProps {
   /** The admin AdminGate has checked with the server. Null only on the password reset screen. */
@@ -71,6 +72,13 @@ export interface AdminDashboardProps {
 }
 
 /** Who took the job, or how long it has been waiting for someone. */
+const billText = (b: BookingRecord): string => {
+  if (b.finalBillAmount) return rupees(b.finalBillAmount);
+  if (b.visitCharge) return `Price refused, visit ${rupees(b.visitCharge)}`;
+  if (b.quoteAmount) return `${rupees(b.quoteAmount)}, waiting for customer`;
+  return b.approvedAmount ? `${rupees(b.approvedAmount)}, customer agreed` : 'No price yet';
+};
+
 const WhoHasIt: React.FC<{ booking: BookingRecord }> = ({ booking }) => {
   if (booking.assignedTechnicianId) {
     return <span className="font-medium text-ink">{booking.assignedTechnicianName || booking.assignedTechnicianDisplayId || 'A technician'}</span>;
@@ -1219,7 +1227,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
                             </p>
                             <p className="tabular-nums">
                               Tech: {job.assignedTechnicianName || 'Unassigned'} &bull; Quote:{' '}
-                              {job.finalBillAmount ? `₹${job.finalBillAmount}` : 'Pending inspection'}
+                              {billText(job)}
                             </p>
                           </div>
                         </div>
@@ -1263,7 +1271,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
                               </span>
                             </td>
                             <td className="py-3.5 px-5 text-right font-semibold text-ink tabular-nums">
-                              {b.finalBillAmount ? `₹${b.finalBillAmount}` : '—'}
+                              {billText(b)}
                             </td>
                           </tr>
                         ))}
@@ -1405,7 +1413,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
                             <WhoHasIt booking={b} />
                           </td>
                           <td className="py-3.5 px-5 text-right font-semibold text-ink tabular-nums">
-                            {b.finalBillAmount ? `₹${b.finalBillAmount}` : '—'}
+                            {billText(b)}
                           </td>
                         </tr>
                       ))}

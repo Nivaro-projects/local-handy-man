@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AddressText } from './ui/AddressText';
 import { BookingProgress } from './BookingProgress';
+import { PriceAnswer } from './PriceAnswer';
 import { useTheme } from '../context/ThemeContext';
 import { PageSkeleton } from './ui/Skeleton';
 import { 
@@ -256,6 +257,20 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       unsubTechnicians();
     };
   }, [customer?.id]);
+
+  // The technician sends the price while the customer has this page open, so look for it while a job is open.
+  const customerId = customer?.id;
+  const jobOpen = customerBookings.some((b) => !['Completed', 'Cancelled'].includes(b.status));
+  useEffect(() => {
+    if (!customerId || !jobOpen) return;
+    const check = () => !document.hidden && void bookingService.fetchBookingsForCustomer(customerId, customerId).catch(() => {});
+    const timer = setInterval(check, 10_000);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [customerId, jobOpen]);
 
   // Hydrate this customer's tickets from the server. The BFF scopes rows to the JWT.
   useEffect(() => {
@@ -516,7 +531,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     {
       id: 'bookings',
       label: 'My bookings',
-      detail: latest ? LATEST_STATUS[latest.status] ?? latest.status : 'No bookings yet',
+      detail: latest?.quoteAmount && ['Accepted', 'In Progress'].includes(latest.status) ? 'A price is waiting for your answer' : latest ? LATEST_STATUS[latest.status] ?? latest.status : 'No bookings yet',
       icon: <CalendarCheck className="w-6 h-6" strokeWidth={1.6} />,
     },
     { id: 'payments', label: 'Payments', detail: count(customerPayments.length, 'payment', 'payments'), icon: <CreditCard className="w-6 h-6" strokeWidth={1.6} /> },
@@ -556,6 +571,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             {customer.phoneNumber && <>+91 {customer.phoneNumber}<br /></>}
             Customer ID {customer.displayId || customer.id}
           </p>
+
+          {/* On a phone the bookings are one tap away, so a waiting price shows here too. */}
+          {customerBookings.filter((b) => b.quoteAmount && ['Accepted', 'In Progress'].includes(b.status)).map((b) => (
+            <div key={b.id} className="lg:hidden mt-6"><PriceAnswer booking={b} /></div>
+          ))}
 
           <nav aria-label="My account" className="mt-6 pt-3 border-t border-hairline">
             <ul>
@@ -685,6 +705,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                       </div>
 
                       <BookingProgress status={b.status} />
+                      <PriceAnswer booking={b} />
 
                       {/* Booking Details Grid */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 text-base">

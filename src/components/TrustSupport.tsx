@@ -12,7 +12,7 @@ const FAQS = [
   {
     question: 'How much will it cost?',
     answer:
-      'We cannot give a fixed price online, because it depends on the fault. The technician checks it at your home and tells you the cost of labour and parts. You decide after that.',
+      'We cannot give a fixed price online, because it depends on the fault. The technician checks it at your home and sends you one price for labour and parts. Work starts only after you agree. If you refuse, you pay the technician ₹99 for the visit.',
   },
   {
     question: 'When do I pay?',
@@ -26,7 +26,7 @@ const FAQS = [
   {
     question: 'How do I cancel?',
     answer:
-      'Open the booking in your account and press Cancel. If a technician has already taken the job, report it from your account instead. Cancelling is free.',
+      'Open the booking in your account and press Cancel. If a technician has already taken the job, report it from your account instead. Cancelling before the visit is free.',
   },
 ];
 

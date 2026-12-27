@@ -48,9 +48,9 @@ export const jobService = {
   },
 
   /** A job given out before technicians accepted their own still needs accepting first. */
-  async start(tech: TechnicianRecord, job: BookingRecord) {
+  async sendPrice(tech: TechnicianRecord, job: BookingRecord, amount: number) {
     if (job.status === 'Assigned') await bookingService.acceptJob(job.id, tech.id);
-    await bookingService.startWork(job.id, tech.id);
+    await bookingService.sendPrice(job.id, amount);
   },
 
   async complete(tech: TechnicianRecord, id: string, amount: number, method: PaymentMethod) {

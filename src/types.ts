@@ -70,6 +70,12 @@ export interface BookingRecord {
   startedAt?: string;
   completedAt?: string;
   finalBillAmount?: number;
+  /** A price from the technician that the customer has not answered yet. */
+  quoteAmount?: number;
+  /** The most the final bill can be. */
+  approvedAmount?: number;
+  /** Set when the customer refused the price. */
+  visitCharge?: number;
   unableToAttendReason?: string;
   statusHistory: Array<{
     status: BookingStatus;

@@ -7,6 +7,7 @@ import { isSupabaseConfigured } from '../services/supabase';
 import { isSomeoneOnDuty, useSomeoneOnDuty } from '../services/technicianSupply';
 import { SOONEST, visitDate, visitDays, visitText } from '../lib/visitTime';
 import { SERVICE_RADIUS_KM, isPrecise, isServed, locationMessage, mapsLink, usePlace } from '../lib/location';
+import { rupees, VISIT_CHARGE } from '../lib/price';
 import { ConsentCheck, PolicyLink } from './ConsentCheck';
 
 interface BookingSectionProps {
@@ -206,7 +207,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         </h1>
         <p className="mt-3 text-lg text-ink-secondary leading-relaxed">
           We will call {booked.phoneNumber} to confirm the visit. The technician then checks the problem at your
-          home and gives you a price before starting.
+          home and sends the price to My bookings. Work starts only after you agree to it there. If you refuse, the visit
+          costs {rupees(VISIT_CHARGE)}.
         </p>
         <dl className="mt-8 border-t border-hairline">
           {[
@@ -465,7 +467,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
         <p className="mt-4 text-sm text-ink-secondary leading-relaxed">
           {accountPhone ? `We will call ${accountPhone} to confirm the visit. ` : ''}
-          You see the price before work starts, and pay after the job.
+          You see the price before work starts, and pay after the job. If you refuse the price after the technician has
+          checked the fault, you pay {rupees(VISIT_CHARGE)} for the visit.
         </p>
       </form>
     </section>

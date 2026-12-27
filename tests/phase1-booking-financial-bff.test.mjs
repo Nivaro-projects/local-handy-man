@@ -84,7 +84,8 @@ test('parseTransitionInput validates actions, version, assign, and rate', () => 
 
 test('computeTransitionUpdate handles optimistic lock conflict and valid transitions', () => {
   assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 2 }, { action: 'start', expectedVersion: 1 }).conflict, true);
-  assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 2 }, { action: 'start', expectedVersion: 2 }).update.version, 3);
+  assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 2 }, { action: 'start', expectedVersion: 2 }, { isAdmin: true }).update.version, 3);
+  assert.match(computeTransitionUpdate({ status: 'Accepted', version: 2 }, { action: 'start', expectedVersion: 2 }).error, /agree to the price/);
   assert.ok(computeTransitionUpdate({ status: 'Completed', version: 3 }, { action: 'cancel', expectedVersion: 3 }).error);
   const rated = computeTransitionUpdate({ status: 'Completed', version: 3 }, { action: 'rate', expectedVersion: 3, rating: 4, feedback: 'On time' });
   assert.equal(rated.update.service_rating, 4);
