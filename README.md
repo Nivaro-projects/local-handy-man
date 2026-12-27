@@ -29,6 +29,16 @@ A modern, responsive, high-performance web application for **Nivaro**, connectin
   - Dynamic page title, meta description, and OpenGraph tags.
   - Compressed WebP Unsplash images with explicit `width` & `height` attributes to prevent CLS.
 
+## 📁 Where Things Are
+
+| Folder | What is in it |
+| --- | --- |
+| `frontend/` | Everything customers see: `src/`, `public/` (images, fonts), `index.html`, styles, `DESIGN.md`, `tests/` |
+| `backend/` | Server and database: `api/` (server code), `supabase/` (database changes), `tests/` |
+| `api/` | One-line links only. Vercel finds server functions only here, so each file passes the request to `backend/api/`. Do not edit; add one when you add a new address in `backend/api/`. |
+
+Run every command from the top folder. For the Supabase CLI, add `--workdir backend`.
+
 ## 🚀 Running the Project
 
 ```bash
