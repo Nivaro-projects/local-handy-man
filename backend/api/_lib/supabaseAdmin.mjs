@@ -118,6 +118,24 @@ export async function requireAdmin(req, res) {
   return user;
 }
 
+/** Only the owner adds, lists or removes admins. The database holds the same rule. */
+export async function requireOwner(req, res) {
+  const user = await requireAdmin(req, res);
+  if (!user) return null;
+  const { data, error } = await supabaseAdmin
+    .from('admin_users').select('id').eq('auth_user_id', user.id).eq('is_owner', true).limit(1);
+  if (error) {
+    console.error('owner lookup failed:', error.code);
+    sendJson(res, 500, { error: 'Could not check your access. Try again.' });
+    return null;
+  }
+  if (!data.length) {
+    sendJson(res, 403, { error: 'Only the owner can add or remove admins.', code: 'OWNER_ONLY' });
+    return null;
+  }
+  return user;
+}
+
 /**
  * Inserts a log row (audit_log, booking_events) after the main write has already
  * succeeded. A failure is logged and never thrown, so the caller still returns the

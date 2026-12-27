@@ -5,7 +5,7 @@
  * 1. Supabase PKCE recovery code exchange race-condition protection.
  * 2. Auth listener holding recovery state on SIGNED_IN when recovery URL params are present.
  * 3. Role detection and segregation across Customer, Technician, and Admin portals.
- * 4. Redirect URL targets: /customer, /technician, and /admin.
+ * 4. Redirect URL targets: /customer, /technician, and /reset-password.
  * 5. Recovery UIs in CustomerDashboard, TechnicianPortal, and AdminDashboard.
  * 6. Customer login page (/login) and modal recovery entry points.
  * 7. Security invariants: min length >= 6, password matching, sign out after reset, and zero bypasses.
@@ -122,8 +122,8 @@ async function runRecoveryAuditSuite() {
   );
 
   assert(
-    authServiceSrc.includes('redirectTo: typeof window !== \'undefined\' ? `${window.location.origin}/admin` : undefined'),
-    'Admin reset specifies /admin redirect URL'
+    authServiceSrc.includes('redirectTo: typeof window !== \'undefined\' ? `${window.location.origin}/reset-password` : undefined'),
+    'Admin reset email does not name /admin'
   );
 
   // =========================================================================

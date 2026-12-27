@@ -26,6 +26,10 @@
       "destination": "/api/admin/technicians?action=search"
     },
     {
+      "source": "/api/admin/team",
+      "destination": "/api/admin/invite-generate"
+    },
+    {
       "source": "/api/auth/phone-status",
       "destination": "/api/auth/msg91-verify?action=phone-status"
     },

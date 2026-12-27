@@ -9,7 +9,7 @@
  * 5. Role-segregated password recovery redirects:
  *    - Customer: /customer
  *    - Technician: /technician
- *    - Admin: /admin
+ *    - Admin: /reset-password
  * 6. Customer password reset email request & updateUser flow with password validation.
  * 7. Technician password reset email request & updateUser flow with password validation.
  * 8. Admin password reset authorization enforcement (preventing unauthorized privilege escalation).
@@ -260,8 +260,8 @@ async function runTests() {
     'authService.ts exposes sendAdminPasswordReset(adminEmail)'
   );
   assert(
-    authServiceContent.includes('/admin') && authServiceContent.includes('resetPasswordForEmail'),
-    'Admin password reset explicitly targets /admin redirect URL'
+    authServiceContent.includes('/reset-password`') && authServiceContent.includes('resetPasswordForEmail'),
+    'Admin password reset targets /reset-password, so the email does not name /admin'
   );
   assert(
     authServiceContent.includes('updateAdminPassword(newPassword: string)'),
