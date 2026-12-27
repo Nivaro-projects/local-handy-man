@@ -1,23 +1,22 @@
 # Nivaro
 
-> Nivaro is a local home-repair marketplace connecting households with approved electricians and plumbers for doorstep electrical and plumbing repairs. Every visit starts with an on-site inspection and a clear labour-and-parts quote before work begins.
+> Nivaro Home Services is a local home-repair marketplace connecting households in Chirala, Andhra Pradesh with approved electricians and plumbers for doorstep electrical and plumbing repairs. Every visit starts with an on-site inspection and a clear labour-and-parts quote before work begins.
 
 ## Services
 
-- [Electrical repairs](https://local-handy-man.vercel.app/services): electrician for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
-- [Plumbing repairs](https://local-handy-man.vercel.app/services): plumber for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
+- [Electrical repairs](https://www.thenivaro.in/services): electrician for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
+- [Plumbing repairs](https://www.thenivaro.in/services): plumber for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
 
 ## Coverage
 
-Current service area: homes within 10 km of the centre of Chirala, Andhra Pradesh.
+Current service area: homes within 10 km of the centre of Chirala, Andhra Pradesh, India.
 
 ## Booking
 
-- [Book a service](https://local-handy-man.vercel.app/book): log in or sign up, choose electrical or plumbing, and share your location. The team calls to agree the time.
-- [Pricing](https://local-handy-man.vercel.app/pricing), [about](https://local-handy-man.vercel.app/about), [contact](https://local-handy-man.vercel.app/contact), [cancellation and refunds](https://local-handy-man.vercel.app/refund)
+- [Book a service](https://www.thenivaro.in/book): log in or sign up, choose electrical or plumbing, and share your location. The team calls to agree the time.
+- [Pricing](https://www.thenivaro.in/pricing), [about](https://www.thenivaro.in/about), [contact](https://www.thenivaro.in/contact), [cancellation and refunds](https://www.thenivaro.in/refund)
 - Standard hours: Monday to Sunday, 8:00 AM to 7:30 PM
 
 ## Notes
 
 Technicians register on the platform and are reviewed and approved by the Nivaro team before taking bookings. Labour and replacement parts are quoted on site; customers settle directly with the technician after the job.
-

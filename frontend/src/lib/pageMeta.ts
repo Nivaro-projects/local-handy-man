@@ -11,9 +11,9 @@ export interface PageMeta {
 
 export const SERVICES_META: PageMeta = {
   path: '/services',
-  title: 'Electrician & Plumber Services | Nivaro',
+  title: 'Electrician & Plumber Services in Chirala | Nivaro',
   description:
-    'Book an electrician or plumber for switchboards, fans, wiring, leaking taps, pipe joints and blocked drains. Approved local technicians, on-site quotes.',
+    'Book an electrician or plumber in Chirala for switchboards, fans, wiring, leaking taps, pipe joints and blocked drains. Approved local technicians, on-site quotes.',
 };
 
 export const NOT_FOUND_META: PageMeta = {
@@ -24,12 +24,12 @@ export const NOT_FOUND_META: PageMeta = {
 };
 
 const INFO = {
-  '/about': ['About Nivaro', 'Nivaro is a new local service that brings an approved electrician or plumber to homes in and around Chirala, Andhra Pradesh.'],
-  '/contact': ['Contact Nivaro', 'How to reach Nivaro about a booking, a complaint or your data. We answer every day from 8:00 AM to 7:30 PM.'],
-  '/pricing': ['Pricing | Nivaro', 'Booking is free. The technician checks the fault, tells you the cost of labour and parts, and you pay after the job.'],
-  '/privacy': ['Privacy policy | Nivaro', 'What Nivaro collects, why, who sees it, and how you delete it.'],
-  '/terms': ['Terms and conditions | Nivaro', 'The rules for using Nivaro to book an electrician or plumber in Chirala.'],
-  '/refund': ['Cancellation and refunds | Nivaro', 'Cancelling before the visit is free. If you refuse the price after the fault is checked, the visit costs ₹99.'],
+  '/about': ['About Nivaro Home Services in Chirala', 'Nivaro is a new local service that brings an approved electrician or plumber to homes in and around Chirala, Andhra Pradesh.'],
+  '/contact': ['Contact Nivaro Home Services in Chirala', 'How to reach Nivaro in Chirala about a booking, a complaint or your data. We answer every day from 8:00 AM to 7:30 PM.'],
+  '/pricing': ['Electrician & Plumber Pricing in Chirala | Nivaro', 'Booking is free. The technician checks the fault, tells you the cost of labour and parts, and you pay after the job.'],
+  '/privacy': ['Privacy policy | Nivaro Home Services Chirala', 'What Nivaro collects, why, who sees it, and how you delete it.'],
+  '/terms': ['Terms and conditions | Nivaro Chirala', 'The rules for using Nivaro to book an electrician or plumber in Chirala.'],
+  '/refund': ['Cancellation and refunds | Nivaro Chirala', 'Cancelling before the visit is free. If you refuse the price after the fault is checked, the visit costs ₹99.'],
   '/cookies': ['Cookies and storage | Nivaro', 'What the Nivaro website saves in your browser, and how to remove it.'],
 } as const;
 

@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { ContactLink } from '../components/ContactLink';
-import { BUSINESS, SITE, useSeo } from '../lib/seo';
+import { BUSINESS, SITE, breadcrumbLd, businessLd, useSeo } from '../lib/seo';
 import { INFO_META, type InfoPath } from '../lib/pageMeta';
 import { SERVICE_RADIUS_KM } from '../lib/location';
 import { rupees, VISIT_CHARGE } from '../lib/price';
@@ -218,7 +218,16 @@ interface InfoPageProps {
 }
 
 export const InfoPage: React.FC<InfoPageProps> = ({ path, onOpenCustomerAuth, onOpenCustomerDashboard }) => {
-  useSeo(INFO_META[path]);
+  useSeo({
+    ...INFO_META[path],
+    jsonLd: [
+      businessLd(),
+      breadcrumbLd([
+        { name: 'Home', path: '/' },
+        { name: PAGES[path].title, path },
+      ]),
+    ],
+  });
   useEffect(() => window.scrollTo({ top: 0, behavior: 'instant' }), [path]);
   const page = PAGES[path];
 

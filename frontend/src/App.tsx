@@ -6,7 +6,7 @@ import { Services } from './components/Services';
 import { HowItWorks } from './components/HowItWorks';
 import { PlatformBenefits } from './components/PlatformBenefits';
 import { MyBookingsPreview } from './components/MyBookingsPreview';
-import { TrustSupport } from './components/TrustSupport';
+import { HOME_FAQS, TrustSupport } from './components/TrustSupport';
 import { TechnicianJoinSection } from './components/TechnicianJoinSection';
 import { Footer } from './components/Footer';
 import { BottomDock } from './components/BottomDock';
@@ -21,7 +21,7 @@ import { hasRecoveryParam } from './lib/recovery';
 import { navigateTo } from './lib/navigate';
 import { customerService } from './services/customerService';
 import { isSupabaseConfigured } from './services/supabase';
-import { SeoInput, businessLd, serviceLd, useSeo, websiteLd } from './lib/seo';
+import { SeoInput, businessLd, faqLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 import { INFO_META, NOT_FOUND_META, type InfoPath } from './lib/pageMeta';
 import { ThemeProvider } from './context/ThemeContext';
 import { PageSkeleton } from './components/ui/Skeleton';
@@ -39,11 +39,11 @@ const InfoPage = lazy(() => import('./pages/InfoPage').then(m => ({ default: m.I
 const AcceptInvitePage = lazy(() => import('./pages/AcceptInvitePage').then(m => ({ default: m.AcceptInvitePage })));
 
 const HOME_SEO: SeoInput = {
-  title: 'Electrician & Plumber at Your Doorstep | Nivaro Home Services',
+  title: 'Electrician & Plumber in Chirala | Nivaro Home Services',
   description:
-    'Book an approved electrician or plumber. On-site estimates before work, local technicians and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains.',
+    'Book an approved electrician or plumber in Chirala, Andhra Pradesh. On-site quotes before work, and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains.',
   path: '/',
-  jsonLd: [businessLd(), ...serviceLd(), websiteLd()],
+  jsonLd: [businessLd(), ...serviceLd(), websiteLd(), faqLd(HOME_FAQS)],
 };
 
 // Private shells and unknown paths stay out of the index.

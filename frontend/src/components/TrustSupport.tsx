@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react';
 import { ContactLink } from './ContactLink';
 import { Pop3D, PopWords } from './ui/Pop3D';
 
-const FAQS = [
+export const HOME_FAQS = [
   {
     question: 'What can I book today?',
     answer:
@@ -33,7 +33,7 @@ const FAQS = [
 /** The questions and answers, on the home page and inside the customer's account. */
 export const HelpAnswers: React.FC = () => (
   <>
-    {FAQS.map((faq) => (
+    {HOME_FAQS.map((faq) => (
       <details key={faq.question} className="group border-b border-hairline">
         <summary className="nv-pop-area flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-xl font-medium text-ink [&::-webkit-details-marker]:hidden">
           <span className="nv-pop">{faq.question}</span>

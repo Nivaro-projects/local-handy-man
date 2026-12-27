@@ -4,10 +4,12 @@ import { useEffect } from 'react';
 // and llms.txt: tests/seo-public-routes.test.mjs fails until all of them agree.
 export const SITE = {
   name: 'Nivaro',
-  url: 'https://local-handy-man.vercel.app',
+  url: 'https://www.thenivaro.in',
   // Empty until there is an address that receives mail. nivaro.in has no mail server (checked 25 Dec 2026).
   email: '' as string,
   country: 'IN',
+  locality: 'Chirala',
+  region: 'Andhra Pradesh',
   logoPath: '/brand/nivaro-logo-share.jpg',
   iconPath: '/brand/nivaro-icon-app-512.png',
   opens: '08:00',
@@ -53,22 +55,35 @@ const absolute = (path: string) => new URL(path, SITE.url).href;
 
 const businessId = `${SITE.url}/#business`;
 
+const areaServed = SERVICE_AREAS.map((area) => ({
+  '@type': 'City',
+  name: area,
+  containedInPlace: {
+    '@type': 'State',
+    name: SITE.region,
+    containedInPlace: { '@type': 'Country', name: 'India' },
+  },
+}));
+
 export function businessLd(): Record<string, unknown> {
   return {
     '@type': 'HomeAndConstructionBusiness',
     '@id': businessId,
     name: SITE.name,
+    alternateName: 'Nivaro Home Services',
     url: `${SITE.url}/`,
     logo: absolute(SITE.logoPath),
     image: absolute(SITE.logoPath),
     ...(SITE.email ? { email: SITE.email } : {}),
     description:
-      'Nivaro connects households with approved local electricians and plumbers for electrical and plumbing repairs, with an on-site quote before work begins.',
+      'Nivaro Home Services connects households in Chirala, Andhra Pradesh with approved local electricians and plumbers for electrical and plumbing repairs, with an on-site quote before work begins.',
     address: {
       '@type': 'PostalAddress',
+      addressLocality: SITE.locality,
+      addressRegion: SITE.region,
       addressCountry: SITE.country,
     },
-    areaServed: SERVICE_AREAS.map((area) => ({ '@type': 'Place', name: area })),
+    areaServed,
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
@@ -96,7 +111,7 @@ export function serviceLd(): Record<string, unknown>[] {
     serviceType: service.serviceType,
     description: service.description,
     provider: { '@id': businessId },
-    areaServed: SERVICE_AREAS.map((area) => ({ '@type': 'Place', name: area })),
+    areaServed,
     availableChannel: {
       '@type': 'ServiceChannel',
       serviceUrl: `${SITE.url}/services`,
@@ -150,10 +165,17 @@ function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
 
 function applySeo(seo: SeoInput) {
   const url = absolute(seo.path);
+  const image = absolute(SITE.logoPath);
   document.title = seo.title;
   upsertMeta('property', 'og:title', seo.title);
   upsertMeta('property', 'og:url', url);
+  upsertMeta('property', 'og:type', 'website');
+  upsertMeta('property', 'og:site_name', SITE.name);
+  upsertMeta('property', 'og:locale', 'en_IN');
+  upsertMeta('property', 'og:image', image);
+  upsertMeta('name', 'twitter:card', 'summary');
   upsertMeta('name', 'twitter:title', seo.title);
+  upsertMeta('name', 'twitter:image', image);
   upsertMeta('name', 'robots', seo.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
 
   if (seo.description) {

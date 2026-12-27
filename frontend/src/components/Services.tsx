@@ -113,7 +113,7 @@ const RepairRow: React.FC<{ row: (typeof ROWS)[number]; onBook: ServicesProps['o
               <span className="nv-3d relative block">
                 <img
                   src={item.image}
-                  alt=""
+                  alt={item.label}
                   width={640}
                   height={640}
                   loading="lazy"
@@ -161,7 +161,7 @@ export const Services: React.FC<ServicesProps> = ({ onSelectService }) => {
               {added.map((s) => (
                 <li key={s.name} className="flex items-center gap-4 py-5 border-b border-hairline">
                   {servicePicture(s.name) && (
-                    <img src={servicePicture(s.name)} alt="" width={480} height={480} loading="lazy" className="w-16 h-16 rounded-xl object-cover shrink-0" />
+                    <img src={servicePicture(s.name)} alt={s.name} width={480} height={480} loading="lazy" className="w-16 h-16 rounded-xl object-cover shrink-0" />
                   )}
                   <div className="min-w-0 flex-1">
                     <h3 className="text-xl font-medium text-ink leading-snug break-words">{s.name}</h3>

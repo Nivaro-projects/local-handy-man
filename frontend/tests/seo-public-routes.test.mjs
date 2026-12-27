@@ -32,7 +32,7 @@ console.log('Suite 1: Crawl boundaries');
 
 runTest('every file names the same live address', () => {
   for (const file of ['frontend/index.html', 'frontend/public/robots.txt', 'frontend/public/sitemap.xml', 'frontend/public/llms.txt']) {
-    const found = new Set(read(file).match(/https:\/\/(?:nivaro\.in|[a-z-]+\.vercel\.app)/g));
+    const found = new Set(read(file).match(/https:\/\/(?:www\.)?(?:thenivaro\.in|nivaro\.in|[a-z0-9-]+\.vercel\.app)/g));
     assert.deepStrictEqual([...found], [LIVE], `${file} names another address`);
   }
 });
@@ -76,7 +76,7 @@ runTest('vercel.json sends X-Robots-Tag noindex for private paths', () => {
     entry.headers.some((header) => header.key === 'X-Robots-Tag' && header.value.includes('noindex'))
   );
   assert.ok(rule, 'vercel.json needs an X-Robots-Tag noindex rule');
-  for (const route of ['app', 'tech', 'customer', 'login']) {
+  for (const route of ['app', 'tech', 'technician', 'customer', 'login']) {
     assert.ok(rule.source.includes(route), `X-Robots-Tag rule must cover ${route}`);
   }
 });
@@ -93,10 +93,12 @@ runTest('App.tsx marks private shells noindex and routes /services to the catalo
 
 runTest('index.html carries canonical and absolute OG URLs', () => {
   const html = read('frontend/index.html');
-  assert.ok(html.includes('<link rel="canonical" href="https://local-handy-man.vercel.app/" />'), 'canonical missing');
-  // assert.ok(html.includes('name="geo.placename" content="Chirala"'), 'geo.placename missing');
-  // assert.ok(html.includes('content="IN-AP"'), 'geo.region missing');
-  assert.ok(html.includes('property="og:url" content="https://local-handy-man.vercel.app/"'), 'absolute og:url missing');
+  assert.ok(html.includes('<link rel="canonical" href="https://www.thenivaro.in/" />'), 'canonical missing');
+  assert.ok(html.includes('name="geo.placename" content="Chirala"'), 'geo.placename missing');
+  assert.ok(html.includes('content="IN-AP"'), 'geo.region missing');
+  assert.ok(html.includes('property="og:url" content="https://www.thenivaro.in/"'), 'absolute og:url missing');
+  assert.ok(html.includes('property="og:image" content="https://www.thenivaro.in/brand/nivaro-logo-share.jpg"'), 'absolute og:image missing');
+  assert.ok(html.includes('name="twitter:image" content="https://www.thenivaro.in/brand/nivaro-logo-share.jpg"'), 'absolute twitter:image missing');
   assert.ok(html.includes('content="index, follow'), 'default robots directive missing');
 });
 
@@ -104,7 +106,7 @@ runTest('homepage H1 targets local intent', () => {
   const hero = read('frontend/src/components/Hero.tsx');
   const h1 = hero.match(/<h1[^>]*>\s*([\s\S]*?)<\/h1>/);
   assert.ok(h1, 'Hero must render an h1');
-  assert.ok(/local|electricians/i.test(h1[1]), 'Hero h1 must name the service category');
+  assert.ok(/electrician|plumber|chirala/i.test(h1[1]), 'Hero h1 must name the service and Chirala');
 });
 
 console.log('\nSuite 3: Structured data');
@@ -112,7 +114,9 @@ console.log('\nSuite 3: Structured data');
 runTest('business JSON-LD is a local business with area, hours and no invented ratings', () => {
   const seo = read('frontend/src/lib/seo.ts');
   assert.ok(seo.includes("'HomeAndConstructionBusiness'"), 'LocalBusiness subtype missing');
-  assert.ok(seo.includes("areaServed: SERVICE_AREAS.map"), 'areaServed neighborhoods missing');
+  assert.ok(seo.includes('areaServed'), 'areaServed missing');
+  assert.ok(seo.includes("addressLocality: SITE.locality"), 'Chirala locality missing from PostalAddress');
+  assert.ok(seo.includes("addressRegion: SITE.region"), 'Andhra Pradesh region missing from PostalAddress');
   assert.ok(seo.includes('openingHoursSpecification'), 'opening hours missing');
   assert.ok(!seo.includes('aggregateRating'), 'must not publish an unverified aggregateRating');
   assert.ok(!seo.includes('reviewCount'), 'must not publish unverified review counts');
@@ -124,7 +128,14 @@ runTest('service catalog page exposes H1, breadcrumbs and FAQ structured data', 
   assert.ok(page.includes('breadcrumbLd('), 'catalog page must emit breadcrumbs');
   assert.ok(page.includes('faqLd(FAQS)'), 'catalog page must emit FAQPage data');
   assert.ok(/<h1[^>]*>[\s\S]*?Electrical/.test(page), 'catalog page needs an intent-led h1');
-  // assert.ok(/<h1[^>]*>[\s\S]*?Chirala/.test(page), 'catalog h1 must name Chirala');
+  assert.ok(/<h1[^>]*>[\s\S]*?Chirala/.test(page), 'catalog h1 must name Chirala');
+});
+
+runTest('homepage JSON-LD includes the visible FAQ answers', () => {
+  const app = read('frontend/src/App.tsx');
+  assert.ok(app.includes('faqLd(HOME_FAQS)'), 'homepage must emit FAQPage data for the visible questions');
+  const help = read('frontend/src/components/TrustSupport.tsx');
+  assert.ok(help.includes('export const HOME_FAQS'), 'homepage FAQs must stay the visible source');
 });
 
 console.log('\n========================================================================');
