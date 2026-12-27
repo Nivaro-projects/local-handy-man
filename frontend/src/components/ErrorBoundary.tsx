@@ -2,6 +2,13 @@ import { Component, ErrorInfo, ReactNode } from 'react';
 import { RotateCcw, Home } from 'lucide-react';
 import { HomeLogo } from './ui/HomeLogo';
 
+declare global {
+  interface Window {
+    /** Set in index.html. Fetches the app's files again past the browser's cache, then reloads. */
+    __nivaroRepair?: (error?: Error) => void;
+  }
+}
+
 interface Props {
   children: ReactNode;
 }
@@ -22,10 +29,13 @@ export class ErrorBoundary extends Component<Props, State> {
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Uncaught application error:', error, errorInfo);
+    // Repairs only when the error is a screen whose file did not load.
+    window.__nivaroRepair?.(error);
   }
 
   private handleReload = () => {
-    window.location.reload();
+    if (window.__nivaroRepair) window.__nivaroRepair();
+    else window.location.reload();
   };
 
   private handleGoHome = () => {
