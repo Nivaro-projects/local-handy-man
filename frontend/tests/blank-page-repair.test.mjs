@@ -10,7 +10,7 @@ assert.ok(code, 'index.html has the repair script');
 assert.ok(html.indexOf('nivaro_repaired_at') < html.indexOf('src/main.tsx'), 'it runs before the app script');
 
 const origin = 'https://site.test';
-function page({ blockStorage = false, store = {} } = {}) {
+function page({ blockStorage = false, stall = false, store = {} } = {}) {
   const on = {};
   const log = { fetched: [], reloads: 0 };
   const button = {};
@@ -18,7 +18,8 @@ function page({ blockStorage = false, store = {} } = {}) {
   const window = { addEventListener: (type, fn) => (on[type] = fn) };
   vm.runInNewContext(code, {
     window, Promise, Date, Number, String,
-    location: { origin, reload: () => log.reloads++ },
+    setTimeout: (fn) => { if (stall) fn(); },
+    location: { origin, pathname: '/book', reload: () => log.reloads++ },
     sessionStorage: {
       getItem: (k) => { if (blockStorage) throw new Error('blocked'); return store[k] ?? null; },
       setItem: (k, v) => { store[k] = v; },
@@ -27,7 +28,7 @@ function page({ blockStorage = false, store = {} } = {}) {
       getElementById: () => root,
       querySelectorAll: () => [{ src: `${origin}/assets/index.js` }, { href: `${origin}/assets/vendor.js` }],
     },
-    fetch: async (url, opts) => { log.fetched.push([url, opts.cache]); return { blob: async () => {} }; },
+    fetch: async (url, opts) => { log.fetched.push([url, opts.cache]); if (stall) return new Promise(() => {}); return { blob: async () => {} }; },
   });
   return { on, log, root, button, window, store };
 }
@@ -67,10 +68,41 @@ p.on.error({ target: { tagName: 'SCRIPT', src: 'https://verify.msg91.com/otp-pro
 await settle();
 assert.equal(p.root.innerHTML + p.log.reloads, '0', 'a running app and other sites\' scripts are left alone');
 
+// A screen that could not open is repaired; a part that copes without its file is left alone.
 p = page();
-p.on['vite:preloadError']({ payload: new Error(`Failed to fetch dynamically imported module: ${origin}/assets/BookPage-x1.js`) });
+const chunkError = new Error('Importing a module script failed.');
+p.on['vite:preloadError']({ payload: chunkError });
 await settle();
-assert.equal(p.log.fetched[0][0], `${origin}/assets/BookPage-x1.js`);
+assert.equal(p.log.reloads, 0, 'the booking map failing must not reload a half-filled form');
+p.window.__nivaroRepair(new Error('some other crash'));
+await settle();
+assert.equal(p.log.reloads, 0, 'an ordinary crash does not reload');
+p.window.__nivaroRepair(chunkError);
+await settle();
+assert.equal(p.log.reloads, 1);
+
+// The home page was just repaired: the next broken screen still gets its own repair.
+p = page();
+p.on.error(badScript);
+await settle();
+p = page({ store: p.store });
+p.on['vite:preloadError']({ payload: chunkError });
+p.window.__nivaroRepair(chunkError);
+await settle();
+assert.equal(p.log.reloads, 1);
+p = page({ store: p.store });
+p.on['vite:preloadError']({ payload: chunkError });
+p.window.__nivaroRepair(chunkError);
+await settle();
+assert.equal(p.log.reloads, 0, 'the same screen does not loop');
+p.window.__nivaroRepair();
+await settle();
+assert.equal(p.log.reloads, 1, 'the Reload button always repairs');
+
+// A download that never ends still reloads.
+p = page({ stall: true });
+p.on.error(badScript);
+await settle();
 assert.equal(p.log.reloads, 1);
 
 const rule = JSON.parse(read('vercel.json')).headers.find((h) => h.source === '/assets/(.*)');

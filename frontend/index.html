@@ -22,23 +22,28 @@
         var KEY = 'nivaro_repaired_at';
         var busy = false;
 
-        function repair(extra) {
+        function repair() {
           if (busy) return;
           busy = true;
-          var urls = extra || [];
+          var urls = [];
+          // Screens that load later add their files to the page as links too, so this finds every file in use.
           document.querySelectorAll('script[src*="/assets/"], link[href*="/assets/"]').forEach(function (el) {
             urls.push(el.src || el.href);
           });
-          Promise.all(urls.map(function (url) {
+          var fetched = Promise.all(urls.map(function (url) {
             return fetch(url, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () {});
-          })).then(function () { location.reload(); });
+          }));
+          // A download that hangs must not hold the page white.
+          var waited = new Promise(function (done) { setTimeout(done, 20000); });
+          Promise.race([fetched, waited]).then(function () { location.reload(); });
         }
 
-        // Once a minute at most, so a file that is really missing cannot reload the page forever.
-        function mayRepair() {
+        // Once a minute at most for each file or screen, so one that is really missing cannot reload the page forever.
+        function mayRepair(name) {
+          var key = KEY + ':' + name;
           try {
-            if (Date.now() - Number(sessionStorage.getItem(KEY) || 0) < 60000) return false;
-            sessionStorage.setItem(KEY, String(Date.now()));
+            if (Date.now() - Number(sessionStorage.getItem(key) || 0) < 60000) return false;
+            sessionStorage.setItem(key, String(Date.now()));
             return true;
           } catch (e) {
             return false;
@@ -59,16 +64,19 @@
         window.addEventListener('error', function (event) {
           var el = event.target;
           var file = el && (el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && el.rel === 'stylesheet' ? el.href : '');
-          if (file && file.indexOf(location.origin + '/assets/') === 0 && mayRepair()) return repair();
+          if (file && file.indexOf(location.origin + '/assets/') === 0 && mayRepair(file)) return repair();
           // No file means the app itself threw.
           if (el === window || (file && el.tagName === 'SCRIPT' && file.indexOf('/assets/') > 0)) showMessage();
         }, true);
 
-        // Screens that load later, such as booking and login.
-        window.addEventListener('vite:preloadError', function (event) {
-          var found = /https?:\/\/\S+\/assets\/[\w.-]+/.exec(String(event.payload && event.payload.message));
-          if (mayRepair()) repair(found ? [found[0]] : []);
-        });
+        // Screens that load later, such as booking and login. ErrorBoundary calls this only when a screen could not
+        // open, so a part that copes without its file, such as the booking map, never reloads a half-filled form.
+        var failedLoads = [];
+        window.addEventListener('vite:preloadError', function (event) { failedLoads.push(event.payload); });
+        window.__nivaroRepair = function (error) {
+          if (!error) return repair();
+          if (failedLoads.indexOf(error) >= 0 && mayRepair(location.pathname)) repair();
+        };
       })();
     </script>
     <title>Electrician & Plumber at Your Doorstep | Nivaro Home Services</title>
