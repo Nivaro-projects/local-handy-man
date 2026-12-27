@@ -87,6 +87,10 @@ export default async function handler(req, res) {
       createdId = user.id;
     }
 
+    // The database only lets in someone who holds a used invite from the owner.
+    const held = await supabaseAdmin.from('admin_invites').update({ used_by: user.id }).eq('id', claimed);
+    if (held.error) throw held.error;
+
     const fullName = details?.fullName || user.user_metadata?.full_name;
     const saved = await supabaseAdmin.from('admin_users').upsert(
       { auth_user_id: user.id, role: 'admin', is_active: true, ...(fullName ? { full_name: fullName } : {}) },
@@ -95,13 +99,12 @@ export default async function handler(req, res) {
     if (saved.error) throw saved.error;
   } catch (error) {
     console.error('accept-invite failed:', error?.code || error?.message);
-    if (createdId) await supabaseAdmin.auth.admin.deleteUser(createdId).catch(() => {});
+    // The invite points at the new login, so it is released first.
     if (claimed) await giveBack(claimed);
+    if (createdId) await supabaseAdmin.auth.admin.deleteUser(createdId).catch(() => {});
     return fail(res, 500, 'We could not accept the invite. Try again.');
   }
 
-  const used = await supabaseAdmin.from('admin_invites').update({ used_by: user.id }).eq('id', claimed);
-  if (used.error) console.error('invite used_by failed:', used.error.code);
   await insertLogRow('audit_log', {
     actor_id: user.id, action: 'ADMIN_JOINED', entity_name: 'admin_users', entity_id: user.id,
   });
@@ -110,6 +113,6 @@ export default async function handler(req, res) {
 
 /** Nobody became an admin, so the person may try the same link again. */
 async function giveBack(id) {
-  const { error } = await supabaseAdmin.from('admin_invites').update({ used_at: null }).eq('id', id);
+  const { error } = await supabaseAdmin.from('admin_invites').update({ used_at: null, used_by: null }).eq('id', id);
   if (error) console.error('invite release failed:', error.code);
 }

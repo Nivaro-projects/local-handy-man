@@ -51,6 +51,7 @@ export const EmailLoginPage: React.FC = () => {
     e.preventDefault();
     if (busy) return;
     setError('');
+    setSent('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError('Enter a valid email address.');
     if (mode === 'login' && !password) return setError('Enter your password.');
     setBusy(true);
@@ -61,7 +62,7 @@ export const EmailLoginPage: React.FC = () => {
         return;
       }
       await authService.sendAdminPasswordReset(email);
-      setSent(`If ${email.trim()} has an account, we have emailed a link to set a new password.`);
+      setSent(`If ${email.trim()} has an account, a link to set a new password is on its way. Not there in 5 minutes? Check spam, then try again after an hour.`);
     } catch (err) {
       setError((err as Error).message);
     }

@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 process.env.NODE_ENV = 'test';
 process.env.SUPABASE_URL = 'https://db.test';
 process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key';
+process.env.SUPABASE_ANON_KEY = 'anon-key';
 process.env.UPSTASH_REDIS_REST_URL = 'https://redis.test';
 process.env.UPSTASH_REDIS_REST_TOKEN = 'redis-token';
 
-const BOSS = 'boss-id';
+const BOSS = '10000000-0000-4000-8000-000000000001';
 const PERSON = 'person-id';
 const FRESH = '10000000-0000-4000-8000-000000000009';
 const reply = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -19,7 +20,7 @@ const reset = () => {
       [PERSON]: { id: PERSON, email: 'person@example.com', user_metadata: { full_name: 'Person' } },
       phone: { id: 'phone', email: '919000000001@phone.nivaro.internal' },
     },
-    admin_users: [{ auth_user_id: BOSS, role: 'admin', is_active: true }],
+    admin_users: [{ auth_user_id: BOSS, role: 'admin', is_active: true, is_owner: true }],
     admin_invites: [], audit_log: [], deleted: [], attempts: 1, adminFails: false,
   };
 };
@@ -44,6 +45,11 @@ globalThis.fetch = async (input, init = {}) => {
     delete db.users[id];
     return reply(200, {});
   }
+  if (url.pathname.startsWith('/auth/v1/admin/users/')) return reply(200, db.users[url.pathname.split('/').pop()]);
+  if (url.pathname === '/rest/v1/rpc/remove_admin') {
+    db.removedBy = (init.headers.get?.('Authorization') ?? init.headers.Authorization).slice(7);
+    return db.refusal ? reply(400, { code: 'P0001', message: db.refusal }) : new Response(null, { status: 204 });
+  }
   const table = url.pathname.split('/').pop();
   let rows = db[table];
   for (const [col, cond] of url.searchParams) {
@@ -63,9 +69,9 @@ globalThis.fetch = async (input, init = {}) => {
 
 const { default: generate } = await import('../api/admin/invite-generate.mjs');
 const { default: accept } = await import('../api/admin/accept-invite.mjs');
-async function call(handler, as, body = {}) {
+async function call(handler, as, body = {}, method = 'POST') {
   const res = { status(s) { this.code = s; return this; }, setHeader() {}, end(b) { this.body = JSON.parse(b); } };
-  await handler({ method: 'POST', headers: as ? { authorization: `Bearer ${as}` } : {}, body, query: {} }, res);
+  await handler({ method, headers: as ? { authorization: `Bearer ${as}` } : {}, body, query: {} }, res);
   return res;
 }
 const NEW = { fullName: 'New Admin', email: 'new@example.com', password: 'long-enough-1' };
@@ -86,6 +92,29 @@ await test('only an admin can make a link, and the table never holds a working o
   const token = await invite();
   assert.match(token, /^[0-9a-f]{64}$/);
   assert.ok(!JSON.stringify(db.admin_invites).includes(token));
+});
+
+await test('an admin who is not the owner cannot see, add or remove admins', async () => {
+  db.admin_users.push({ auth_user_id: PERSON, role: 'admin', is_active: true, is_owner: false });
+  for (const method of ['GET', 'POST', 'DELETE']) {
+    const res = await call(generate, PERSON, { id: FRESH }, method);
+    assert.equal(res.code, 403);
+    assert.equal(res.body.code, 'OWNER_ONLY');
+  }
+  assert.equal(db.admin_invites.length, 0);
+  assert.equal(db.removedBy, undefined);
+});
+
+await test('the owner lists admins and removes one with their own login, never the server key', async () => {
+  const { body } = await call(generate, BOSS, {}, 'GET');
+  assert.deepEqual(body.admins.map((a) => [a.email, a.isOwner]), [['boss@example.com', true]]);
+  assert.equal((await call(generate, BOSS, { id: FRESH }, 'DELETE')).code, 200);
+  assert.equal(db.removedBy, BOSS);
+  assert.equal((await call(generate, BOSS, { id: 'x' }, 'DELETE')).code, 400);
+  for (const [refusal, code] of [['OWNER_PROTECTED', 409], ['OWNER_ONLY', 403], ['NO_ADMIN', 404], ['boom', 500]]) {
+    db.refusal = refusal;
+    assert.equal((await call(generate, BOSS, { id: FRESH }, 'DELETE')).code, code);
+  }
 });
 
 await test('a new person gets an admin account, once', async () => {

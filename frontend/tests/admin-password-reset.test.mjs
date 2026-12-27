@@ -3,7 +3,7 @@
  * 
  * Verifies:
  * 1. Admin email authorization and alias resolution for reset request.
- * 2. Redirect URL generation targeting /admin route.
+ * 2. Redirect URL generation targeting /reset-password.
  * 3. Recovery parameter detection (PKCE ?code= and implicit #type=recovery).
  * 4. Expired link error translation (otp_expired -> user-friendly prompt).
  * 5. Password validation (length >= 6 chars, match verification).
@@ -110,11 +110,11 @@ async function runPasswordResetTests() {
     'Unrecognized email is blocked from triggering admin password reset'
   );
 
-  // TEST 1.5: authService.ts configures redirectTo targeting /admin
+  // TEST 1.5: authService.ts configures redirectTo targeting /reset-password
   const authServiceSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
   assert(
-    authServiceSrc.includes('redirectTo: typeof window !== \'undefined\' ? `${window.location.origin}/admin` : undefined'),
-    'authService.sendAdminPasswordReset specifies /admin as redirect target'
+    authServiceSrc.includes('redirectTo: typeof window !== \'undefined\' ? `${window.location.origin}/reset-password` : undefined'),
+    'authService.sendAdminPasswordReset sends people to /reset-password, not /admin'
   );
 
   // =================================================================

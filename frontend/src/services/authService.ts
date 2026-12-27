@@ -78,6 +78,7 @@ class AuthService {
   private isPasswordRecoveryActive: boolean = false;
   private recoverySubscribers: Set<(isActive: boolean) => void> = new Set();
   private isRestoringSession: boolean = false;
+  private lastAdminResetAt = 0;
 
   private isRecoverySession(): boolean {
     if (typeof window === 'undefined') return false;
@@ -670,13 +671,19 @@ class AuthService {
       throw new Error('Supabase credentials not configured. Please set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');
     }
 
+    const wait = Math.ceil((this.lastAdminResetAt + 60_000 - Date.now()) / 1000);
+    if (wait > 0) throw new Error(`Wait ${wait} seconds before asking for another link.`);
+
+    // Neutral address: the email shows it, and anyone can ask for one.
     const { error } = await supabase.auth.resetPasswordForEmail(resolvedEmail, {
-      redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/admin` : undefined,
+      redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/reset-password` : undefined,
     });
 
-    if (error) {
-      throw new Error(error.message || 'Failed to dispatch password reset email.');
+    // Supabase refuses only addresses that have an account (too soon, email limit), so a refusal must look like success.
+    if (error && !error.status) {
+      throw new Error('We could not reach the server. Check your internet and try again.');
     }
+    this.lastAdminResetAt = Date.now();
   }
 
   /**
