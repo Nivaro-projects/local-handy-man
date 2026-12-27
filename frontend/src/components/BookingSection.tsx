@@ -143,7 +143,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       setError({ field: 'when', text: when ? 'Choose a time for the visit.' : 'Choose when you want the visit.' });
       return;
     }
-    if (outside && !(outsideFound && mapFailed)) {
+    if (outside && !mapFailed) {
       setError({ field: 'place', text: `We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala for now.` });
       return;
     }
