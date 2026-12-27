@@ -14,6 +14,63 @@
         } catch (e) {}
       })();
     </script>
+    <script>
+      // A browser that opened the site while a new version was going live can save the wrong file under a script's
+      // name, and then shows a white page on every visit. Fetch the files again past the browser's cache and reload
+      // once. If that does not help, say so instead of leaving the page empty.
+      (function () {
+        var KEY = 'nivaro_repaired_at';
+        var busy = false;
+
+        function repair(extra) {
+          if (busy) return;
+          busy = true;
+          var urls = extra || [];
+          document.querySelectorAll('script[src*="/assets/"], link[href*="/assets/"]').forEach(function (el) {
+            urls.push(el.src || el.href);
+          });
+          Promise.all(urls.map(function (url) {
+            return fetch(url, { cache: 'reload' }).then(function (r) { return r.blob(); }).catch(function () {});
+          })).then(function () { location.reload(); });
+        }
+
+        // Once a minute at most, so a file that is really missing cannot reload the page forever.
+        function mayRepair() {
+          try {
+            if (Date.now() - Number(sessionStorage.getItem(KEY) || 0) < 60000) return false;
+            sessionStorage.setItem(KEY, String(Date.now()));
+            return true;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function showMessage() {
+          var root = document.getElementById('root');
+          if (!root) return document.addEventListener('DOMContentLoaded', showMessage, { once: true });
+          if (busy || root.childElementCount) return;
+          root.innerHTML =
+            '<div role="alert" style="margin:auto;padding:24px;max-width:26rem;text-align:center;font:16px/1.5 system-ui,sans-serif">' +
+            '<p style="margin:0 0 16px">Nivaro did not load. Check your internet and try again.</p>' +
+            '<button type="button" style="min-height:48px;padding:0 24px;border:0;border-radius:999px;background:#1d1d1f;color:#fff;font:600 16px system-ui,sans-serif;cursor:pointer">Try again</button></div>';
+          root.querySelector('button').onclick = function () { repair(); };
+        }
+
+        window.addEventListener('error', function (event) {
+          var el = event.target;
+          var file = el && (el.tagName === 'SCRIPT' ? el.src : el.tagName === 'LINK' && el.rel === 'stylesheet' ? el.href : '');
+          if (file && file.indexOf(location.origin + '/assets/') === 0 && mayRepair()) return repair();
+          // No file means the app itself threw.
+          if (el === window || (file && el.tagName === 'SCRIPT' && file.indexOf('/assets/') > 0)) showMessage();
+        }, true);
+
+        // Screens that load later, such as booking and login.
+        window.addEventListener('vite:preloadError', function (event) {
+          var found = /https?:\/\/\S+\/assets\/[\w.-]+/.exec(String(event.payload && event.payload.message));
+          if (mayRepair()) repair(found ? [found[0]] : []);
+        });
+      })();
+    </script>
     <title>Electrician & Plumber at Your Doorstep | Nivaro Home Services</title>
     <meta name="description" content="Book an approved electrician or plumber. On-site estimates before work begins, local technicians and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains." />
     <meta name="author" content="Nivaro" />

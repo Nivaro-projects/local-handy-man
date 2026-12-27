@@ -16,8 +16,12 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeMode>(() => {
     if (typeof window === 'undefined') return DEFAULT_THEME;
-    const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
-    return stored && ['light', 'system', 'dark'].includes(stored) ? stored : DEFAULT_THEME;
+    try {
+      const stored = localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null;
+      return stored && ['light', 'system', 'dark'].includes(stored) ? stored : DEFAULT_THEME;
+    } catch {
+      return DEFAULT_THEME; // The browser blocks storage.
+    }
   });
   const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>(() => {
     if (typeof window === 'undefined') return 'light';
@@ -63,7 +67,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   const setTheme = useCallback((mode: ThemeMode) => {
     setThemeState(mode);
-    localStorage.setItem(THEME_STORAGE_KEY, mode);
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, mode);
+    } catch {
+      // Storage is blocked: the choice lasts until the page closes.
+    }
   }, []);
 
   if (!mounted) {
