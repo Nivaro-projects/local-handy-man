@@ -38,8 +38,10 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const gpsWon = useRef(saved?.source === 'gps');
   const pinLocked = useRef(saved?.source === 'pin' || saved?.source === 'manual');
   const seq = useRef(0);
+  const alive = useRef(true);
 
   const apply = useCallback((next: Place) => {
+    if (!alive.current) return;
     setPlace(next);
     savePlace(next);
   }, []);
@@ -81,8 +83,18 @@ export const LocationProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
     if (token !== seq.current) return next;
     apply(next);
+    setDetecting(false);
+    setSettled(true);
     return next;
   }, [apply]);
+
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      seq.current += 1;
+    };
+  }, []);
 
   useEffect(() => {
     if (started.current) return;

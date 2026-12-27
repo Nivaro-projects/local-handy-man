@@ -102,5 +102,7 @@ check(picker.includes('Adjust') || picker.includes('drag the pin'), 'customers c
 check(survey.includes("/#booking"), 'services survey can send the customer to the booking pin');
 check(context.includes('pinLocked'), 'a dragged pin is not overwritten by late detection');
 check(context.includes('token !== seq.current'), 'stale lookups cannot replace a newer place');
+check(context.includes('setSettled(true)'), 'a pin change still settles detection');
+check(context.includes('alive.current = false'), 'an unmounted provider cannot overwrite the saved place');
 
 console.log(`\n${passed} checks passed`);
