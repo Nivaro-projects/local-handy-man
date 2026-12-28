@@ -172,6 +172,18 @@ runTest('llms.txt tells this Nivaro apart from the others', () => {
   assert.ok(llms.includes('Chirala'), 'llms.txt must name Chirala');
 });
 
+runTest('agents can find where a booking starts and what they cannot do', () => {
+  const seo = read('frontend/src/lib/seo.ts');
+  assert.ok(seo.includes("'@type': 'ReserveAction'"), 'services need a ReserveAction');
+  assert.ok(seo.includes('/book?category=${service.bookingKey}'), 'the action must use the address BookPage reads');
+  const book = read('frontend/src/pages/BookPage.tsx');
+  assert.ok(book.includes("params.get('category')") && book.includes("params.get('problem')"), 'BookPage must read category and problem');
+  assert.ok(/electrical: 'Electrical Repairs'/.test(book) && /plumbing: 'Plumbing Repairs'/.test(book), 'short category names must still work');
+  const llms = read('frontend/public/llms.txt');
+  assert.ok(llms.includes('## For AI agents'), 'llms.txt needs the agent section');
+  assert.ok(llms.includes('Only the customer can finish a booking'), 'llms.txt must say the SMS step is the customer\'s');
+});
+
 console.log('\n========================================================================');
 console.log(`  ${passedTests}/${totalTests} SEO TESTS PASSED`);
 console.log('========================================================================');

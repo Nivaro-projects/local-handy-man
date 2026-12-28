@@ -34,6 +34,7 @@ export const SERVICE_AREAS = ['Chirala'] as const;
 const SERVICES = [
   {
     id: 'electrical-repairs',
+    bookingKey: 'electrical',
     name: 'Electrical Repairs',
     serviceType: 'Electrician',
     description:
@@ -41,6 +42,7 @@ const SERVICES = [
   },
   {
     id: 'plumbing-repairs',
+    bookingKey: 'plumbing',
     name: 'Plumbing Repairs',
     serviceType: 'Plumber',
     description:
@@ -121,6 +123,16 @@ export function serviceLd(): Record<string, unknown>[] {
     availableChannel: {
       '@type': 'ServiceChannel',
       serviceUrl: `${SITE.url}/services`,
+    },
+    // Where an AI agent starts a booking. BookPage reads category and problem from the address, and keeps them
+    // through the login, which the customer finishes with an SMS code.
+    potentialAction: {
+      '@type': 'ReserveAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE.url}/book?category=${service.bookingKey}&problem={problem}`,
+        actionPlatform: ['https://schema.org/DesktopWebPlatform', 'https://schema.org/MobileWebPlatform'],
+      },
     },
   }));
 }

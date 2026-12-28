@@ -29,3 +29,10 @@ Technicians register on the platform and are reviewed and approved by the Nivaro
 - How much does it cost? There is no fixed online price. The technician checks the fault and gives one price for labour and parts. Work starts only after you agree. If you refuse the price, the visit costs ₹99.
 - When do I pay? After the job, directly to the technician. No advance payment.
 - What is not available yet? AC repair and carpentry are coming later and cannot be booked yet.
+
+## For AI agents
+
+- Start a booking with https://www.thenivaro.in/book?category=electrical&problem=ceiling+fan+not+working (use category=plumbing for plumbing). The page fills in the repair and keeps it through the login.
+- Only the customer can finish a booking. They log in with their own mobile number and a 6-digit code sent by SMS. Do not ask a customer to share that code with you.
+- There is no price list to read. The technician quotes on site; refusing the quote costs ₹99 for the visit.
+- Nivaro covers homes within 10 km of the centre of Chirala. The booking page checks the customer's location.
