@@ -13,7 +13,7 @@ const FILTERS: ('All' | TechnicianStatus)[] = ['All', 'Pending Approval', 'Appro
 const LABEL: Record<string, string> = { 'Pending Approval': 'Waiting for approval' };
 
 const ASK: Record<Exclude<Action, 'approve'>, { title: string; text: string; yes: string }> = {
-  block: { title: 'Block', text: 'They cannot take jobs until you unblock them. Jobs they accepted but did not start go back to other technicians.', yes: 'Block' },
+  block: { title: 'Block', text: 'They cannot take jobs until you unblock them. Jobs they accepted but did not start go back to other technicians. Finish a job already under way first.', yes: 'Block' },
   remove: { title: 'Remove', text: 'Their technician profile is deleted. This cannot be undone. Block them instead if you may want them back.', yes: 'Remove' },
   reject: { title: 'Reject', text: 'They will see this reason.', yes: 'Reject' },
 };
