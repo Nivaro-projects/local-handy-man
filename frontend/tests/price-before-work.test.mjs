@@ -14,7 +14,7 @@ assert.match(sql, /REVOKE EXECUTE ON FUNCTION public\.send_price[^;]+FROM PUBLIC
 for (const f of ['frontend/src/components/BookingSection.tsx', 'frontend/src/pages/InfoPage.tsx', 'frontend/src/components/PriceAnswer.tsx', 'frontend/src/components/technician/TechnicianHome.tsx']) {
   assert.ok(read(f).includes('VISIT_CHARGE'), `${f} states the visit charge`);
 }
-for (const f of ['frontend/src/components/TrustSupport.tsx', 'frontend/src/lib/pageMeta.ts']) {
+for (const f of ['frontend/src/lib/homeFaqs.ts', 'frontend/src/lib/pageMeta.ts', 'frontend/public/llms.txt']) {
   assert.ok(read(f).includes(`₹${charge}`), `${f} states the visit charge`);
 }
 assert.ok(!read('frontend/src/pages/InfoPage.tsx').includes('ask on the phone if there is'), 'the old "ask us" wording is gone');
