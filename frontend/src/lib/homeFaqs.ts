@@ -10,6 +10,10 @@ export const HOME_FAQS: { question: string; answer: string }[] = [
     answer: 'Homes up to 10 km from the centre of Chirala, Andhra Pradesh.',
   },
   {
+    question: 'When are you open?',
+    answer: 'Every day, including Sundays, from 8:00 AM to 7:30 PM.',
+  },
+  {
     question: 'What can I book today?',
     answer:
       'Electrical and plumbing repairs at home in Chirala. AC repair and carpentry are coming later and cannot be booked yet.',
