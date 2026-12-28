@@ -135,7 +135,41 @@ runTest('homepage JSON-LD includes the visible FAQ answers', () => {
   const app = read('frontend/src/App.tsx');
   assert.ok(app.includes('faqLd(HOME_FAQS)'), 'homepage must emit FAQPage data for the visible questions');
   const help = read('frontend/src/components/TrustSupport.tsx');
-  assert.ok(help.includes('export const HOME_FAQS'), 'homepage FAQs must stay the visible source');
+  assert.ok(help.includes("from '../lib/homeFaqs'"), 'the visible FAQs must come from lib/homeFaqs.ts');
+  const faqs = read('frontend/src/lib/homeFaqs.ts');
+  assert.ok(faqs.includes("'What is Nivaro?'"), 'the brand question answers "what is nivaro" for search and AI answers');
+  assert.ok(!faqs.includes('react'), 'homeFaqs.ts must stay free of React so the build can read it');
+});
+
+console.log('\nSuite 4: Brand search and crawlers that do not run JavaScript');
+
+runTest('the home title starts with the brand name', () => {
+  const seo = read('frontend/src/lib/seo.ts');
+  assert.ok(seo.includes("HOME_TITLE = 'Nivaro | "), 'HOME_TITLE must start with Nivaro');
+  assert.ok(read('frontend/src/App.tsx').includes('title: HOME_TITLE'), 'App.tsx must use HOME_TITLE');
+  assert.ok(read('frontend/index.html').includes('<title>Nivaro | '), 'index.html title must start with Nivaro');
+});
+
+runTest('WebSite data names the site Nivaro and the business links its own profiles', () => {
+  const seo = read('frontend/src/lib/seo.ts');
+  assert.ok(/'@type': 'WebSite'[\s\S]*name: SITE\.name[\s\S]*alternateName/.test(seo), 'WebSite needs name and alternateName');
+  assert.ok(seo.includes('sameAs: [...SITE.sameAs]'), 'business JSON-LD must carry sameAs');
+});
+
+runTest('the build writes structured data and text into the HTML, and the app replaces it', () => {
+  const vite = read('frontend/vite.config.ts');
+  assert.ok(vite.includes('crawlerHtml(html, null)'), 'index.html must get crawler content');
+  assert.ok(vite.includes('crawlerHtml(pageHtml('), 'static pages must get crawler content');
+  const seo = read('frontend/src/lib/seo.ts');
+  assert.ok(seo.includes('script[data-seo-static]'), 'the app must remove the build copy so a page never has two');
+  const staticSeo = read('frontend/src/lib/staticSeo.ts');
+  assert.ok(staticSeo.includes('<noscript>'), 'text must sit outside #root, or the blank-page repair thinks the app loaded');
+});
+
+runTest('llms.txt tells this Nivaro apart from the others', () => {
+  const llms = read('frontend/public/llms.txt');
+  assert.ok(llms.includes('unrelated businesses also use the name Nivaro'), 'llms.txt needs the disambiguation line');
+  assert.ok(llms.includes('Chirala'), 'llms.txt must name Chirala');
 });
 
 console.log('\n========================================================================');

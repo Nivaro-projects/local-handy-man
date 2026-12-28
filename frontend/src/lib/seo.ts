@@ -14,6 +14,8 @@ export const SITE = {
   iconPath: '/brand/nivaro-icon-app-512.png',
   opens: '08:00',
   closes: '19:30',
+  // Profiles Nivaro owns. Google and AI answers use them to tell this Nivaro from the other businesses with the name.
+  sameAs: ['https://www.instagram.com/the_nivaro_28/'],
 } as const;
 
 // Consumer law asks for these on the site. Only the founder and their guardian can supply them; never invent one.
@@ -23,6 +25,9 @@ export const BUSINESS: { legalName: string; address: string; phone: string; grie
   phone: '',
   grievanceOfficer: '',
 };
+
+// Brand first, so a search for "nivaro" sees the name at the start of the result.
+export const HOME_TITLE = 'Nivaro | Electrician & Plumber in Chirala';
 
 export const SERVICE_AREAS = ['Chirala'] as const;
 
@@ -72,6 +77,7 @@ export function businessLd(): Record<string, unknown> {
     name: SITE.name,
     alternateName: 'Nivaro Home Services',
     url: `${SITE.url}/`,
+    sameAs: [...SITE.sameAs],
     logo: absolute(SITE.logoPath),
     image: absolute(SITE.logoPath),
     ...(SITE.email ? { email: SITE.email } : {}),
@@ -125,6 +131,8 @@ export function websiteLd(): Record<string, unknown> {
     '@id': `${SITE.url}/#website`,
     url: `${SITE.url}/`,
     name: SITE.name,
+    // Google picks the site name shown in results from this. thenivaro.in is how people type it.
+    alternateName: ['Nivaro Home Services', 'thenivaro.in'],
     inLanguage: 'en-IN',
     publisher: { '@id': businessId },
   };
@@ -192,7 +200,8 @@ function applySeo(seo: SeoInput) {
   }
   canonical.href = url;
 
-  document.head.querySelectorAll('script[data-seo-route]').forEach((el) => el.remove());
+  // The build writes a copy for crawlers (data-seo-static). Replace it, so the page never carries two.
+  document.head.querySelectorAll('script[data-seo-route], script[data-seo-static]').forEach((el) => el.remove());
   if (seo.jsonLd?.length) {
     const script = document.createElement('script');
     script.type = 'application/ld+json';

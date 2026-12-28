@@ -21,7 +21,7 @@ import { hasRecoveryParam } from './lib/recovery';
 import { navigateTo } from './lib/navigate';
 import { customerService } from './services/customerService';
 import { isSupabaseConfigured } from './services/supabase';
-import { SeoInput, businessLd, faqLd, serviceLd, useSeo, websiteLd } from './lib/seo';
+import { HOME_TITLE, SeoInput, businessLd, faqLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 import { INFO_META, NOT_FOUND_META, type InfoPath } from './lib/pageMeta';
 import { ThemeProvider } from './context/ThemeContext';
 import { PageSkeleton } from './components/ui/Skeleton';
@@ -39,7 +39,7 @@ const InfoPage = lazy(() => import('./pages/InfoPage').then(m => ({ default: m.I
 const AcceptInvitePage = lazy(() => import('./pages/AcceptInvitePage').then(m => ({ default: m.AcceptInvitePage })));
 
 const HOME_SEO: SeoInput = {
-  title: 'Electrician & Plumber in Chirala | Nivaro Home Services',
+  title: HOME_TITLE,
   description:
     'Book an approved electrician or plumber in Chirala, Andhra Pradesh. On-site quotes before work, and doorstep repairs for switches, fans, wiring, taps, leaks and blocked drains.',
   path: '/',

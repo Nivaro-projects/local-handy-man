@@ -1,6 +1,8 @@
-# Nivaro
+# Nivaro (thenivaro.in)
 
 > Nivaro Home Services is a local home-repair marketplace connecting households in Chirala, Andhra Pradesh with approved electricians and plumbers for doorstep electrical and plumbing repairs. Every visit starts with an on-site inspection and a clear labour-and-parts quote before work begins.
+
+Other, unrelated businesses also use the name Nivaro. This one is the home-repair service in Chirala, Andhra Pradesh, at https://www.thenivaro.in, on Instagram at https://www.instagram.com/the_nivaro_28/.
 
 ## Services
 
@@ -20,3 +22,10 @@ Current service area: homes within 10 km of the centre of Chirala, Andhra Prades
 ## Notes
 
 Technicians register on the platform and are reviewed and approved by the Nivaro team before taking bookings. Labour and replacement parts are quoted on site; customers settle directly with the technician after the job.
+
+## Common questions
+
+- What is Nivaro? A new local home-services company in Chirala, Andhra Pradesh that sends an approved electrician or plumber to your home.
+- How much does it cost? There is no fixed online price. The technician checks the fault and gives one price for labour and parts. Work starts only after you agree. If you refuse the price, the visit costs ₹99.
+- When do I pay? After the job, directly to the technician. No advance payment.
+- What is not available yet? AC repair and carpentry are coming later and cannot be booked yet.

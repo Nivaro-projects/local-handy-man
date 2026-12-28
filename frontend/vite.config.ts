@@ -4,6 +4,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import { STATIC_PAGES, pageHtml } from './src/lib/pageMeta';
 import { SITE } from './src/lib/seo';
+import { crawlerHtml } from './src/lib/staticSeo';
 
 /** Writes dist/services.html, dist/404.html and so on. Vercel serves 404.html, with status 404, for unknown addresses. */
 const staticPages = (): Plugin => ({
@@ -11,7 +12,10 @@ const staticPages = (): Plugin => ({
   apply: 'build',
   writeBundle({ dir }) {
     const html = readFileSync(`${dir}/index.html`, 'utf8');
-    for (const page of STATIC_PAGES) writeFileSync(`${dir}${page.path}.html`, pageHtml(html, page, SITE.url));
+    writeFileSync(`${dir}/index.html`, crawlerHtml(html, null));
+    for (const page of STATIC_PAGES) {
+      writeFileSync(`${dir}${page.path}.html`, crawlerHtml(pageHtml(html, page, SITE.url), page));
+    }
   },
 });
 

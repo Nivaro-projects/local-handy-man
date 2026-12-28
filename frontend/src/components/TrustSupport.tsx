@@ -2,33 +2,10 @@ import React from 'react';
 import { Plus } from 'lucide-react';
 import { ContactLink } from './ContactLink';
 import { Pop3D, PopWords } from './ui/Pop3D';
+import { HOME_FAQS as FAQS } from '../lib/homeFaqs';
 
-export const HOME_FAQS = [
-  {
-    question: 'What can I book today?',
-    answer:
-      'Electrical and plumbing repairs at home in Chirala. AC repair and carpentry are coming later and cannot be booked yet.',
-  },
-  {
-    question: 'How much will it cost?',
-    answer:
-      'We cannot give a fixed price online, because it depends on the fault. The technician checks it at your home and sends you one price for labour and parts. Work starts only after you agree. If you refuse, you pay the technician ₹99 for the visit.',
-  },
-  {
-    question: 'When do I pay?',
-    answer: 'After the job is done, directly to the technician. Nivaro does not take any advance payment.',
-  },
-  {
-    question: 'Who comes to my home?',
-    answer:
-      'A local electrician or plumber who has registered with Nivaro and been approved by our team. You can see their name in your account once the visit is assigned.',
-  },
-  {
-    question: 'How do I cancel?',
-    answer:
-      'Open the booking in your account and press Cancel. If a technician has already taken the job, report it from your account instead. Cancelling before the visit is free.',
-  },
-];
+// The questions live in lib/homeFaqs.ts so the build can also write them into the HTML for crawlers.
+export const HOME_FAQS = FAQS;
 
 /** The questions and answers, on the home page and inside the customer's account. */
 export const HelpAnswers: React.FC = () => (
