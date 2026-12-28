@@ -27,7 +27,7 @@ export const BUSINESS: { legalName: string; address: string; phone: string; grie
 };
 
 // Brand first, so a search for "nivaro" sees the name at the start of the result.
-export const HOME_TITLE = 'Nivaro | Electrician & Plumber in Chirala';
+export const HOME_TITLE = 'Nivaro | Local Technicians at Your Door';
 
 export const SERVICE_AREAS = ['Chirala'] as const;
 
