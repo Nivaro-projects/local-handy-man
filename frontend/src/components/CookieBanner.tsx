@@ -34,7 +34,7 @@ export const CookieBanner: React.FC<{ noCartBar?: boolean }> = ({ noCartBar = fa
     <aside 
       role="region"
       aria-label="Cookie note"
-      className={`fixed ${raised ? 'bottom-[172px] sm:bottom-[182px]' : 'bottom-[88px] sm:bottom-[100px]'} left-3 right-3 mx-auto max-w-2xl z-50 p-4 rounded-3xl bg-surface-elevated text-ink border border-hairline shadow-hover`}
+      className={`fixed ${raised ? 'bottom-[172px] sm:bottom-[182px]' : noCartBar ? 'bottom-[88px] lg:bottom-5' : 'bottom-[88px] sm:bottom-[100px]'} left-3 right-3 mx-auto max-w-2xl z-50 p-4 rounded-3xl bg-surface-elevated text-ink border border-hairline shadow-hover`}
     >
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         

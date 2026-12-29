@@ -1113,6 +1113,8 @@ html.dark .nv-glass {
 html:has(dialog.nv-tray[open]) {
   overflow: hidden;
   scrollbar-gutter: stable;
+  /* The strip where the scrollbar was, as dark as the rest of the page behind the tray. */
+  background: color-mix(in srgb, var(--color-surface) 50%, black);
 }
 .nv-tray {
   width: min(640px, calc(100vw - 48px));

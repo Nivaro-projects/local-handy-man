@@ -59,11 +59,11 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
     return () => window.clearTimeout(timer);
   }, [repairs]);
 
-  // The section under the header is the active one. At the very end of the page it is the last one.
+  // The section under the header is the active one.
   useEffect(() => {
     const onScroll = () => {
       if (Date.now() < heldUntil.current) return;
-      const line = window.innerHeight * 0.4;
+      const line = 240;
       const passed = repairs.filter((r) => (document.getElementById(r.key)?.getBoundingClientRect().top ?? Infinity) <= line);
       setActive((passed[passed.length - 1] ?? repairs[0]).key);
     };
@@ -113,7 +113,7 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
             </div>
             {isOpen && (
               <nav aria-label={`${trade.name} services`} className="sticky lg:static top-[124px] md:top-20 z-20 bg-surface border-b border-hairline lg:border-0 mt-1 lg:mt-5">
-                <ul ref={pills} className="nv-row relative flex lg:block gap-2 lg:space-y-1 overflow-x-auto px-4 sm:px-6 lg:px-0 py-3 lg:py-0">
+                <ul ref={pills} className="nv-row relative flex lg:block gap-2 lg:space-y-1 overflow-x-auto px-4 scroll-px-4 sm:px-6 sm:scroll-px-6 lg:px-0 py-3 lg:py-0">
                   {repairs.map((r) => (
                     <li key={r.key} className="shrink-0">
                       <a
