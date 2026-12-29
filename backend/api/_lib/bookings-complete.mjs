@@ -52,6 +52,24 @@ export function parseCompleteInput(body) {
   return { value: { finalBillAmount, expectedVersion: body.expectedVersion, paymentMethod } };
 }
 
+/** Same completion rules as complete_job: started work, an approved price, no waiting quote. */
+export function completionBlockReason(booking, finalBillAmount) {
+  if (!booking) return { status: 404, error: 'Booking not found.' };
+  if (booking.status !== 'In Progress') {
+    return { status: 400, error: 'Work can finish only after the customer agrees to the price.' };
+  }
+  if (booking.approved_amount == null) {
+    return { status: 400, error: 'The customer has not agreed to a price yet.' };
+  }
+  if (booking.quote_amount != null) {
+    return { status: 400, error: 'A new price is waiting for the customer.' };
+  }
+  if (Number(finalBillAmount) > Number(booking.approved_amount)) {
+    return { status: 400, error: 'The bill cannot be more than the approved price.' };
+  }
+  return null;
+}
+
 export function mapRpcError(error) {
   const code = error?.code || '';
   const msg = String(error?.message || '');
@@ -98,6 +116,20 @@ export default async function handler(req, res) {
     : `complete:${bookingId}:v${parsed.value.expectedVersion}`;
 
   try {
+    const { data: booking, error: fetchError } = await supabaseAdmin
+      .from('bookings')
+      .select('id, status, approved_amount, quote_amount')
+      .eq('id', bookingId)
+      .maybeSingle();
+    if (fetchError) {
+      console.error('booking complete lookup failed:', fetchError);
+      return sendJson(res, 500, { error: 'Could not load booking.' });
+    }
+    const blocked = completionBlockReason(booking, parsed.value.finalBillAmount);
+    if (blocked) {
+      return sendJson(res, blocked.status, { error: blocked.error });
+    }
+
     const { data, error } = await supabaseAdmin.rpc('complete_booking_atomic', {
       p_booking_id: bookingId,
       p_actor_id: user.id,
