@@ -72,6 +72,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
       ['What we collect from technicians', (
         <>
           <p>Name, mobile number, email if given, area, type of work, approval status, jobs accepted and commission records.</p>
+          <p>The time you say you are on the way, the minutes you say it will take and the time you arrive. We do not follow your location.</p>
           <p>A profile photo, only if you add one. We remove hidden details such as the place it was taken. It is not used as proof of who you are.</p>
           <p>We do not store Aadhaar numbers or Aadhaar photos.</p>
         </>
@@ -89,7 +90,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
         <List items={[
           'Technicians on duty see the repair, area and time of an open request, but not your name, number or address.',
           'The technician who takes your job sees your name, number and exact location.',
-          'A customer sees the name, phone number and ID of the technician who takes their job. They also see the technician’s photo, once our team has approved it, until that job ends.',
+          'A customer sees the name, phone number and ID of the technician who takes their job. They also see the technician’s photo, once our team has approved it, until that job ends, and when the technician left and arrived.',
           'The Nivaro admin team sees what it needs to run the service.',
           'A court or an authority, when the law requires it.',
         ]} />

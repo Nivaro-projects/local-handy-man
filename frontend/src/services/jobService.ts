@@ -53,6 +53,13 @@ export const jobService = {
     await bookingService.sendPrice(job.id, amount);
   },
 
+  async startTravel(tech: TechnicianRecord, job: BookingRecord, minutes: number) {
+    if (job.status === 'Assigned') await bookingService.acceptJob(job.id, tech.id);
+    await bookingService.startTravel(job.id, minutes);
+  },
+
+  arrive: (id: string) => bookingService.markArrived(id),
+
   async complete(tech: TechnicianRecord, id: string, amount: number, method: PaymentMethod) {
     if (isLive(tech)) await call('complete_job', { p_booking_id: id, p_amount: amount, p_method: method });
     else await bookingService.completeJob(id, amount, method, tech.id);

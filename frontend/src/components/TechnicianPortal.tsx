@@ -11,7 +11,7 @@ import {
 } from '../types';
 import { technicianService } from '../services/technicianService';
 import { useServices } from '../services/serviceCatalog';
-import { bookingService, pricesFrom } from '../services/bookingService';
+import { bookingService, jobStepsFrom } from '../services/bookingService';
 import { AuthShell } from './auth/AuthShell';
 import { TechnicianHome } from './technician/TechnicianHome';
 import { TechnicianMenu } from './technician/TechnicianMenu';
@@ -237,7 +237,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
             assignedTechnicianId: row.assigned_technician_id || undefined,
             assignedTechnicianDisplayId: row.assigned_technician_display_id || undefined,
             finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
-            ...pricesFrom(row),
+            ...jobStepsFrom(row),
             createdAt: row.created_at,
             statusHistory: [
               {

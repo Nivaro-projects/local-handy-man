@@ -19,6 +19,8 @@ const MESSAGES: Record<string, string> = {
   PRICE_WAITING: 'The customer has not answered the new price yet.',
   ABOVE_PRICE: 'The bill cannot be more than the price the customer approved.',
   PRICE_CHANGED: 'The price has changed. Check the new one and answer again.',
+  BAD_MINUTES: 'Choose how long you will take.',
+  NOT_ON_THE_WAY: 'Tap "I am on the way" first.',
   BAD_METHOD: 'Choose cash or UPI.',
 };
 

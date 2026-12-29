@@ -1,4 +1,4 @@
-import type { TimeSlot } from '../types';
+import type { BookingRecord, TimeSlot } from '../types';
 
 export const SOONEST: TimeSlot = 'As soon as possible';
 
@@ -35,4 +35,27 @@ export function visitText(date: string, slot: TimeSlot): string {
   if (slot === SOONEST) return SOONEST;
   if (slot === 'We will call you') return 'We will call to agree the time';
   return `${date}, ${slot.split(' ')[0]}`;
+}
+
+export const clockTime = (at: string): string =>
+  new Date(at).toLocaleTimeString('en-US', { timeZone: ZONE, hour: 'numeric', minute: '2-digit' });
+
+const LATE_AFTER_MIN = 15;
+
+/** What the customer reads between "assigned" and the price. The minutes are the technician's own words. */
+export function travelText(
+  job: Pick<BookingRecord, 'status' | 'quoteAmount' | 'travelStartedAt' | 'travelMinutes' | 'arrivedAt' | 'assignedTechnicianName'>,
+  now = Date.now()
+): { title: string; detail: string } | null {
+  if (job.status !== 'Accepted' || job.quoteAmount || !job.travelStartedAt) return null;
+  const who = job.assignedTechnicianName?.trim().split(/\s+/)[0] || 'Your technician';
+  if (job.arrivedAt) {
+    return { title: `${who} has arrived`, detail: `Arrived at ${clockTime(job.arrivedAt)}. The fault is checked first, then one price comes here. Work starts only after you agree.` };
+  }
+  const late = now > new Date(job.travelStartedAt).getTime() + ((job.travelMinutes ?? 0) + LATE_AFTER_MIN) * 60_000;
+  const left = `Left at ${clockTime(job.travelStartedAt)}`;
+  return {
+    title: `${who} is on the way`,
+    detail: late ? `${left} and said about ${job.travelMinutes} minutes. This is taking longer, so call to check.` : `${left}. Expected in about ${job.travelMinutes} minutes.`,
+  };
 }

@@ -23,11 +23,14 @@ const isValidUuid = (id: unknown): boolean =>
   typeof id === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
 
-/** The price columns of one bookings row. */
-export const pricesFrom = (row: { quote_amount?: unknown; approved_amount?: unknown; visit_charge?: unknown }) => ({
+/** The price and travel columns of one bookings row. */
+export const jobStepsFrom = (row: Record<string, unknown>) => ({
   quoteAmount: Number(row.quote_amount) || undefined,
   approvedAmount: Number(row.approved_amount) || undefined,
   visitCharge: Number(row.visit_charge) || undefined,
+  travelStartedAt: (row.travel_started_at as string) || undefined,
+  travelMinutes: Number(row.travel_minutes) || undefined,
+  arrivedAt: (row.arrived_at as string) || undefined,
 });
 
 export type BookingChangeListener = (bookings: BookingRecord[]) => void;
@@ -330,7 +333,7 @@ class BookingService {
           assignedTechnicianName: row.technician?.full_name || undefined,
           assignedTechnicianPhone: row.technician?.phone || undefined,
           finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
-          ...pricesFrom(row),
+          ...jobStepsFrom(row),
           createdAt: row.created_at,
           statusHistory: [
             {
@@ -416,7 +419,7 @@ class BookingService {
           assignedTechnicianName: technicians.get(row.id)?.full_name || shown(row)?.assignedTechnicianName,
           assignedTechnicianPhone: technicians.get(row.id)?.phone || shown(row)?.assignedTechnicianPhone,
           finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
-          ...pricesFrom(row),
+          ...jobStepsFrom(row),
           createdAt: row.created_at,
           statusHistory: [
             {
@@ -649,6 +652,7 @@ class BookingService {
       const prevTechName = item.assignedTechnicianName;
       item.status = 'Contacted';
       item.unableToAttendReason = reason;
+      item.travelStartedAt = item.travelMinutes = item.arrivedAt = undefined;
       item.assignedTechnicianId = undefined;
       item.assignedTechnicianName = undefined;
       item.statusHistory.push({
@@ -659,7 +663,7 @@ class BookingService {
     });
   }
 
-  private async priceStep(name: 'send_price' | 'answer_price', args: Record<string, unknown>): Promise<void> {
+  private async jobStep(name: 'send_price' | 'answer_price' | 'start_travel' | 'mark_arrived', args: Record<string, unknown>): Promise<void> {
     if (!isSupabaseConfigured()) return;
     const { error } = await supabase.rpc(name, args);
     if (error) {
@@ -668,9 +672,25 @@ class BookingService {
     }
   }
 
+  /** Technician leaves for the visit. No location is read. */
+  public async startTravel(bookingId: string, minutes: number): Promise<BookingRecord | null> {
+    await this.jobStep('start_travel', { p_booking_id: bookingId, p_minutes: minutes });
+    return this.applyLocalChange(bookingId, (item) => {
+      item.travelStartedAt = new Date().toISOString();
+      item.travelMinutes = minutes;
+    });
+  }
+
+  public async markArrived(bookingId: string): Promise<BookingRecord | null> {
+    await this.jobStep('mark_arrived', { p_booking_id: bookingId });
+    return this.applyLocalChange(bookingId, (item) => {
+      item.arrivedAt = new Date().toISOString();
+    });
+  }
+
   /** Technician tells the customer the price. Work cannot start until the customer agrees. */
   public async sendPrice(bookingId: string, amount: number): Promise<BookingRecord | null> {
-    await this.priceStep('send_price', { p_booking_id: bookingId, p_amount: amount });
+    await this.jobStep('send_price', { p_booking_id: bookingId, p_amount: amount });
     return this.applyLocalChange(bookingId, (item) => {
       item.quoteAmount = amount;
     });
@@ -679,7 +699,7 @@ class BookingService {
   /** Customer answers the price on their screen. The database refuses it if the technician has changed the price since. */
   public async answerPrice(bookingId: string, amount: number, agree: boolean): Promise<BookingRecord | null> {
     try {
-      await this.priceStep('answer_price', { p_booking_id: bookingId, p_amount: amount, p_agree: agree });
+      await this.jobStep('answer_price', { p_booking_id: bookingId, p_amount: amount, p_agree: agree });
     } catch (err) {
       const customerId = this.bookings.find((b) => b.id === bookingId)?.customerId;
       if (customerId) await this.fetchBookingsForCustomer(customerId, customerId).catch(() => {});
