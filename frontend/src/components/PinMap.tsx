@@ -54,13 +54,15 @@ export const PinMap: React.FC<PinMapProps> = ({ centre, zoom, movable, onMove, o
         if (!loaded && failed >= 4) report.current.onFail();
       })
       .addTo(m);
-    // Zooming alone does not place the pin: only a move at the same zoom does.
+    // Zooming alone does not place the pin: the middle of the map has to move.
     let moved = false;
     let last = { at: m.getCenter(), zoom: m.getZoom() };
     m.on('moveend', () => {
       const at = m.getCenter();
       const now = m.getZoom();
-      if (now === last.zoom && m.project(at).distanceTo(m.project(last.at)) > 2) moved = true;
+      // Zooming rounds to a pixel, so the distance is measured at the wider of the two zooms.
+      const wide = Math.min(now, last.zoom);
+      if (m.project(at, wide).distanceTo(m.project(last.at, wide)) > 2) moved = true;
       last = { at, zoom: now };
       if (moved) report.current.onMove(at.lat, at.lng, now >= PIN_ZOOM);
     });
