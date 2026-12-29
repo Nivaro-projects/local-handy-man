@@ -8,7 +8,7 @@ const js = ts
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
   })
   .outputText.replace(/^import .*'react';$/m, '');
-const { detectPlace, isPrecise, isServed, pinAddress } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+const { detectPlace, isAtDoor, isPrecise, isServed, pinAddress } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
 
 const home = { lat: 15.824, lng: 80.352, accuracy: 12.4, label: 'Jandrapeta, Chirala' };
 const link = 'https://www.google.com/maps?q=15.824000,80.352000';
@@ -23,6 +23,8 @@ const pattern = fs.readFileSync('frontend/src/components/ui/AddressText.tsx', 'u
 assert.equal(pinAddress(home, 'Near temple').match(new RegExp(pattern))[0], link);
 
 assert.ok(isPrecise(home) && !isPrecise({ ...home, accuracy: 1500 }), 'a rough laptop guess is not a pin');
+assert.ok(isAtDoor({ ...home, accuracy: 50 }) && isAtDoor({ ...home, accuracy: 0, chosen: true }), 'an exact or placed pin needs no typing');
+assert.ok(!isAtDoor({ ...home, accuracy: 51 }), 'past 50 m a house number is asked for');
 assert.ok(isServed(home) && !isServed({ ...home, lat: 16.3, accuracy: 0, chosen: true }), 'a chosen pin far away is refused');
 
 // What a real phone does: a rough fix first, no GPS indoors, a refusal.

@@ -14,6 +14,7 @@ import {
   SERVICE_RADIUS_KM,
   choosePlace,
   clearPlace,
+  isAtDoor,
   isPrecise,
   isServed,
   locationMessage,
@@ -86,6 +87,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const chosenDay = days.find((d) => d.date === day) ?? days[0];
   const outside = place !== null && !isServed(place);
   const pinned = place !== null && !outside && isPrecise(place);
+  const needsHouse = !pinned || !isAtDoor(place);
   // Somebody booking for a home in Chirala from another town starts from the town, not from where they stand.
   const outsideFound = outside && !place?.chosen;
   const start = place && !outsideFound ? place : SERVICE_CENTRE;
@@ -148,9 +150,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       setError({ field: 'place', text: `We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala for now.` });
       return;
     }
-    // Without a good pin, only the typed address brings the technician to the door.
+    // Without an exact pin, the typed address brings the technician to the door.
     const typed = landmark.trim();
-    if (!pinned && typed.length < 5) {
+    if (needsHouse && typed.length < 5) {
       setError({ field: 'place', text: 'Type your house number and street, or a landmark nearby.' });
       return;
     }
@@ -433,7 +435,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   : pinned
                   ? place.chosen
                     ? 'You placed this pin.'
-                    : `Found within about ${Math.max(5, Math.round(place.accuracy))} m.`
+                    : `Found within about ${Math.max(5, Math.round(place.accuracy))} m.${needsHouse ? ' Add your house number and street so the technician can find you.' : ''}`
                   : farAway && !mapFailed
                   ? `This is outside our area. We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala. If the job is there, tap Move pin and put it on that home.`
                   : place && !outside
@@ -484,9 +486,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <div className="mt-3.5">
             <label
               htmlFor="booking-landmark"
-              className={!detecting && !pinned ? 'block text-base font-medium text-ink mb-1.5' : 'sr-only'}
+              className={!detecting && needsHouse ? 'block text-base font-medium text-ink mb-1.5' : 'sr-only'}
             >
-              {!detecting && !pinned ? 'Your house number and street' : 'House number, street or landmark (optional)'}
+              {!detecting && needsHouse ? 'Your house number and street' : 'House number, street or landmark (optional)'}
             </label>
             <input
               id="booking-landmark"
