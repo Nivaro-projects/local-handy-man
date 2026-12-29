@@ -333,7 +333,7 @@ const ActiveJob: React.FC<ActiveJobProps> = ({ job, tech, busy, locked, onTravel
         <a href={`tel:+91${phone}`} className={contact}><Phone className="w-5 h-5" aria-hidden="true" /> Call</a>
         <a href={`https://wa.me/91${phone}`} target="_blank" rel="noopener noreferrer" className={contact}><MessageCircle className="w-5 h-5" aria-hidden="true" /> WhatsApp</a>
       </div>
-      {!waiting && !working && !job.arrivedAt && (
+      {!waiting && job.status !== 'In Progress' && !job.arrivedAt && (
         job.travelStartedAt ? (
           <div className="mt-5">
             <p className="text-lg leading-snug">You left at {clockTime(job.travelStartedAt)} and said {job.travelMinutes} minutes.</p>

@@ -29,10 +29,13 @@ AS $function$
 DECLARE
   v_tech_id UUID := public.current_technician_id();
 BEGIN
-  -- A price and a journey belong to one technician. Another technician starts without them.
+  -- A price and a journey belong to one technician. A new technician, or a new assignment, starts without them.
   IF NEW.assigned_technician_id IS DISTINCT FROM OLD.assigned_technician_id THEN
     NEW.quote_amount := NULL;
     NEW.approved_amount := NULL;
+  END IF;
+  IF NEW.assigned_technician_id IS DISTINCT FROM OLD.assigned_technician_id
+     OR (NEW.status = 'Assigned' AND OLD.status <> 'Assigned') THEN
     NEW.travel_started_at := NULL;
     NEW.travel_minutes := NULL;
     NEW.arrived_at := NULL;

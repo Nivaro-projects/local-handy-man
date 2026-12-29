@@ -1,6 +1,8 @@
 // "On the way" and "Arrived" are times the technician taps. They never become a location, a status or a customer-editable field.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
 const read = (p) => fs.readFileSync(p, 'utf8');
@@ -24,6 +26,13 @@ try {
   for (const change of [{ travelStartedAt: undefined }, { quoteAmount: 400 }, { status: 'In Progress' }, { status: 'Contacted' }]) {
     assert.equal(travelText({ ...job, ...change }), null);
   }
+
+  const { BookingProgress } = await vite.ssrLoadModule('/src/components/BookingProgress.tsx');
+  const steps = (booking) => renderToStaticMarkup(createElement(BookingProgress, { booking }));
+  assert.match(steps(job), /On the way<span class="sr-only">, reached/);
+  assert.match(steps(job), /Arrived<span class="sr-only">, not yet/);
+  assert.doesNotMatch(steps({ status: 'In Progress' }), /On the way|Arrived/, 'a step nobody tapped is never ticked');
+  assert.match(steps({ status: 'Completed', travelStartedAt: left, arrivedAt: left }), /Arrived<span class="sr-only">, reached/);
 } finally {
   await vite.close();
 }
