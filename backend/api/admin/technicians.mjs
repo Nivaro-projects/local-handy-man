@@ -42,8 +42,9 @@ export default async function handler(req, res) {
   if (!id) return sendJson(res, 400, { error: 'Technician id is required.' });
 
   try {
-    if (action === 'remove' && (await hasStartedJob(id))) {
-      return sendJson(res, 409, { error: 'This technician is in the middle of a job. Remove them after it is finished.' });
+    // Blocking drops Approved, so current_technician_id() goes empty and they can no longer finish the job.
+    if ((action === 'remove' || action === 'block') && (await hasStartedJob(id))) {
+      return sendJson(res, 409, { error: 'This technician is in the middle of a job. Block or remove them after it is finished.' });
     }
     // Blocked or removed first, so they cannot pick a job up again while theirs are being released.
     if (action === 'remove') {
