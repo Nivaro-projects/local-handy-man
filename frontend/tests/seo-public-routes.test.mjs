@@ -106,7 +106,11 @@ runTest('homepage H1 targets local intent', () => {
   const hero = read('frontend/src/components/Hero.tsx');
   const h1 = hero.match(/<h1[^>]*>\s*([\s\S]*?)<\/h1>/);
   assert.ok(h1, 'Hero must render an h1');
-  assert.ok(/electrician|plumber|chirala/i.test(h1[1]), 'Hero h1 must name the service and Chirala');
+  // The founder chose this wording on 29 Dec 2026, so the visible headline no longer names the trade.
+  assert.equal(h1[1].trim(), 'Local services at your home door', 'Hero h1 must keep the founder\'s wording');
+  // The page sent to search engines still has to name the service and the town.
+  const staticH1 = read('frontend/src/lib/staticSeo.ts').match(/<h1>([^<]*)<\/h1>/);
+  assert.ok(staticH1 && /electrician/i.test(staticH1[1]) && /chirala/i.test(staticH1[1]), 'static h1 must name the service and Chirala');
 });
 
 console.log('\nSuite 3: Structured data');
