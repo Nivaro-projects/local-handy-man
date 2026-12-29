@@ -379,11 +379,15 @@ class BookingService {
     }
 
     try {
-      const { data, error } = await supabase
-        .from('bookings')
-        .select('*, technician:technicians(full_name, phone)')
-        .eq('customer_id', targetCustomerId)
-        .order('created_at', { ascending: false });
+      const [{ data, error }, people] = await Promise.all([
+        supabase.from('bookings').select('*').eq('customer_id', targetCustomerId).order('created_at', { ascending: false }),
+        // Customers cannot read the technicians table. This gives the name, phone and ID for their own bookings.
+        supabase.rpc('my_booking_technicians'),
+      ]);
+      if (people.error) console.warn('Technician names were not loaded:', people.error.message);
+      const technicians = new Map<string, { full_name: string; phone: string; display_id: string | null }>(
+        (people.data ?? []).map((t: any) => [t.booking_id, t])
+      );
 
       if (error) {
         throw new Error(error.message);
@@ -405,9 +409,9 @@ class BookingService {
           serviceRating: row.service_rating || 0,
           status: row.status as BookingStatus,
           assignedTechnicianId: row.assigned_technician_id || undefined,
-          assignedTechnicianDisplayId: row.assigned_technician_display_id || undefined,
-          assignedTechnicianName: row.technician?.full_name || undefined,
-          assignedTechnicianPhone: row.technician?.phone || undefined,
+          assignedTechnicianDisplayId: row.assigned_technician_display_id || technicians.get(row.id)?.display_id || undefined,
+          assignedTechnicianName: technicians.get(row.id)?.full_name || undefined,
+          assignedTechnicianPhone: technicians.get(row.id)?.phone || undefined,
           finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
           ...pricesFrom(row),
           createdAt: row.created_at,

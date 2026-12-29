@@ -14,6 +14,12 @@ export interface AccountProfile {
   emailByLink: boolean;
 }
 
+export interface TechnicianPhoto {
+  state: 'none' | 'waiting' | 'refused' | 'approved';
+  /** Works for a few minutes. */
+  url: string | null;
+}
+
 type Saved = { profile: AccountProfile };
 
 /** Every change goes through the server, which checks it and saves it in the database. */
@@ -73,6 +79,17 @@ export const accountService = {
     const { accessToken } = await verifyMsg91Otp(code, reqId);
     return post({ scope: 'technician', action: 'password', password: next, accessToken });
   },
+
+  loadPhoto: async () => (await bffFetch<{ photo: TechnicianPhoto }>('/account?scope=technician&view=photo')).photo,
+
+  savePhoto: async (jpegBase64: string) =>
+    (await bffFetch<{ photo: TechnicianPhoto }>('/account', { method: 'POST', body: { scope: 'technician', action: 'photo', photo: jpegBase64 } })).photo,
+
+  removePhoto: async () =>
+    (await bffFetch<{ photo: TechnicianPhoto }>('/account', { method: 'POST', body: { scope: 'technician', action: 'photo', photo: null } })).photo,
+
+  /** Photos of the technicians on the customer's open jobs, by booking id. */
+  loadJobPhotos: async () => (await bffFetch<{ photos: Record<string, string> }>('/account?scope=customer&view=photo')).photos,
 
   deleteCustomer: () =>
     bffFetch<{ deleted: boolean }>('/account', {

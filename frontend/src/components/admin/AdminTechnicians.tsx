@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { bffFetch } from '../../lib/bffClient';
 import { technicianService } from '../../services/technicianService';
 import type { TechnicianRecord, TechnicianStatus } from '../../types';
 import { AuthNote, OutlineField } from '../auth/AuthFields';
+import { Avatar } from '../ui/Avatar';
 import { Popup } from '../ui/Popup';
 import { PageSkeleton } from '../ui/Skeleton';
 import { Panel, primaryButton, quietButton } from './parts';
@@ -18,6 +19,13 @@ const ASK: Record<Exclude<Action, 'approve'>, { title: string; text: string; yes
   reject: { title: 'Reject', text: 'They will see this reason.', yes: 'Reject' },
 };
 const DONE: Record<Action, string> = { approve: 'can take jobs now.', reject: 'was rejected.', block: 'is blocked.', remove: 'was removed.' };
+
+interface PhotoRow {
+  technicianId: string;
+  approvedUrl: string | null;
+  /** `id` names the exact file on screen, so a photo swapped a second ago is not approved unseen. */
+  waiting: { id: string; url: string | null } | null;
+}
 
 interface AdminTechniciansProps {
   technicians: TechnicianRecord[];
@@ -36,6 +44,32 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState('');
   const [note, setNote] = useState<{ tone: 'ok' | 'error'; text: string } | null>(null);
+
+  const [photos, setPhotos] = useState<PhotoRow[]>([]);
+  const [checking, setChecking] = useState<{ tech: TechnicianRecord; photoId: string; url: string } | null>(null);
+  const loadPhotos = useCallback(async () => {
+    setPhotos((await bffFetch<{ photos: PhotoRow[] }>('/admin/technicians?action=photos', { method: 'POST', body: {} })).photos);
+  }, []);
+  useEffect(() => {
+    loadPhotos().catch(() => setNote({ tone: 'error', text: 'Technician photos could not be loaded. Reload the page to try again.' }));
+  }, [loadPhotos]);
+
+  const decide = async (approve: boolean) => {
+    if (!checking) return;
+    const { tech, photoId } = checking;
+    setBusy(tech.id);
+    setNote(null);
+    try {
+      await bffFetch(`/admin/technicians?action=${approve ? 'approve-photo' : 'reject-photo'}`, { method: 'POST', body: { id: tech.id, photoId } });
+      setNote({ tone: 'ok', text: approve ? `Customers with a job from ${tech.fullName} can see the photo now.` : `The photo of ${tech.fullName} was refused.` });
+    } catch (err) {
+      setNote({ tone: 'error', text: (err as Error).message || 'That was not saved. Try again.' });
+    } finally {
+      setChecking(null);
+      setBusy('');
+    }
+    await loadPhotos().catch(() => {});
+  };
 
   const q = search.trim().toLowerCase();
   const count = (f: (typeof FILTERS)[number]) => (f === 'All' ? technicians.length : technicians.filter((t) => t.status === f).length);
@@ -100,9 +134,13 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
             ))}
           </div>
           <ul className="mt-3">
-            {shown.map((t) => (
+            {shown.map((t) => {
+              const photo = photos.find((p) => p.technicianId === t.id);
+              return (
               <li key={t.id} className="py-5 border-b border-hairline last:border-0 flex flex-wrap items-center justify-between gap-4">
-                <div className="min-w-0">
+                <div className="min-w-0 flex items-center gap-4">
+                  <Avatar name={t.fullName} url={photo?.approvedUrl} className="w-14 h-14 text-xl" />
+                  <div className="min-w-0">
                   <p className="text-lg font-semibold break-words">{t.fullName}</p>
                   <p className="text-base text-ink-secondary">
                     {t.serviceCategory}, <a href={`tel:+91${t.phoneNumber}`} className="underline underline-offset-4">{t.phoneNumber}</a>, ID {t.displayId || t.id}
@@ -111,9 +149,14 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
                     {LABEL[t.status] ?? t.status}
                     {t.status === 'Approved' && (t.availability === 'Available' ? ', on duty' : ', off duty')}
                     {t.status === 'Rejected' && t.rejectedReason && `: ${t.rejectedReason}`}
+                    {photo?.waiting && '. New photo to check'}
                   </p>
+                  </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
+                  {photo?.waiting && (
+                    <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => setChecking({ tech: t, photoId: photo.waiting!.id, url: photo.waiting!.url ?? '' })}>Check photo</button>
+                  )}
                   {t.status !== 'Approved' && (
                     <button type="button" disabled={busy === t.id} className={primaryButton} onClick={() => void act('approve', t)}>
                       {t.status === 'Blocked' ? 'Unblock' : 'Approve'}
@@ -128,7 +171,8 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
                   <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => ask('remove', t)}>Remove</button>
                 </div>
               </li>
-            ))}
+              );
+            })}
           </ul>
           {!shown.length && <p className="py-6 text-lg text-ink-secondary">Nobody matches. Clear the search or choose All.</p>}
         </>
@@ -150,6 +194,19 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
           <button type="button" onClick={() => setAdding(false)} className="w-full min-h-[44px] text-base font-medium cursor-pointer">Close</button>
         </div>
       </Popup>
+
+      {checking && (
+        <Popup open onClose={() => !busy && setChecking(null)} title={`Is this ${checking.tech.fullName}?`} text="Approve it only if it is a clear photo of the face of the person you checked. Customers use it to recognise who is at the door." size="form">
+          <div className="mt-6 space-y-4">
+            <img src={checking.url} alt={`New photo from ${checking.tech.fullName}`} className="w-64 h-64 mx-auto rounded-2xl object-cover border border-hairline" />
+            <div className="grid grid-cols-2 gap-3">
+              <button type="button" disabled={!!busy} className={quietButton} onClick={() => void decide(false)}>Refuse photo</button>
+              <button type="button" disabled={!!busy || !checking.url} className={primaryButton} onClick={() => void decide(true)}>Approve photo</button>
+            </div>
+            <button type="button" disabled={!!busy} onClick={() => setChecking(null)} className="w-full min-h-[44px] text-base font-medium cursor-pointer">Cancel</button>
+          </div>
+        </Popup>
+      )}
 
       {asking?.action === 'reject' ? (
         <Popup open onClose={() => setAsking(null)} title={`Reject ${asking.tech.fullName}?`} text={ASK.reject.text} size="form">

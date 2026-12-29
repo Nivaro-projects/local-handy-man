@@ -9,7 +9,7 @@ import { rupees, VISIT_CHARGE } from '../lib/price';
 
 // Describe only what the site really does. When a provider, a stored field or the cancel rule changes in the code,
 // change it here too, with the date below and POLICY_VERSION in pageMeta.ts.
-const UPDATED = '27 December 2026';
+const UPDATED = '29 December 2026';
 
 type Section = [heading: string, body: React.ReactNode];
 
@@ -72,6 +72,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
       ['What we collect from technicians', (
         <>
           <p>Name, mobile number, email if given, area, type of work, approval status, jobs accepted and commission records.</p>
+          <p>A profile photo, only if you add one. We remove hidden details such as the place it was taken. It is not used as proof of who you are.</p>
           <p>We do not store Aadhaar numbers or Aadhaar photos.</p>
         </>
       )],
@@ -88,6 +89,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
         <List items={[
           'Technicians on duty see the repair, area and time of an open request, but not your name, number or address.',
           'The technician who takes your job sees your name, number and exact location.',
+          'A customer sees the name, phone number and ID of the technician who takes their job. They also see the technician’s photo, once our team has approved it, until that job ends.',
           'The Nivaro admin team sees what it needs to run the service.',
           'A court or an authority, when the law requires it.',
         ]} />
@@ -95,7 +97,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
       ['Companies that process data for us', (
         <>
           <Rows rows={[
-            ['Supabase', 'Database and sign-in. Our database is in Tokyo, Japan.'],
+            ['Supabase', 'Database, technician photos and sign-in. Our database is in Tokyo, Japan.'],
             ['Vercel', 'Hosts the website and its server code. Sees your IP address and requests.'],
             ['MSG91', 'Sends the SMS code. Gets your mobile number and IP address when you use a page that needs a code.'],
             ['Google Fonts', 'The MSG91 code box loads a font from Google, which then sees your IP address.'],
@@ -111,6 +113,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
             We keep your account and bookings until you delete your account. Then your name, number, address and
             messages are removed. A record that a job happened, without those details, stays for our accounts.
           </p>
+          <p>A technician’s photo is deleted when they remove it, or when we remove them. A replaced or refused photo is deleted too.</p>
           <p>We do not yet delete old accounts by ourselves, so delete yours if you stop using Nivaro.</p>
         </>
       )],
