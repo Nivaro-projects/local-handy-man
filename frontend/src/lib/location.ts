@@ -62,6 +62,9 @@ export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; ln
 
 export const isPrecise = (place: Place): boolean => place.accuracy <= PRECISE_METRES;
 
+/** Past this the pin can be on the wrong street, so a house number goes with it. A pin the customer placed counts as exact. */
+export const isAtDoor = (place: Place): boolean => place.accuracy <= GOOD_METRES;
+
 /** The edge of the accuracy circle counts, so a rough guess never turns a local customer away. */
 export const isServed = (place: Place): boolean =>
   distanceKm(place, SERVICE_CENTRE) - place.accuracy / 1000 <= SERVICE_RADIUS_KM;
