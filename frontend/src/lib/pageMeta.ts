@@ -16,6 +16,22 @@ export const SERVICES_META: PageMeta = {
     'Book an electrician or plumber in Chirala for switchboards, fans, wiring, leaking taps, pipe joints and blocked drains. Approved local technicians, on-site quotes.',
 };
 
+/** One page for each kind of technician. services/repairCatalog.ts holds what is on them. */
+export const TRADE_META: Record<string, PageMeta> = {
+  '/services/electrician': {
+    path: '/services/electrician',
+    title: 'Electrician in Chirala | Nivaro',
+    description:
+      'Book an electrician in Chirala for switches, sockets, ceiling fans, lights, MCBs and wiring. You see the price before work starts and pay after the job.',
+  },
+  '/services/plumber': {
+    path: '/services/plumber',
+    title: 'Plumber in Chirala | Nivaro',
+    description:
+      'Book a plumber in Chirala for taps, mixers, pipe leaks, blocked drains and water tanks. You see the price before work starts and pay after the job.',
+  },
+};
+
 export const NOT_FOUND_META: PageMeta = {
   path: '/404',
   title: 'Page not found | Nivaro',
@@ -42,7 +58,7 @@ export const INFO_META = Object.fromEntries(
   Object.entries(INFO).map(([path, [title, description]]) => [path, { path, title, description }]),
 ) as Record<InfoPath, PageMeta>;
 
-export const STATIC_PAGES: PageMeta[] = [SERVICES_META, ...Object.values(INFO_META), NOT_FOUND_META];
+export const STATIC_PAGES: PageMeta[] = [SERVICES_META, ...Object.values(TRADE_META), ...Object.values(INFO_META), NOT_FOUND_META];
 
 const escapeHtml = (text: string) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 

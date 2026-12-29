@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
@@ -13,6 +13,8 @@ const staticPages = (): Plugin => ({
   writeBundle({ dir }) {
     const html = readFileSync(`${dir}/index.html`, 'utf8');
     writeFileSync(`${dir}/index.html`, crawlerHtml(html, null));
+    // The electrician and plumber pages sit below /services.
+    mkdirSync(`${dir}/services`, { recursive: true });
     for (const page of STATIC_PAGES) {
       writeFileSync(`${dir}${page.path}.html`, crawlerHtml(pageHtml(html, page, SITE.url), page));
     }

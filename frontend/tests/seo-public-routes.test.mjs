@@ -61,7 +61,7 @@ runTest('sitemap.xml lists only the public marketing URLs', () => {
   const sitemap = read('frontend/public/sitemap.xml');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   const info = ['about', 'contact', 'pricing', 'privacy', 'terms', 'refund', 'cookies'];
-  assert.deepStrictEqual(locs, [`${LIVE}/`, `${LIVE}/services`, ...info.map((p) => `${LIVE}/${p}`)]);
+  assert.deepStrictEqual(locs, [`${LIVE}/`, `${LIVE}/services`, `${LIVE}/services/electrician`, `${LIVE}/services/plumber`, ...info.map((p) => `${LIVE}/${p}`)]);
   const rule = JSON.parse(read('vercel.json')).rewrites.find((r) => r.destination === '/:page.html');
   const meta = read('frontend/src/lib/pageMeta.ts');
   for (const p of info) {

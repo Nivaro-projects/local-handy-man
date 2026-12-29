@@ -1109,3 +1109,84 @@ html.dark .nv-glass {
   .nv-sheet, .nv-welcome-now { animation: none; }
   .nv-rocker > span { transition: none; }
 }
+/* Tray: a sheet from the bottom on phones, a centred window on larger screens (ui/Tray.tsx) */
+html:has(dialog.nv-tray[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.nv-tray {
+  width: min(640px, calc(100vw - 48px));
+  max-width: none;
+  max-height: min(780px, calc(100dvh - 48px));
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  overflow: hidden;
+  background: var(--color-surface-elevated);
+  color: var(--color-ink);
+  box-shadow: 0 30px 80px -20px rgb(0 0 0 / 0.45);
+  animation: nvTray 260ms var(--ease-standard);
+}
+.nv-tray[open] {
+  display: flex;
+  flex-direction: column;
+}
+.nv-tray::backdrop {
+  background: rgb(0 0 0 / 0.5);
+  animation: nvFade 200ms;
+}
+.nv-tray-leaving,
+.nv-tray-leaving::backdrop {
+  animation-direction: reverse;
+  animation-fill-mode: forwards;
+  animation-duration: 200ms;
+}
+.nv-tray-leaving { animation-name: nvTrayOut; }
+.nv-tray-leaving::backdrop { animation-name: nvFadeOut; }
+.nv-tray-foot { animation: nvFootIn 220ms var(--ease-standard); }
+.nv-step { animation: nvFade 160ms; }
+@keyframes nvTray {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+@keyframes nvTrayOut {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+}
+@keyframes nvFade {
+  from { opacity: 0; }
+}
+@keyframes nvFadeOut {
+  from { opacity: 0; }
+}
+@keyframes nvFootIn {
+  from { transform: translateY(100%); }
+}
+@media (max-width: 639px) {
+  .nv-tray {
+    width: 100vw;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    border-radius: 28px 28px 0 0;
+    animation-name: nvTrayUp;
+  }
+  .nv-tray-leaving { animation-name: nvTrayUpOut; }
+}
+@keyframes nvTrayUp {
+  from { transform: translateY(100%); }
+}
+@keyframes nvTrayUpOut {
+  from { transform: translateY(100%); }
+}
+
+/* "View cart" bar */
+.nv-cart-bar {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: transform 260ms var(--ease-standard), opacity 200ms, visibility 260ms;
+}
+.nv-cart-bar-on {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}

@@ -6,8 +6,8 @@ Other, unrelated businesses also use the name Nivaro. This one is the home-repai
 
 ## Services
 
-- [Electrical repairs](https://www.thenivaro.in/services): electrician for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
-- [Plumbing repairs](https://www.thenivaro.in/services): plumber for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
+- [Electrical repairs](https://www.thenivaro.in/services/electrician): electrician for switchboards, power sockets, MCB breakers, ceiling and exhaust fans, lighting, wiring faults, short-circuit troubleshooting, geyser and inverter connections.
+- [Plumbing repairs](https://www.thenivaro.in/services/plumber): plumber for leaking taps, mixers, showerheads, pipe joints, supply line leaks, blocked drains, sink clearance and overhead tank float valve or pump fittings.
 
 ## Coverage
 
@@ -32,7 +32,7 @@ Technicians register on the platform and are reviewed and approved by the Nivaro
 
 ## For AI agents
 
-- Start a booking with https://www.thenivaro.in/book?category=electrical&problem=ceiling+fan+not+working (use category=plumbing for plumbing). The page fills in the repair and keeps it through the login.
+- Start a booking with https://www.thenivaro.in/book?category=electrical&problem=ceiling+fan+not+working (use category=plumbing for plumbing). The page adds the repair to the cart and keeps it through the login.
 - Only the customer can finish a booking. They log in with their own mobile number and a 6-digit code sent by SMS. Do not ask a customer to share that code with you.
 - There is no price list to read. The technician quotes on site; refusing the quote costs ₹99 for the visit.
 - Nivaro covers homes within 10 km of the centre of Chirala. The booking page checks the customer's location.

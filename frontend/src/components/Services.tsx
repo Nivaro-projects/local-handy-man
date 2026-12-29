@@ -14,7 +14,7 @@ export interface RepairItem {
   label: string;
   detail: string;
   category: ServiceCategory;
-  /** Pre-fills the problem field on the booking form. */
+  /** Names this repair in a /book link. Each one is different. */
   problem: string;
   image: string;
 }
@@ -23,12 +23,12 @@ export interface RepairItem {
 export const REPAIRS: RepairItem[] = [
   { key: 'switch', label: 'Switches and sockets', detail: 'Loose, sparking or dead', category: 'Electrical Repairs', problem: 'Switch or socket is not working', image: '/images/repairs/switch.webp' },
   { key: 'fan', label: 'Ceiling fan', detail: 'Slow, noisy or stopped', category: 'Electrical Repairs', problem: 'Fan is not working', image: '/images/repairs/fan.webp' },
-  { key: 'mcb', label: 'MCB and wiring', detail: 'Power trips or part of the house is dead', category: 'Electrical Repairs', problem: 'Electrical problem', image: '/images/repairs/mcb.webp' },
+  { key: 'mcb', label: 'MCB and wiring', detail: 'Power trips or part of the house is dead', category: 'Electrical Repairs', problem: 'MCB or wiring problem', image: '/images/repairs/mcb.webp' },
   { key: 'light', label: 'Lights', detail: 'Flickering, dead or a new fitting', category: 'Electrical Repairs', problem: 'Light is not working', image: '/images/repairs/light.webp' },
   { key: 'tap', label: 'Taps and mixers', detail: 'Dripping, stiff or broken', category: 'Plumbing Repairs', problem: 'Tap repair required', image: '/images/repairs/tap.webp' },
   { key: 'leak', label: 'Pipe leaks', detail: 'Water from a joint, wall or ceiling', category: 'Plumbing Repairs', problem: 'Water leakage problem', image: '/images/repairs/leak.webp' },
   { key: 'drain', label: 'Blocked drain', detail: 'Basin, sink or bathroom floor', category: 'Plumbing Repairs', problem: 'Drain is blocked', image: '/images/repairs/drain.webp' },
-  { key: 'tank', label: 'Water tank', detail: 'Overflow, float valve or connection', category: 'Plumbing Repairs', problem: 'Plumbing problem', image: '/images/repairs/tank.webp' },
+  { key: 'tank', label: 'Water tank', detail: 'Overflow, float valve or connection', category: 'Plumbing Repairs', problem: 'Water tank problem', image: '/images/repairs/tank.webp' },
 ];
 
 export const COMING_SOON_SERVICES = [

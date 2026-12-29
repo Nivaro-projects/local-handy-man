@@ -1,6 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { Navbar } from './components/Navbar';
-import { generalProblem, isOpenService } from './services/serviceCatalog';
+import { isOpenService } from './services/serviceCatalog';
 import { Hero } from './components/Hero';
 import { Services } from './components/Services';
 import { HowItWorks } from './components/HowItWorks';
@@ -15,7 +15,7 @@ import { AdminGate } from './components/AdminGate';
 import { CookieBanner } from './components/CookieBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { SupabaseStatusBanner } from './components/SupabaseStatusBanner';
-import { BookingFormData, ServiceCategory } from './types';
+import { ServiceCategory } from './types';
 import { authService } from './services/authService';
 import { hasRecoveryParam } from './lib/recovery';
 import { navigateTo } from './lib/navigate';
@@ -24,6 +24,10 @@ import { isSupabaseConfigured } from './services/supabase';
 import { HOME_TITLE, SeoInput, businessLd, faqLd, serviceLd, useSeo, websiteLd } from './lib/seo';
 import { INFO_META, NOT_FOUND_META, type InfoPath } from './lib/pageMeta';
 import { ThemeProvider } from './context/ThemeContext';
+import { CartProvider } from './context/CartContext';
+import { CartBar } from './components/cart/CartBar';
+import { CategoryPicker } from './components/cart/CategoryPicker';
+import { TRADES } from './services/repairCatalog';
 import { PageSkeleton } from './components/ui/Skeleton';
 import { OfflineBanner } from './components/ui/OfflineState';
 import { useNetworkStatus } from './hooks/useNetworkStatus';
@@ -32,6 +36,7 @@ import { useNetworkStatus } from './hooks/useNetworkStatus';
 const TechnicianPortal = lazy(() => import('./components/TechnicianPortal').then(m => ({ default: m.TechnicianPortal })));
 const CustomerDashboard = lazy(() => import('./components/CustomerDashboard').then(m => ({ default: m.CustomerDashboard })));
 const ServicesCatalogPage = lazy(() => import('./pages/ServicesCatalogPage').then(m => ({ default: m.ServicesCatalogPage })));
+const TradePage = lazy(() => import('./pages/TradePage').then(m => ({ default: m.TradePage })));
 const BookPage = lazy(() => import('./pages/BookPage').then(m => ({ default: m.BookPage })));
 const LoginPage = lazy(() => import('./components/LoginPage').then(m => ({ default: m.LoginPage })));
 const EmailLoginPage = lazy(() => import('./components/EmailLoginPage').then(m => ({ default: m.EmailLoginPage })));
@@ -90,17 +95,7 @@ export const AppContent: React.FC = () => {
     }
     return 'login';
   });
-  const [formData, setFormData] = useState<BookingFormData>({
-    fullName: '',
-    phoneNumber: '',
-    serviceCategory: '',
-    neighborhood: '',
-    address: '',
-    description: '',
-    preferredDate: '',
-    timeSlot: '',
-    serviceRating: 0,
-  });
+  const [picking, setPicking] = useState(false);
 
   // Simple router logic: handle path changes, hash changes, admin & 404
   useEffect(() => {
@@ -172,6 +167,9 @@ export const AppContent: React.FC = () => {
   // Determine if on the public services catalog route
   const isServices = currentPath === '/services' || currentPath === '/services/';
 
+  // An electrician's or plumber's own page, where the cart is filled
+  const trade = TRADES.find((t) => currentPath.replace(/\/$/, '') === `/services/${t.slug}`);
+
   // About, contact, pricing and the legal pages
   const infoPath = currentPath.replace(/\/$/, '') in INFO_META ? (currentPath.replace(/\/$/, '') as InfoPath) : null;
 
@@ -200,7 +198,7 @@ export const AppContent: React.FC = () => {
 
   // /services, /book and the info pages own their own metadata; private shells and 404 get route-specific titles + noindex.
   const routeSeo: SeoInput | null =
-    isServices || isBook || infoPath || isAdmin
+    isServices || trade || isBook || infoPath || isAdmin
       ? null
       : isTechnician
       ? { ...PRIVATE_SEO, title: 'Technician Portal | Nivaro', path: '/technician' }
@@ -239,32 +237,6 @@ export const AppContent: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleSelectService = (category: ServiceCategory, problemDescription?: string) => {
-    if (!isOpenService(category)) return;
-    const defaultDesc = generalProblem(category);
-
-    setFormData((prev) => {
-      const targetDesc = problemDescription || defaultDesc;
-      const isKnownDefault = [
-        '',
-        'Electrical problem',
-        'Plumbing problem',
-        'Fan is not working',
-        'Switch or socket is not working',
-        'Water leakage problem',
-        'Tap repair required',
-        'AC service or repair required',
-        'Carpentry service or repair required',
-      ].includes(prev.description.trim());
-
-      return {
-        ...prev,
-        serviceCategory: category,
-        description: isKnownDefault ? targetDesc : prev.description,
-      };
-    });
-  };
-
   const handleGoToBooking = (category?: ServiceCategory, problemDescription?: string) => {
     const params = new URLSearchParams();
     if (category) params.set('category', category);
@@ -280,7 +252,7 @@ export const AppContent: React.FC = () => {
   };
 
   const handleSelectServiceFromCatalog = (category: ServiceCategory, problemDescription?: string) => {
-    handleSelectService(category, problemDescription);
+    if (!isOpenService(category)) return;
     handleGoToBooking(category, problemDescription);
   };
 
@@ -357,13 +329,28 @@ export const AppContent: React.FC = () => {
       <>
         <Suspense fallback={<PageSkeleton variant="home" />}>
           <BookPage
-            formData={formData}
-            setFormData={setFormData}
             onOpenCustomerAuth={handleOpenCustomerLogin}
             onOpenCustomerDashboard={openDashboard}
           />
         </Suspense>
-        <CookieBanner />
+        <CookieBanner noCartBar />
+      </>
+    );
+  }
+
+  if (trade) {
+    return (
+      <>
+        <Suspense fallback={<PageSkeleton variant="services" />}>
+          <TradePage
+            key={trade.slug}
+            trade={trade}
+            onOpenCustomerAuth={handleOpenCustomerLogin}
+            onOpenCustomerDashboard={openDashboard}
+          />
+        </Suspense>
+        <CartBar phoneOnly />
+        <CookieBanner noCartBar />
       </>
     );
   }
@@ -380,20 +367,25 @@ export const AppContent: React.FC = () => {
         </Suspense>
         <BottomDock
           active="services"
-          onBook={() => handleGoToBooking()}
+          onBook={() => setPicking(true)}
           onOpenCustomerAuth={() => handleOpenCustomerLogin()}
           onOpenCustomerDashboard={openDashboard}
         />
+        <CartBar aboveDock />
         <CookieBanner />
+        {picking && <CategoryPicker onClose={() => setPicking(false)} />}
       </>
     );
   }
 
   if (infoPath) {
     return (
-      <Suspense fallback={<div className="min-h-screen bg-surface" />}>
-        <InfoPage path={infoPath} onOpenCustomerAuth={handleOpenCustomerLogin} onOpenCustomerDashboard={openDashboard} />
-      </Suspense>
+      <>
+        <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+          <InfoPage path={infoPath} onOpenCustomerAuth={handleOpenCustomerLogin} onOpenCustomerDashboard={openDashboard} />
+        </Suspense>
+        <CartBar />
+      </>
     );
   }
 
@@ -434,7 +426,7 @@ export const AppContent: React.FC = () => {
         {/* Section 1: Hero */}
         <Hero
           onSelectService={handleSelectServiceFromCatalog}
-          onStartBooking={() => handleGoToBooking()}
+          onStartBooking={() => setPicking(true)}
         />
 
         {/* Section 2: Our Services (Electrical & Plumbing only) */}
@@ -467,13 +459,16 @@ export const AppContent: React.FC = () => {
 
       <BottomDock
         active="home"
-        onBook={() => handleGoToBooking()}
+        onBook={() => setPicking(true)}
         onOpenCustomerAuth={() => handleOpenCustomerLogin()}
         onOpenCustomerDashboard={openDashboard}
       />
 
+      <CartBar aboveDock />
+
       {/* Essential Cookie & Storage Consent Banner */}
       <CookieBanner />
+      {picking && <CategoryPicker onClose={() => setPicking(false)} />}
     </div>
   );
 };
@@ -482,7 +477,9 @@ export const App: React.FC = () => {
   return (
     <ThemeProvider>
       <ErrorBoundary>
-        <AppContent />
+        <CartProvider>
+          <AppContent />
+        </CartProvider>
       </ErrorBoundary>
     </ThemeProvider>
   );

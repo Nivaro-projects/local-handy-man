@@ -121,12 +121,11 @@ runTest('Services.tsx triggers selection with matching problem descriptions', ()
   assert.ok(servicesContent.includes("'Water leakage problem'"), 'Services.tsx must include Water leakage problem');
 });
 
-runTest('App.tsx handleSelectService smoothly populates category and description without overwrite', () => {
-  const appContent = fs.readFileSync(path.resolve('frontend/src/App.tsx'), 'utf-8');
-  assert.ok(appContent.includes('handleSelectService'), 'App.tsx must define handleSelectService');
-  assert.ok(appContent.includes('serviceCategory: category'), 'handleSelectService updates serviceCategory');
-  assert.ok(appContent.includes('targetDesc = problemDescription || defaultDesc'), 'handleSelectService calculates targetDesc');
-  assert.ok(appContent.includes('isKnownDefault ? targetDesc : prev.description'), 'handleSelectService preserves custom descriptions');
+runTest('A chosen repair opens the booking page, which puts it in the cart', () => {
+  const app = fs.readFileSync(path.resolve('frontend/src/App.tsx'), 'utf-8');
+  const book = fs.readFileSync(path.resolve('frontend/src/pages/BookPage.tsx'), 'utf-8');
+  assert.ok(app.includes('if (!isOpenService(category)) return;'), 'a closed service cannot be chosen');
+  assert.ok(book.includes('addOnce(requestedItem(category, problem))'), 'the repair in the link goes into the cart');
 });
 
 // --------------------------------------------------------------------------

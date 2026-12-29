@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
+import { useCart } from '../context/CartContext';
 
-export const CookieBanner: React.FC = () => {
+/** noCartBar: this page has no "View cart" bar above a dock, so the note does not need to move up for it. */
+export const CookieBanner: React.FC<{ noCartBar?: boolean }> = ({ noCartBar = false }) => {
+  const raised = useCart().totalCount > 0 && !noCartBar;
   const [isVisible, setIsVisible] = useState<boolean>(false);
 
   useEffect(() => {
@@ -31,7 +34,7 @@ export const CookieBanner: React.FC = () => {
     <aside 
       role="region"
       aria-label="Cookie note"
-      className="fixed bottom-[88px] sm:bottom-[100px] left-3 right-3 mx-auto max-w-2xl z-50 p-4 rounded-3xl bg-surface-elevated text-ink border border-hairline shadow-hover"
+      className={`fixed ${raised ? 'bottom-[172px] sm:bottom-[182px]' : 'bottom-[88px] sm:bottom-[100px]'} left-3 right-3 mx-auto max-w-2xl z-50 p-4 rounded-3xl bg-surface-elevated text-ink border border-hairline shadow-hover`}
     >
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         
@@ -39,7 +42,7 @@ export const CookieBanner: React.FC = () => {
         <div className="flex items-start sm:items-center gap-3.5 text-left w-full sm:w-auto">
           <div>
             <p className="text-sm font-semibold text-ink leading-relaxed">
-              We only store what keeps you signed in and remembers this choice.
+              We only store your sign-in, your cart and this choice.
             </p>
             <p className="text-xs text-ink-secondary mt-0.5">
               No advertising or tracking cookies.

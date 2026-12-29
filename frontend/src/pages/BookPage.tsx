@@ -1,15 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { Navbar } from '../components/Navbar';
 import { BookingSection } from '../components/BookingSection';
 import { Footer } from '../components/Footer';
-import { BookingFormData, CustomerProfile, ServiceCategory } from '../types';
+import { useCart } from '../context/CartContext';
+import { requestedItem } from '../services/repairCatalog';
+import { isOpenService, loadServices } from '../services/serviceCatalog';
+import { CustomerProfile, ServiceCategory } from '../types';
 import { isSupabaseConfigured } from '../services/supabase';
 import { authService } from '../services/authService';
 import { clearCachedCustomerData } from '../services/clearCachedData';
 import { customerService } from '../services/customerService';
 import { SeoInput, useSeo } from '../lib/seo';
 
-/** Short names used in older links. The form itself ignores a service that is not open. */
+/** Short names used in older links. */
 const SHORT_NAMES: Record<string, ServiceCategory> = {
   electrical: 'Electrical Repairs',
   plumbing: 'Plumbing Repairs',
@@ -23,19 +26,16 @@ const BOOK_SEO: SeoInput = {
 };
 
 interface BookPageProps {
-  formData: BookingFormData;
-  setFormData: React.Dispatch<React.SetStateAction<BookingFormData>>;
   onOpenCustomerAuth: () => void;
   onOpenCustomerDashboard: () => void;
 }
 
 export const BookPage: React.FC<BookPageProps> = ({
-  formData,
-  setFormData,
   onOpenCustomerAuth,
   onOpenCustomerDashboard,
 }) => {
   useSeo(BOOK_SEO);
+  const { addOnce } = useCart();
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(() => customerService.getCurrentCustomer());
   const configured = isSupabaseConfigured();
@@ -71,25 +71,25 @@ export const BookPage: React.FC<BookPageProps> = ({
     };
   }, [customer, configured]);
 
-  // The chosen repair travels in the address, so it survives the login step.
+  // A repair chosen elsewhere arrives in the address and moves into the cart, which outlives the login.
+  // The address is cleaned, so a reload does not add it twice.
   // Runs again on popstate, so a repair picked from the header search updates an open page.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const hydrate = () => {
       const params = new URLSearchParams(window.location.search);
       const asked = (params.get('category') || '').slice(0, 60);
       const category = SHORT_NAMES[asked] ?? asked;
-      const problem = (params.get('problem') || '').slice(0, 200);
-      if (!category && !problem) return;
-      setFormData((prev) => ({
-        ...prev,
-        serviceCategory: category || prev.serviceCategory,
-        description: problem || prev.description,
-      }));
+      const problem = (params.get('problem') || '').trim().slice(0, 150);
+      if (!category) return;
+      window.history.replaceState({}, '', '/book');
+      const add = () => isOpenService(category) && addOnce(requestedItem(category, problem));
+      // A service the admin added is only known once the list has loaded.
+      if (!add()) void loadServices().then(add, () => undefined);
     };
     hydrate();
     window.addEventListener('popstate', hydrate);
     return () => window.removeEventListener('popstate', hydrate);
-  }, [setFormData]);
+  }, [addOnce]);
 
   return (
     <div className="nv-site min-h-screen flex flex-col bg-canvas text-ink overflow-x-clip">
@@ -104,8 +104,6 @@ export const BookPage: React.FC<BookPageProps> = ({
         )}
         {customer ? (
           <BookingSection
-            formData={formData}
-            setFormData={setFormData}
             customer={customer}
             onOpenBookings={onOpenCustomerDashboard}
           />

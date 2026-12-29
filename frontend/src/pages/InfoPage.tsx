@@ -168,6 +168,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
         <Rows rows={[
           ['Sign-in', 'Keeps you logged in. Removed when you log out.'],
           ['Account copies', 'Copies of your own bookings and profile, so pages open faster.'],
+          ['Your cart', 'The repairs you added, until you book or remove them.'],
           ['Your place', 'The area you shared, until you close the tab.'],
           ['Settings', 'Light or dark colours, sound on or off, and that you have seen the cookie note.'],
           ['Password reset', 'A mark that a reset is in progress, until you close the tab.'],
