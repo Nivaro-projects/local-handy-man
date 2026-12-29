@@ -23,13 +23,15 @@ export interface RepairOption {
 
 interface RepairDetails {
   nav: string;
+  /** On the phone pills, where the full name is too long. */
+  shortNav?: string;
   scope: string;
   check: string;
   options?: RepairOption[];
   note?: string;
 }
 
-/** The same eight repairs as REPAIRS, described further. Never add work here that the technicians do not do. */
+/** The same eight repairs as REPAIRS, described further, in the order the service pages list them. Never add work here that the technicians do not do. */
 const DETAILS: Record<string, RepairDetails> = {
   switch: {
     nav: 'Switch and socket',
@@ -39,27 +41,27 @@ const DETAILS: Record<string, RepairDetails> = {
       { id: 'regular', name: 'Regular', detail: 'Light, fan and phone charger points' },
       { id: 'power', name: 'Power / heavy duty', detail: 'AC, geyser, fridge and motor points' },
     ],
-    note: 'If a point is sparking, switch off the main supply and do not use it.',
   },
   fan: {
     nav: 'Fan',
-    scope: 'Slow, noisy or stopped. We check the regulator, capacitor and wiring.',
+    scope: 'Slow, noisy or stopped. Regulator, capacitor and wiring checked.',
     check: 'The technician checks the fan, regulator and wiring at your home',
-  },
-  mcb: {
-    nav: 'MCB and wiring',
-    scope: 'Power trips, or part of the house is dead.',
-    check: 'The technician checks the board and finds which line has the fault',
-    note: 'If you smell burning, switch off the main supply and keep away from the board.',
   },
   light: {
     nav: 'Light',
-    scope: 'A flickering or dead light, or a new fitting.',
+    scope: 'Flickering or dead light, or a new fitting.',
     check: 'The technician checks the light point and its wiring at your home',
     options: [
       { id: 'repair', name: 'Light not working', detail: 'Flickering, dim or dead' },
       { id: 'new', name: 'New light fitting', detail: 'Put up a new light at a point' },
     ],
+  },
+  mcb: {
+    nav: 'Wiring and MCB',
+    shortNav: 'Wiring',
+    scope: 'Power trips, or part of the house is dead.',
+    check: 'The technician checks the board and finds which line has the fault',
+    note: 'If you smell burning, switch off the main supply and keep away from the board.',
   },
   tap: {
     nav: 'Tap and mixer',
@@ -86,14 +88,47 @@ const DETAILS: Record<string, RepairDetails> = {
 
 export type Repair = RepairDetails & { key: string; label: string; category: ServiceCategory; image: string };
 
+const ORDER = Object.keys(DETAILS);
+
 export const repairsOf = (category: ServiceCategory): Repair[] =>
-  REPAIRS.filter((r) => r.category === category).map((r) => ({
+  REPAIRS.filter((r) => r.category === category)
+    .sort((a, b) => ORDER.indexOf(a.key) - ORDER.indexOf(b.key))
+    .map((r) => ({
     ...DETAILS[r.key],
     key: r.key,
     label: r.label,
     category: r.category,
     image: r.image,
   }));
+
+/** New fittings from "Home installations". Each opens as a popup on its service page. */
+export const FITTINGS: Repair[] = [
+  {
+    key: 'fan-fitting',
+    label: 'Fan fitting',
+    category: 'Electrical Repairs',
+    image: '/images/repairs/fan.webp',
+    nav: 'Fan fitting',
+    scope: 'Put up a new ceiling fan at a point',
+    check: 'The technician checks the fan point and its wiring at your home',
+  },
+  {
+    key: 'tap-fitting',
+    label: 'Tap fitting',
+    category: 'Plumbing Repairs',
+    image: '/images/repairs/tap.webp',
+    nav: 'Tap fitting',
+    scope: 'Put in a new tap or mixer at a point',
+    check: 'The technician checks the tap point and its pipe at your home',
+  },
+];
+
+/** The small line under a service in the cart. */
+export function lineNote(item: CartItem): string {
+  if (item.variantName) return item.variantName;
+  if (FITTINGS.some((f) => f.key === item.serviceId)) return 'New fitting';
+  return DETAILS[item.serviceId] ? 'Repair' : item.priceLabel;
+}
 
 type NewItem = Omit<CartItem, 'quantity'>;
 

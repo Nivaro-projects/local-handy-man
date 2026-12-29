@@ -9,11 +9,14 @@ import { ServiceSearch } from './ServiceSearch';
 interface NavbarProps {
   onOpenCustomerAuth?: (mode?: 'login' | 'signup') => void;
   onOpenCustomerDashboard?: () => void;
+  /** The service and booking pages: no search row on phones and no theme button. Both stay on the other pages. */
+  compact?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenCustomerAuth,
   onOpenCustomerDashboard,
+  compact = false,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { place, detecting, problem, detect } = usePlace();
@@ -88,7 +91,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <ServiceSearch id="navbar-service-search" className="hidden md:block flex-1 max-w-xl ml-auto" />
 
         <div className="flex items-center gap-2 shrink-0 ml-auto md:ml-0">
-          <button
+          {!compact && <button
             type="button"
             onClick={cycleTheme}
             title={`Theme: ${theme}`}
@@ -96,7 +99,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             className="hidden lg:flex w-11 h-11 rounded-full border border-hairline text-ink items-center justify-center hover:bg-surface-subtle cursor-pointer"
           >
             <ThemeIcon className="w-[18px] h-[18px]" aria-hidden="true" />
-          </button>
+          </button>}
           <button
             type="button"
             onClick={handleProfileClick}
@@ -126,10 +129,12 @@ export const Navbar: React.FC<NavbarProps> = ({
         </p>
       )}
 
-      {/* Phones get their own row, so search is never hidden. */}
-      <div className="md:hidden px-4 sm:px-6 pb-3">
-        <ServiceSearch id="navbar-service-search-mobile" />
-      </div>
+      {/* Phones get their own row for search. */}
+      {!compact && (
+        <div className="md:hidden px-4 sm:px-6 pb-3">
+          <ServiceSearch id="navbar-service-search-mobile" />
+        </div>
+      )}
 
       {/* Mobile Menu Drawer */}
       {mobileMenuOpen && (

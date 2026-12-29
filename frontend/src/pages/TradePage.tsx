@@ -11,7 +11,7 @@ import { SERVICE_RADIUS_KM } from '../lib/location';
 import { navigateTo } from '../lib/navigate';
 import { TRADE_META } from '../lib/pageMeta';
 import { breadcrumbLd, businessLd, serviceLd, useSeo } from '../lib/seo';
-import { PRICE_LABEL, Repair, Trade, repairItem, repairsOf } from '../services/repairCatalog';
+import { FITTINGS, PRICE_LABEL, Repair, Trade, repairItem, repairsOf } from '../services/repairCatalog';
 import { useServices } from '../services/serviceCatalog';
 
 interface TradePageProps {
@@ -54,10 +54,17 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
   useEffect(() => {
     const key = window.location.hash.slice(1);
     setActive(repairs.some((r) => r.key === key) ? key : repairs[0].key);
+    const fitting = FITTINGS.find((f) => f.key === key && f.category === trade.category);
+    if (fitting) {
+      // Cleared, so a reload does not open it again.
+      window.history.replaceState({}, '', window.location.pathname);
+      setShown(fitting);
+      return;
+    }
     if (!repairs.some((r) => r.key === key)) return;
     const timer = window.setTimeout(() => goTo(key, 'instant'), 0);
     return () => window.clearTimeout(timer);
-  }, [repairs]);
+  }, [repairs, trade.category]);
 
   // The section under the header is the active one.
   useEffect(() => {
@@ -101,7 +108,7 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
 
   return (
     <div className="nv-site min-h-screen flex flex-col bg-surface text-ink">
-      <Navbar onOpenCustomerAuth={onOpenCustomerAuth} onOpenCustomerDashboard={onOpenCustomerDashboard} />
+      <Navbar compact onOpenCustomerAuth={onOpenCustomerAuth} onOpenCustomerDashboard={onOpenCustomerDashboard} />
 
       <main id="main-content" className="flex-grow w-full max-w-[1280px] mx-auto lg:px-10 lg:py-8 lg:grid lg:grid-cols-[208px_minmax(0,1fr)_316px] lg:gap-9">
         {/* On phones the wrapper disappears, so the pills can stick for the whole page. */}
@@ -112,7 +119,7 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
               <p className="mt-0.5 text-base text-ink-secondary">In Chirala, within {SERVICE_RADIUS_KM} km</p>
             </div>
             {isOpen && (
-              <nav aria-label={`${trade.name} services`} className="sticky lg:static top-[124px] md:top-20 z-20 bg-surface border-b border-hairline lg:border-0 mt-1 lg:mt-5">
+              <nav aria-label={`${trade.name} services`} className="sticky lg:static top-16 md:top-20 z-20 bg-surface border-b border-hairline lg:border-0 mt-1 lg:mt-5">
                 <ul ref={pills} className="nv-row relative flex lg:block gap-2 lg:space-y-1 overflow-x-auto px-4 scroll-px-4 sm:px-6 sm:scroll-px-6 lg:px-0 py-3 lg:py-0">
                   {repairs.map((r) => (
                     <li key={r.key} className="shrink-0">
@@ -127,7 +134,8 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
                         }`}
                       >
                         <img src={r.image} alt="" width={96} height={96} className="hidden lg:block w-12 h-12 rounded-xl object-cover" />
-                        {r.nav}
+                        <span className="lg:hidden">{r.shortNav ?? r.nav}</span>
+                        <span className="hidden lg:inline">{r.nav}</span>
                       </a>
                     </li>
                   ))}
@@ -149,25 +157,25 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
                 key={r.key}
                 id={r.key}
                 aria-labelledby={`${r.key}-title`}
-                className="scroll-mt-[192px] md:scroll-mt-[148px] lg:scroll-mt-24 flex gap-4 sm:gap-7 py-6 lg:first:pt-0 border-b border-hairline"
+                className="scroll-mt-[132px] md:scroll-mt-[148px] lg:scroll-mt-24 flex gap-4 sm:gap-7 py-5 sm:py-6 lg:first:pt-0 border-b border-hairline"
               >
                 <div className="min-w-0 flex-1">
                   <h2 id={`${r.key}-title`} className="text-xl sm:text-[22px] font-semibold leading-tight">{r.label}</h2>
                   <p className="mt-1.5 text-base text-ink-secondary leading-snug">{r.scope}</p>
-                  <p className="mt-2.5 text-base font-medium leading-snug">
+                  <p className="mt-2.5 text-[15px] font-medium leading-snug">
                     {PRICE_LABEL} <span className="font-normal text-ink-secondary whitespace-nowrap">• ₹0 advance</span>
                   </p>
                   <button
                     type="button"
                     onClick={() => setShown(r)}
                     aria-label={`See details: ${r.label}`}
-                    className="mt-1 h-11 text-base font-semibold underline underline-offset-4 cursor-pointer"
+                    className="relative mt-2.5 text-[15px] leading-snug font-semibold underline underline-offset-4 cursor-pointer before:absolute before:-inset-3"
                   >
                     See details
                   </button>
                 </div>
-                <div className="w-[120px] sm:w-[148px] shrink-0 text-center">
-                  <img src={r.image} alt="" width={640} height={640} className="w-full h-[120px] sm:h-32 object-cover rounded-2xl bg-surface-subtle" />
+                <div className="w-[116px] sm:w-[148px] shrink-0 text-center">
+                  <img src={r.image} alt="" width={640} height={640} className="w-full h-[116px] sm:h-32 object-cover rounded-[18px] bg-surface-subtle" />
                   <div className="relative -mt-5 flex justify-center">{control(r)}</div>
                   {r.options && <p className="mt-1 text-sm text-ink-secondary">{r.options.length} options</p>}
                 </div>
@@ -180,7 +188,7 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
 
         <aside className="hidden lg:block">
           <div className="sticky top-28 max-h-[calc(100dvh-8rem)] overflow-y-auto space-y-4">
-            <section aria-label="Your cart" className="rounded-3xl border border-hairline p-5">
+            <section aria-label="Your cart" className="rounded-[20px] border border-hairline px-[22px] py-5">
               <h2 className="text-xl font-semibold">Your cart</h2>
               {totalCount === 0 ? (
                 <p className="mt-2 py-4 text-base text-ink-secondary">No items in your cart</p>
@@ -192,10 +200,11 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
                       <CartLines items={g.items} />
                     </div>
                   ))}
+                  <div className="mt-2 border-t border-hairline" />
                   <button
                     type="button"
                     onClick={() => navigateTo('/book')}
-                    className="mt-3 w-full h-12 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer"
+                    className="mt-3.5 w-full h-12 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer"
                   >
                     View cart
                   </button>
@@ -208,7 +217,7 @@ export const TradePage: React.FC<TradePageProps> = ({ trade, onOpenCustomerAuth,
       </main>
 
       <Footer onOpenCustomerAuth={onOpenCustomerAuth} onOpenCustomerDashboard={onOpenCustomerDashboard} />
-      {shown && <RepairOptions repair={shown} onClose={() => setShown(null)} />}
+      {shown && isOpen && <RepairOptions repair={shown} onClose={() => setShown(null)} />}
     </div>
   );
 };

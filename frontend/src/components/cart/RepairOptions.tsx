@@ -3,7 +3,7 @@ import { ShoppingCart } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { itemKey, servicesText } from '../../lib/cart';
 import { rupees, VISIT_CHARGE } from '../../lib/price';
-import { PRICE_LABEL, Repair, repairItem } from '../../services/repairCatalog';
+import { Repair, repairItem } from '../../services/repairCatalog';
 import { Tray } from '../ui/Tray';
 import { Stepper } from './Stepper';
 
@@ -25,6 +25,7 @@ export const RepairOptions: React.FC<{ repair: Repair; onClose: () => void }> = 
   return (
     <Tray
       title={repair.label}
+      narrow
       text={repair.options ? 'Choose what needs fixing' : undefined}
       onClose={onClose}
       footer={(close) =>
@@ -56,13 +57,13 @@ export const RepairOptions: React.FC<{ repair: Repair; onClose: () => void }> = 
           const item = repairItem(repair, option);
           const key = itemKey(item);
           return (
-            <li key={key} className="w-[232px] sm:w-60 shrink-0 rounded-2xl border border-hairline overflow-hidden flex flex-col">
-              <img src={repair.image} alt="" width={640} height={640} className="w-full h-28 sm:h-32 object-cover bg-surface-subtle" />
+            <li key={key} className="w-[232px] sm:w-60 shrink-0 rounded-[20px] border border-hairline overflow-hidden flex flex-col">
+              <img src={repair.image} alt="" width={640} height={640} className="w-full h-[104px] sm:h-32 object-cover bg-surface-subtle" />
               <div className="flex-1 flex flex-col p-4">
                 <h3 className="text-lg font-semibold leading-snug">{option?.name ?? repair.label}</h3>
-                <p className="mt-0.5 text-base text-ink-secondary leading-snug">{option?.detail ?? repair.scope}</p>
+                <p className="mt-0.5 text-[15px] text-ink-secondary leading-snug">{option?.detail ?? repair.scope}</p>
                 <div className="mt-auto pt-3 flex items-center justify-between gap-2">
-                  <span className="text-sm text-ink-secondary leading-tight">{PRICE_LABEL}</span>
+                  <span className="text-sm text-ink-secondary leading-tight">₹0 advance</span>
                   <Stepper
                     label={option ? `${repair.label}, ${option.name}` : repair.label}
                     quantity={items.find((i) => itemKey(i) === key)?.quantity ?? 0}
@@ -78,7 +79,7 @@ export const RepairOptions: React.FC<{ repair: Repair; onClose: () => void }> = 
       <Points title="What's included" points={[repair.check, 'One written price for labour and parts']} />
       <Points
         title="Please note"
-        points={[...(repair.note ? [repair.note] : []), 'If new parts are needed, they are part of the written price.']}
+        points={[...(repair.note ? [repair.note] : []), 'New parts are part of the written price']}
       />
       <Points
         title="How Nivaro works"

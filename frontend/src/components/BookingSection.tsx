@@ -1,5 +1,5 @@
 import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
-import { Check, Loader2, LocateFixed, MapPin, Plus } from 'lucide-react';
+import { Check, Loader2, LocateFixed, MapPin, Phone, Plus } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { CartItem, describe, itemKey, servicesText } from '../lib/cart';
 import { BookingRecord, CustomerProfile, TimeSlot } from '../types';
@@ -49,7 +49,7 @@ const errorText = 'mt-2 text-base text-status-error-text';
 const choice =
   'relative flex flex-col justify-center border border-hairline text-ink cursor-pointer transition-colors hover:bg-surface-subtle has-[:checked]:border-ink has-[:checked]:bg-surface-subtle has-[:checked]:ring-1 has-[:checked]:ring-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink';
 const quietButton =
-  'h-11 px-4 rounded-lg border border-hairline text-base font-semibold text-ink hover:bg-surface-subtle transition-colors cursor-pointer shrink-0';
+  'h-11 px-4 rounded-full border border-hairline text-base font-semibold text-ink hover:bg-surface-subtle transition-colors cursor-pointer shrink-0';
 
 export const BookingSection: React.FC<BookingSectionProps> = ({
   customer,
@@ -80,8 +80,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const nobody = offDuty !== null && offDuty.length > 0;
   const nobodyText =
     groups.length > 1 && offDuty?.length === 1 ? `No ${tradeName(offDuty[0]).toLowerCase()} is on duty now` : 'No one is on duty now';
-  // "As soon as possible" needs somebody who can come. Changing the repair can take it away again.
-  const when = picked === 'soonest' && nobody ? null : picked;
+  // "As soon as possible" needs somebody who can come. With nobody on duty, the times are open already.
+  const when = nobody ? 'later' : picked;
   const days = visitDays(new Date());
   const chosenDay = days.find((d) => d.date === day) ?? days[0];
   const outside = place !== null && !isServed(place);
@@ -91,7 +91,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const start = place && !outsideFound ? place : SERVICE_CENTRE;
   // A newly found location restarts the map there. A pin the customer moved does not.
   if (place && !place.chosen && place !== found.current.place) found.current = { place, count: found.current.count + 1 };
-  const movable = moving || !pinned || Boolean(place?.chosen);
+  // The map stays open until the pin is right, then folds away behind "Move pin".
+  const mapOpen = moving || !pinned;
   const accountPhone = isIndianMobile(customer.phoneNumber || '') ? customer.phoneNumber : '';
 
   // The browser asks for permission by itself, the way an app does.
@@ -110,6 +111,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   useEffect(() => {
     if (error) formRef.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'center' });
   }, [error]);
+
+  useEffect(() => {
+    if (detecting) return;
+    if (!pinned) setMoving(true);
+    else if (!place.chosen) setMoving(false);
+  }, [detecting, pinned, place]);
 
   const handleDetect = async () => {
     setError(null);
@@ -241,25 +248,25 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         <p className="mt-3 text-lg text-ink-secondary leading-relaxed">
           {callText(saved[0].phoneNumber, saved.length)}
         </p>
-        <div className="mt-8">
+        <div className="mt-6">
           <PayAfterCard />
         </div>
-        <dl className="mt-8 border-t border-hairline">
+        <dl className="mt-6 border-t border-hairline">
           {[
             ...saved.flatMap((b) => [
               [saved.length > 1 ? `${tradeName(b.serviceCategory)} reference` : 'Reference', b.id],
-              ['Services', b.description],
+              ['Services', b.description.replace(/, (?=\d+ × )/g, '\n')],
             ]),
-            ['When', visitText(saved[0].preferredDate, saved[0].timeSlot)],
+            ['When', visitText(days.find((d) => d.date === saved[0].preferredDate)?.name ?? saved[0].preferredDate, saved[0].timeSlot)],
             ['Where', saved[0].neighborhood],
           ].map(([label, value], i) => (
-            <div key={i} className="flex justify-between gap-6 py-4 border-b border-hairline text-base">
+            <div key={i} className="flex justify-between gap-6 py-[15px] border-b border-hairline text-base">
               <dt className="text-ink-secondary shrink-0">{label}</dt>
-              <dd className="min-w-0 font-medium text-ink text-right break-words">{value}</dd>
+              <dd className="min-w-0 font-medium text-ink text-right break-words whitespace-pre-line">{value}</dd>
             </div>
           ))}
         </dl>
-        <div className="mt-8 flex flex-col sm:flex-row gap-3">
+        <div className="mt-6 flex flex-col sm:flex-row gap-3">
           <button
             type="button"
             onClick={onOpenBookings}
@@ -298,21 +305,21 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   }
 
   return (
-    <section id="booking" className="max-w-[1160px] mx-auto px-4 sm:px-6 pt-8 md:pt-12 pb-20">
-      <h1 className="text-4xl md:text-5xl font-semibold text-ink leading-tight">Review your booking</h1>
+    <section id="booking" className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:px-10 pt-6 md:pt-9 pb-12">
+      <h1 className="text-[32px] md:text-[44px] font-semibold text-ink leading-[1.15]">Review your booking</h1>
 
-      <div className="mt-6 max-w-xl mx-auto lg:max-w-none grid lg:grid-cols-[minmax(0,1fr)_372px] gap-4 lg:gap-6 items-start">
+      <div className="mt-[18px] md:mt-[26px] max-w-xl mx-auto lg:max-w-none grid lg:grid-cols-[minmax(0,1fr)_372px] gap-4 lg:gap-6 items-start">
       <div inert={isSubmitting} className="lg:order-2 lg:sticky lg:top-28 space-y-4">
-        <section aria-label="Your cart" className="rounded-3xl bg-surface p-5 sm:p-6">
+        <section aria-label="Your cart" className="rounded-[20px] bg-surface px-[22px] py-5">
           {groups.map((g) => (
-            <div key={g.categoryId} className="mb-4 pb-2 border-b border-hairline">
-              <div className="flex items-center gap-4 pb-2">
+            <div key={g.categoryId} className="mb-2 pb-1.5 border-b border-hairline">
+              <div className="flex items-center gap-3 pb-1.5">
                 {g.categoryThumbnail && (
-                  <img src={g.categoryThumbnail} alt="" width={480} height={480} className="w-14 h-14 rounded-xl object-cover" />
+                  <img src={g.categoryThumbnail} alt="" width={480} height={480} className="w-12 h-12 rounded-xl object-cover" />
                 )}
                 <div className="min-w-0">
-                  <h2 className="text-xl font-semibold text-ink leading-snug">{g.categoryName}</h2>
-                  <p className="text-base text-ink-secondary">{servicesText(g.count)}, one visit</p>
+                  <h2 className="text-xl font-semibold text-ink leading-tight">{g.categoryName}</h2>
+                  <p className="text-base text-ink-secondary leading-snug">{servicesText(g.count)}, one visit</p>
                 </div>
               </div>
               <CartLines items={g.items} />
@@ -327,18 +334,18 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <button
             type="button"
             onClick={() => setAdding(true)}
-            className="h-11 inline-flex items-center gap-2 text-base font-semibold text-ink hover:underline underline-offset-4 cursor-pointer"
+            className="h-11 -mb-3 inline-flex items-center gap-1.5 text-base font-semibold text-ink hover:underline underline-offset-4 cursor-pointer"
           >
-            <Plus className="w-5 h-5" aria-hidden="true" />
+            <Plus className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
             Add another service
           </button>
         </section>
         <PayAfterCard />
       </div>
 
-      <form ref={formRef} onSubmit={handleSubmit} noValidate className="min-w-0 rounded-3xl bg-surface p-5 sm:p-7">
+      <form ref={formRef} onSubmit={handleSubmit} noValidate className="min-w-0 rounded-[20px] bg-surface px-[22px] pt-6 pb-6">
         <fieldset>
-          <legend className="float-left mb-3 text-lg font-semibold text-ink">When should we come?</legend>
+          <legend className="float-left mb-3 text-xl font-semibold text-ink">When should we come?</legend>
           <div className="clear-both grid grid-cols-2 gap-3">
             {(
               [
@@ -407,23 +414,19 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </div>
             </>
           )}
-          {when && (
-            <p className="mt-3 text-sm text-ink-secondary">
-              {when === 'soonest'
-                ? 'We call you first. The visit depends on which technician is free.'
-                : 'This is your preferred time. We call you to confirm it.'}
-            </p>
+          {when === 'soonest' && (
+            <p className="mt-3 text-sm text-ink-secondary">We call you first. The visit depends on which technician is free.</p>
           )}
           {error?.field === 'when' && <p role="alert" className={errorText}>{error.text}</p>}
         </fieldset>
 
         <div inert={isSubmitting} className="mt-6 pt-6 border-t border-hairline">
-          <h2 className="text-lg font-semibold text-ink">Where should we come?</h2>
-          <div className="mt-3 flex items-start gap-3">
+          <h2 className="text-xl font-semibold text-ink">Where should we come?</h2>
+          <div className="mt-3 flex items-center gap-3">
             {detecting ? (
-              <Loader2 className="w-6 h-6 mt-0.5 text-brand shrink-0 animate-spin" aria-hidden="true" />
+              <Loader2 className="w-5 h-5 text-brand shrink-0 animate-spin" aria-hidden="true" />
             ) : (
-              <MapPin className="w-6 h-6 mt-0.5 text-brand shrink-0" aria-hidden="true" />
+              <MapPin className="w-5 h-5 text-brand shrink-0" aria-hidden="true" />
             )}
             <div className="min-w-0 flex-1" aria-live="polite">
               <p className="text-base font-semibold text-ink leading-snug">
@@ -447,15 +450,20 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   : 'The technician comes to this pin.'}
               </p>
             </div>
+            {!detecting && pinned && !mapFailed && (
+              <button type="button" onClick={() => setMoving(!moving)} className={quietButton}>
+                {moving ? 'Done' : 'Move pin'}
+              </button>
+            )}
           </div>
 
-          {!detecting && !mapFailed && (
+          {!detecting && !mapFailed && mapOpen && (
             <Suspense fallback={<div className="mt-4 h-64 rounded-2xl bg-surface-subtle" />}>
               <PinMap
-                key={`${found.current.count}-${movable}`}
+                key={found.current.count}
                 centre={start}
                 zoom={place && !outsideFound ? (isPrecise(place) ? 17 : 15) : 14}
-                movable={movable}
+                movable
                 onFail={() => setMapFailed(true)}
                 onMove={(lat, lng, close) => {
                   setError(null);
@@ -468,13 +476,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           {!detecting && !mapFailed && !pinned && (
             <p role="status" className="mt-2 text-base text-ink-secondary">Move the map and zoom in until the pin is on your home.</p>
           )}
-          {!detecting && (
+          {!detecting && (mapOpen || mapFailed) && (
             <div className="mt-3 flex flex-wrap gap-2">
-              {!movable && !mapFailed && (
-                <button type="button" onClick={() => setMoving(true)} className={quietButton}>
-                  Move the pin
-                </button>
-              )}
               <button type="button" onClick={handleDetect} className={`${quietButton} inline-flex items-center gap-2`}>
                 <LocateFixed className="w-5 h-5 text-brand" aria-hidden="true" />
                 {place && !place.chosen ? 'Find me again' : 'Use my current location'}
@@ -482,27 +485,39 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             </div>
           )}
 
-          <div className="mt-5">
-            <label htmlFor="booking-landmark" className="block text-base font-medium text-ink mb-1.5">
-              {mapFailed && !pinned ? 'The map did not load. Your house number and street' : 'Flat number or landmark (optional)'}
+          <div className="mt-3.5">
+            <label
+              htmlFor="booking-landmark"
+              className={mapFailed && !pinned ? 'block text-base font-medium text-ink mb-1.5' : 'sr-only'}
+            >
+              {mapFailed && !pinned ? 'The map did not load. Your house number and street' : 'House number, street or landmark (optional)'}
             </label>
             <input
               id="booking-landmark"
               type="text"
               maxLength={120}
               value={landmark}
+              placeholder="House number, street or landmark"
               onChange={(e) => setLandmark(e.target.value)}
               aria-invalid={error?.field === 'place'}
-              className="w-full h-12 px-5 rounded-full border border-hairline bg-surface text-base text-ink focus:border-brand focus:outline-none"
+              className="w-full h-12 px-5 rounded-full border border-hairline bg-surface text-base text-ink placeholder:text-ink-secondary focus:border-brand focus:outline-none"
             />
           </div>
           {error?.field === 'place' && <p role="alert" className={errorText}>{error.text}</p>}
         </div>
 
-        {!accountPhone && (
-          <div className="mt-6">
-            <label htmlFor="booking-phone" className="block text-base font-medium text-ink mb-1.5">
-              Mobile number we can call
+        {accountPhone ? (
+          <div className="mt-6 pt-6 border-t border-hairline">
+            <h2 className="text-xl font-semibold text-ink">Number we call</h2>
+            <p className="mt-3 flex items-center gap-3 text-lg font-semibold text-ink">
+              <Phone className="w-5 h-5 shrink-0" aria-hidden="true" />
+              {accountPhone}
+            </p>
+          </div>
+        ) : (
+          <div className="mt-6 pt-6 border-t border-hairline">
+            <label htmlFor="booking-phone" className="block text-xl font-semibold text-ink mb-3">
+              Number we call
             </label>
             <input
               id="booking-phone"
@@ -529,8 +544,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             }}
             disabled={isSubmitting}
           >
-            I am 18 or older. Nivaro can share my name, number and location with the technician for this visit. I agree to
-            the <PolicyLink to="/terms">terms</PolicyLink> and <PolicyLink to="/privacy">privacy policy</PolicyLink>.
+            <span className="text-ink">Share my name, number and location with the technician for this visit.</span> I am 18 or
+            older and agree to the <PolicyLink to="/terms">terms</PolicyLink> and <PolicyLink to="/privacy">privacy policy</PolicyLink>.
           </ConsentCheck>
           {error?.field === 'consent' && <p role="alert" className={errorText}>{error.text}</p>}
         </div>
@@ -538,14 +553,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         <button
           type="submit"
           disabled={isSubmitting || detecting}
-          className="mt-6 w-full h-14 px-6 rounded-full bg-primary text-on-primary text-lg font-semibold hover:bg-primary-hover transition-colors cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-wait"
+          className="mt-5 w-full h-14 px-6 rounded-full bg-primary text-on-primary text-lg font-semibold hover:bg-primary-hover transition-colors cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-wait"
         >
           {isSubmitting && <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />}
           {isSubmitting ? 'Sending request' : 'Confirm Booking (₹0 Advance)'}
         </button>
         {error?.field === 'save' && <p role="alert" className={errorText}>{error.text}</p>}
 
-        <p className="mt-4 text-sm text-ink-secondary leading-relaxed">
+        <p className="mt-3.5 text-[15px] text-ink-secondary leading-[1.4]">
           {callText(accountPhone || (isIndianMobile(phone) ? phone : ''), groups.length)}
         </p>
       </form>

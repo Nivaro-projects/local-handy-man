@@ -27,8 +27,8 @@ export const CartBar: React.FC<CartBarProps> = ({ aboveDock = false, phoneOnly =
       <section
         aria-label="Your cart"
         inert={!shown}
-        className={`nv-site nv-cart-bar ${shown ? 'nv-cart-bar-on' : ''} fixed z-30 left-3 right-3 mx-auto max-w-[480px] flex items-center gap-3 p-2.5 rounded-[22px] bg-surface-elevated text-ink border border-hairline shadow-[0_10px_40px_-8px_rgba(0,0,0,0.28)] ${
-          aboveDock ? 'bottom-[90px] sm:bottom-[98px]' : 'bottom-3 sm:bottom-5'
+        className={`nv-site nv-cart-bar ${shown ? 'nv-cart-bar-on' : ''} fixed z-30 left-4 right-4 mx-auto max-w-[480px] flex items-center gap-3 p-2.5 rounded-[22px] bg-surface-elevated text-ink border border-hairline shadow-[0_10px_40px_-8px_rgba(0,0,0,0.28)] ${
+          aboveDock ? 'bottom-[88px] sm:bottom-[104px]' : 'bottom-4'
         } ${phoneOnly ? 'lg:hidden' : ''}`}
       >
         {first && (
@@ -38,12 +38,13 @@ export const CartBar: React.FC<CartBarProps> = ({ aboveDock = false, phoneOnly =
             )}
             <p className="min-w-0 flex-1 leading-snug" role="status">
               <span className="block text-[17px] font-semibold truncate">{groups.length > 1 ? 'Multiple services' : first.categoryName}</span>
-              <span className="block text-sm text-ink-secondary truncate">{servicesText(n)}, ₹0 advance</span>
+              <span className="block text-sm text-ink-secondary truncate">{servicesText(n)}<span className="sm:hidden">, ₹0 advance</span></span>
             </p>
+            <span className="hidden sm:block text-sm text-ink-secondary whitespace-nowrap">₹0 advance</span>
             <button
               type="button"
               onClick={() => navigateTo('/book')}
-              className="h-12 px-5 rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+              className="h-12 px-[18px] rounded-full bg-primary text-on-primary text-base font-semibold hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
             >
               View cart
             </button>

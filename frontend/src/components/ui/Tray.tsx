@@ -5,6 +5,7 @@ interface TrayProps {
   onClose: () => void;
   title: string;
   text?: string;
+  narrow?: boolean;
   /** Stays in view under the scrolling part. Call close() to leave with the animation. */
   footer?: (close: () => void) => React.ReactNode;
   children: React.ReactNode;
@@ -16,7 +17,7 @@ const LEAVE_MS = 200;
  * A sheet from the bottom on phones and a centred window on larger screens, on the browser's own dialog,
  * which keeps the keyboard inside, closes on Escape and gives the focus back. Render it only while it is open.
  */
-export const Tray: React.FC<TrayProps> = ({ onClose, title, text, footer, children }) => {
+export const Tray: React.FC<TrayProps> = ({ onClose, title, text, narrow = false, footer, children }) => {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const [leaving, setLeaving] = useState(false);
@@ -50,7 +51,7 @@ export const Tray: React.FC<TrayProps> = ({ onClose, title, text, footer, childr
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      className={`nv-tray nv-site ${leaving ? 'nv-tray-leaving' : ''}`}
+      className={`nv-tray nv-site ${narrow ? 'nv-tray-narrow' : ''} ${leaving ? 'nv-tray-leaving' : ''}`}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -66,7 +67,7 @@ export const Tray: React.FC<TrayProps> = ({ onClose, title, text, footer, childr
           type="button"
           onClick={close}
           aria-label="Close"
-          className="w-11 h-11 rounded-full bg-surface-subtle flex items-center justify-center shrink-0 hover:bg-hairline transition-colors cursor-pointer"
+          className="relative w-10 h-10 rounded-full bg-surface-subtle before:absolute before:-inset-1 flex items-center justify-center shrink-0 hover:bg-hairline transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" aria-hidden="true" />
         </button>

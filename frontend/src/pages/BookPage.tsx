@@ -93,7 +93,7 @@ export const BookPage: React.FC<BookPageProps> = ({
 
   return (
     <div className="nv-site min-h-screen flex flex-col bg-canvas text-ink overflow-x-clip">
-      <Navbar onOpenCustomerAuth={onOpenCustomerAuth} onOpenCustomerDashboard={onOpenCustomerDashboard} />
+      <Navbar compact onOpenCustomerAuth={onOpenCustomerAuth} onOpenCustomerDashboard={onOpenCustomerDashboard} />
 
       <main id="main-content" className="flex-grow">
         {!configured && (

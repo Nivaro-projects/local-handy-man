@@ -20,19 +20,19 @@ export const Stepper: React.FC<StepperProps> = ({ label, quantity, onMore, onLes
         type="button"
         onClick={onMore}
         aria-label={`Add ${label}`}
-        className="h-11 w-28 rounded-full border border-ink bg-surface-elevated text-base font-semibold text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
+        className="relative h-10 w-[104px] rounded-full border border-ink bg-surface-elevated text-base font-semibold text-ink hover:bg-surface-subtle transition-colors cursor-pointer before:absolute before:-inset-y-1 before:inset-x-0"
       >
         Add
       </button>
     );
   }
-  const side = 'w-10 h-full flex items-center justify-center rounded-full cursor-pointer disabled:opacity-40 disabled:cursor-default';
+  const side = 'relative w-10 h-full flex items-center justify-center rounded-full cursor-pointer disabled:opacity-40 disabled:cursor-default before:absolute before:-inset-y-1 before:inset-x-0';
   return (
     <div
       role="group"
       aria-label={label}
-      className={`nv-step h-11 w-28 rounded-full flex items-center justify-between text-base font-semibold shrink-0 ${
-        quiet ? 'bg-surface-subtle text-ink' : 'bg-primary text-on-primary'
+      className={`nv-step rounded-full flex items-center justify-between text-base font-semibold shrink-0 ${
+        quiet ? 'h-9 w-[92px] bg-surface-subtle text-ink' : 'h-10 w-[104px] bg-primary text-on-primary'
       }`}
     >
       <button type="button" onClick={onLess} aria-label={`One less: ${label}`} className={side}>

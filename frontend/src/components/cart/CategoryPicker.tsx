@@ -4,9 +4,11 @@ import { servicePicture, useServices } from '../../services/serviceCatalog';
 import { TRADES } from '../../services/repairCatalog';
 import { Tray } from '../ui/Tray';
 
-/** Fitting work that is already in the repair list: "Lights" covers a new fitting, "Water tank" its connection. */
+/** Lights and the water tank are rows on the service page. The other two open as popups there. */
 const INSTALLATIONS = [
+  { name: 'Fan fitting', image: '/images/repairs/fan.webp', category: 'Electrical Repairs', href: '/services/electrician#fan-fitting' },
   { name: 'Light fitting', image: '/images/repairs/light.webp', category: 'Electrical Repairs', href: '/services/electrician#light' },
+  { name: 'Tap fitting', image: '/images/repairs/tap.webp', category: 'Plumbing Repairs', href: '/services/plumber#tap-fitting' },
   { name: 'Water tank', image: '/images/repairs/tank.webp', category: 'Plumbing Repairs', href: '/services/plumber#tank' },
 ];
 
@@ -19,7 +21,7 @@ interface Tile {
 }
 
 const Tiles: React.FC<{ title: string; tiles: Tile[]; onPick: () => void }> = ({ title, tiles, onPick }) => (
-  <section className="mt-4 first:mt-1">
+  <section className="mt-6 first:mt-3">
     <h3 className="text-xl font-semibold">{title}</h3>
     <ul className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-3.5 sm:gap-5">
       {tiles.map((tile) => (
@@ -36,11 +38,11 @@ const Tiles: React.FC<{ title: string; tiles: Tile[]; onPick: () => void }> = ({
             className="group block text-center"
           >
             {tile.image ? (
-              <img src={tile.image} alt="" width={480} height={480} className="w-full aspect-square object-cover rounded-2xl bg-surface-subtle" />
+              <img src={tile.image} alt="" width={480} height={480} className="w-full aspect-square object-cover rounded-[18px] bg-surface-subtle" />
             ) : (
               <span className="block w-full aspect-square rounded-2xl bg-surface-subtle" />
             )}
-            <span className="block mt-2 text-base font-medium leading-tight group-hover:underline underline-offset-4">{tile.name}</span>
+            <span className="block mt-2 text-[15px] sm:text-base font-medium leading-tight group-hover:underline underline-offset-4">{tile.name}</span>
           </a>
         </li>
       ))}
@@ -65,7 +67,7 @@ export const CategoryPicker: React.FC<{ onClose: () => void }> = ({ onClose }) =
   const installations = INSTALLATIONS.filter((i) => isOpen(i.category));
 
   return (
-    <Tray title="What needs fixing?" onClose={onClose}>
+    <Tray title="Electrician and plumber" onClose={onClose}>
       {repairs.length > 0 && <Tiles title="Home repairs" tiles={repairs} onPick={onClose} />}
       {installations.length > 0 && <Tiles title="Home installations" tiles={installations} onPick={onClose} />}
     </Tray>
