@@ -1,4 +1,5 @@
 import { adminSearch } from '../_lib/adminSearch.mjs';
+import { decidePhoto, photosForAdmin, removePhoto } from '../_lib/technicianPhoto.mjs';
 import { insertLogRow, methodNotAllowed, readJsonBody, requireAdmin, sendJson, supabaseAdmin } from '../_lib/supabaseAdmin.mjs';
 
 /** A technician who stops working with us must not keep jobs nobody else can take. */
@@ -27,6 +28,23 @@ const ACTIONS = {
   remove: (id) => supabaseAdmin.from('technicians').delete().eq('id', id).select('id'),
 };
 
+async function photoAction(res, user, action, body) {
+  try {
+    if (action === 'photos') return sendJson(res, 200, { photos: await photosForAdmin() });
+    const id = String(body?.id || '').trim();
+    if (!(await decidePhoto(id, String(body?.photoId || ''), action === 'approve-photo'))) {
+      return sendJson(res, 409, { error: 'This photo has changed since you opened the page. Look at the new one.' });
+    }
+    await insertLogRow('audit_log', {
+      actor_id: user.id, action: action === 'approve-photo' ? 'TECHNICIAN_PHOTO_APPROVED' : 'TECHNICIAN_PHOTO_REFUSED', entity_name: 'technicians', entity_id: id,
+    });
+    return sendJson(res, 200, { success: true });
+  } catch (error) {
+    console.error(`technician ${action} failed:`, error?.code || error?.message || error);
+    return sendJson(res, 500, { error: 'The photo could not be loaded or saved. Try again.' });
+  }
+}
+
 export default async function handler(req, res) {
   // Shares this file because the hosting plan allows 12 functions. See the rewrite in vercel.json.
   if (req.query?.action === 'search') {
@@ -37,6 +55,7 @@ export default async function handler(req, res) {
   if (!user) return;
 
   const action = String(req.query?.action || '');
+  if (['photos', 'approve-photo', 'reject-photo'].includes(action)) return photoAction(res, user, action, readJsonBody(req));
   if (!Object.hasOwn(ACTIONS, action)) return sendJson(res, 400, { error: 'Unknown action.' });
   const id = String(readJsonBody(req)?.id || '').trim();
   if (!id) return sendJson(res, 400, { error: 'Technician id is required.' });
@@ -56,7 +75,11 @@ export default async function handler(req, res) {
       if (!data.length) return sendJson(res, 404, { error: 'Technician not found.' });
       await releaseJobs(id);
     } else {
-      if (action === 'remove') await releaseJobs(id);
+      if (action === 'remove') {
+        await releaseJobs(id);
+        // Before the row goes, so a failure can be tried again. A blocked technician cannot add a new one meanwhile.
+        await removePhoto(id);
+      }
       const { data, error } = await ACTIONS[action](id);
       if (error) throw error;
       if (!data.length) return sendJson(res, 404, { error: 'Technician not found.' });

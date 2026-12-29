@@ -1004,11 +1004,11 @@ html.dark .nv-glass {
   pointer-events: none;
 }
 .nv-sheet {
-  width: min(480px, 100vw);
+  width: 100vw;
   height: 100dvh;
   max-width: none;
   max-height: none;
-  margin: 0 0 0 auto;
+  margin: 0;
   padding: 0;
   border: 0;
   overflow-y: auto;

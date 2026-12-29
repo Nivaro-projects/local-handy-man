@@ -22,11 +22,41 @@ interface AccountSettingsProps {
   onSaved?: (profile: AccountProfile) => void;
   /** Called after a customer's account is gone. Only customers can delete their own account here. */
   onDeleted?: () => void;
+  /** The technician's page puts its own rows after the contact details, and more sections before the password. */
+  layout?: { details: React.ReactNode; middle: React.ReactNode; end: React.ReactNode };
 }
+
+/** One line of settings. Without an action it only shows a value. */
+export const SettingsRow: React.FC<{ label: string; value: string; action?: string; onClick?: () => void }> = ({ label, value, action, onClick }) => {
+  const text = (
+    <span className="flex-1 min-w-0">
+      <span className="block text-base text-ink-secondary leading-snug">{label}</span>
+      <span className="block text-lg font-medium leading-snug break-words">{value || 'Not added'}</span>
+    </span>
+  );
+  return (
+    <li className="border-b border-hairline">
+      {action ? (
+        <button
+          type="button"
+          onClick={onClick}
+          disabled={!onClick}
+          className="w-full min-h-[72px] py-3 px-1 flex items-center gap-4 text-left cursor-pointer hover:bg-surface-subtle"
+        >
+          {text}
+          <span className="text-base font-medium underline underline-offset-4 decoration-hairline">{action}</span>
+          <ChevronRight className="w-5 h-5 text-ink-secondary shrink-0" aria-hidden="true" />
+        </button>
+      ) : (
+        <div className="min-h-[72px] py-3 px-1 flex items-center">{text}</div>
+      )}
+    </li>
+  );
+};
 
 const formatPhone = (p: string) => (p.length === 10 ? `+91 ${p.slice(0, 5)} ${p.slice(5)}` : '');
 
-export const AccountSettings: React.FC<AccountSettingsProps> = ({ scope, onSaved, onDeleted }) => {
+export const AccountSettings: React.FC<AccountSettingsProps> = ({ scope, onSaved, onDeleted, layout }) => {
   const [profile, setProfile] = useState<AccountProfile | null>(null);
   const [loadError, setLoadError] = useState('');
   const [field, setField] = useState<Field | null>(null);
@@ -51,53 +81,50 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ scope, onSaved
     setNotice(message);
   };
 
-  if (loadError) {
-    return (
-      <div className="space-y-3">
-        <AuthNote tone="error">{loadError}</AuthNote>
-        <button type="button" onClick={load} className="min-h-[44px] text-lg font-medium underline underline-offset-4 cursor-pointer">
-          Try again
-        </button>
-      </div>
-    );
-  }
-  if (!profile) {
-    return (
-      <p role="status" className="flex items-center gap-3 py-6 text-lg text-ink-secondary">
-        <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Loading your details
-      </p>
-    );
-  }
+  // The technician's page keeps its other rows, such as Log out, while these load or fail.
+  const waiting = loadError ? (
+    <div className="space-y-3">
+      <AuthNote tone="error">{loadError}</AuthNote>
+      <button type="button" onClick={load} className="min-h-[44px] text-lg font-medium underline underline-offset-4 cursor-pointer">
+        Try again
+      </button>
+    </div>
+  ) : !profile ? (
+    <p role="status" className="flex items-center gap-3 py-6 text-lg text-ink-secondary">
+      <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> Loading your details
+    </p>
+  ) : null;
+  if (waiting && !layout) return waiting;
 
-  const rows: { id: Field; label: string; value: string }[] = [
-    { id: 'fullName', label: 'Name', value: profile.fullName },
-    { id: 'username', label: 'Username', value: profile.username },
-    { id: 'phone', label: 'Phone number', value: formatPhone(profile.phone) },
-    { id: 'email', label: 'Email', value: profile.email },
-    ...(profile.emailByLink || scope === 'technician' ? [{ id: 'password' as const, label: 'Password', value: '••••••••' }] : []),
-  ];
+  const row = (id: Field, label: string, value: string) => (
+    <SettingsRow key={id} label={label} value={value} action={value ? 'Change' : 'Add'} onClick={() => { setNotice(''); setField(id); }} />
+  );
+  const password = profile && (profile.emailByLink || scope === 'technician') ? row('password', 'Password', '••••••••') : null;
 
   return (
     <div>
       {notice && <AuthNote tone="ok" className="mb-4">{notice}</AuthNote>}
+      {waiting}
       <ul className="border-t border-hairline">
-        {rows.map((row) => (
-          <li key={row.id} className="border-b border-hairline">
-            <button
-              type="button"
-              onClick={() => { setNotice(''); setField(row.id); }}
-              className="w-full min-h-[72px] py-3 px-1 flex items-center gap-4 text-left cursor-pointer hover:bg-surface-subtle"
-            >
-              <span className="flex-1 min-w-0">
-                <span className="block text-base text-ink-secondary leading-snug">{row.label}</span>
-                <span className="block text-lg font-medium leading-snug break-words">{row.value || 'Not added'}</span>
-              </span>
-              <span className="text-base font-medium underline underline-offset-4 decoration-hairline">{row.value ? 'Change' : 'Add'}</span>
-              <ChevronRight className="w-5 h-5 text-ink-secondary shrink-0" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+        {profile && (
+          <>
+            {row('fullName', 'Name', profile.fullName)}
+            {row('username', 'Username', profile.username)}
+            {row('phone', layout ? 'Phone number, confirmed' : 'Phone number', formatPhone(profile.phone))}
+            {row('email', 'Email', profile.email)}
+          </>
+        )}
+        {layout ? layout.details : password}
       </ul>
+      {layout && (
+        <>
+          {layout.middle}
+          <ul className="border-t border-hairline">
+            {password}
+            {layout.end}
+          </ul>
+        </>
+      )}
       {onDeleted && (
         <button
           type="button"
@@ -107,7 +134,7 @@ export const AccountSettings: React.FC<AccountSettingsProps> = ({ scope, onSaved
           Delete my account
         </button>
       )}
-      {field && (
+      {field && profile && (
         <EditPopup
           key={field}
           field={field}

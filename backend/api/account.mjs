@@ -1,11 +1,12 @@
 import { methodNotAllowed, isActiveAdmin, readJsonBody, requireUser, sendJson, supabaseAdmin } from './_lib/supabaseAdmin.mjs';
+import { ownPhoto, photosForCustomer, removePhoto, savePhoto } from './_lib/technicianPhoto.mjs';
 import { verifiedPhoneFromToken } from './_lib/otpToken.mjs';
 import { checkRateLimitDetailed, normalizeIndianPhone } from './auth/msg91-verify.mjs';
 
 /** One row per kind of account. The row itself is the permission: no row, no access. */
 const SCOPES = {
   customer: { table: 'customers', key: 'id', columns: 'full_name, username, phone, email' },
-  technician: { table: 'technicians', key: 'auth_user_id', columns: 'full_name, username, phone, email' },
+  technician: { table: 'technicians', key: 'auth_user_id', columns: 'id, status, full_name, username, phone, email' },
   admin: { table: 'admin_users', key: 'auth_user_id', columns: 'full_name, username, phone, is_active' },
 };
 const INTERNAL_EMAIL = /@phone\.nivaro\.internal$/i;
@@ -155,6 +156,16 @@ async function changePassword(res, row, user, body) {
   return sendJson(res, 200, { profile: toProfile(row, user) });
 }
 
+async function changePhoto(res, row, body) {
+  if (body.photo === null) {
+    await removePhoto(row.id);
+  } else {
+    if (!['Pending Approval', 'Approved'].includes(row.status)) return fail(res, 403, 'You cannot add a photo while your account is paused or not approved.');
+    if (!(await savePhoto(row.id, body.photo))) return fail(res, 400, 'This photo could not be used. Choose another one.', 'BAD_PHOTO');
+  }
+  return sendJson(res, 200, { photo: await ownPhoto(row.id) });
+}
+
 async function deleteCustomer(res, user, body) {
   if (body.confirm !== 'DELETE') return fail(res, 400, 'Type DELETE to confirm.');
   const { data, error } = await supabaseAdmin.rpc('erase_customer', { p_user: user.id });
@@ -185,18 +196,24 @@ export default async function handler(req, res) {
 
   try {
     if (req.method !== 'GET') {
-      const limit = await checkRateLimitDetailed(`account:${user.id}`);
+      const limit = await checkRateLimitDetailed(`${body.action === 'photo' ? 'photo' : 'account'}:${user.id}`);
       if (limit === 'limited') return fail(res, 429, 'Too many tries. Wait 10 minutes and try again.');
       if (limit !== 'ok') return fail(res, 503, 'Changes cannot be saved right now. Try again in a few minutes.');
     }
     const row = await loadRow(scope, user.id);
     if (!row) return fail(res, 403, 'This login has no such account.');
 
+    if (req.method === 'GET' && req.query.view === 'photo') {
+      if (scopeName === 'technician') return sendJson(res, 200, { photo: await ownPhoto(row.id) });
+      if (scopeName === 'customer') return sendJson(res, 200, { photos: await photosForCustomer(user.id) });
+      return fail(res, 400, 'Unknown account type.');
+    }
     if (req.method === 'GET') return await getProfile(res, scope, row, user);
     if (req.method === 'PATCH') return await patchProfile(res, scope, row, user, body);
     if (body.action === 'phone') return await changePhone(res, scopeName, scope, row, user, body);
     if (body.action === 'email') return await changeEmail(res, scopeName, scope, row, user, body);
     if (body.action === 'password' && scopeName === 'technician') return await changePassword(res, row, user, body);
+    if (body.action === 'photo' && scopeName === 'technician') return await changePhoto(res, row, body);
     if (body.action === 'delete' && scopeName === 'customer') return await deleteCustomer(res, user, body);
     return fail(res, 400, 'Unknown action.');
   } catch (error) {

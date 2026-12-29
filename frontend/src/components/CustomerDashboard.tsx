@@ -5,7 +5,6 @@ import { PriceAnswer } from './PriceAnswer';
 import { useTheme } from '../context/ThemeContext';
 import { PageSkeleton } from './ui/Skeleton';
 import { 
-  Wrench, 
   Phone, 
   MapPin, 
   Calendar, 
@@ -44,7 +43,8 @@ import { customerService } from '../services/customerService';
 import { getCustomerTickets, supportService } from '../services/supportService';
 import { ContactLink } from './ContactLink';
 import { ConsentCheck, PolicyLink } from './ConsentCheck';
-import { technicianService } from '../services/technicianService';
+import { accountService } from '../services/accountService';
+import { Avatar } from './ui/Avatar';
 import { clearCachedCustomerData } from '../services/clearCachedData';
 import { paymentService } from '../services/paymentService';
 import { authService } from '../services/authService';
@@ -55,6 +55,10 @@ import { HomeLogo } from './ui/HomeLogo';
 import { AccountSettings } from './account/AccountSettings';
 import { LogoutDialog } from './account/LogoutDialog';
 import { HelpAnswers } from './TrustSupport';
+
+const TRADE: Record<string, string> = { 'Electrical Repairs': 'Electrician', 'Plumbing Repairs': 'Plumber' };
+/** A technician has the job and it is not over. The server uses the same list for photos. */
+const OPEN_JOB = ['Assigned', 'Accepted', 'In Progress'];
 
 type AccountSection = 'bookings' | 'payments' | 'invoices' | 'support' | 'help' | 'settings';
 
@@ -238,7 +242,6 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     const unsubBookings = bookingService.subscribe(() => loadData());
     const unsubSupport = supportService.subscribe(() => loadData());
     const unsubPayments = paymentService.subscribe(() => loadData());
-    const unsubTechnicians = technicianService.subscribe(() => loadData());
 
     // Fetch once per sign-in. These calls notify the subscribers above, so fetching
     // from inside loadData would request the database again in an endless loop.
@@ -246,21 +249,29 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
       console.warn('Customer bookings remote sync note:', err);
     });
     paymentService.fetchPaymentsForCustomer(customer.id).catch((err) => setPaymentError(err.message));
-    technicianService.fetchFromSupabase().catch((err) => {
-      console.warn('Assigned technician sync note:', err);
-    });
 
     return () => {
       unsubBookings();
       unsubSupport();
       unsubPayments();
-      unsubTechnicians();
     };
   }, [customer?.id]);
 
   // The technician sends the price while the customer has this page open, so look for it while a job is open.
   const customerId = customer?.id;
   const jobOpen = customerBookings.some((b) => !['Completed', 'Cancelled'].includes(b.status));
+  const [jobPhotos, setJobPhotos] = useState<Record<string, string>>({});
+  const jobsWithTechnician = customerBookings
+    .filter((b) => b.assignedTechnicianId && OPEN_JOB.includes(b.status)).map((b) => `${b.id} ${b.assignedTechnicianId}`).sort().join();
+  useEffect(() => {
+    setJobPhotos({});
+    if (!customerId || !jobsWithTechnician) return;
+    let left = false;
+    accountService.loadJobPhotos()
+      .then((photos) => { if (!left) setJobPhotos(photos); })
+      .catch((err) => console.warn('Technician photo was not loaded:', err));
+    return () => { left = true; };
+  }, [customerId, jobsWithTechnician]);
   useEffect(() => {
     if (!customerId || !jobOpen) return;
     const check = () => !document.hidden && void bookingService.fetchBookingsForCustomer(customerId, customerId).catch(() => {});
@@ -657,11 +668,9 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
             ) : (
               <div className="grid grid-cols-1 gap-4">
                 {customerBookings.map((b) => {
-                  const assignedTech = b.assignedTechnicianId
-                    ? technicianService.getAllTechnicians().find((t) => t.id === b.assignedTechnicianId)
-                    : undefined;
-                  const resolvedTechPhone = b.assignedTechnicianPhone || assignedTech?.phoneNumber;
-                  const resolvedTechName = b.assignedTechnicianName || assignedTech?.fullName;
+                  const resolvedTechPhone = b.assignedTechnicianPhone;
+                  const resolvedTechName = b.assignedTechnicianName;
+                  const techPhoto = OPEN_JOB.includes(b.status) ? jobPhotos[b.id] : undefined;
 
                   const isCompleted = b.status === 'Completed';
 
@@ -746,29 +755,29 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
 
                       {/* Assigned Technician Banner (If Assigned) */}
                       {resolvedTechName && (
-                        <div className="p-3.5 rounded-xl bg-surface-subtle border border-hairline flex flex-wrap items-center justify-between gap-5 text-base">
-                          <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-lg bg-surface-subtle border border-hairline flex items-center justify-center text-ink font-semibold shrink-0">
-                              <Wrench className="w-4 h-4 text-ink" />
-                            </div>
-                            <div>
-                              <p className="font-semibold text-ink text-base">
-                                Technician: {resolvedTechName}
+                        <div>
+                          <div className="flex items-center gap-4 p-[18px] rounded-3xl bg-surface-subtle">
+                            <Avatar name={resolvedTechName} url={techPhoto} className="w-[92px] h-[92px] text-3xl" />
+                            <div className="min-w-0">
+                              <p className="text-base text-ink-secondary leading-snug">Your technician</p>
+                              <p className="text-[23px] font-semibold text-ink leading-tight break-words">{resolvedTechName}</p>
+                              <p className="text-base text-ink-secondary">
+                                {[TRADE[b.serviceCategory] ?? b.serviceCategory, b.assignedTechnicianDisplayId].filter(Boolean).join(', ')}
                               </p>
-                              {resolvedTechPhone && (
-                                <p className="text-ink font-medium">
-                                  Phone: +91 {resolvedTechPhone}
-                                </p>
-                              )}
+                              {resolvedTechPhone && <p className="text-base text-ink">+91 {resolvedTechPhone}</p>}
                             </div>
                           </div>
-
+                          {techPhoto && (
+                            <p className="mt-3 text-lg text-ink-secondary leading-snug">
+                              Check that the person at your door matches this photo. If not, do not let them in and contact Nivaro.
+                            </p>
+                          )}
                           {resolvedTechPhone && (
                             <a
                               href={`tel:+91${resolvedTechPhone}`}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-primary hover:bg-primary-hover text-on-primary font-semibold text-base transition-colors"
+                              className="mt-3.5 w-full min-h-[50px] px-6 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-lg font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                             >
-                              <Phone className="w-4 h-4" />
+                              <Phone className="w-5 h-5" aria-hidden="true" />
                               <span>Call technician</span>
                             </a>
                           )}

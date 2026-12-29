@@ -1248,6 +1248,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
         tech={currentTech}
         onClose={() => setMenuOpen(false)}
         onSaved={() => void technicianService.refreshCurrentTechnician()}
+        onDuty={handleToggleDuty}
         onLogout={() => setAskingLogout(true)}
       />
     </>
