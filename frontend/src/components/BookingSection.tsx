@@ -91,13 +91,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const start = place && !outsideFound ? place : SERVICE_CENTRE;
   // A newly found location restarts the map there. A pin the customer moved does not.
   if (place && !place.chosen && place !== found.current.place) found.current = { place, count: found.current.count + 1 };
-  // The map stays open until the pin is right, then folds away behind "Move pin".
-  const mapOpen = moving || !pinned;
+  // Found well, but in another town. A rough guess that far away is just wrong, so it is not held against anybody.
+  const farAway = outside && isPrecise(place);
   const accountPhone = isIndianMobile(customer.phoneNumber || '') ? customer.phoneNumber : '';
 
-  // The browser asks for permission by itself, the way an app does.
+  // A location already set in the header is used as it is. The customer is asked only when there is none.
   useEffect(() => {
-    if (!place || (!place.chosen && !isPrecise(place))) void detect();
+    if (!place) void detect();
     return onLocationAllowed(() => void detect());
     // Once, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -113,9 +113,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   }, [error]);
 
   useEffect(() => {
-    if (detecting) return;
-    if (!pinned) setMoving(true);
-    else if (!place.chosen) setMoving(false);
+    if (!detecting && pinned && !place.chosen) setMoving(false);
   }, [detecting, pinned, place]);
 
   const handleDetect = async () => {
@@ -146,17 +144,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       setError({ field: 'when', text: when ? 'Choose a time for the visit.' : 'Choose when you want the visit.' });
       return;
     }
-    if (outside && !mapFailed) {
+    if (farAway && !mapFailed) {
       setError({ field: 'place', text: `We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala for now.` });
       return;
     }
-    // A typed address is only for a map that did not load.
-    const typed = mapFailed ? landmark.trim() : '';
+    // Without a good pin, only the typed address brings the technician to the door.
+    const typed = landmark.trim();
     if (!pinned && typed.length < 5) {
-      setError({
-        field: 'place',
-        text: mapFailed ? 'Type your house number and street, or a landmark nearby.' : 'Move the map until the pin is on your home.',
-      });
+      setError({ field: 'place', text: 'Type your house number and street, or a landmark nearby.' });
       return;
     }
     const callOn = accountPhone || phone;
@@ -430,7 +425,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             )}
             <div className="min-w-0 flex-1" aria-live="polite">
               <p className="text-base font-semibold text-ink leading-snug">
-                {detecting ? 'Finding you' : pinned ? place.label : mapFailed ? 'Type the address of the home' : 'Put the pin on your home'}
+                {detecting ? 'Finding you' : place && (!outside || farAway) ? place.label : 'Type the address of the home'}
               </p>
               <p className="text-base text-ink-secondary">
                 {detecting
@@ -439,32 +434,33 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   ? place.chosen
                     ? 'You placed this pin.'
                     : `Found within about ${Math.max(5, Math.round(place.accuracy))} m.`
-                  : mapFailed
-                  ? `We visit homes within ${SERVICE_RADIUS_KM} km of Chirala.`
+                  : farAway && !mapFailed
+                  ? `This is outside our area. We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala. If the job is there, tap Move pin and put it on that home.`
+                  : place && !outside
+                  ? 'This location is not exact. Add your house number and street so the technician can find you.'
                   : problem
-                  ? `${locationMessage[problem]} Or put the pin on your home below.`
-                  : outside
-                  ? `This is outside our area. We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala. If the job is there, put the pin on that home.`
-                  : place
-                  ? 'Your phone gave only a rough location. Turn on precise location for this browser and try again, or put the pin on your home below.'
-                  : 'The technician comes to this pin.'}
+                  ? `${locationMessage[problem]} Or type the address below.`
+                  : `We visit homes within ${SERVICE_RADIUS_KM} km of Chirala.`}
               </p>
             </div>
-            {!detecting && pinned && !mapFailed && (
+            {!detecting && !mapFailed && (place || moving) && (
               <button type="button" onClick={() => setMoving(!moving)} className={quietButton}>
                 {moving ? 'Done' : 'Move pin'}
               </button>
             )}
           </div>
 
-          {!detecting && !mapFailed && mapOpen && (
+          {!detecting && !mapFailed && moving && (
             <Suspense fallback={<div className="mt-4 h-64 rounded-2xl bg-surface-subtle" />}>
               <PinMap
                 key={found.current.count}
                 centre={start}
                 zoom={place && !outsideFound ? (isPrecise(place) ? 17 : 15) : 14}
                 movable
-                onFail={() => setMapFailed(true)}
+                onFail={() => {
+                  setMapFailed(true);
+                  setMoving(false);
+                }}
                 onMove={(lat, lng, close) => {
                   setError(null);
                   if (close) void choosePlace(lat, lng);
@@ -473,10 +469,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               />
             </Suspense>
           )}
-          {!detecting && !mapFailed && !pinned && (
+          {!detecting && !mapFailed && moving && !pinned && (
             <p role="status" className="mt-2 text-base text-ink-secondary">Move the map and zoom in until the pin is on your home.</p>
           )}
-          {!detecting && (mapOpen || mapFailed) && (
+          {!detecting && (moving || !place) && (
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" onClick={handleDetect} className={`${quietButton} inline-flex items-center gap-2`}>
                 <LocateFixed className="w-5 h-5 text-brand" aria-hidden="true" />
@@ -488,9 +484,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           <div className="mt-3.5">
             <label
               htmlFor="booking-landmark"
-              className={mapFailed && !pinned ? 'block text-base font-medium text-ink mb-1.5' : 'sr-only'}
+              className={!detecting && !pinned ? 'block text-base font-medium text-ink mb-1.5' : 'sr-only'}
             >
-              {mapFailed && !pinned ? 'The map did not load. Your house number and street' : 'House number, street or landmark (optional)'}
+              {!detecting && !pinned ? 'Your house number and street' : 'House number, street or landmark (optional)'}
             </label>
             <input
               id="booking-landmark"
