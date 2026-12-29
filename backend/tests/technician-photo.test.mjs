@@ -41,6 +41,7 @@ globalThis.fetch = async (input, init = {}) => {
     }
     const path = url.pathname.split('/technician-photos/')[1];
     db.files.add(path);
+    db.onUpload?.();
     return reply(200, { Id: '1', Key: path });
   }
   const table = url.pathname.split('/').pop();
@@ -62,7 +63,7 @@ globalThis.fetch = async (input, init = {}) => {
   if (method === 'POST') {
     if (db.failSave) return reply(500, { message: 'down' });
     db.row = { approved_path: null, ...db.row, ...json };
-    return reply(201, []);
+    return rows([db.row]);
   }
   if (method === 'DELETE') { db.row = null; return reply(200, []); }
   if (method === 'PATCH') {
@@ -86,6 +87,14 @@ const test = async (name, run) => { reset(); await run(); console.log(`  PASS: $
 const realError = console.error;
 console.error = () => {};
 
+await test('a photo approved while its replacement uploads is not deleted', async () => {
+  await save('tech');
+  const first = db.row.pending_path;
+  db.onUpload = () => Object.assign(db.row, { approved_path: first, pending_path: null });
+  assert.equal((await save('tech')).code, 200);
+  assert.equal(db.row.approved_path, first);
+  assert.ok(db.files.has(first) && db.files.has(db.row.pending_path) && db.files.size === 2);
+});
 await test('hidden details and anything after the end are cut out, and the picture data stays', () => {
   const dirty = Buffer.concat([jpeg({ before: [part(0xe1, Buffer.from('Exif GPS')), part(0xfe, Buffer.from('note'))], after: [part(0xe2, Buffer.from('GPS'))] }), Buffer.from('<script>')]);
   assert.deepEqual(cleanJpeg(dirty), jpeg());

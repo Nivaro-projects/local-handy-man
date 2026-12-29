@@ -47,12 +47,31 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
 
   const [photos, setPhotos] = useState<PhotoRow[]>([]);
   const [checking, setChecking] = useState<{ tech: TechnicianRecord; photoId: string; url: string } | null>(null);
+  const [seen, setSeen] = useState(false);
   const loadPhotos = useCallback(async () => {
-    setPhotos((await bffFetch<{ photos: PhotoRow[] }>('/admin/technicians?action=photos', { method: 'POST', body: {} })).photos);
+    const { photos: rows } = await bffFetch<{ photos: PhotoRow[] }>('/admin/technicians?action=photos', { method: 'POST', body: {} });
+    setPhotos(rows);
+    return rows;
   }, []);
   useEffect(() => {
     loadPhotos().catch(() => setNote({ tone: 'error', text: 'Technician photos could not be loaded. Reload the page to try again.' }));
   }, [loadPhotos]);
+
+  /** Photo links last 10 minutes, so ask for a new one each time. */
+  const check = async (tech: TechnicianRecord) => {
+    setBusy(tech.id);
+    setNote(null);
+    try {
+      const waiting = (await loadPhotos()).find((p) => p.technicianId === tech.id)?.waiting;
+      setSeen(false);
+      if (waiting) setChecking({ tech, photoId: waiting.id, url: waiting.url ?? '' });
+      else setNote({ tone: 'ok', text: `${tech.fullName} has no photo to check any more.` });
+    } catch {
+      setNote({ tone: 'error', text: 'The photo could not be loaded. Try again.' });
+    } finally {
+      setBusy('');
+    }
+  };
 
   const decide = async (approve: boolean) => {
     if (!checking) return;
@@ -155,7 +174,7 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {photo?.waiting && (
-                    <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => setChecking({ tech: t, photoId: photo.waiting!.id, url: photo.waiting!.url ?? '' })}>Check photo</button>
+                    <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => void check(t)}>Check photo</button>
                   )}
                   {t.status !== 'Approved' && (
                     <button type="button" disabled={busy === t.id} className={primaryButton} onClick={() => void act('approve', t)}>
@@ -198,10 +217,10 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
       {checking && (
         <Popup open onClose={() => !busy && setChecking(null)} title={`Is this ${checking.tech.fullName}?`} text="Approve it only if it is a clear photo of the face of the person you checked. Customers use it to recognise who is at the door." size="form">
           <div className="mt-6 space-y-4">
-            <img src={checking.url} alt={`New photo from ${checking.tech.fullName}`} className="w-64 h-64 mx-auto rounded-2xl object-cover border border-hairline" />
+            <img src={checking.url} onLoad={() => setSeen(true)} alt={`New photo from ${checking.tech.fullName}`} className="w-64 h-64 mx-auto rounded-2xl object-cover border border-hairline" />
             <div className="grid grid-cols-2 gap-3">
               <button type="button" disabled={!!busy} className={quietButton} onClick={() => void decide(false)}>Refuse photo</button>
-              <button type="button" disabled={!!busy || !checking.url} className={primaryButton} onClick={() => void decide(true)}>Approve photo</button>
+              <button type="button" disabled={!!busy || !seen} className={primaryButton} onClick={() => void decide(true)}>Approve photo</button>
             </div>
             <button type="button" disabled={!!busy} onClick={() => setChecking(null)} className="w-full min-h-[44px] text-base font-medium cursor-pointer">Cancel</button>
           </div>

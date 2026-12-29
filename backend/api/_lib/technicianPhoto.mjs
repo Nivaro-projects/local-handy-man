@@ -88,12 +88,15 @@ export async function savePhoto(technicianId, base64) {
   const path = `${technicianId}/${randomUUID()}.jpg`;
   const { error: uploadError } = await bucket().upload(path, file, { contentType: 'image/jpeg' });
   if (uploadError) throw uploadError;
-  const { error } = await table().upsert({ technician_id: technicianId, pending_path: path, refused: false, updated_at: new Date().toISOString() });
+  const { data: saved, error } = await table()
+    .upsert({ technician_id: technicianId, pending_path: path, refused: false, updated_at: new Date().toISOString() })
+    .select('approved_path').single();
   if (error) {
     await deleteReplaced(path);
     throw error;
   }
-  await deleteReplaced(before?.pending_path);
+  // An admin can approve the waiting photo while this one uploads. It is in use then, so it stays.
+  if (before?.pending_path !== saved.approved_path) await deleteReplaced(before?.pending_path);
   return true;
 }
 
