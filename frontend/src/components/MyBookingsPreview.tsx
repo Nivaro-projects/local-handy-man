@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { customerService } from '../services/customerService';
 import { bookingService } from '../services/bookingService';
-import { visitText } from '../lib/visitTime';
+import { travelText, visitText } from '../lib/visitTime';
 import { CustomerProfile, BookingRecord, BookingStatus } from '../types';
 
 interface MyBookingsPreviewProps {
@@ -92,7 +92,7 @@ export const MyBookingsPreview: React.FC<MyBookingsPreviewProps> = ({
                       </p>
                     )}
                   </div>
-                  <p className="text-base font-semibold text-ink">{booking.quoteAmount && ['Accepted', 'In Progress'].includes(booking.status) ? 'Price waiting for your answer' : STATUS_LABEL[booking.status] ?? booking.status}</p>
+                  <p className="text-base font-semibold text-ink">{booking.quoteAmount && ['Accepted', 'In Progress'].includes(booking.status) ? 'Price waiting for your answer' : travelText(booking)?.title ?? STATUS_LABEL[booking.status] ?? booking.status}</p>
                 </li>
               ))}
             </ul>

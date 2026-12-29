@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { AddressText } from './ui/AddressText';
 import { BookingProgress } from './BookingProgress';
 import { PriceAnswer } from './PriceAnswer';
+import { travelText } from '../lib/visitTime';
 import { useTheme } from '../context/ThemeContext';
 import { PageSkeleton } from './ui/Skeleton';
 import { 
@@ -553,7 +554,7 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     {
       id: 'bookings',
       label: 'My bookings',
-      detail: latest?.quoteAmount && ['Accepted', 'In Progress'].includes(latest.status) ? 'A price is waiting for your answer' : latest ? LATEST_STATUS[latest.status] ?? latest.status : 'No bookings yet',
+      detail: latest?.quoteAmount && ['Accepted', 'In Progress'].includes(latest.status) ? 'A price is waiting for your answer' : latest ? travelText(latest)?.title ?? LATEST_STATUS[latest.status] ?? latest.status : 'No bookings yet',
       icon: <CalendarCheck className="w-6 h-6" strokeWidth={1.6} />,
     },
     { id: 'payments', label: 'Payments', detail: count(customerPayments.length, 'payment', 'payments'), icon: <CreditCard className="w-6 h-6" strokeWidth={1.6} /> },
@@ -724,7 +725,13 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
                         </div>
                       </div>
 
-                      <BookingProgress status={b.status} />
+                      <BookingProgress booking={b} />
+                      {travelText(b) && (
+                        <div role="status">
+                          <p className="text-xl font-semibold text-ink leading-snug">{travelText(b)!.title}</p>
+                          <p className="mt-1 text-lg text-ink-secondary leading-snug">{travelText(b)!.detail}</p>
+                        </div>
+                      )}
                       <PriceAnswer booking={b} />
 
                       {/* Booking Details Grid */}

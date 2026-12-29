@@ -76,6 +76,10 @@ export interface BookingRecord {
   approvedAmount?: number;
   /** Set when the customer refused the price. */
   visitCharge?: number;
+  /** When the technician tapped "I am on the way", and the minutes they said. */
+  travelStartedAt?: string;
+  travelMinutes?: number;
+  arrivedAt?: string;
   unableToAttendReason?: string;
   statusHistory: Array<{
     status: BookingStatus;

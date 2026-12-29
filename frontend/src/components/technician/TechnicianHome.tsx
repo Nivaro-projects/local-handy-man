@@ -4,7 +4,7 @@ import type { BookingRecord, PaymentMethod, TechnicianRecord } from '../../types
 import { commissionFor, type CommissionRule } from '../../lib/jobRules';
 import { jobService, type JobMoney, type JobOffer } from '../../services/jobService';
 import { playSound } from '../../lib/uiSound';
-import { visitText } from '../../lib/visitTime';
+import { clockTime, visitText } from '../../lib/visitTime';
 import { rupees, VISIT_CHARGE } from '../../lib/price';
 import { AuthNote, OutlineField } from '../auth/AuthFields';
 import { AddressText } from '../ui/AddressText';
@@ -184,7 +184,11 @@ export const TechnicianHome: React.FC<TechnicianHomeProps> = ({ tech, jobs, load
                     <ActiveJob
                       key={job.id}
                       job={job}
+                      tech={tech}
                       busy={busy === job.id}
+                      locked={!!busy}
+                      onTravel={(minutes) => void run(job.id, () => jobService.startTravel(tech, job, minutes), 'Saved. The customer can see you are on the way.')}
+                      onArrive={() => void run(job.id, () => jobService.arrive(job.id), 'Saved. Check the fault, then send the price.')}
                       onPrice={() => setPricing(job)}
                       onFinish={() => setFinishing(job)}
                       onLeave={() => setLeaving(job)}
@@ -298,20 +302,28 @@ const Waiting: React.FC<{ text: string }> = ({ text }) => (
 
 interface ActiveJobProps {
   job: BookingRecord;
+  tech: TechnicianRecord;
   busy: boolean;
+  /** Any change is being saved, on this job or another. */
+  locked: boolean;
+  onTravel: (minutes: number) => void;
+  onArrive: () => void;
   onPrice: () => void;
   onFinish: () => void;
   onLeave: () => void;
 }
 
-const ActiveJob: React.FC<ActiveJobProps> = ({ job, busy, onPrice, onFinish, onLeave }) => {
+const ActiveJob: React.FC<ActiveJobProps> = ({ job, tech, busy, locked, onTravel, onArrive, onPrice, onFinish, onLeave }) => {
   const waiting = !!job.quoteAmount;
   const working = job.status === 'In Progress' && !!job.approvedAmount;
   const phone = job.phoneNumber.replace(/\D/g, '').slice(-10);
+  const [minutes, setMinutes] = useState(20);
+  const onTheWay = `Hello, this is ${tech.fullName.trim()} from Nivaro${tech.displayId ? ` (${tech.displayId})` : ''}. I am on the way for your booking ${job.id} and should reach you in about ${minutes} minutes.`;
+  const step = 'nv-push w-full sm:w-auto h-[54px] px-8 rounded-full bg-primary hover:bg-primary-hover text-on-primary text-lg font-semibold cursor-pointer inline-flex items-center justify-center gap-2 disabled:opacity-50';
   const contact = 'h-12 px-5 rounded-full border border-hairline text-lg font-medium inline-flex items-center gap-2 hover:border-ink';
   return (
     <li className="py-6 border-b border-hairline">
-      <p className="text-base font-semibold">{waiting ? 'Waiting for the customer to agree' : working ? 'You are working on this' : 'Go to this customer'}</p>
+      <p className="text-base font-semibold">{waiting ? 'Waiting for the customer to agree' : working ? 'You are working on this' : job.arrivedAt ? 'You have arrived' : job.travelStartedAt ? 'You are on the way' : 'Go to this customer'}</p>
       <h3 className="mt-1 text-2xl font-semibold leading-snug break-words">{job.description}</h3>
       <p className="mt-2 text-lg leading-snug break-words">
         {job.fullName}, <AddressText address={job.address} />
@@ -321,6 +333,40 @@ const ActiveJob: React.FC<ActiveJobProps> = ({ job, busy, onPrice, onFinish, onL
         <a href={`tel:+91${phone}`} className={contact}><Phone className="w-5 h-5" aria-hidden="true" /> Call</a>
         <a href={`https://wa.me/91${phone}`} target="_blank" rel="noopener noreferrer" className={contact}><MessageCircle className="w-5 h-5" aria-hidden="true" /> WhatsApp</a>
       </div>
+      {!waiting && job.status !== 'In Progress' && !job.arrivedAt && (
+        job.travelStartedAt ? (
+          <div className="mt-5">
+            <p className="text-lg leading-snug">You left at {clockTime(job.travelStartedAt)} and said {job.travelMinutes} minutes.</p>
+            <button type="button" disabled={locked} onClick={onArrive} className={`${step} mt-4`}>I have arrived</button>
+          </div>
+        ) : (
+          <div className="mt-5">
+            <fieldset>
+              <legend className="text-lg font-semibold">How long will you take?</legend>
+              <div className="mt-2 flex gap-2">
+                {[10, 20, 30].map((m) => (
+                  <label key={m} className="relative cursor-pointer">
+                    <input type="radio" name={`minutes-${job.id}`} checked={minutes === m} onChange={() => setMinutes(m)} className="peer sr-only" />
+                    <span className="h-12 px-5 rounded-full border border-hairline text-lg font-medium inline-flex items-center hover:border-ink peer-checked:border-2 peer-checked:border-ink peer-checked:font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink">{m} min</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {/* A real link, because phones block a WhatsApp window opened after waiting for the save. */}
+            <a
+              href={`https://wa.me/91${phone}?text=${encodeURIComponent(onTheWay)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-disabled={locked}
+              onClick={(e) => (locked ? e.preventDefault() : onTravel(minutes))}
+              className={`${step} mt-4 ${locked ? 'opacity-50' : ''}`}
+            >
+              I am on the way
+            </a>
+            <p className="mt-2 text-base text-ink-secondary leading-snug">This opens WhatsApp with a message ready for the customer. Press send there.</p>
+          </div>
+        )
+      )}
       {waiting ? (
         <p className="mt-5 text-lg leading-snug">
           You sent <strong className="font-semibold">{rupees(job.quoteAmount!)}</strong>. {working ? 'Do not do the extra work' : 'Do not start'} until the customer agrees in My account.
