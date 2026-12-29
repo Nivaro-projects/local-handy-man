@@ -17,7 +17,7 @@ export interface Place {
   chosen?: boolean;
 }
 
-export type LocationProblem = 'blocked' | 'unavailable' | 'unsupported';
+export type LocationProblem = 'blocked' | 'off' | 'unavailable' | 'unsupported';
 
 export class LocationError extends Error {
   constructor(public readonly problem: LocationProblem) {
@@ -102,24 +102,102 @@ async function nameOf(lat: number, lng: number): Promise<string> {
 }
 
 /** Some browsers show the question as a small icon, and an unanswered question never comes back. */
-const ANSWER_MS = 25000;
+const ANSWER_MS = 40000;
+/** A phone's first answer is often a rough one from the network. GPS needs a few seconds more. */
+const SETTLE_MS = 10000;
+const GOOD_METRES = 50;
 
+const permission = async (): Promise<PermissionStatus | null> => {
+  try {
+    return await navigator.permissions.query({ name: 'geolocation' });
+  } catch {
+    return null;
+  }
+};
+
+/** The browser gives the same answer for "blocked here" and "switched off on the phone". The cure differs. */
+const refusal = async (): Promise<LocationError> => {
+  const state = (await permission())?.state;
+  return new LocationError(state === 'granted' || state === 'prompt' ? 'off' : 'blocked');
+};
+
+/** Keeps the best fix for a few seconds. With no GPS indoors, asks once more for the network position. */
 const position = (): Promise<GeolocationPosition> =>
   new Promise((resolve, reject) => {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {
       reject(new LocationError('unsupported'));
       return;
     }
-    window.setTimeout(() => reject(new LocationError('unavailable')), ANSWER_MS);
-    navigator.geolocation.getCurrentPosition(
-      resolve,
-      (err) => reject(new LocationError(err.code === err.PERMISSION_DENIED ? 'blocked' : 'unavailable')),
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 }
+    const geo = navigator.geolocation;
+    let best: GeolocationPosition | null = null;
+    let settle: number | undefined;
+    let watch: number | undefined;
+    let over = false;
+    const stop = () => {
+      over = true;
+      window.clearTimeout(settle);
+      window.clearTimeout(unanswered);
+      if (watch !== undefined) geo.clearWatch(watch);
+    };
+    const finish = (error?: LocationError | Promise<LocationError>) => {
+      if (over) return;
+      stop();
+      if (best) resolve(best);
+      else void Promise.resolve(error ?? new LocationError('unavailable')).then(reject);
+    };
+    const failed = (err: GeolocationPositionError, last: () => void) =>
+      err.code === err.PERMISSION_DENIED ? finish(refusal()) : last();
+    const unanswered = window.setTimeout(() => finish(), ANSWER_MS);
+    let retried = false;
+    watch = geo.watchPosition(
+      (fix) => {
+        if (over) return;
+        if (!best || fix.coords.accuracy < best.coords.accuracy) best = fix;
+        if (best.coords.accuracy <= GOOD_METRES) finish();
+        else settle ??= window.setTimeout(() => finish(), SETTLE_MS);
+      },
+      (err) =>
+        failed(err, () => {
+          if (over || retried) return;
+          if (best) {
+            finish();
+            return;
+          }
+          retried = true;
+          geo.getCurrentPosition(
+            (fix) => {
+              if (!best) best = fix;
+              finish();
+            },
+            (again) => failed(again, () => finish()),
+            { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+          );
+        }),
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 10000 }
     );
+    // An answer that came at once has already stopped everything except this.
+    if (over) geo.clearWatch(watch);
   });
 
-/** Asks the browser where the customer is. The browser shows its own permission question first. */
-export async function detectPlace(): Promise<Place> {
+/** Runs when the customer allows location late, or in the settings, so they need not press anything. */
+export function onLocationAllowed(run: () => void): () => void {
+  let status: PermissionStatus | null = null;
+  let gone = false;
+  const changed = () => {
+    if (status?.state === 'granted' && !(current && isPrecise(current))) run();
+  };
+  void permission().then((found) => {
+    if (gone || !found) return;
+    status = found;
+    status.addEventListener?.('change', changed);
+  });
+  return () => {
+    gone = true;
+    status?.removeEventListener?.('change', changed);
+  };
+}
+
+async function findPlace(): Promise<Place> {
   const before = current;
   const { coords } = await position();
   const { latitude: lat, longitude: lng, accuracy } = coords;
@@ -128,6 +206,16 @@ export async function detectPlace(): Promise<Place> {
   if (current?.chosen && (current.lat !== before?.lat || current.lng !== before?.lng)) return current;
   save(place);
   return place;
+}
+
+let running: Promise<Place> | null = null;
+
+/** Asks the browser where the customer is. The browser shows its own permission question first. */
+export function detectPlace(): Promise<Place> {
+  running ??= findPlace().finally(() => {
+    running = null;
+  });
+  return running;
 }
 
 /** Closer than this the map shows single streets, so a pin means something. */
@@ -154,9 +242,11 @@ export const pinAddress = (place: Place, landmark: string): string =>
     .join('. ');
 
 export const locationMessage: Record<LocationProblem, string> = {
-  blocked: 'Location is turned off for this site. Allow it in your browser settings and try again, or put the pin on your home below.',
-  unavailable: 'We could not find your location. Try again, or put the pin on your home below.',
-  unsupported: 'This browser cannot share your location. Put the pin on your home below.',
+  blocked:
+    'Location is blocked for this site. Tap the icon beside the web address, open Permissions or Website Settings, and allow Location.',
+  off: 'Turn on Location in your phone settings. Then try again and tap Allow.',
+  unavailable: 'Your phone did not give a location. Check that Location is on, then try again.',
+  unsupported: 'This browser cannot share your location. Open this page in Chrome or Safari.',
 };
 
 export function usePlace() {

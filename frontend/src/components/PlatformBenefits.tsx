@@ -1,6 +1,6 @@
 import React from 'react';
 import { LocateFixed, MapPin } from 'lucide-react';
-import { SERVICE_RADIUS_KM, isServed, usePlace } from '../lib/location';
+import { SERVICE_RADIUS_KM, isServed, locationMessage, usePlace } from '../lib/location';
 import { Tilt3D } from './ui/Tilt3D';
 
 export const PlatformBenefits: React.FC = () => {
@@ -13,7 +13,7 @@ export const PlatformBenefits: React.FC = () => {
       ? `Yes, we come to ${place.label}`
       : `Not yet. ${place.label} is more than ${SERVICE_RADIUS_KM} km from Chirala`
     : problem
-    ? 'Location is turned off in your browser'
+    ? 'We could not find you'
     : 'Do we come to your home?';
 
   return (
@@ -30,7 +30,9 @@ export const PlatformBenefits: React.FC = () => {
         <div className="rounded-3xl bg-canvas p-6 sm:p-8">
             <MapPin className="w-8 h-8 text-brand" aria-hidden="true" />
             <p aria-live="polite" className="mt-4 text-2xl font-semibold text-ink leading-tight">{answer}</p>
-            <p className="mt-2 text-lg text-ink-secondary">We cover homes up to {SERVICE_RADIUS_KM} km from the town centre.</p>
+            <p className="mt-2 text-lg text-ink-secondary">
+              {problem && !place && !detecting ? locationMessage[problem] : `We cover homes up to ${SERVICE_RADIUS_KM} km from the town centre.`}
+            </p>
             <button
               type="button"
               onClick={() => void detect()}

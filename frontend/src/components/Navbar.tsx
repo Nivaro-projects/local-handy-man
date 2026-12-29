@@ -3,7 +3,7 @@ import { Menu, X, User, Sun, Moon, Monitor, LocateFixed, MapPin } from 'lucide-r
 import { customerService } from '../services/customerService';
 import { CustomerProfile } from '../types';
 import { useTheme, ThemeMode } from '../context/ThemeContext';
-import { usePlace } from '../lib/location';
+import { locationMessage, usePlace } from '../lib/location';
 import { ServiceSearch } from './ServiceSearch';
 
 interface NavbarProps {
@@ -81,7 +81,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <LocateFixed className={`w-5 h-5 text-brand shrink-0 ${detecting ? 'animate-spin' : ''}`} aria-hidden="true" />
           )}
           <span className="truncate" aria-live="polite">
-            {detecting ? 'Finding you' : place ? place.label : problem ? 'Location is off' : 'Set location'}
+            {detecting ? 'Finding you' : place ? place.label : problem ? 'Try location again' : 'Set location'}
           </span>
         </button>
 
@@ -119,6 +119,12 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
       </div>
+
+      {problem && !detecting && (
+        <p role="alert" className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 pb-3 text-base text-ink">
+          {locationMessage[problem]}
+        </p>
+      )}
 
       {/* Phones get their own row, so search is never hidden. */}
       <div className="md:hidden px-4 sm:px-6 pb-3">

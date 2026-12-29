@@ -14,6 +14,7 @@ import {
   isPrecise,
   isServed,
   locationMessage,
+  onLocationAllowed,
   pinAddress,
   usePlace,
 } from '../lib/location';
@@ -101,7 +102,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
   // The browser asks for permission by itself, the way an app does.
   useEffect(() => {
-    if (!place) void detect();
+    if (!place || (!place.chosen && !isPrecise(place))) void detect();
+    return onLocationAllowed(() => void detect());
     // Once, when the page opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -403,11 +405,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   : mapFailed
                   ? `We visit homes within ${SERVICE_RADIUS_KM} km of Chirala.`
                   : problem
-                  ? locationMessage[problem]
+                  ? `${locationMessage[problem]} Or put the pin on your home below.`
                   : outside
                   ? `This is outside our area. We only visit homes within ${SERVICE_RADIUS_KM} km of Chirala. If the job is there, put the pin on that home.`
                   : place
-                  ? 'This device only gives a rough location.'
+                  ? 'Your phone gave only a rough location. Turn on precise location for this browser and try again, or put the pin on your home below.'
                   : 'The technician comes to this pin.'}
               </p>
             </div>
