@@ -267,10 +267,21 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({
     setJobPhotos({});
     if (!customerId || !jobsWithTechnician) return;
     let left = false;
-    accountService.loadJobPhotos()
-      .then((photos) => { if (!left) setJobPhotos(photos); })
-      .catch((err) => console.warn('Technician photo was not loaded:', err));
-    return () => { left = true; };
+    const load = () => {
+      if (document.hidden) return;
+      accountService.loadJobPhotos()
+        .then((photos) => { if (!left) setJobPhotos(photos); })
+        .catch((err) => console.warn('Technician photo was not loaded:', err));
+    };
+    load();
+    // A photo can be approved, changed or removed while the customer waits with this page open.
+    const timer = setInterval(load, 60_000);
+    document.addEventListener('visibilitychange', load);
+    return () => {
+      left = true;
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', load);
+    };
   }, [customerId, jobsWithTechnician]);
   useEffect(() => {
     if (!customerId || !jobOpen) return;

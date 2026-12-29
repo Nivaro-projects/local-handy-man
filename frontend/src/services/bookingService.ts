@@ -394,6 +394,9 @@ class BookingService {
       }
 
       if (data) {
+        // When only the names failed to load, keep the ones already on screen for the same technician.
+        const known = new Map(people.error ? this.bookings.map((b) => [`${b.id} ${b.assignedTechnicianId}`, b]) : []);
+        const shown = (row: any) => known.get(`${row.id} ${row.assigned_technician_id}`);
         const remoteList: BookingRecord[] = data.map((row: any) => ({
           id: row.id,
           customerId: row.customer_id || undefined,
@@ -409,9 +412,9 @@ class BookingService {
           serviceRating: row.service_rating || 0,
           status: row.status as BookingStatus,
           assignedTechnicianId: row.assigned_technician_id || undefined,
-          assignedTechnicianDisplayId: row.assigned_technician_display_id || technicians.get(row.id)?.display_id || undefined,
-          assignedTechnicianName: technicians.get(row.id)?.full_name || undefined,
-          assignedTechnicianPhone: technicians.get(row.id)?.phone || undefined,
+          assignedTechnicianDisplayId: row.assigned_technician_display_id || technicians.get(row.id)?.display_id || shown(row)?.assignedTechnicianDisplayId,
+          assignedTechnicianName: technicians.get(row.id)?.full_name || shown(row)?.assignedTechnicianName,
+          assignedTechnicianPhone: technicians.get(row.id)?.phone || shown(row)?.assignedTechnicianPhone,
           finalBillAmount: row.final_bill_amount ? Number(row.final_bill_amount) : undefined,
           ...pricesFrom(row),
           createdAt: row.created_at,
