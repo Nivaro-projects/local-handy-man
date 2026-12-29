@@ -8,6 +8,7 @@ import {
   parseCompleteInput,
   calculateCommissionSplit,
   mapRpcError,
+  completionBlockReason,
 } from '../api/_lib/bookings-complete.mjs';
 import {
   parseCommissionConfigInput,
@@ -22,6 +23,10 @@ function test(name, fn) {
 
 const migrationSql = fs.readFileSync(
   new URL('../supabase/migrations/20261219_phase1_booking_financial_rpc.sql', import.meta.url),
+  'utf8'
+);
+const priceGuardSql = fs.readFileSync(
+  new URL('../supabase/migrations/20261229_complete_booking_price_guard.sql', import.meta.url),
   'utf8'
 );
 const completeSource = fs.readFileSync(
@@ -92,6 +97,23 @@ test('computeTransitionUpdate handles optimistic lock conflict and valid transit
   assert.ok(!('service_feedback' in rated.update), 'bookings has no service_feedback column');
   assert.ok(computeTransitionUpdate({ status: 'Assigned', version: 1, assigned_technician_id: 't1' }, { action: 'cancel', expectedVersion: 1 }).error, 'customer cannot cancel an assigned booking');
   assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 1, assigned_technician_id: 't1' }, { action: 'cancel', expectedVersion: 1 }, { isAdmin: true }).update.status, 'Cancelled');
+});
+
+test('complete_booking_atomic now requires In Progress, an approved price, and a bill at or under it', () => {
+  assert.match(priceGuardSql, /v_booking\.status IS DISTINCT FROM 'In Progress'/);
+  assert.match(priceGuardSql, /v_booking\.approved_amount IS NULL/);
+  assert.match(priceGuardSql, /v_booking\.quote_amount IS NOT NULL/);
+  assert.match(priceGuardSql, /round\(p_final_bill_amount::NUMERIC, 2\) > v_booking\.approved_amount/);
+  assert.match(priceGuardSql, /GRANT EXECUTE ON FUNCTION public\.complete_booking_atomic[\s\S]*TO service_role/);
+});
+
+test('completionBlockReason refuses jobs the customer has not approved', () => {
+  assert.equal(completionBlockReason(null, 500).status, 404);
+  assert.equal(completionBlockReason({ status: 'Accepted', approved_amount: null, quote_amount: 500 }, 500).status, 400);
+  assert.equal(completionBlockReason({ status: 'In Progress', approved_amount: null, quote_amount: null }, 500).status, 400);
+  assert.equal(completionBlockReason({ status: 'In Progress', approved_amount: 500, quote_amount: 800 }, 500).status, 400);
+  assert.equal(completionBlockReason({ status: 'In Progress', approved_amount: 500, quote_amount: null }, 501).status, 400);
+  assert.equal(completionBlockReason({ status: 'In Progress', approved_amount: 500, quote_amount: null }, 500), null);
 });
 
 test('parseCompleteInput and calculateCommissionSplit validate bounds and splits', () => {
