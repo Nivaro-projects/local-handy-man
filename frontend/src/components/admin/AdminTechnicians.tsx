@@ -174,20 +174,20 @@ export const AdminTechnicians: React.FC<AdminTechniciansProps> = ({ technicians,
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {photo?.waiting && (
-                    <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => void check(t)}>Check photo</button>
+                    <button type="button" disabled={!!busy} className={quietButton} onClick={() => void check(t)}>Check photo</button>
                   )}
                   {t.status !== 'Approved' && (
-                    <button type="button" disabled={busy === t.id} className={primaryButton} onClick={() => void act('approve', t)}>
+                    <button type="button" disabled={!!busy} className={primaryButton} onClick={() => void act('approve', t)}>
                       {t.status === 'Blocked' ? 'Unblock' : 'Approve'}
                     </button>
                   )}
                   {t.status === 'Pending Approval' && (
-                    <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => ask('reject', t)}>Reject</button>
+                    <button type="button" disabled={!!busy} className={quietButton} onClick={() => ask('reject', t)}>Reject</button>
                   )}
                   {t.status === 'Approved' && (
-                    <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => ask('block', t)}>Block</button>
+                    <button type="button" disabled={!!busy} className={quietButton} onClick={() => ask('block', t)}>Block</button>
                   )}
-                  <button type="button" disabled={busy === t.id} className={quietButton} onClick={() => ask('remove', t)}>Remove</button>
+                  <button type="button" disabled={!!busy} className={quietButton} onClick={() => ask('remove', t)}>Remove</button>
                 </div>
               </li>
               );
