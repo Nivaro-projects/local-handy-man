@@ -74,7 +74,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   useEffect(() => {
     let left = false;
     void (async () => {
-      const authUser = authService.getCurrentUser() ?? (await authService.restoreSession());
+      // restoreSession answers null while another restore is running, so look again after it.
+      const authUser = authService.getCurrentUser() ?? (await authService.restoreSession()) ?? authService.getCurrentUser();
       if (authUser && !authUser.isDemo) await customerService.syncCustomerRow(authUser.uid);
       if (left || !customerService.getCurrentCustomer()) return;
       if (onLoginSuccess) {
