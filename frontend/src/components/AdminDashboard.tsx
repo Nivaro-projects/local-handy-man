@@ -64,6 +64,7 @@ import { AdminTechnicians } from './admin/AdminTechnicians';
 import { Panel, quietButton } from './admin/parts';
 import { PageSkeleton } from './ui/Skeleton';
 import { rupees } from '../lib/price';
+import { toCsv } from '../lib/csv';
 
 export interface AdminDashboardProps {
   /** The admin AdminGate has checked with the server. Null only on the password reset screen. */
@@ -444,16 +445,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
     const headers = ['ID', 'Customer', 'Phone', 'Neighborhood', 'Category', 'Status', 'Technician', 'Quote'];
     const rows = filteredBookings.map((b) => [
       b.id,
-      `"${b.fullName}"`,
+      b.fullName,
       b.phoneNumber,
-      `"${b.neighborhood}"`,
-      `"${b.serviceCategory}"`,
+      b.neighborhood,
+      b.serviceCategory,
       b.status,
-      `"${b.assignedTechnicianName || 'Unassigned'}"`,
+      b.assignedTechnicianName || 'Unassigned',
       b.finalBillAmount ?? 0,
     ]);
-    const csv = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob([toCsv([headers, ...rows])], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -1084,20 +1084,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
 
                               {openMenuId === booking.id && (
                                 <div className="absolute right-0 mt-1 w-36 rounded-xl bg-surface-elevated text-ink border border-hairline shadow-hover py-1.5 z-20 text-xs">
-                                  {booking.assignedTechnicianId && <><button
+                                  {booking.assignedTechnicianId && <button
                                     type="button"
                                     onClick={() => handleStatusChange(booking.id, 'In Progress')}
                                     className="w-full px-3 py-1.5 text-left hover:bg-surface-subtle transition-colors cursor-pointer"
                                   >
                                     Start job
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => handleStatusChange(booking.id, 'Completed')}
-                                    className="w-full px-3 py-1.5 text-left hover:bg-surface-subtle transition-colors cursor-pointer"
-                                  >
-                                    Mark completed
-                                  </button></>}
+                                  </button>}
                                   <button
                                     type="button"
                                     onClick={() => handleStatusChange(booking.id, 'Cancelled')}
@@ -1196,21 +1189,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
                 ) : viewMode === 'grid' ? (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
                     {recentDispatchBookings.map((job) => {
-                      const isDone = job.status === 'Completed';
                       return (
                         <div
                           key={job.id}
                           className="rounded-2xl bg-primary text-on-primary p-5 flex flex-col justify-between"
                         >
                           <div>
-                            <div className="flex items-start justify-between gap-3">
-                              <h3 className="text-sm font-semibold text-white leading-snug">
-                                {job.fullName}, {job.serviceCategory}
-                              </h3>
-                              <span className="w-7 h-7 rounded-full border-2 border-hairline border-t-white flex items-center justify-center text-xs font-semibold tabular-nums shrink-0">
-                                {isDone ? '100' : '60'}
-                              </span>
-                            </div>
+                            <h3 className="text-sm font-semibold text-white leading-snug">
+                              {job.fullName}, {job.serviceCategory}
+                            </h3>
 
                             <p className="mt-2.5 inline-flex items-center gap-1.5 text-xs text-on-primary">
                               <span className="w-1.5 h-1.5 rounded-full bg-surface-elevated" />
@@ -1248,7 +1235,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-hairline text-xs">
-                        {filteredBookings.map((b) => (
+                        {recentDispatchBookings.map((b) => (
                           <tr key={b.id} className="hover:bg-surface-subtle transition-colors">
                             <td className="py-3.5 px-5 font-semibold text-ink">
                               {b.fullName}
@@ -1405,7 +1392,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onBackToHo
                               {b.status === 'Assigned' && <option value="Assigned">Assigned</option>}
                               {b.status === 'Accepted' && <option value="Accepted">Accepted</option>}
                               <option value="In Progress">In progress</option>
-                              <option value="Completed">Completed</option>
+                              {/* Only the technician's finish step completes a job: it saves the bill, payment and commission. */}
+                              {b.status === 'Completed' && <option value="Completed">Completed</option>}
                               <option value="Cancelled">Cancelled</option>
                             </select>
                           </td>
