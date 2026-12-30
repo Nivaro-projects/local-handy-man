@@ -69,33 +69,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setSuccessMsg(null);
   }, [initialMode]);
 
-  // Auto-bypass login if user already has an active authenticated customer session
+  // Skip the login for someone who already has a customer session. An admin or technician
+  // also has a session but no customers row: /customer would send them straight back here.
   useEffect(() => {
-    const activeCustomer = customerService.getCurrentCustomer();
-    const activeAuthUser = authService.getCurrentUser();
-    if (activeCustomer || activeAuthUser) {
+    let left = false;
+    void (async () => {
+      // restoreSession answers null while another restore is running, so look again after it.
+      const authUser = authService.getCurrentUser() ?? (await authService.restoreSession()) ?? authService.getCurrentUser();
+      if (authUser && !authUser.isDemo) await customerService.syncCustomerRow(authUser.uid);
+      if (left || !customerService.getCurrentCustomer()) return;
       if (onLoginSuccess) {
         onLoginSuccess();
       } else {
         window.history.pushState({}, '', '/customer');
         window.dispatchEvent(new PopStateEvent('popstate'));
       }
-      return;
-    }
-
-    authService.restoreSession().then((authUser) => {
-      if (authUser) {
-        const cust = customerService.getCurrentCustomer();
-        if (cust || authUser.role === 'customer' || !authUser.role) {
-          if (onLoginSuccess) {
-            onLoginSuccess();
-          } else {
-            window.history.pushState({}, '', '/customer');
-            window.dispatchEvent(new PopStateEvent('popstate'));
-          }
-        }
-      }
-    }).catch(() => {});
+    })();
+    return () => {
+      left = true;
+    };
   }, [onLoginSuccess]);
 
   // Cooldown countdown

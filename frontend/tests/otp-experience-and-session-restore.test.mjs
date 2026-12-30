@@ -275,8 +275,8 @@ assert(
 
 // 3. Check mount bypass in LoginPage and CustomerAuthModal
 assert(
-  loginPageCode.includes('activeCustomer || activeAuthUser') && loginPageCode.includes('onLoginSuccess'),
-  'LoginPage checks for active session on mount and auto-bypasses login prompt'
+  /await customerService\.syncCustomerRow\(authUser\.uid\);\s+if \(left \|\| !customerService\.getCurrentCustomer\(\)\) return;/.test(loginPageCode),
+  'LoginPage skips the login only for a confirmed customer, so staff are not sent in a loop'
 );
 assert(
   customerAuthModalCode.includes('activeCustomer || activeAuthUser') && customerAuthModalCode.includes('onSuccess();'),
