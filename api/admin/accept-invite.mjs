@@ -35,7 +35,24 @@ export default async function handler(req, res) {
       return sendJson(res, 410, { error: 'Invite has expired.' });
     }
 
-    // Promote user to admin: insert an active admin_users row.
+    const nowIso = new Date().toISOString();
+    // Claim first so two callers cannot both pass the unused check and both become admins.
+    const { data: claimedRows, error: claimError } = await supabaseAdmin
+      .from('admin_invites')
+      .update({ used_at: nowIso, used_by: user.id })
+      .eq('token', token)
+      .is('used_at', null)
+      .gt('expires_at', nowIso)
+      .select('token, used_at, used_by, expires_at');
+
+    if (claimError) {
+      console.error('invite claim failed:', claimError);
+      return sendJson(res, 500, { error: 'Could not verify invite.' });
+    }
+    if (!claimedRows?.length) {
+      return sendJson(res, 410, { error: 'Invite has already been used.' });
+    }
+
     const { error: adminError } = await supabaseAdmin
       .from('admin_users')
       .upsert(
@@ -45,16 +62,15 @@ export default async function handler(req, res) {
 
     if (adminError) {
       console.error('admin promotion failed:', adminError);
+      const { error: releaseError } = await supabaseAdmin
+        .from('admin_invites')
+        .update({ used_at: null, used_by: null })
+        .eq('token', token)
+        .eq('used_by', user.id);
+      if (releaseError) {
+        console.error('invite release after failed promotion failed:', releaseError);
+      }
       return sendJson(res, 500, { error: 'Could not promote user to admin.' });
-    }
-
-    const { error: updateError } = await supabaseAdmin
-      .from('admin_invites')
-      .update({ used_at: new Date().toISOString(), used_by: user.id })
-      .eq('token', token);
-
-    if (updateError) {
-      console.error('invite mark-used failed:', updateError);
     }
 
     return sendJson(res, 200, { success: true, message: 'You are now an admin.' });
