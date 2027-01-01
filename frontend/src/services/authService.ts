@@ -77,7 +77,7 @@ class AuthService {
   private currentDemoUser: AppAuthUser | null = null;
   private isPasswordRecoveryActive: boolean = false;
   private recoverySubscribers: Set<(isActive: boolean) => void> = new Set();
-  private isRestoringSession: boolean = false;
+  private restoring: Promise<AppAuthUser | null> | null = null;
   private lastAdminResetAt = 0;
 
   private isRecoverySession(): boolean {
@@ -163,7 +163,15 @@ class AuthService {
   /**
    * Proactively restores valid session from Supabase Auth persistence (localStorage)
    */
-  public async restoreSession(): Promise<AppAuthUser | null> {
+  public restoreSession(): Promise<AppAuthUser | null> {
+    // Everybody who asks while a restore is running gets its answer, never an early "signed out".
+    this.restoring ??= this.readSession().finally(() => {
+      this.restoring = null;
+    });
+    return this.restoring;
+  }
+
+  private async readSession(): Promise<AppAuthUser | null> {
     if (this.currentDemoUser) return this.currentDemoUser;
     if (this.currentUser) return this.currentUser;
 
@@ -171,10 +179,7 @@ class AuthService {
       return null;
     }
 
-    if (this.isRestoringSession) return null;
-
     try {
-      this.isRestoringSession = true;
       const { data, error } = await supabase.auth.getSession();
       if (!error && data?.session?.user) {
         if (!this.isPasswordRecoveryActive) {
@@ -187,8 +192,6 @@ class AuthService {
       }
     } catch (err) {
       console.warn('Session restoration note:', err);
-    } finally {
-      this.isRestoringSession = false;
     }
 
     return null;

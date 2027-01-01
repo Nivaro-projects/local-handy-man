@@ -269,6 +269,10 @@ assert(
   'AuthService provides proactive restoreSession() from Supabase session'
 );
 assert(
+  authServiceCode.includes('this.restoring ??= this.readSession()') && !authServiceCode.includes('isRestoringSession'),
+  'A second restoreSession() waits for the one running instead of answering signed out'
+);
+assert(
   technicianServiceCode.includes('restoreTechnicianSession(): Promise<TechnicianRecord | null>'),
   'TechnicianService provides restoreTechnicianSession() to restore active partner identity'
 );
