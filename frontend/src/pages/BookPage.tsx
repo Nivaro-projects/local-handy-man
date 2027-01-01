@@ -23,6 +23,8 @@ const BOOK_SEO: SeoInput = {
   description:
     'Book an approved local electrician or plumber in Chirala, Andhra Pradesh. Share your location, and we call to agree the time.',
   path: '/book',
+  // Signed-out visitors cannot use this page, so a search result must not open it.
+  noindex: true,
 };
 
 interface BookPageProps {
@@ -35,12 +37,20 @@ export const BookPage: React.FC<BookPageProps> = ({
   onOpenCustomerDashboard,
 }) => {
   useSeo(BOOK_SEO);
-  const { addOnce } = useCart();
+  const { items, addOnce } = useCart();
 
   const [customer, setCustomer] = useState<CustomerProfile | null>(() => customerService.getCurrentCustomer());
   const configured = isSupabaseConfigured();
   // Signed in, but with no customer account: a technician or an admin.
   const [notCustomer, setNotCustomer] = useState(false);
+
+  // Came from Google, a shared link or a typed address, with nothing chosen yet.
+  const [justArrived] = useState(
+    () =>
+      !document.referrer.startsWith(`${window.location.origin}/`) &&
+      !items.length &&
+      !new URLSearchParams(window.location.search).get('category')
+  );
 
   useEffect(() => customerService.subscribe((c) => setCustomer(c ? { ...c } : null)), []);
 
@@ -57,6 +67,7 @@ export const BookPage: React.FC<BookPageProps> = ({
   };
 
   // Every booking belongs to an account. Signed-out visitors log in or sign up first, then come back here.
+  // Somebody new to Nivaro sees the home page before being asked to log in.
   useEffect(() => {
     if (customer || !configured) return;
     let left = false;
@@ -64,7 +75,10 @@ export const BookPage: React.FC<BookPageProps> = ({
       if (left || customerService.getCurrentCustomer()) return;
       // The login page sends anybody already signed in straight back here, so going there would never end.
       if (authService.getCurrentUser()) setNotCustomer(true);
-      else goToLogin();
+      else if (justArrived) {
+        window.history.replaceState({}, '', '/');
+        window.dispatchEvent(new PopStateEvent('popstate'));
+      } else goToLogin();
     });
     return () => {
       left = true;

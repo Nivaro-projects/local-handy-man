@@ -10,6 +10,7 @@ const vercel = JSON.parse(read('vercel.json'));
 
 assert.ok(app.includes('/login?next=${encodeURIComponent(url)}'), 'Book now sends signed-out visitors to login with the way back');
 assert.ok(book.includes("replaceState({}, '', `/login?next=${encodeURIComponent(next)}`)"), 'Opening /book signed out goes to login without a back-button loop');
+assert.ok(book.includes('else if (justArrived)') && book.includes('noindex: true'), 'A visitor from Google sees the home page, not the login');
 assert.ok(form.includes('customer.fullName') && form.includes('customer.id'), 'Name comes from the account, not a field');
 for (const gone of ['preferredDate', 'Preferred time', 'Select locality', 'Your address', 'Full name']) {
   assert.ok(!new RegExp(`(label|placeholder)[^\\n]*${gone}`, 'i').test(form), `Form no longer asks for ${gone}`);

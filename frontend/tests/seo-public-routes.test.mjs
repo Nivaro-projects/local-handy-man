@@ -54,6 +54,8 @@ runTest('robots.txt blocks every private shell and points at the sitemap', () =>
   for (const route of ['/app', '/tech', '/technician', '/customer', '/login', '/reset-password']) {
     assert.ok(robots.includes(`Disallow: ${route}`), `robots.txt must disallow ${route}`);
   }
+  // Google listed /book, which opens the login page. It must be able to read the noindex there to drop it.
+  assert.ok(!robots.includes('/book'), 'robots.txt must not block /book');
   assert.ok(robots.includes(`Sitemap: ${LIVE}/sitemap.xml`), 'robots.txt must reference the sitemap');
 });
 
@@ -76,7 +78,7 @@ runTest('vercel.json sends X-Robots-Tag noindex for private paths', () => {
     entry.headers.some((header) => header.key === 'X-Robots-Tag' && header.value.includes('noindex'))
   );
   assert.ok(rule, 'vercel.json needs an X-Robots-Tag noindex rule');
-  for (const route of ['app', 'tech', 'technician', 'customer', 'login']) {
+  for (const route of ['app', 'tech', 'technician', 'customer', 'login', 'book']) {
     assert.ok(rule.source.includes(route), `X-Robots-Tag rule must cover ${route}`);
   }
 });
