@@ -38,5 +38,5 @@ console.warn = () => {};
 assert.equal(await isSomeoneOnDuty('Electrical Repairs'), false, 'a failed check is never a promise');
 
 const book = fs.readFileSync('frontend/src/pages/BookPage.tsx', 'utf8');
-assert.match(book, /if \(authService\.getCurrentUser\(\)\) setNotCustomer\(true\);\s*else goToLogin\(\);/, 'only signed-out people are sent to login');
+assert.match(book, /if \(authService\.getCurrentUser\(\)\) setNotCustomer\(true\);\s*else if \(justArrived\) \{[\s\S]{0,160}?\} else goToLogin\(\);/, 'only signed-out people are sent to login');
 console.log('honest booking: all checks passed');
