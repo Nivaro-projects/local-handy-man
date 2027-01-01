@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { googleArea, usesGoogle } from './googleMaps';
 
 /** Centre of Chirala town. Bookings are accepted inside this circle. */
 export const SERVICE_CENTRE = { lat: 15.8238, lng: 80.3522 };
@@ -73,34 +74,34 @@ export const mapsLink = (place: { lat: number; lng: number }): string =>
   `https://www.google.com/maps?q=${place.lat.toFixed(6)},${place.lng.toFixed(6)}`;
 
 /**
- * Names the area. Only a rounded position (about 100 m) is sent, with nothing about the customer.
- * shortcut: OpenStreetMap's free server allows one request a second for the whole site, move to a paid one when busy.
+ * The town or village, from OpenStreetMap. Only a rounded position (about 100 m) is sent, with nothing about the
+ * customer. Its smaller areas are not used: it has few in Chirala and gives the nearest one, so most of the town
+ * came out as Jandrapeta, which is 2 km away.
+ * shortcut: the free server allows one request a second for the whole site. Google replaces it once the key is set.
  */
+async function openStreetMapArea(lat: number, lng: number): Promise<string> {
+  const query = new URLSearchParams({
+    lat: lat.toFixed(3),
+    lon: lng.toFixed(3),
+    format: 'jsonv2',
+    zoom: '16',
+    'accept-language': 'en',
+  });
+  const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, { referrerPolicy: 'origin' });
+  if (!res.ok) return '';
+  const { address = {} } = (await res.json()) as { address?: Record<string, string> };
+  return address.town || address.city || address.village || '';
+}
+
+/** Names the area for people to read. The pin never depends on it, so a slow or failed answer is replaced. */
 async function nameOf(lat: number, lng: number): Promise<string> {
   const fallback = distanceKm({ lat, lng }, SERVICE_CENTRE) <= SERVICE_RADIUS_KM ? 'Chirala' : 'Your location';
-  const abort = new AbortController();
-  const timer = window.setTimeout(() => abort.abort(), 4000);
+  const late = new Promise<string>((resolve) => window.setTimeout(() => resolve(''), 4000));
   try {
-    const query = new URLSearchParams({
-      lat: lat.toFixed(3),
-      lon: lng.toFixed(3),
-      format: 'jsonv2',
-      zoom: '16',
-      'accept-language': 'en',
-    });
-    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?${query}`, {
-      signal: abort.signal,
-      referrerPolicy: 'origin',
-    });
-    if (!res.ok) return fallback;
-    const { address = {} } = (await res.json()) as { address?: Record<string, string> };
-    const area = address.neighbourhood || address.suburb || address.village || address.hamlet;
-    const town = address.town || address.city;
-    return [...new Set([area, town].filter(Boolean))].join(', ').slice(0, 60) || fallback;
+    const name = await Promise.race([(usesGoogle ? googleArea : openStreetMapArea)(lat, lng), late]);
+    return name.slice(0, 60) || fallback;
   } catch {
     return fallback;
-  } finally {
-    window.clearTimeout(timer);
   }
 }
 
@@ -205,6 +206,8 @@ async function findPlace(): Promise<Place> {
   const { coords } = await position();
   const { latitude: lat, longitude: lng, accuracy } = coords;
   const place = { lat, lng, accuracy, label: await nameOf(lat, lng) };
+  // A rough position can be in the next area, so only the town is sure.
+  if (!isPrecise(place)) place.label = place.label.split(', ').pop()!;
   // A pin placed on the map while this was running is newer.
   if (current?.chosen && (current.lat !== before?.lat || current.lng !== before?.lng)) return current;
   save(place);

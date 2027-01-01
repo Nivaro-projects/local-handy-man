@@ -22,6 +22,7 @@ import {
   pinAddress,
   usePlace,
 } from '../lib/location';
+import { usesGoogle } from '../lib/googleMaps';
 import { rupees, VISIT_CHARGE } from '../lib/price';
 import { CartLines } from './cart/CartLines';
 import { CategoryPicker } from './cart/CategoryPicker';
@@ -30,7 +31,7 @@ import { ConsentCheck, PolicyLink } from './ConsentCheck';
 
 const PinMap = lazy(() =>
   // A failed download must not take the booking form with it.
-  import('./PinMap').catch(() => ({
+  (usesGoogle ? import('./GooglePinMap') : import('./PinMap')).catch(() => ({
     default: ({ onFail }: { onFail: () => void }) => {
       useEffect(onFail, []);
       return null;

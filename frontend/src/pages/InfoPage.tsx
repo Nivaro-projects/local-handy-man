@@ -9,13 +9,16 @@ import { rupees, VISIT_CHARGE } from '../lib/price';
 
 // Describe only what the site really does. When a provider, a stored field or the cancel rule changes in the code,
 // change it here too, with the date below and POLICY_VERSION in pageMeta.ts.
-const UPDATED = '29 December 2026';
+const UPDATED = '1 January 2027';
 
 type Section = [heading: string, body: React.ReactNode];
 
 const link = 'text-ink font-medium underline underline-offset-4 decoration-hairline hover:decoration-ink';
 const A: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
   <a href={to} className={link}>{children}</a>
+);
+const X: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
+  <a href={to} target="_blank" rel="noopener noreferrer" className={link}>{children}</a>
 );
 const List: React.FC<{ items: React.ReactNode[] }> = ({ items }) => (
   <ul className="list-disc pl-6 space-y-2">
@@ -103,7 +106,8 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
             ['MSG91', 'Sends the SMS code. Gets your mobile number and IP address when you use a page that needs a code.'],
             ['Google Fonts', 'The MSG91 code box loads a font from Google, which then sees your IP address.'],
             ['Upstash', 'Counts code requests for a short time, to stop abuse.'],
-            ['OpenStreetMap', 'Shows the map on the booking page and turns your position, rounded to about 100 metres, into an area name. It sees your IP address and the part of the map you look at, but not your name or number.'],
+            ['Google Maps', <>Once we switch it on, shows the map on the booking page and turns your position into an area name. Google sees your position, your IP address and the part of the map you look at, but we do not send your name or number. The <X to="https://policies.google.com/privacy">Google Privacy Policy</X> applies.</>],
+            ['OpenStreetMap', 'Does the same work until Google Maps is switched on. It gets your position rounded to about 100 metres, your IP address and the part of the map you look at, but not your name or number.'],
           ]} />
           <p>So some of your data is stored and processed outside India.</p>
         </>
@@ -144,6 +148,7 @@ const PAGES: Record<InfoPath, { title: string; intro: string; legal?: boolean; s
       ['Cancelling', <p>See the <A to="/refund">cancellation and refund policy</A>.</p>],
       ['For technicians', <p>Our team must approve you before you get jobs. You must have the skill and any licence the work needs, quote before you start, treat customers with respect, use their details only for that job, and pay the commission shown in your account.</p>],
       ['Fair use', <p>Do not make false bookings, use another person's number, or try to get into data that is not yours. We can close an account that does.</p>],
+      ['Maps', <p>This website can include Google Maps features and content. Using them is subject to the current <X to="https://maps.google.com/help/terms_maps/">Google Maps End User Additional Terms of Service</X> and the <X to="https://policies.google.com/privacy">Google Privacy Policy</X>.</p>],
       ['If something goes wrong', <p>Tell us from your account. Nothing in these terms takes away your rights under the Consumer Protection Act, 2019 or any other Indian law.</p>],
       ['Law', <p>Indian law applies. You can always go to the consumer commission where you live.</p>],
       ['Changes', <p>We change the date at the top when these terms change. The terms on the day you book apply to that booking.</p>],

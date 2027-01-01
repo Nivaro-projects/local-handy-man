@@ -50,7 +50,7 @@ const INFO = {
 } as const;
 
 /** Saved with each booking as proof of what the customer agreed to. Change it when /terms or /privacy change. */
-export const POLICY_VERSION = '2026-12-29';
+export const POLICY_VERSION = '2027-01-01';
 
 export type InfoPath = keyof typeof INFO;
 

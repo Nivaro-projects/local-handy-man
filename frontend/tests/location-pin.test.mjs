@@ -3,12 +3,23 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 
-const js = ts
-  .transpileModule(fs.readFileSync('frontend/src/lib/location.ts', 'utf8'), {
+const load = (file, before = '') => {
+  const js = ts.transpileModule(fs.readFileSync(file, 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
-  })
-  .outputText.replace(/^import .*'react';$/m, '');
-const { detectPlace, isAtDoor, isPrecise, isServed, pinAddress } = await import(`data:text/javascript;base64,${Buffer.from(js).toString('base64')}`);
+  }).outputText;
+  const code = before + js.replace(/^import .*';$/gm, '').replaceAll('import.meta.env.', 'globalThis.testEnv.');
+  return import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`);
+};
+globalThis.testEnv = {};
+const { detectPlace, isAtDoor, isPrecise, isServed, pinAddress } = await load(
+  'frontend/src/lib/location.ts',
+  'const usesGoogle = false; const googleArea = () => { throw new Error("no key, no Google"); };\n',
+);
+const google = await load(
+  'frontend/src/lib/location.ts',
+  'const usesGoogle = true; const googleArea = async () => "Perala, Chirala";\n',
+);
+const { areaFrom, usesGoogle } = await load('frontend/src/lib/googleMaps.ts');
 
 const home = { lat: 15.824, lng: 80.352, accuracy: 12.4, label: 'Jandrapeta, Chirala' };
 const link = 'https://www.google.com/maps?q=15.824000,80.352000';
@@ -64,4 +75,25 @@ phone((_, no) => no(failure(2)), (_ok, no) => no(failure(3)), 'granted');
 await assert.rejects(detectPlace(), { problem: 'unavailable' });
 phone((ok) => ok(fix(10)), never);
 assert.equal(detectPlace(), detectPlace(), 'two buttons share one question');
+
+// Real OpenStreetMap answer for the middle of Chirala. Jandrapeta is 2 km away, so only the town is shown.
+globalThis.fetch = async () => ({ ok: true, json: async () => ({ address: { suburb: 'Jandrapeta', town: 'Chirala' } }) });
+assert.equal((await detectPlace()).label, 'Chirala', 'never names an area the customer is not in');
+
+// Google: the smallest area it knows, then the town. No street, no plus code.
+assert.equal(usesGoogle, false, 'without a key Google is not loaded');
+const part = (long_name, ...types) => ({ long_name, types });
+assert.equal(
+  areaFrom([
+    { address_components: [part('R9F2+GV', 'plus_code'), part('Chirala', 'locality', 'political')] },
+    { address_components: [part('MG Road', 'route'), part('Perala', 'political', 'sublocality', 'sublocality_level_1'), part('Chirala', 'locality')] },
+  ]),
+  'Perala, Chirala',
+);
+assert.equal(areaFrom([{ address_components: [part('Chirala', 'locality')] }]), 'Chirala');
+assert.equal(areaFrom([]), '');
+phone((ok) => ok(fix(20)), never);
+assert.equal((await google.detectPlace()).label, 'Perala, Chirala');
+phone((_, no) => no(failure(3)), (ok) => ok(fix(3000)));
+assert.equal((await google.detectPlace()).label, 'Chirala', 'a rough position names only the town');
 console.log('location pin: all checks passed');
