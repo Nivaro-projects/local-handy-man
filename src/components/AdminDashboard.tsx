@@ -585,6 +585,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToHome }) 
     if (!window.confirm('Are you sure you want to permanently remove this technician?')) return;
     try {
       await bffFetch('/admin/technician-remove', { method: 'DELETE', body: { id } });
+      await technicianService.fetchFromSupabase();
       setNotification('Technician removed.');
       setTimeout(() => setNotification(null), 3000);
     } catch (err) {
