@@ -55,8 +55,10 @@ test('migration performs all 5 writes inside complete_booking_atomic', () => {
   assert.match(migrationSql, /INSERT INTO public\.audit_log/);
 });
 
-test('complete.mjs delegates all writes to supabaseAdmin.rpc(complete_booking_atomic)', () => {
-  assert.match(completeSource, /supabaseAdmin\.rpc\('complete_booking_atomic'/);
+test('complete.mjs completes through complete_job as the caller, never with the service role', () => {
+  assert.match(completeSource, /caller\.rpc\('complete_job'/);
+  assert.doesNotMatch(completeSource, /supabaseAdmin\.(rpc|from)/);
+  assert.doesNotMatch(completeSource, /complete_booking_atomic/);
   assert.doesNotMatch(completeSource, /\.from\('payments'\)/);
   assert.doesNotMatch(completeSource, /\.from\('commission_ledger'\)/);
   assert.doesNotMatch(completeSource, /\.from\('booking_events'\)/);
@@ -70,6 +72,10 @@ test('mapRpcError maps Postgres error codes to safe HTTP statuses', () => {
   assert.equal(mapRpcError({ code: '22023', message: 'INVALID_STATE: x' }).status, 400);
   assert.equal(mapRpcError({ code: '23505', message: 'duplicate key' }).status, 409);
   assert.equal(mapRpcError({ code: 'XX000', message: 'boom' }).status, 500);
+  assert.equal(mapRpcError({ code: 'P0001', message: 'NOT_YOUR_JOB' }).status, 403);
+  for (const refusal of ['NO_PRICE', 'PRICE_WAITING', 'ABOVE_PRICE', 'BAD_AMOUNT', 'BAD_METHOD']) {
+    assert.equal(mapRpcError({ code: 'P0001', message: refusal }).status, 400, refusal);
+  }
 });
 
 test('parseTransitionInput validates actions, version, assign, and rate', () => {
@@ -92,6 +98,14 @@ test('computeTransitionUpdate handles optimistic lock conflict and valid transit
   assert.ok(!('service_feedback' in rated.update), 'bookings has no service_feedback column');
   assert.ok(computeTransitionUpdate({ status: 'Assigned', version: 1, assigned_technician_id: 't1' }, { action: 'cancel', expectedVersion: 1 }).error, 'customer cannot cancel an assigned booking');
   assert.equal(computeTransitionUpdate({ status: 'Assigned', version: 1, assigned_technician_id: 't1' }, { action: 'cancel', expectedVersion: 1 }, { isAdmin: true }).update.status, 'Cancelled');
+});
+
+test('unable_to_attend only returns a job that has not started, like release_job', () => {
+  const release = (status, opts) => computeTransitionUpdate({ status, version: 1, assigned_technician_id: 't1' }, { action: 'unable_to_attend', expectedVersion: 1 }, opts);
+  for (const status of ['Assigned', 'Accepted']) assert.equal(release(status).update.status, 'Contacted', status);
+  for (const status of ['In Progress', 'Completed', 'Cancelled', 'New', 'Contacted']) assert.ok(release(status).error, status);
+  assert.equal(release('In Progress', { isAdmin: true }).update.status, 'Contacted', 'an admin can take back a started job');
+  for (const status of ['Completed', 'Cancelled']) assert.ok(release(status, { isAdmin: true }).error, `admin ${status}`);
 });
 
 test('parseCompleteInput and calculateCommissionSplit validate bounds and splits', () => {

@@ -10,6 +10,14 @@ async function hasStartedJob(id) {
   return data.length > 0;
 }
 
+/** Deleting the row would blank the technician on these jobs and their payments (ON DELETE SET NULL). */
+async function hasJobHistory(id) {
+  const { data, error } = await supabaseAdmin
+    .from('bookings').select('id').eq('assigned_technician_id', id).in('status', ['Completed', 'Cancelled']).limit(1);
+  if (error) throw error;
+  return data.length > 0;
+}
+
 async function releaseJobs(id) {
   const { error } = await supabaseAdmin
     .from('bookings')
@@ -61,8 +69,17 @@ export default async function handler(req, res) {
   if (!id) return sendJson(res, 400, { error: 'Technician id is required.' });
 
   try {
-    if (action === 'remove' && (await hasStartedJob(id))) {
-      return sendJson(res, 409, { error: 'This technician is in the middle of a job. Remove them after it is finished.' });
+    if ((action === 'remove' || action === 'block') && (await hasStartedJob(id))) {
+      return sendJson(res, 409, {
+        error: `This technician is in the middle of a job. Finish or cancel it, then ${action} them.`,
+        code: 'JOB_IN_PROGRESS',
+      });
+    }
+    if (action === 'remove' && (await hasJobHistory(id))) {
+      return sendJson(res, 409, {
+        error: 'This technician has past jobs on record. Block them instead, so those jobs keep their name.',
+        code: 'HAS_JOB_HISTORY',
+      });
     }
     // Blocked or removed first, so they cannot pick a job up again while theirs are being released.
     if (action === 'remove') {
