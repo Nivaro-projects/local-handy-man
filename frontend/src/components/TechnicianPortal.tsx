@@ -831,7 +831,7 @@ export const TechnicianPortal: React.FC<TechnicianPortalProps> = ({
                   type="text"
                   value={loginPhoneOrEmail}
                   onChange={(e) => setLoginPhoneOrEmail(e.target.value)}
-                  placeholder="9848012345"
+                  placeholder="Mobile number or email"
                   autoComplete="username"
                   autoCapitalize="none"
                   required
