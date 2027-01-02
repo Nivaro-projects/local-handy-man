@@ -49,6 +49,7 @@ globalThis.fetch = async (input, init = {}) => {
   const rows = (list) => reply(200, single ? list[0] : list);
   if (table === 'admin_users') return rows(url.searchParams.get('auth_user_id') === 'eq.boss' ? [{ role: 'admin' }] : []);
   if (table === 'customers') return rows(url.searchParams.get('id') === 'eq.cust' ? [{ full_name: 'C' }] : []);
+  if (table === 'payments' || table === 'commissions') return rows([]);
   if (table === 'audit_log') { db.log.push(json.action); return reply(201, []); }
   if (table === 'bookings') {
     if (method !== 'GET') return reply(200, []);
