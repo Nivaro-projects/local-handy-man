@@ -194,7 +194,8 @@ class AuthService {
       console.warn('Session restoration note:', err);
     }
 
-    return null;
+    // A login or the auth listener may have signed someone in while getSession() was running.
+    return this.currentDemoUser ?? this.currentUser;
   }
 
   private mapSupabaseUser(user: SupabaseUser): AppAuthUser {
