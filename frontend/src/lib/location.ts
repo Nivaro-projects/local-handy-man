@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { googleArea, usesGoogle } from './googleMaps';
+import { googleArea, loadGoogle, usesGoogle } from './googleMaps';
 
 /** Centre of Chirala town. Bookings are accepted inside this circle. */
 export const SERVICE_CENTRE = { lat: 15.8238, lng: 80.3522 };
@@ -96,8 +96,10 @@ async function openStreetMapArea(lat: number, lng: number): Promise<string> {
 /** Names the area for people to read. The pin never depends on it, so a slow or failed answer is replaced. */
 async function nameOf(lat: number, lng: number): Promise<string> {
   const fallback = distanceKm({ lat, lng }, SERVICE_CENTRE) <= SERVICE_RADIUS_KM ? 'Chirala' : 'Your location';
-  const late = new Promise<string>((resolve) => window.setTimeout(() => resolve(''), 4000));
   try {
+    // The script has its own 10 s limit to load, so the 4 s limit below is for the answer alone.
+    if (usesGoogle) await loadGoogle();
+    const late = new Promise<string>((resolve) => window.setTimeout(() => resolve(''), 4000));
     const name = await Promise.race([(usesGoogle ? googleArea : openStreetMapArea)(lat, lng), late]);
     return name.slice(0, 60) || fallback;
   } catch {

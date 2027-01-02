@@ -273,6 +273,10 @@ assert(
   'A second restoreSession() waits for the one running instead of answering signed out'
 );
 assert(
+  /return this\.currentDemoUser \?\? this\.currentUser;\s*\}\s*private mapSupabaseUser/.test(authServiceCode),
+  'A login that lands while getSession() is still running is not reported as signed out'
+);
+assert(
   technicianServiceCode.includes('restoreTechnicianSession(): Promise<TechnicianRecord | null>'),
   'TechnicianService provides restoreTechnicianSession() to restore active partner identity'
 );

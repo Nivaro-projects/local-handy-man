@@ -13,11 +13,17 @@ const load = (file, before = '') => {
 globalThis.testEnv = {};
 const { detectPlace, isAtDoor, isPrecise, isServed, pinAddress } = await load(
   'frontend/src/lib/location.ts',
-  'const usesGoogle = false; const googleArea = () => { throw new Error("no key, no Google"); };\n',
+  'const usesGoogle = false; const loadGoogle = () => { throw new Error("no key, no Google"); }; const googleArea = loadGoogle;\n',
 );
 const google = await load(
   'frontend/src/lib/location.ts',
-  'const usesGoogle = true; const googleArea = async () => "Perala, Chirala";\n',
+  'const usesGoogle = true; const loadGoogle = async () => {}; const googleArea = async () => "Perala, Chirala";\n',
+);
+// A cold Maps script can take longer than the 4 s the area name is given. Its loading does not count against it.
+const slowGoogle = await load(
+  'frontend/src/lib/location.ts',
+  'const usesGoogle = true; let script; const loadGoogle = () => (script ??= new Promise((r) => setTimeout(r, 4500)));' +
+    ' const googleArea = async () => { await loadGoogle(); return "Perala, Chirala"; };\n',
 );
 const { areaFrom, usesGoogle } = await load('frontend/src/lib/googleMaps.ts');
 
@@ -96,4 +102,6 @@ phone((ok) => ok(fix(20)), never);
 assert.equal((await google.detectPlace()).label, 'Perala, Chirala');
 phone((_, no) => no(failure(3)), (ok) => ok(fix(3000)));
 assert.equal((await google.detectPlace()).label, 'Chirala', 'a rough position names only the town');
+phone((ok) => ok(fix(20)), never);
+assert.equal((await slowGoogle.detectPlace()).label, 'Perala, Chirala', 'a slow first script load still names the area');
 console.log('location pin: all checks passed');
