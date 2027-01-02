@@ -22,7 +22,7 @@ const technicians = {
   'tech-ok': { id: 'tech-ok', display_id: 'TECH-00007', status: 'Approved' },
   'tech-pending': { id: 'tech-pending', display_id: 'TECH-00008', status: 'Pending' },
 };
-const users = { 'token-customer': 'cust-1', 'token-admin': 'admin-1' };
+const users = { 'token-customer': 'cust-1', 'token-admin': 'admin-1', 'token-tech': 'tech-user-1' };
 
 const server = http.createServer(async (req, res) => {
   let raw = '';
@@ -42,6 +42,9 @@ const server = http.createServer(async (req, res) => {
     return send(200, param('auth_user_id') === 'admin-1' ? [{ role: 'admin' }] : []);
   }
   if (url.pathname === '/rest/v1/technicians') {
+    if (param('auth_user_id') === 'tech-user-1' && param('status') === 'Approved') {
+      return send(200, { id: 'tech-ok' });
+    }
     const tech = technicians[param('id')];
     return send(200, tech ? tech : null);
   }
@@ -153,6 +156,24 @@ try {
     reset({ status: 'In Progress', assigned_technician_id: 'tech-ok' });
     assert.equal((await call('token-admin', { action: 'assign', expectedVersion: 1, technicianId: 'tech-ok' })).status, 400);
   });
+
+  await test('assigned technician can release an Accepted job', async () => {
+    reset({ status: 'Accepted', assigned_technician_id: 'tech-ok' });
+    const r = await call('token-tech', { action: 'unable_to_attend', expectedVersion: 1, reason: 'Stuck in traffic' });
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    assert.equal(r.json.booking.status, 'Contacted');
+    assert.equal(r.json.booking.assigned_technician_id, null);
+  });
+
+  for (const status of ['In Progress', 'Completed']) {
+    await test(`unable_to_attend cannot reopen a ${status} booking`, async () => {
+      reset({ status, assigned_technician_id: 'tech-ok' });
+      const r = await call('token-tech', { action: 'unable_to_attend', expectedVersion: 1, reason: 'Changed my mind' });
+      assert.equal(r.status, 400, JSON.stringify(r.json));
+      assert.equal(state.patches.length, 0);
+      assert.equal(state.booking.status, status);
+    });
+  }
 } finally {
   console.error = realError;
   server.close();

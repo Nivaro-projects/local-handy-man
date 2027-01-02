@@ -102,6 +102,10 @@ export function computeTransitionUpdate(booking, input, { isAdmin = false } = {}
         note: 'Technician arrived on-site and commenced repair work.',
       };
     case 'unable_to_attend':
+      // Same window as release_job: once work has started, the job cannot be put back.
+      if (booking.status !== 'Assigned' && booking.status !== 'Accepted') {
+        return { error: `Cannot report unable to attend from status "${booking.status}".` };
+      }
       return {
         update: {
           status: 'Contacted',
