@@ -10,6 +10,34 @@ async function hasStartedJob(id) {
   return data.length > 0;
 }
 
+/** Deleting the row would blank the technician on these jobs, payments and commissions (ON DELETE SET NULL). */
+async function hasJobHistory(id) {
+  const found = await Promise.all([
+    supabaseAdmin.from('bookings').select('id').eq('assigned_technician_id', id).in('status', ['Completed', 'Cancelled']).limit(1),
+    // A paid job may no longer name the technician, but its money rows still do.
+    supabaseAdmin.from('payments').select('id').eq('technician_id', id).limit(1),
+    supabaseAdmin.from('commissions').select('id').eq('technician_id', id).limit(1),
+  ]);
+  for (const { data, error } of found) {
+    if (error) throw error;
+    if (data.length) return true;
+  }
+  return false;
+}
+
+const MID_JOB = (action) => ({
+  error: `This technician is in the middle of a job. Finish or cancel it, then ${action} them.`,
+  code: 'JOB_IN_PROGRESS',
+});
+
+/** A customer can agree a price between the first check and the block. Then the block is taken back. */
+async function startedMeanwhile(id) {
+  if (!(await hasStartedJob(id))) return false;
+  const { error } = await supabaseAdmin.from('technicians').update({ status: 'Approved' }).eq('id', id);
+  if (error) throw error;
+  return true;
+}
+
 async function releaseJobs(id) {
   const { error } = await supabaseAdmin
     .from('bookings')
@@ -61,8 +89,14 @@ export default async function handler(req, res) {
   if (!id) return sendJson(res, 400, { error: 'Technician id is required.' });
 
   try {
-    if (action === 'remove' && (await hasStartedJob(id))) {
-      return sendJson(res, 409, { error: 'This technician is in the middle of a job. Remove them after it is finished.' });
+    if ((action === 'remove' || action === 'block') && (await hasStartedJob(id))) {
+      return sendJson(res, 409, MID_JOB(action));
+    }
+    if (action === 'remove' && (await hasJobHistory(id))) {
+      return sendJson(res, 409, {
+        error: 'This technician has past jobs on record. Block them instead, so those jobs keep their name.',
+        code: 'HAS_JOB_HISTORY',
+      });
     }
     // Blocked or removed first, so they cannot pick a job up again while theirs are being released.
     if (action === 'remove') {
@@ -74,9 +108,11 @@ export default async function handler(req, res) {
       if (error) throw error;
       if (!data.length) return sendJson(res, 404, { error: 'Technician not found.' });
       await releaseJobs(id);
+      if (await startedMeanwhile(id)) return sendJson(res, 409, MID_JOB(action));
     } else {
       if (action === 'remove') {
         await releaseJobs(id);
+        if (await startedMeanwhile(id)) return sendJson(res, 409, MID_JOB(action));
         // Before the row goes, so a failure can be tried again. A blocked technician cannot add a new one meanwhile.
         await removePhoto(id);
       }
