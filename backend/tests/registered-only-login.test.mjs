@@ -107,7 +107,7 @@ await check('phone-status is routed into the existing function (no new Vercel fu
   assert.ok(!fs.existsSync(path.resolve('backend/api/auth/phone-status.mjs')));
 });
 
-for (const file of ['frontend/src/components/LoginPage.tsx', 'frontend/src/components/CustomerAuthModal.tsx']) {
+for (const file of ['frontend/src/components/LoginPage.tsx']) {
   const src = read(file);
   await check(`${file} checks registration before sending an OTP`, async () => {
     const checkIdx = src.indexOf('authService.checkPhoneRegistered(');

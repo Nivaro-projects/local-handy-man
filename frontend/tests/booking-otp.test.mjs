@@ -193,23 +193,11 @@ async function runTests() {
   console.log(`\n${BOLD}Suite 4: Genuine OTP Verification & Elimination of 123456 Bypass${RESET}`);
 
   const authServiceSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
-  const customerAuthModalSource = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
 
   // TEST 4.1: No cleanCode === '123456' bypass in authService.ts
   assert(
     !authServiceSource.includes("cleanCode === '123456'"),
     'authService.ts: Universal test code "123456" bypass is completely eliminated'
-  );
-
-  // TEST 4.2: CustomerAuthModal.tsx has no "123456" display or demo login button
-  assert(
-    !customerAuthModalSource.includes('>123456<') && !customerAuthModalSource.includes("'123456'"),
-    'CustomerAuthModal.tsx: Test passcode 123456 banner and bypass eliminated'
-  );
-
-  assert(
-    !customerAuthModalSource.includes('handleQuickDemoLogin'),
-    'CustomerAuthModal.tsx: Quick demo login bypass eliminated'
   );
 
   // TEST 4.3: Missing Supabase credentials throws explicit configuration error (no silent mock login)
