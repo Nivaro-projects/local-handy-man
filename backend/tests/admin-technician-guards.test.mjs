@@ -5,6 +5,7 @@
  * 1. Block is refused while the technician has a job In Progress, because nobody else could finish it.
  * 2. Remove is refused while any Completed or Cancelled job names the technician. Deleting the row
  *    would blank the technician on those jobs and their payments (ON DELETE SET NULL).
+ *    A payment that still names them counts too, even when its booking no longer does.
  * 3. A technician with only accepted jobs can still be blocked or removed, and those jobs go back.
  */
 
@@ -14,6 +15,7 @@ import http from 'node:http';
 let state;
 const reset = (...statuses) => {
   state = {
+    payments: [],
     bookings: statuses.map((status, i) => ({ id: `LH-${i}`, status, assigned_technician_id: 'tech-1' })),
     technician: { id: 'tech-1', status: 'Approved' },
     writes: [],
@@ -45,6 +47,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET') state.writes.push(`${req.method} technicians`);
     return send(200, state.technician ? [state.technician] : []);
   }
+  if (url.pathname === '/rest/v1/payments') return send(200, filter(state.payments));
+  if (url.pathname === '/rest/v1/commissions') return send(200, []);
   if (url.pathname === '/rest/v1/technician_photos') return send(200, []);
   if (url.pathname.startsWith('/storage/v1/')) return send(200, []);
   return send(404, { message: `unexpected ${req.method} ${url.pathname}` });
@@ -103,6 +107,15 @@ try {
       assert.deepEqual(state.writes, []);
     });
   }
+
+  await test('remove is refused while a payment still names the technician', async () => {
+    reset();
+    state.payments = [{ id: 'PAY-LH-9', technician_id: 'tech-1' }];
+    const r = await call('remove');
+    assert.equal(r.status, 409, JSON.stringify(r.json));
+    assert.equal(r.json.code, 'HAS_JOB_HISTORY');
+    assert.deepEqual(state.writes, []);
+  });
 
   await test('remove of a technician with no past jobs deletes the row', async () => {
     reset('Accepted');
