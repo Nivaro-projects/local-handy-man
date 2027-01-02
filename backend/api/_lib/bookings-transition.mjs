@@ -69,6 +69,8 @@ export function parseTransitionInput(body) {
 // bypasses that trigger, so the route has to enforce them itself.
 const CUSTOMER_CANCELLABLE = new Set(['New', 'Contacted']);
 const ASSIGNABLE = new Set(['New', 'Contacted', 'Assigned', 'Accepted']);
+// release_job's rule. Only an admin can take back a job that has started, for example when its technician cannot finish.
+const RELEASABLE = new Set(['Assigned', 'Accepted']);
 
 export function computeTransitionUpdate(booking, input, { isAdmin = false } = {}) {
   const nextVersion = input.expectedVersion + 1;
@@ -102,6 +104,9 @@ export function computeTransitionUpdate(booking, input, { isAdmin = false } = {}
         note: 'Technician arrived on-site and commenced repair work.',
       };
     case 'unable_to_attend':
+      if (!RELEASABLE.has(booking.status) && !(isAdmin && booking.status === 'In Progress')) {
+        return { error: `Cannot return a booking in status "${booking.status}" to the queue.` };
+      }
       return {
         update: {
           status: 'Contacted',

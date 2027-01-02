@@ -3,7 +3,7 @@
   readJsonBody,
   requireUser,
   sendJson,
-  supabaseAdmin,
+  supabaseAsCaller,
 } from './supabaseAdmin.mjs';
 
 const BOOKING_ID_PATTERN = /^[A-Z0-9][A-Z0-9-]{2,63}$/;
@@ -56,6 +56,16 @@ export function mapRpcError(error) {
   const code = error?.code || '';
   const msg = String(error?.message || '');
 
+  // complete_job's own refusals.
+  if (msg.includes('NOT_YOUR_JOB')) {
+    return { status: 403, error: 'Only the assigned technician can complete this job, once work has started.' };
+  }
+  if (/NO_PRICE|PRICE_WAITING|ABOVE_PRICE/.test(msg)) {
+    return { status: 400, error: 'The customer has to agree to the price, and the bill cannot be above it.' };
+  }
+  if (/BAD_AMOUNT|BAD_METHOD/.test(msg)) {
+    return { status: 400, error: 'Invalid booking completion request.' };
+  }
   if (code === 'P0002' || msg.includes('NOT_FOUND:')) {
     return { status: 404, error: 'Booking not found.' };
   }
@@ -92,30 +102,30 @@ export default async function handler(req, res) {
     return sendJson(res, 400, { error: parsed.error });
   }
 
-  const rawKey = req.headers?.['idempotency-key'];
-  const idempotencyKey = typeof rawKey === 'string' && rawKey.trim().length > 0
-    ? rawKey.trim().slice(0, 128)
-    : `complete:${bookingId}:v${parsed.value.expectedVersion}`;
+  // The caller's own login, so complete_job's checks apply: the assigned technician, a job
+  // In Progress, a price the customer agreed and a bill no higher than it. The service-role
+  // key would skip them.
+  const caller = supabaseAsCaller(req);
+  if (!caller) {
+    return sendJson(res, 500, { error: 'Server is not configured for authenticated requests.' });
+  }
 
   try {
-    const { data, error } = await supabaseAdmin.rpc('complete_booking_atomic', {
+    const { data, error } = await caller.rpc('complete_job', {
       p_booking_id: bookingId,
-      p_actor_id: user.id,
-      p_final_bill_amount: parsed.value.finalBillAmount,
-      p_expected_version: parsed.value.expectedVersion,
-      p_payment_method: parsed.value.paymentMethod,
-      p_idempotency_key: idempotencyKey,
+      p_amount: parsed.value.finalBillAmount,
+      p_method: parsed.value.paymentMethod,
     });
 
     if (error) {
       const mapped = mapRpcError(error);
       if (mapped.status === 500) {
-        console.error('complete_booking_atomic RPC failed:', error);
+        console.error('complete_job RPC failed:', error);
       }
       return sendJson(res, mapped.status, { error: mapped.error });
     }
 
-    return sendJson(res, 200, data);
+    return sendJson(res, 200, { bookingId: data });
   } catch (error) {
     console.error('booking complete request failed:', error);
     return sendJson(res, 500, { error: 'Could not complete booking.' });
