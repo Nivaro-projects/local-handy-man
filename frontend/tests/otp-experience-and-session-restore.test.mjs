@@ -250,7 +250,6 @@ const authServiceCode = fs.readFileSync(path.join(rootDir, 'frontend/src/service
 const customerServiceCode = fs.readFileSync(path.join(rootDir, 'frontend/src/services/customerService.ts'), 'utf-8');
 const technicianServiceCode = fs.readFileSync(path.join(rootDir, 'frontend/src/services/technicianService.ts'), 'utf-8');
 const loginPageCode = fs.readFileSync(path.join(rootDir, 'frontend/src/components/LoginPage.tsx'), 'utf-8');
-const customerAuthModalCode = fs.readFileSync(path.join(rootDir, 'frontend/src/components/CustomerAuthModal.tsx'), 'utf-8');
 const techPortalCode = fs.readFileSync(path.join(rootDir, 'frontend/src/components/TechnicianPortal.tsx'), 'utf-8');
 
 // 1. Check persistent localStorage usage
@@ -277,14 +276,10 @@ assert(
   'TechnicianService provides restoreTechnicianSession() to restore active partner identity'
 );
 
-// 3. Check mount bypass in LoginPage and CustomerAuthModal
+// 3. Check mount bypass in LoginPage
 assert(
   /await customerService\.syncCustomerRow\(authUser\.uid\);\s+if \(left \|\| !customerService\.getCurrentCustomer\(\)\) return;/.test(loginPageCode),
   'LoginPage skips the login only for a confirmed customer, so staff are not sent in a loop'
-);
-assert(
-  customerAuthModalCode.includes('activeCustomer || activeAuthUser') && customerAuthModalCode.includes('onSuccess();'),
-  'CustomerAuthModal checks for active session on open and auto-bypasses login prompt'
 );
 assert(
   techPortalCode.includes('restoreTechnicianSession().then'),
@@ -297,10 +292,6 @@ assert(
   'LoginPage guards in-flight submissions against duplicate clicks'
 );
 assert(
-  customerAuthModalCode.includes('if (isLoading) return;'),
-  'CustomerAuthModal guards in-flight submissions against duplicate clicks'
-);
-assert(
   techPortalCode.includes('if (isLoggingIn) return;') && techPortalCode.includes('if (isRegistering) return;'),
   'TechnicianPortal guards in-flight submissions against duplicate clicks'
 );
@@ -311,10 +302,6 @@ assert(
   'LoginPage provides "Change Number" button on OTP entry screen'
 );
 assert(
-  customerAuthModalCode.includes('Edit number'),
-  'CustomerAuthModal provides "Edit Number" button on OTP entry screen'
-);
-assert(
   techPortalCode.includes('Edit number') && techPortalCode.includes('Edit details'),
   'TechnicianPortal provides "Edit Number" and "Edit Details" on OTP entry screens'
 );
@@ -322,7 +309,6 @@ assert(
 // 6. Check that no fake OTP bypasses exist
 assert(
   !loginPageCode.includes("cleanOtp === '123456'") &&
-  !customerAuthModalCode.includes("cleanOtp === '123456'") &&
   !techPortalCode.includes("code === '123456'"),
   'Zero fake OTP codes or test backdoors in production code'
 );

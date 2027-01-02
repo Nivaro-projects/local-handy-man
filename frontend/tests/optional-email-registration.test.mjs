@@ -378,7 +378,6 @@ async function runTests() {
   const portalContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
   const authServiceContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'authService.ts'), 'utf8');
   const techServiceContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'services', 'technicianService.ts'), 'utf8');
-  const custModalContent = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
   const schemaContent = fs.readFileSync(path.join(rootDir, 'backend', 'supabase', 'schema.sql'), 'utf8');
 
   // 4.1: Zero instances of placeholder emails (${cleanPhone}@clrservices.in)
@@ -388,7 +387,6 @@ async function runTests() {
 
   // 4.2: Email fields labeled as "Email (optional)"
   assert(/Email <span[^>]*>\(optional\)<\/span>/.test(portalContent), 'TechnicianPortal labels email as "Email (optional)"');
-  assert(custModalContent.includes('Email (optional)'), 'CustomerAuthModal labels email as "Email (optional)"');
 
   // 4.3: Database schema inspection: customers.email and technicians.email are nullable
   assert(/CREATE TABLE IF NOT EXISTS public\.customers/i.test(schemaContent), 'customers table definition found in schema.sql');

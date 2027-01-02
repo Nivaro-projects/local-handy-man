@@ -339,19 +339,6 @@ async function runTests() {
     'CustomerDashboard.tsx renders customer.displayId in profile badge'
   );
 
-  // CustomerAuthModal.tsx
-  const customerModalPath = path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx');
-  const customerModalContent = fs.readFileSync(customerModalPath, 'utf8');
-
-  assert(
-    customerModalContent.includes("step === 'forgot'") && customerModalContent.includes('handleSendPasswordReset'),
-    'CustomerAuthModal.tsx includes forgot password / email recovery step'
-  );
-  assert(
-    customerModalContent.includes('authService.sendCustomerPasswordReset'),
-    'CustomerAuthModal.tsx calls authService.sendCustomerPasswordReset'
-  );
-
   // TechnicianPortal.tsx
   const techPortalPath = path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx');
   const techPortalContent = fs.readFileSync(techPortalPath, 'utf8');

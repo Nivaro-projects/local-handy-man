@@ -57,7 +57,6 @@ runTest('Coverage area strings and travel policy are absent from homepage and co
     'frontend/src/components/Navbar.tsx',
     'frontend/src/components/Footer.tsx',
     'frontend/src/components/Services.tsx',
-    'frontend/src/components/CommonProblems.tsx',
   ];
 
   const forbiddenStrings = [

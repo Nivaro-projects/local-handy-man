@@ -154,11 +154,9 @@ try {
 }
 
 const loginPage = read('frontend/src/components/LoginPage.tsx');
-const authModal = read('frontend/src/components/CustomerAuthModal.tsx');
-check('LoginPage and CustomerAuthModal listen to MSG91 dispatch/failure events and advance to OTP step', () => {
+check('LoginPage listens to MSG91 dispatch/failure events and advances to OTP step', () => {
   for (const [name, src] of [
     ['LoginPage', loginPage],
-    ['CustomerAuthModal', authModal],
   ]) {
     assert.ok(src.includes("addEventListener('nivaro:msg91-success'"), `${name} missing success listener`);
     assert.ok(src.includes("addEventListener('nivaro:msg91-failure'"), `${name} missing failure listener`);

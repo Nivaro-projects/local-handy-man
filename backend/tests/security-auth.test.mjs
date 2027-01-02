@@ -327,7 +327,6 @@ async function runSecurityTestSuite() {
   console.log(`\n${BOLD}Suite 2: Codebase Security Audit (Elimination of Insecure Quick-Access & Passwords)${RESET}`);
 
   const customerServiceFile = fs.readFileSync(path.resolve('frontend/src/services/customerService.ts'), 'utf-8');
-  const authModalFile = fs.readFileSync(path.resolve('frontend/src/components/CustomerAuthModal.tsx'), 'utf-8');
   const typesFile = fs.readFileSync(path.resolve('frontend/src/types.ts'), 'utf-8');
 
   // TEST 4.1: quickAccess method removed from customerService
@@ -340,12 +339,6 @@ async function runSecurityTestSuite() {
   assert(
     !customerServiceFile.includes('public login('),
     'customerService.ts: Unverified password login() method completely removed'
-  );
-
-  // TEST 4.3: Quick access UI removed from CustomerAuthModal
-  assert(
-    !authModalFile.includes("loginMode === 'quick'") && !authModalFile.includes('quickQuery'),
-    'CustomerAuthModal.tsx: Insecure Quick Access UI and unverified inputs removed'
   );
 
   // TEST 4.4: CustomerProfile does not contain password field

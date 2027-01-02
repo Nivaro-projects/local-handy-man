@@ -135,7 +135,6 @@ async function runRecoveryAuditSuite() {
   const techPortalSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'TechnicianPortal.tsx'), 'utf8');
   const custDashSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerDashboard.tsx'), 'utf8');
   const loginPageSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'LoginPage.tsx'), 'utf8');
-  const custModalSrc = fs.readFileSync(path.join(rootDir, 'frontend', 'src', 'components', 'CustomerAuthModal.tsx'), 'utf8');
 
   assert(
     adminDashSrc.includes('const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(() => {') &&
@@ -167,12 +166,6 @@ async function runRecoveryAuditSuite() {
     loginPageSrc.includes('authService.sendCustomerPasswordReset') &&
     loginPageSrc.includes('Lost access to your number?'),
     'LoginPage.tsx features Forgot Password trigger and calls authService.sendCustomerPasswordReset'
-  );
-
-  assert(
-    custModalSrc.includes('handleSendPasswordReset') &&
-    custModalSrc.includes('authService.sendCustomerPasswordReset'),
-    'CustomerAuthModal.tsx includes forgot password recovery flow'
   );
 
   // =========================================================================

@@ -2,9 +2,9 @@ name: Nivaro CI
 
 on:
   pull_request:
-    branches: [deploy/nivaro, main]
+    branches: [feat/homepage-redesign, deploy/nivaro, main]
   push:
-    branches: [deploy/nivaro, main]
+    branches: [feat/homepage-redesign, deploy/nivaro, main]
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -35,27 +35,7 @@ jobs:
         run: npm run build
 
       - name: Security, Auth, BFF & SEO test suites
-        run: |
-          node backend/tests/security-auth.test.mjs
-          node frontend/tests/supabase-demo-auth.test.mjs
-          node frontend/tests/booking-otp.test.mjs
-          node frontend/tests/admin-supabase-auth.test.mjs
-          node frontend/tests/admin-password-reset.test.mjs
-          node frontend/tests/customer-login-page.test.mjs
-          node frontend/tests/location-removal-and-problem-selection.test.mjs
-          node frontend/tests/supabase-password-recovery-audit.test.mjs
-          node frontend/tests/technician-foreign-key-auth.test.mjs
-          node backend/tests/technician-rls-auth.test.mjs
-          node frontend/tests/optional-email-registration.test.mjs
-          node frontend/tests/otp-experience-and-session-restore.test.mjs
-          node frontend/tests/booking-persistence.test.mjs
-          node frontend/tests/seo-public-routes.test.mjs
-          node backend/tests/support-bff.test.mjs
-          node backend/tests/support-bff-handler.test.mjs
-          node backend/tests/support-my-tickets.test.mjs
-          node backend/tests/support-admin-bff.test.mjs
-          node backend/tests/admin-me-role.test.mjs
-          node frontend/tests/technician-portal-features.test.mjs
+        run: npm run test:security
 
       - name: Dependency vulnerability audit (high/critical)
         run: npm audit --audit-level=high
